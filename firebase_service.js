@@ -144,11 +144,19 @@ export const LociFirebase = {
             throw new Error('Tên đăng nhập này đã tồn tại. Vui lòng chọn tên khác.');
         }
 
+        const randomAvatars = (typeof window !== 'undefined' && window.LociAccountManager && Array.isArray(window.LociAccountManager.AVATAR_FILES))
+            ? window.LociAccountManager.AVATAR_FILES
+            : ['assets/images/avatars/student_1.jpg', 'assets/images/avatars/01-tap-4-avatar-goc_1.webp', 'assets/images/avatars/02-tap-4-avatar-cute_1.webp', 'assets/images/avatars/04-hai-ba-trung.webp'];
+        const chosenAvatar = randomAvatars[Math.floor(Math.random() * randomAvatars.length)];
+
         const userData = {
             uid: uid,
             username: cleanName,
             displayName: realDisplayName,
             email: email,
+            avatarUrl: chosenAvatar,
+            photoURL: chosenAvatar,
+            avatar: chosenAvatar,
             role: 'student',
             password: btoa(password),
             isDirect: true,
@@ -392,16 +400,30 @@ export const LociFirebase = {
      */
     async saveStudyStats(stats) {
         const authedUser = auth && auth.currentUser ? auth.currentUser : null;
-        const uid = this.currentUser ? this.currentUser.uid : 'guest_local';
+        const acctUser = (typeof window !== 'undefined' && window.LociAccountManager && typeof window.LociAccountManager.getUser === 'function')
+            ? window.LociAccountManager.getUser()
+            : null;
+        const activeProfile = authedUser || this.currentUser || acctUser;
+        const uid = activeProfile && activeProfile.uid ? activeProfile.uid : 'guest_local';
+
         // Luôn bảo lưu cục bộ trước tiên
         try {
             localStorage.setItem('loci_study_stats_' + uid, JSON.stringify(stats));
+            if (acctUser && typeof window.LociAccountManager._persistAll === 'function') {
+                acctUser.stats = acctUser.stats || {};
+                if (typeof stats.streak === 'number') acctUser.streak = Math.max(acctUser.streak || 0, stats.streak);
+                if (typeof stats.answered === 'number') acctUser.stats.answered = Math.max(acctUser.stats.answered || 0, stats.answered);
+                if (typeof stats.weekMin === 'number') acctUser.stats.weeklyMinutes = Math.max(acctUser.stats.weeklyMinutes || 0, stats.weekMin);
+                if (typeof stats.accuracy === 'number') acctUser.stats.accuracy = stats.accuracy;
+            }
         } catch (_) {}
 
-        if (!authedUser) return true;
+        if (!uid || uid === 'guest_local' || String(uid).startsWith('guest_') || String(uid).startsWith('loci_khach')) {
+            return true;
+        }
 
         try {
-            const userRef = doc(db, 'users', authedUser.uid);
+            const userRef = doc(db, 'users', uid);
             const payload = {
                 stats: {
                     weekMin: stats.weekMin ?? 0,
@@ -412,30 +434,45 @@ export const LociFirebase = {
                     updatedAt: serverTimestamp()
                 }
             };
-            payload.displayName = authedUser.displayName || this.currentUser?.displayName || '';
-            payload.email = authedUser.email || this.currentUser?.email || '';
-            payload.photoURL = authedUser.photoURL || this.currentUser?.photoURL || '';
-            await this._withTimeout(setDoc(userRef, payload, { merge: true }), 1500);
-            console.log('[Firestore] Study stats saved successfully for:', authedUser.uid);
+            payload.displayName = activeProfile.displayName || '';
+            payload.email = activeProfile.email || '';
+            payload.photoURL = activeProfile.photoURL || activeProfile.avatarUrl || '';
+            if (acctUser) {
+                payload.xp = acctUser.xp || 50;
+                payload.level = acctUser.level || 1;
+                payload.completedStations = acctUser.completedStations || { bai_6: [], bai_7: [], bai_8: [] };
+                payload.completedLessons = acctUser.completedLessons || [];
+                if (acctUser.studyProgression) payload.studyProgression = acctUser.studyProgression;
+            }
+            await this._withTimeout(setDoc(userRef, payload, { merge: true }), 1800);
+            console.log('[Firestore] Study stats saved successfully for:', uid);
             return true;
         } catch (error) {
             console.warn('[Firestore] Lưu study stats offline/timeout, đã bảo lưu cục bộ.');
-            return true; // Vẫn trả về true vì đã lưu cục bộ an toàn
+            return true;
         }
     },
 
     /**
-     * Tải tiến trình học từ Firestore
+     * Tải tiến trình học từ Firestore (hỗ trợ cả Auth lẫn tài khoản trực tiếp)
      */
     async loadStudyStats() {
         const authedUser = auth && auth.currentUser ? auth.currentUser : null;
-        const uid = this.currentUser ? this.currentUser.uid : 'guest_local';
-        if (authedUser) {
+        const acctUser = (typeof window !== 'undefined' && window.LociAccountManager && typeof window.LociAccountManager.getUser === 'function')
+            ? window.LociAccountManager.getUser()
+            : null;
+        const activeProfile = authedUser || this.currentUser || acctUser;
+        const uid = activeProfile && activeProfile.uid ? activeProfile.uid : 'guest_local';
+        if (uid && uid !== 'guest_local' && !String(uid).startsWith('guest_') && !String(uid).startsWith('loci_khach')) {
             try {
-                const userRef = doc(db, 'users', authedUser.uid);
-                const snap = await this._withTimeout(getDoc(userRef), 1500);
+                const userRef = doc(db, 'users', uid);
+                const snap = await this._withTimeout(getDoc(userRef), 2000);
                 if (snap.exists()) {
-                    return snap.data().stats || null;
+                    const data = snap.data();
+                    if (typeof window !== 'undefined' && window.LociAccountManager && typeof window.LociAccountManager.mergeCloudProfile === 'function') {
+                        window.LociAccountManager.mergeCloudProfile(data);
+                    }
+                    return data.stats || null;
                 }
             } catch (error) {
                 console.warn('[Firestore] Không tải được stats từ cloud, dùng cục bộ.');

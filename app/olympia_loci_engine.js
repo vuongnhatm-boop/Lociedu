@@ -617,22 +617,28 @@
 
         syncMyUser() {
             try {
+                const randAv = (window.LociAccountManager && typeof window.LociAccountManager.getRandomAvatar === 'function')
+                    ? window.LociAccountManager.getRandomAvatar()
+                    : 'assets/images/avatars/01-tap-4-avatar-goc_1.webp';
                 let name = 'Bạn';
-                let avatar = 'assets/images/avatars/student_1.jpg';
-                if (window.LociAccountManager && typeof window.LociAccountManager.getCurrentUser === 'function') {
-                    const u = window.LociAccountManager.getCurrentUser();
-                    if (u && (u.displayName || u.username)) name = u.displayName || u.username;
-                    if (u && (u.avatarUrl || u.avatar || u.photoURL)) avatar = u.avatarUrl || u.avatar || u.photoURL;
+                let avatar = randAv;
+                const u = window.LociAccountManager && (
+                    (typeof window.LociAccountManager.getUser === 'function' && window.LociAccountManager.getUser()) ||
+                    (typeof window.LociAccountManager.getCurrentUser === 'function' && window.LociAccountManager.getCurrentUser())
+                );
+                if (u) {
+                    if (u.displayName || u.username) name = u.displayName || u.username;
+                    if (u.avatarUrl || u.avatar || u.photoURL) avatar = u.avatarUrl || u.avatar || u.photoURL;
                 } else {
-                    const saved = localStorage.getItem('loci_user_profile');
+                    const saved = localStorage.getItem('loci_user_profile') || localStorage.getItem('loci_local_user');
                     if (saved) {
                         const parsed = JSON.parse(saved);
-                        if (parsed.nickname || parsed.name) name = parsed.nickname || parsed.name;
+                        if (parsed.displayName || parsed.nickname || parsed.name) name = parsed.displayName || parsed.nickname || parsed.name;
                         if (parsed.avatarUrl || parsed.avatar || parsed.photoURL) avatar = parsed.avatarUrl || parsed.avatar || parsed.photoURL;
                     }
                 }
                 const customAv = localStorage.getItem('loci_user_custom_avatar');
-                if (customAv) avatar = customAv;
+                if (customAv && (customAv.includes('/') || customAv.startsWith('data:') || customAv.startsWith('http'))) avatar = customAv;
 
                 this.players[0].name = name;
                 this.players[0].avatar = avatar;

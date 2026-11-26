@@ -134,12 +134,8 @@
   </script>
 
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-
-  <!-- Preload 3D Exhibition Room for ultra-fast loading -->
-  <link rel="preload" href="./trien_lam_nau.glb" as="fetch" crossorigin="anonymous">
-  <link rel="preload" href="./big_square_commercial_building_opt.glb" as="fetch" crossorigin="anonymous">
-  <link rel="preload" href="./abandoned_city_street_opt.glb" as="fetch" crossorigin="anonymous">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <script src="loci_mobile_experience.js"></script>
 
   <title>Cung Điện Ký Ức - Lịch Sử 12 | 3D Loft Living Room</title>
   <link rel="icon"
@@ -5664,6 +5660,8 @@
 
   <!-- NẠP KHO TRI THỨC LỊCH SỬ 12 (16 BÀI HỌC) CHO AI ASSISTANT -->
   <!-- BOT QUÉT KẾT NỐI & KIỂM DUYỆT LỊCH SỬ CHUYÊN BIỆT (LOCI HISTORY SENTINEL) -->
+  <script src="./loci_progression.js"></script>
+  <script src="./loci_account_manager.js"></script>
   <script src="./history_sentinel_bot.js"></script>
   <script src="./history_knowledge_base.js"></script>
   <!-- NẠP CÔNG CỤ TÌM KIẾM ẢNH TƯ LIỆU LỊCH SỬ XÁC THỰC -->
@@ -5681,34 +5679,31 @@
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-    import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+    import { MeshoptDecoder } from './libs/meshopt/meshopt_decoder.module.js';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
     import { LociAIAssistant } from './ai_assistant.js';
     import { PlasmaRingVisualizer } from './plasma_ring.js';
+    import { createLociGltfLoaders } from './loci_3d_loader.js';
     window.SkeletonUtils = SkeletonUtils;
 
-    // Khởi tạo DRACOLoader và GLTFLoader toàn cục phục vụ nạp mọi mô hình
-    const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
-    const gltfLoader = new GLTFLoader();
-    gltfLoader.setDRACOLoader(dracoLoader);
-    gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+    // Khởi tạo bộ nạp 3D đa tầng (Draco Local WASM/JS fallback + Meshopt + Cache + Mobile RAM safe)
+    const loci3DLoader = createLociGltfLoaders();
+    window.loci3DLoader = loci3DLoader;
+    const gltfLoader = loci3DLoader.gltfLoader;
     window.gltfLoader = gltfLoader;
 
     // ══════════════════════════════════════════════════════════════════════════
     // HÀNG ĐỢI NẠP MODEL 3D BẤT ĐỒNG BỘ TUẦN TỰ (STAGGERED QUEUED LOADER)
-    // Chống đơ giật khi nạp 20-25 file GLB cùng lúc trên điện thoại & máy yếu
+    // Chống đơ giật & WebGL OOM khi nạp 20-25 file GLB trên điện thoại & máy yếu
     // ══════════════════════════════════════════════════════════════════════════
     const _modelLoadQueue = [];
     let _activeLoadCount = 0;
-    // Thế hệ nạp model: tăng mỗi lần dọn marker để hủy các callback nạp cũ (chống rò rỉ)
     let _modelLoadGeneration = 0;
     window.invalidateModelLoads = function () { _modelLoadGeneration++; };
 
     function enqueueStationModelLoad(task) {
-      // Gắn thế hệ hiện tại vào task để kiểm tra khi callback hoàn tất
       task._generation = _modelLoadGeneration;
       _modelLoadQueue.push(task);
       processModelLoadQueue();
@@ -5716,7 +5711,7 @@
     window.enqueueStationModelLoad = enqueueStationModelLoad;
 
     function processModelLoadQueue() {
-      const maxConcurrent = 1;
+      const maxConcurrent = loci3DLoader.isMobile ? 1 : 2;
       if (_modelLoadQueue.length === 0 || _activeLoadCount >= maxConcurrent) return;
 
       // Ưu tiên nạp trạm gần vị trí hiện tại của camera trước
@@ -5734,12 +5729,18 @@
         const task = _modelLoadQueue.shift();
         _activeLoadCount++;
 
-        const loader = task.loader || gltfLoader;
-        loader.load(
-          encodeURI(task.url),
-          (gltf) => {
+        const finishTask = () => {
+          _activeLoadCount--;
+          setTimeout(processModelLoadQueue, loci3DLoader.isMobile ? 95 : 40);
+        };
+
+        const runPromise = (task.loader && task.loader !== gltfLoader)
+          ? new Promise((resolve, reject) => task.loader.load(encodeURI(task.url), resolve, task.onProgress, reject))
+          : loci3DLoader.loadGLBRobust(task.url, { onProgress: task.onProgress, cacheScene: task.cacheScene !== false });
+
+        runPromise
+          .then((gltf) => {
             try {
-              // Bỏ qua kết quả nếu thế hệ đã đổi (marker/trạm cũ đã bị dọn) → tránh rò rỉ VRAM
               if (task._generation !== _modelLoadGeneration) {
                 try {
                   const g = gltf && gltf.scene;
@@ -5750,24 +5751,17 @@
               if (task.onSuccess) task.onSuccess(gltf);
             } catch (err) {
               console.warn('[ModelQueue] Lỗi callback thành công:', err);
-            } finally {
-              _activeLoadCount--;
-              setTimeout(processModelLoadQueue, 120);
             }
-          },
-          task.onProgress,
-          (err) => {
+          })
+          .catch((err) => {
             try {
               if (task._generation !== _modelLoadGeneration) return;
               if (task.onError) task.onError(err);
             } catch (eErr) {
               console.warn('[ModelQueue] Lỗi callback thất bại:', eErr);
-            } finally {
-              _activeLoadCount--;
-              setTimeout(processModelLoadQueue, 120);
             }
-          }
-        );
+          })
+          .finally(finishTask);
       }
     }
     window.clearModelLoadQueue = function () {
@@ -8899,14 +8893,18 @@
       }
 
       const loadGLB = url => new Promise((resolve, reject) => {
-        if (typeof gltfLoader === 'undefined') return reject(new Error('gltfLoader is not available'));
-        const p1 = resolveStation1AssetPath(url);
-        gltfLoader.load(encodeURI(p1), resolve, undefined, () => {
-          const p2 = p1.startsWith('../') ? p1.substring(3) : ('../' + p1.replace(/^\.\//, ''));
-          gltfLoader.load(encodeURI(p2), resolve, undefined, () => {
-            gltfLoader.load(encodeURI(url), resolve, undefined, reject);
+        if (typeof enqueueStationModelLoad === 'function') {
+          enqueueStationModelLoad({
+            url: url,
+            pos: locus.pos || [0, 0, 0],
+            onSuccess: resolve,
+            onError: reject
           });
-        });
+        } else if (typeof loci3DLoader !== 'undefined') {
+          loci3DLoader.loadGLBRobust(url).then(resolve).catch(reject);
+        } else {
+          reject(new Error('GLB loader not available'));
+        }
       });
 
       // Nạp các mô hình bất đồng bộ và đưa vào sa bàn
@@ -9932,13 +9930,11 @@
       }
 
       function loadStation2Model(relPath, posX, posY, posZ, scaleVal, rotY) {
-        const fullPath = resolveStation2AssetPath(relPath);
-        if (typeof gltfLoader !== 'undefined') {
-          gltfLoader.load(
-            fullPath, (gltf) => {
-              if (gltf.scene) {
-                gltf.scene.traverse(c => { if (c.isMesh) c.frustumCulled = true; });
-              }
+        if (typeof enqueueStationModelLoad === 'function') {
+          enqueueStationModelLoad({
+            url: relPath,
+            pos: locus.pos || [0, 0, 0],
+            onSuccess: (gltf) => {
               const m = gltf.scene;
               m.position.set(posX, posY, posZ);
               m.scale.set(scaleVal, scaleVal, scaleVal);
@@ -9947,9 +9943,9 @@
                 if (c.isMesh) {
                   c.castShadow = false;
                   c.receiveShadow = false;
+                  c.frustumCulled = true;
                   c.matrixAutoUpdate = false;
                   c.updateMatrix();
-                  c.receiveShadow = false;
                   if (c.material) {
                     c.material.roughness = Math.max(0.3, c.material.roughness || 0.6);
                   }
@@ -9958,11 +9954,10 @@
               });
               models3DGroup.add(m);
             },
-            undefined,
-            (err) => {
-              console.warn('[Station 2] Không thể nạp GLB:', fullPath, err);
+            onError: (err) => {
+              console.warn('[Station 2] Không thể nạp GLB:', relPath, err);
             }
-          );
+          });
         }
       }
 
@@ -10131,20 +10126,16 @@
       }
 
       function loadStation3Model(relPath, posX, floorY, posZ, scaleVal, rotY) {
-        const fullPath = resolveStation3AssetPath(relPath);
-        if (typeof gltfLoader !== 'undefined') {
-          gltfLoader.load(
-            fullPath, (gltf) => {
-              if (gltf.scene) {
-                gltf.scene.traverse(c => { if (c.isMesh) c.frustumCulled = true; });
-              }
+        if (typeof enqueueStationModelLoad === 'function') {
+          enqueueStationModelLoad({
+            url: relPath,
+            pos: locus.pos || [0, 0, 0],
+            onSuccess: (gltf) => {
               const m = gltf.scene;
               m.scale.set(scaleVal, scaleVal, scaleVal);
               m.rotation.y = rotY;
               m.position.set(posX, 0, posZ);
 
-              // Tự động căn chỉnh cao độ theo Bounding Box thực tế:
-              // Tìm điểm thấp nhất (min.y) của toàn bộ mô hình sau scale/rotation và đặt đáy vừa khít mặt cỏ (floorY = 0.105m)
               m.updateMatrixWorld(true);
               const bBox = new THREE.Box3().setFromObject(m);
               if (isFinite(bBox.min.y)) {
@@ -10157,9 +10148,9 @@
                 if (c.isMesh) {
                   c.castShadow = false;
                   c.receiveShadow = false;
+                  c.frustumCulled = true;
                   c.matrixAutoUpdate = false;
                   c.updateMatrix();
-                  c.receiveShadow = false;
                   if (c.material) {
                     c.material.roughness = Math.max(0.35, c.material.roughness || 0.65);
                   }
@@ -10168,11 +10159,10 @@
               });
               models3DGroup.add(m);
             },
-            undefined,
-            (err) => {
-              console.warn('[Station 3] Không thể nạp GLB:', fullPath, err);
+            onError: (err) => {
+              console.warn('[Station 3] Không thể nạp GLB:', relPath, err);
             }
-          );
+          });
         }
       }
 
@@ -10316,13 +10306,11 @@
 
       // Helper nạp nhiều mô hình 3D cho Trạm 4: Cây đa Tân Trào & Giải phóng quân xuất quân
       function loadStation4Model(relPath, posX, floorY, posZ, scaleVal, rotY) {
-        const fullPath = resolveStation4AssetPath(relPath);
-        if (typeof gltfLoader !== 'undefined') {
-          gltfLoader.load(
-            fullPath, (gltf) => {
-              if (gltf.scene) {
-                gltf.scene.traverse(c => { if (c.isMesh) c.frustumCulled = true; });
-              }
+        if (typeof enqueueStationModelLoad === 'function') {
+          enqueueStationModelLoad({
+            url: relPath,
+            pos: locus.pos || [0, 0, 0],
+            onSuccess: (gltf) => {
               const m = gltf.scene;
               m.scale.set(scaleVal, scaleVal, scaleVal);
               m.rotation.y = rotY;
@@ -10340,9 +10328,9 @@
                 if (c.isMesh) {
                   c.castShadow = false;
                   c.receiveShadow = false;
+                  c.frustumCulled = true;
                   c.matrixAutoUpdate = false;
                   c.updateMatrix();
-                  c.receiveShadow = false;
                   if (c.material) {
                     c.material.roughness = Math.max(0.35, c.material.roughness || 0.65);
                   }
@@ -10351,11 +10339,10 @@
               });
               models3DGroup.add(m);
             },
-            undefined,
-            (err) => {
-              console.warn('[Station 4] Không thể nạp GLB:', fullPath, err);
+            onError: (err) => {
+              console.warn('[Station 4] Không thể nạp GLB:', relPath, err);
             }
-          );
+          });
         }
       }
 
@@ -10494,19 +10481,16 @@
 
       // Helper nạp nhiều mô hình 3D cho Trạm 5: Mít tinh Nhà hát Lớn & Thắng lợi toàn quốc
       function loadStation5Model(relPath, posX, floorY, posZ, scaleVal, rotY) {
-        const fullPath = resolveStation5AssetPath(relPath);
-        if (typeof gltfLoader !== 'undefined') {
-          gltfLoader.load(
-            fullPath, (gltf) => {
-              if (gltf.scene) {
-                gltf.scene.traverse(c => { if (c.isMesh) c.frustumCulled = true; });
-              }
+        if (typeof enqueueStationModelLoad === 'function') {
+          enqueueStationModelLoad({
+            url: relPath,
+            pos: locus.pos || [0, 0, 0],
+            onSuccess: (gltf) => {
               const m = gltf.scene;
               m.scale.set(scaleVal, scaleVal, scaleVal);
               m.rotation.y = rotY;
               m.position.set(posX, 0, posZ);
 
-              // Tự động căn chỉnh chân đế chạm chính xác mặt sàn sa bàn 0.105m
               m.updateMatrixWorld(true);
               const bBox = new THREE.Box3().setFromObject(m);
               if (isFinite(bBox.min.y)) {
@@ -10519,6 +10503,7 @@
                 if (c.isMesh) {
                   c.castShadow = false;
                   c.receiveShadow = false;
+                  c.frustumCulled = true;
                   c.matrixAutoUpdate = false;
                   c.updateMatrix();
                   if (c.material) {
@@ -10529,11 +10514,10 @@
               });
               models3DGroup.add(m);
             },
-            undefined,
-            (err) => {
-              console.warn('[Station 5] Không thể nạp GLB:', fullPath, err);
+            onError: (err) => {
+              console.warn('[Station 5] Không thể nạp GLB:', relPath, err);
             }
-          );
+          });
         }
       }
 
@@ -10668,18 +10652,15 @@
       }
 
       function loadStation6Model(relPath, posX, floorY, posZ, targetDim, rotY) {
-        const fullPath = resolveStation6AssetPath(relPath);
-        if (typeof gltfLoader !== 'undefined') {
-          gltfLoader.load(
-            fullPath, (gltf) => {
-              if (gltf.scene) {
-                gltf.scene.traverse(c => { if (c.isMesh) c.frustumCulled = true; });
-              }
+        if (typeof enqueueStationModelLoad === 'function') {
+          enqueueStationModelLoad({
+            url: relPath,
+            pos: locus.pos || [0, 0, 0],
+            onSuccess: (gltf) => {
               const m = gltf.scene;
               m.rotation.y = rotY;
               m.position.set(posX, 0, posZ);
 
-              // Auto scaling theo kích thước mục tiêu
               m.updateMatrixWorld(true);
               const bBox = new THREE.Box3().setFromObject(m);
               const sz = new THREE.Vector3();
@@ -10690,7 +10671,6 @@
                 m.scale.set(s, s, s);
               }
 
-              // Auto grounding tiếp đất chuẩn
               m.updateMatrixWorld(true);
               const bBox2 = new THREE.Box3().setFromObject(m);
               if (isFinite(bBox2.min.y)) {
@@ -10703,9 +10683,9 @@
                 if (c.isMesh) {
                   c.castShadow = false;
                   c.receiveShadow = false;
+                  c.frustumCulled = true;
                   c.matrixAutoUpdate = false;
                   c.updateMatrix();
-                  c.receiveShadow = false;
                   if (c.material) {
                     c.material.roughness = Math.max(0.35, c.material.roughness || 0.65);
                   }
@@ -10714,11 +10694,10 @@
               });
               models3DGroup.add(m);
             },
-            undefined,
-            (err) => {
-              console.warn('[Station 6] Không thể nạp GLB:', fullPath, err);
+            onError: (err) => {
+              console.warn('[Station 6] Không thể nạp GLB:', relPath, err);
             }
-          );
+          });
         }
       }
 
@@ -10843,20 +10822,17 @@
       }
 
       // Nạp mô hình 3D thực tế: Vua Bảo Đại trao Ấn Kiếm thoái vị cho Chính phủ lâm thời
-      if (typeof gltfLoader !== 'undefined') {
-        const fullPath = resolveStation7AssetPath('assets/models/tram7/vua_bao_dai_thoai_vi.glb');
-        gltfLoader.load(
-          fullPath, (gltf) => {
-            if (gltf.scene) {
-              gltf.scene.traverse(c => { if (c.isMesh) c.frustumCulled = true; });
-            }
+      if (typeof enqueueStationModelLoad === 'function') {
+        enqueueStationModelLoad({
+          url: 'assets/models/tram7/vua_bao_dai_thoai_vi.glb',
+          pos: locus.pos || [0, 0, 0],
+          onSuccess: (gltf) => {
             const m = gltf.scene;
-            const scaleVal = 1.55; // Phóng to mô hình Vua Bảo Đại thoái vị hoành tráng
+            const scaleVal = 1.55;
             m.scale.set(scaleVal, scaleVal, scaleVal);
             m.rotation.y = -Math.PI * 0.05;
             m.position.set(0, 0, -0.15);
 
-            // Tự động căn chỉnh chân đế chạm chính xác mặt sàn sa bàn 0.105m
             m.updateMatrixWorld(true);
             const bBox = new THREE.Box3().setFromObject(m);
             if (isFinite(bBox.min.y)) {
@@ -10869,9 +10845,9 @@
               if (c.isMesh) {
                 c.castShadow = false;
                 c.receiveShadow = false;
+                c.frustumCulled = true;
                 c.matrixAutoUpdate = false;
                 c.updateMatrix();
-                c.receiveShadow = false;
                 if (c.material) {
                   c.material.roughness = Math.max(0.35, c.material.roughness || 0.65);
                 }
@@ -10880,11 +10856,10 @@
             });
             models3DGroup.add(m);
           },
-          undefined,
-          (err) => {
-            console.warn('[Station 7] Không thể nạp GLB vua_bao_dai_thoai_vi:', fullPath, err);
+          onError: (err) => {
+            console.warn('[Station 7] Không thể nạp GLB vua_bao_dai_thoai_vi:', err);
           }
-        );
+        });
       }
 
       // Bệ đá nâng Chiếu thoái vị lịch sử phía trước
@@ -11012,20 +10987,17 @@
       }
 
       // Nạp mô hình 3D thực tế: Bác Hồ đọc Tuyên ngôn Độc lập tại Quảng trường Ba Đình 2/9/1945
-      if (typeof gltfLoader !== 'undefined') {
-        const fullPath = resolveStation8AssetPath('assets/models/tram8/bac_ho_tuyen_ngon.glb');
-        gltfLoader.load(
-          fullPath, (gltf) => {
-            if (gltf.scene) {
-              gltf.scene.traverse(c => { if (c.isMesh) c.frustumCulled = true; });
-            }
+      if (typeof enqueueStationModelLoad === 'function') {
+        enqueueStationModelLoad({
+          url: 'assets/models/tram8/bac_ho_tuyen_ngon.glb',
+          pos: locus.pos || [0, 0, 0],
+          onSuccess: (gltf) => {
             const m = gltf.scene;
-            const scaleVal = 1.65; // Phóng to mô hình Lễ đài Ba Đình hoành tráng
+            const scaleVal = 1.65;
             m.scale.set(scaleVal, scaleVal, scaleVal);
             m.rotation.y = -Math.PI * 0.05;
             m.position.set(0, 0, -0.15);
 
-            // Tự động căn chỉnh chân lễ đài chạm chính xác mặt sàn sa bàn 0.105m
             m.updateMatrixWorld(true);
             const bBox = new THREE.Box3().setFromObject(m);
             if (isFinite(bBox.min.y)) {
@@ -11038,9 +11010,9 @@
               if (c.isMesh) {
                 c.castShadow = false;
                 c.receiveShadow = false;
+                c.frustumCulled = true;
                 c.matrixAutoUpdate = false;
                 c.updateMatrix();
-                c.receiveShadow = false;
                 if (c.material) {
                   c.material.roughness = Math.max(0.35, c.material.roughness || 0.65);
                 }
@@ -11049,11 +11021,10 @@
             });
             models3DGroup.add(m);
           },
-          undefined,
-          (err) => {
-            console.warn('[Station 8] Không thể nạp GLB bac_ho_tuyen_ngon:', fullPath, err);
+          onError: (err) => {
+            console.warn('[Station 8] Không thể nạp GLB bac_ho_tuyen_ngon:', err);
           }
-        );
+        });
       }
 
       // Bục đá hoa cương nâng Bản thảo Tuyên ngôn Độc lập phía trước
@@ -11180,18 +11151,15 @@
       }
 
       function loadStation9Model(relPath, posX, floorY, posZ, targetDim, rotY) {
-        const fullPath = resolveStation9AssetPath(relPath);
-        if (typeof gltfLoader !== 'undefined') {
-          gltfLoader.load(
-            fullPath, (gltf) => {
-              if (gltf.scene) {
-                gltf.scene.traverse(c => { if (c.isMesh) c.frustumCulled = true; });
-              }
+        if (typeof enqueueStationModelLoad === 'function') {
+          enqueueStationModelLoad({
+            url: relPath,
+            pos: locus.pos || [0, 0, 0],
+            onSuccess: (gltf) => {
               const m = gltf.scene;
               m.rotation.y = rotY;
               m.position.set(posX, 0, posZ);
 
-              // Auto scaling theo kích thước mục tiêu
               m.updateMatrixWorld(true);
               const bBox = new THREE.Box3().setFromObject(m);
               const sz = new THREE.Vector3();
@@ -11202,7 +11170,6 @@
                 m.scale.set(s, s, s);
               }
 
-              // Auto grounding tiếp đất chuẩn
               m.updateMatrixWorld(true);
               const bBox2 = new THREE.Box3().setFromObject(m);
               if (isFinite(bBox2.min.y)) {
@@ -11215,6 +11182,7 @@
                 if (c.isMesh) {
                   c.castShadow = false;
                   c.receiveShadow = false;
+                  c.frustumCulled = true;
                   c.matrixAutoUpdate = false;
                   c.updateMatrix();
                   if (c.material) {
@@ -11225,11 +11193,10 @@
               });
               models3DGroup.add(m);
             },
-            undefined,
-            (err) => {
-              console.warn('[Station 9] Không thể nạp GLB:', fullPath, err);
+            onError: (err) => {
+              console.warn('[Station 9] Không thể nạp GLB:', relPath, err);
             }
-          );
+          });
         }
       }
 
@@ -13389,57 +13356,51 @@
     /* --- MODEL LOADING --- */
     // gltfLoader đã được khởi tạo toàn cục kèm DracoLoader & MeshoptDecoder ở đầu file
 
-    // Xây dựng danh sách ưu tiên nạp mô hình kèm Cache Buster để buộc trình duyệt nạp mới 100%
+    // Xây dựng danh sách ưu tiên nạp mô hình kèm version cố định giúp trình duyệt di động cache hiệu quả
     let MODEL_PATHS = [];
-    const cb = '?v=7.3_' + Date.now().toString(36);
+    const cb = '?v=8.5';
 
     if (EFFECTIVE_LESSON_KEY === 'bai_7' || (customModelUrl && (customModelUrl.includes('commercial') || customModelUrl.includes('building') || customModelUrl.includes('backrooms')))) {
       MODEL_PATHS.push('./big_square_commercial_building_opt.glb' + cb);
       MODEL_PATHS.push('./app/big_square_commercial_building_opt.glb' + cb);
       MODEL_PATHS.push('../big_square_commercial_building_opt.glb' + cb);
-      MODEL_PATHS.push('big_square_commercial_building_opt.glb' + cb);
+      MODEL_PATHS.push('/big_square_commercial_building_opt.glb' + cb);
     } else if (EFFECTIVE_LESSON_KEY === 'bai_8' || (customModelUrl && (customModelUrl.includes('city') || customModelUrl.includes('abandoned')))) {
       MODEL_PATHS.push('./abandoned_city_street_opt.glb' + cb);
       MODEL_PATHS.push('./app/abandoned_city_street_opt.glb' + cb);
       MODEL_PATHS.push('../abandoned_city_street_opt.glb' + cb);
-      MODEL_PATHS.push('abandoned_city_street_opt.glb' + cb);
+      MODEL_PATHS.push('/abandoned_city_street_opt.glb' + cb);
     } else {
       MODEL_PATHS.push('./trien_lam_nau.glb' + cb);
       MODEL_PATHS.push('./app/trien_lam_nau.glb' + cb);
       MODEL_PATHS.push('../trien_lam_nau.glb' + cb);
-      MODEL_PATHS.push('trien_lam_nau.glb' + cb);
+      MODEL_PATHS.push('/trien_lam_nau.glb' + cb);
     }
 
     let roomMesh = null;
 
-    function loadModelFromPath(index = 0) {
-      if (index >= MODEL_PATHS.length) {
-        loaderOverlay.classList.add('hidden');
-        corsFallback.classList.add('visible');
-        return;
-      }
-
-      const path = MODEL_PATHS[index];
-      loaderText.textContent = `Đang nạp kiến trúc phòng Loft (${index + 1}/${MODEL_PATHS.length})…`;
-
-      gltfLoader.load(
-        path, (gltf) => {
-          if (gltf.scene) {
-            gltf.scene.traverse(c => { if (c.isMesh) c.frustumCulled = true; });
-          }
-          onModelLoaded(gltf.scene);
-        },
-        (xhr) => {
+    function loadModelFromPath() {
+      loaderText.textContent = 'Đang nạp Cung điện Ký ức 3D…';
+      loci3DLoader.loadGLBRobust(customModelUrl || 'trien_lam_nau.glb', {
+        candidates: MODEL_PATHS,
+        preferSameDir: true,
+        cacheScene: false,
+        onProgress: (xhr) => {
           if (xhr.lengthComputable) {
-            const pct = Math.round((xhr.loaded / xhr.total) * 100);
+            const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
             loaderText.textContent = `Đang tải Cung điện 3D… ${pct}%`;
           }
-        },
-        (err) => {
-          console.warn(`Thử đường dẫn ${path} thất bại, thử tiếp...`, err);
-          loadModelFromPath(index + 1);
         }
-      );
+      }).then((gltf) => {
+        if (gltf && gltf.scene) {
+          gltf.scene.traverse(c => { if (c.isMesh) c.frustumCulled = true; });
+        }
+        onModelLoaded(gltf.scene);
+      }).catch((err) => {
+        console.warn('Nạp model phòng 3D thất bại:', err);
+        loaderOverlay.classList.add('hidden');
+        corsFallback.classList.add('visible');
+      });
     }
 
     
@@ -16281,10 +16242,11 @@
           lociMiniRenderer = new THREE.WebGLRenderer({
             canvas: canvas,
             alpha: true,
-            antialias: true,
-            powerPreference: 'high-performance'
+            antialias: !isMobileDevice,
+            powerPreference: isMobileDevice ? 'default' : 'high-performance',
+            stencil: false
           });
-          lociMiniRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+          lociMiniRenderer.setPixelRatio(isMobileDevice ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
           lociMiniRenderer.setSize(canvas.clientWidth || 228, canvas.clientHeight || 128);
           lociMiniRenderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -16355,23 +16317,23 @@
           lociMiniRotatingGroup.add(starMesh);
         }
 
-        // Tải GLB đơn lẻ của đúng ý này
-        const p1 = resolveMiniAssetUrl(targetUrl);
-        gltfLoader.load(encodeURI(p1), (gltf) => {
+        // Tải GLB đơn lẻ của đúng ý này (đa đường dẫn + Draco JS/WASM fallback + Meshopt)
+        const miniLoaderPromise = (typeof loci3DLoader !== 'undefined')
+          ? loci3DLoader.loadGLBRobust(targetUrl)
+          : new Promise((resolve, reject) => {
+              const p1 = resolveMiniAssetUrl(targetUrl);
+              gltfLoader.load(encodeURI(p1), resolve, undefined, () => {
+                const p2 = p1.startsWith('../') ? p1.substring(3) : ('../' + p1.replace(/^\.\//, ''));
+                gltfLoader.load(encodeURI(p2), resolve, undefined, reject);
+              });
+            });
+        miniLoaderPromise.then((gltf) => {
           miniSingleModelCache[targetUrl] = gltf.scene;
           if (thisLoadId === lociMiniCurrentLoadId) {
             renderSingleObject(gltf.scene.clone(true));
           }
-        }, undefined, () => {
-          const p2 = p1.startsWith('../') ? p1.substring(3) : ('../' + p1.replace(/^\.\//, ''));
-          gltfLoader.load(encodeURI(p2), (gltf2) => {
-            miniSingleModelCache[targetUrl] = gltf2.scene;
-            if (thisLoadId === lociMiniCurrentLoadId) {
-              renderSingleObject(gltf2.scene.clone(true));
-            }
-          }, undefined, () => {
-            // Giữ fallback
-          });
+        }).catch(() => {
+          // Giữ fallback
         });
       } else {
         // Nếu không có targetUrl, tìm 1 mesh con đơn lẻ
@@ -18384,6 +18346,15 @@
     function openLocusModal(locus) {
       if (!locus) return;
       locus._visited = true;
+      try {
+        const curLesson = (typeof EFFECTIVE_LESSON_KEY !== 'undefined' && EFFECTIVE_LESSON_KEY) ? EFFECTIVE_LESSON_KEY : 'bai_6';
+        if (window.LociProgression && typeof window.LociProgression.recordStationVisit === 'function') {
+          window.LociProgression.recordStationVisit(curLesson, locus.id || ('tram_' + (locus.order || 1)));
+        }
+        if (window.LociAccountManager && typeof window.LociAccountManager.completeStation === 'function') {
+          window.LociAccountManager.completeStation(curLesson, locus.order || 1);
+        }
+      } catch (_) {}
       if (typeof updateUIProgress === 'function') updateUIProgress();
       if (isPointerLocked) document.exitPointerLock();
       currentActiveLocus = locus;
@@ -23343,8 +23314,8 @@
       const camPos = camera.position;
       const isMobile = isMobileDevice;
 
-      // Khoảng cách bình phương culling: chỉ render GLB chi tiết các trạm ngay gần người học (~5m)
-      const modelsCutoffSq = (isMobile || isPerfMode) ? 20.0 : 28.0;
+      // Khoảng cách bình phương culling: giữ hiển thị rõ mọi trạm 3D trong tầm nhìn phòng học trên điện thoại & máy tính
+      const modelsCutoffSq = isMobile ? 144.0 : 256.0;
 
       for (let i = 0; i < marker3DObjects.length; i++) {
         const m = marker3DObjects[i];
@@ -24451,6 +24422,11 @@
         chosenOption: `${chosenOpt.label}. ${chosenOpt.text}`,
         correctOption: `${q.correctLabel}. ${q.correctText}`
       });
+      try {
+        if (window.LociAccountManager && typeof window.LociAccountManager.recordQuizAnswer === 'function') {
+          window.LociAccountManager.recordQuizAnswer(isCorrect);
+        }
+      } catch (_) {}
 
       // Update locus status in room
       const locusInList = lociList.find(l => l.id === q.targetLocus.id);
@@ -25718,13 +25694,19 @@ Hỏi: ...
     window.renderNotebookMarkdownHtml = renderNotebookMarkdownHtml;
 
     /* --- RESIZE LISTENER --- */
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
+    function handle3DViewportResize() {
+      const vv = window.visualViewport;
+      const w = (vv && vv.width) ? vv.width : window.innerWidth;
+      const h = (vv && vv.height) ? vv.height : window.innerHeight;
+      if (!w || !h) return;
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      const pr = 1.0;
-      renderer.setPixelRatio(pr);
-    });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(1.0);
+    }
+    window.addEventListener('resize', handle3DViewportResize);
+    window.addEventListener('orientationchange', () => setTimeout(handle3DViewportResize, 160));
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', handle3DViewportResize);
 
     /* ═══════════════════════════════════════════════════════════════════════════
        BEFOREUNLOAD — DỌN DẸP TÀI NGUYÊN GPU TRƯỚC KHI ĐÓNG TRANG (CHỐNG RÒ RỈ VRAM)

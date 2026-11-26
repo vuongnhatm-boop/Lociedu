@@ -11,6 +11,11 @@ import {
     getDoc, 
     collection, 
     getDocs, 
+    query,
+    orderBy,
+    limit,
+    updateDoc,
+    deleteDoc,
     serverTimestamp,
     enableIndexedDbPersistence 
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -24,6 +29,8 @@ import {
 import { 
     getAuth, 
     signInWithPopup, 
+    signInWithRedirect,
+    getRedirectResult,
     GoogleAuthProvider, 
     signOut, 
     onAuthStateChanged,
@@ -113,7 +120,7 @@ export const LociFirebase = {
     },
 
     // Hàm timeout an toàn tránh bị treo giao diện
-    _withTimeout(promise, ms = 1200) {
+    _withTimeout(promise, ms = 8000) {
         return Promise.race([
             promise,
             new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
@@ -137,11 +144,19 @@ export const LociFirebase = {
             throw new Error('Tên đăng nhập này đã tồn tại. Vui lòng chọn tên khác.');
         }
 
+        const randomAvatars = (typeof window !== 'undefined' && window.LociAccountManager && Array.isArray(window.LociAccountManager.AVATAR_FILES))
+            ? window.LociAccountManager.AVATAR_FILES
+            : ['assets/images/avatars/student_1.jpg', 'assets/images/avatars/01-tap-4-avatar-goc_1.webp', 'assets/images/avatars/02-tap-4-avatar-cute_1.webp', 'assets/images/avatars/04-hai-ba-trung.webp'];
+        const chosenAvatar = randomAvatars[Math.floor(Math.random() * randomAvatars.length)];
+
         const userData = {
             uid: uid,
             username: cleanName,
             displayName: realDisplayName,
             email: email,
+            avatarUrl: chosenAvatar,
+            photoURL: chosenAvatar,
+            avatar: chosenAvatar,
             role: 'student',
             password: btoa(password),
             isDirect: true,
@@ -218,7 +233,7 @@ export const LociFirebase = {
 
         // 2. Thử đăng nhập qua Firebase Auth hoặc Firestore
         try {
-            const cred = await this._withTimeout(signInWithEmailAndPassword(auth, email, password), 2000);
+            const cred = await this._withTimeout(signInWithEmailAndPassword(auth, email, password), 8000);
             this.currentUser = cred.user;
             localStorage.setItem('loci_current_user', JSON.stringify({
                 uid: cred.user.uid,
@@ -230,7 +245,7 @@ export const LociFirebase = {
         } catch (error) {
             // Kiểm tra qua Firestore
             try {
-                const snap = await this._withTimeout(getDoc(doc(db, 'users', 'loci_' + cleanName)), 2000);
+                const snap = await this._withTimeout(getDoc(doc(db, 'users', 'loci_' + cleanName)), 8000);
                 if (snap.exists()) {
                     const cloudUser = snap.data();
                     if (cloudUser.password === btoa(password)) {
@@ -259,32 +274,77 @@ export const LociFirebase = {
     async loginWithGoogle() {
         try {
             const result = await signInWithPopup(auth, googleProvider);
-            this.currentUser = result.user;
-            
-            // Đảm bảo hồ sơ học sinh tồn tại trên Firestore
-            const userRef = doc(db, 'users', result.user.uid);
+            return await this._handleGoogleAuthResult(result.user);
+        } catch (error) {
+            console.warn('[Firebase Auth] Popup error:', error);
+            // Nếu trình duyệt (Cốc Cốc, Safari, Chrome) chặn Popup, tự động chuyển hướng sang Redirect
+            if (error.code === 'auth/popup-blocked' || (error.message && error.message.includes('popup-blocked'))) {
+                console.log('[Firebase Auth] Pop-up bị chặn, tự động chuyển hướng sang signInWithRedirect...');
+                try {
+                    await signInWithRedirect(auth, googleProvider);
+                    return null;
+                } catch (e2) {
+                    throw error;
+                }
+            }
+            if (error.code === 'auth/cancelled-popup-request' || (error.message && error.message.includes('cancelled-popup-request'))) {
+                console.warn('[Firebase Auth] Cửa sổ popup bị hủy hoặc có yêu cầu song song.');
+                throw new Error('popup-cancelled');
+            }
+            throw error;
+        }
+    },
+
+    async loginWithGoogleRedirect() {
+        try {
+            console.log('[Firebase Auth] Khởi động signInWithRedirect...');
+            await signInWithRedirect(auth, googleProvider);
+        } catch (error) {
+            console.error('[Firebase Auth] Redirect error:', error);
+            throw error;
+        }
+    },
+
+    async _handleGoogleAuthResult(user) {
+        if (!user) return null;
+        this.currentUser = user;
+        try {
+            const userRef = doc(db, 'users', user.uid);
             await setDoc(userRef, {
-                uid: result.user.uid,
-                displayName: result.user.displayName || '',
-                email: result.user.email || '',
-                photoURL: result.user.photoURL || '',
+                uid: user.uid,
+                displayName: user.displayName || '',
+                email: user.email || '',
+                photoURL: user.photoURL || '',
                 role: 'student',
                 lastLogin: serverTimestamp()
             }, { merge: true });
-
-            localStorage.setItem('loci_current_user', JSON.stringify({
-                uid: result.user.uid,
-                displayName: result.user.displayName,
-                email: result.user.email,
-                photoURL: result.user.photoURL
-            }));
-            this._notifyAuth(result.user);
-            console.log('[Firebase Auth] Logged in with Google:', result.user.displayName);
-            return result.user;
-        } catch (error) {
-            console.error('[Firebase Auth] Login error:', error);
-            throw error;
+        } catch (e) {
+            console.warn('[Firebase Auth] Không thể lưu Firestore:', e.message);
         }
+
+        const localData = {
+            uid: user.uid,
+            displayName: user.displayName || (user.email ? user.email.split('@')[0] : 'Học sinh Loci'),
+            email: user.email || '',
+            photoURL: user.photoURL || ''
+        };
+        localStorage.setItem('loci_current_user', JSON.stringify(localData));
+        this._notifyAuth(user);
+        console.log('[Firebase Auth] Google Auth hoàn tất:', user.displayName);
+        return user;
+    },
+
+    async checkRedirectResult() {
+        try {
+            const result = await getRedirectResult(auth);
+            if (result && result.user) {
+                console.log('[Firebase Auth] Bắt được kết quả đăng nhập sau Redirect Google:', result.user.displayName);
+                return await this._handleGoogleAuthResult(result.user);
+            }
+        } catch (e) {
+            console.warn('[Firebase Auth] Lỗi getRedirectResult:', e);
+        }
+        return null;
     },
 
     async logout() {
@@ -292,8 +352,8 @@ export const LociFirebase = {
             await signOut(auth);
         } catch (_) {}
         this.currentUser = null;
-        localStorage.removeItem('loci_current_user');
-        this._notifyAuth(null);
+        try { localStorage.removeItem('loci_current_user'); } catch (_) {}
+        try { this._notifyAuth(null); } catch (_) {}
         console.log('[Auth] Đã đăng xuất');
     },
 
@@ -340,16 +400,30 @@ export const LociFirebase = {
      */
     async saveStudyStats(stats) {
         const authedUser = auth && auth.currentUser ? auth.currentUser : null;
-        const uid = this.currentUser ? this.currentUser.uid : 'guest_local';
+        const acctUser = (typeof window !== 'undefined' && window.LociAccountManager && typeof window.LociAccountManager.getUser === 'function')
+            ? window.LociAccountManager.getUser()
+            : null;
+        const activeProfile = authedUser || this.currentUser || acctUser;
+        const uid = activeProfile && activeProfile.uid ? activeProfile.uid : 'guest_local';
+
         // Luôn bảo lưu cục bộ trước tiên
         try {
             localStorage.setItem('loci_study_stats_' + uid, JSON.stringify(stats));
+            if (acctUser && typeof window.LociAccountManager._persistAll === 'function') {
+                acctUser.stats = acctUser.stats || {};
+                if (typeof stats.streak === 'number') acctUser.streak = Math.max(acctUser.streak || 0, stats.streak);
+                if (typeof stats.answered === 'number') acctUser.stats.answered = Math.max(acctUser.stats.answered || 0, stats.answered);
+                if (typeof stats.weekMin === 'number') acctUser.stats.weeklyMinutes = Math.max(acctUser.stats.weeklyMinutes || 0, stats.weekMin);
+                if (typeof stats.accuracy === 'number') acctUser.stats.accuracy = stats.accuracy;
+            }
         } catch (_) {}
 
-        if (!authedUser) return true;
+        if (!uid || uid === 'guest_local' || String(uid).startsWith('guest_') || String(uid).startsWith('loci_khach')) {
+            return true;
+        }
 
         try {
-            const userRef = doc(db, 'users', authedUser.uid);
+            const userRef = doc(db, 'users', uid);
             const payload = {
                 stats: {
                     weekMin: stats.weekMin ?? 0,
@@ -360,30 +434,45 @@ export const LociFirebase = {
                     updatedAt: serverTimestamp()
                 }
             };
-            payload.displayName = authedUser.displayName || this.currentUser?.displayName || '';
-            payload.email = authedUser.email || this.currentUser?.email || '';
-            payload.photoURL = authedUser.photoURL || this.currentUser?.photoURL || '';
-            await this._withTimeout(setDoc(userRef, payload, { merge: true }), 1500);
-            console.log('[Firestore] Study stats saved successfully for:', authedUser.uid);
+            payload.displayName = activeProfile.displayName || '';
+            payload.email = activeProfile.email || '';
+            payload.photoURL = activeProfile.photoURL || activeProfile.avatarUrl || '';
+            if (acctUser) {
+                payload.xp = acctUser.xp || 50;
+                payload.level = acctUser.level || 1;
+                payload.completedStations = acctUser.completedStations || { bai_6: [], bai_7: [], bai_8: [] };
+                payload.completedLessons = acctUser.completedLessons || [];
+                if (acctUser.studyProgression) payload.studyProgression = acctUser.studyProgression;
+            }
+            await this._withTimeout(setDoc(userRef, payload, { merge: true }), 1800);
+            console.log('[Firestore] Study stats saved successfully for:', uid);
             return true;
         } catch (error) {
             console.warn('[Firestore] Lưu study stats offline/timeout, đã bảo lưu cục bộ.');
-            return true; // Vẫn trả về true vì đã lưu cục bộ an toàn
+            return true;
         }
     },
 
     /**
-     * Tải tiến trình học từ Firestore
+     * Tải tiến trình học từ Firestore (hỗ trợ cả Auth lẫn tài khoản trực tiếp)
      */
     async loadStudyStats() {
         const authedUser = auth && auth.currentUser ? auth.currentUser : null;
-        const uid = this.currentUser ? this.currentUser.uid : 'guest_local';
-        if (authedUser) {
+        const acctUser = (typeof window !== 'undefined' && window.LociAccountManager && typeof window.LociAccountManager.getUser === 'function')
+            ? window.LociAccountManager.getUser()
+            : null;
+        const activeProfile = authedUser || this.currentUser || acctUser;
+        const uid = activeProfile && activeProfile.uid ? activeProfile.uid : 'guest_local';
+        if (uid && uid !== 'guest_local' && !String(uid).startsWith('guest_') && !String(uid).startsWith('loci_khach')) {
             try {
-                const userRef = doc(db, 'users', authedUser.uid);
-                const snap = await this._withTimeout(getDoc(userRef), 1500);
+                const userRef = doc(db, 'users', uid);
+                const snap = await this._withTimeout(getDoc(userRef), 2000);
                 if (snap.exists()) {
-                    return snap.data().stats || null;
+                    const data = snap.data();
+                    if (typeof window !== 'undefined' && window.LociAccountManager && typeof window.LociAccountManager.mergeCloudProfile === 'function') {
+                        window.LociAccountManager.mergeCloudProfile(data);
+                    }
+                    return data.stats || null;
                 }
             } catch (error) {
                 console.warn('[Firestore] Không tải được stats từ cloud, dùng cục bộ.');
@@ -489,6 +578,7 @@ export const LociFirebase = {
                     links: n.links || []
                 })),
                 customAnchors: spaceData.customAnchors || [],
+                spatial: spaceData.spatial || null,
                 image: spaceData.image || spaceData.imageURL || '',
                 thumb: spaceData.thumb || spaceData.image || spaceData.imageURL || '',
                 authorName: authorName,
@@ -560,6 +650,8 @@ export const LociFirebase = {
                         authorUid: data.authorUid || '',
                         markers: data.markers || {},
                         nodes: data.nodes || [],
+                        customAnchors: data.customAnchors || [],
+                        spatial: data.spatial || null,
                         thumb: data.thumb || data.image || data.imageURL || '',
                         image: data.image || data.imageURL || '',
                         imageURL: data.imageURL || (typeof data.image === 'string' && data.image.startsWith('http') ? data.image : null),
@@ -577,6 +669,62 @@ export const LociFirebase = {
             console.warn('[Firestore] Không thể tải danh sách shared_spaces trực tuyến:', error);
             return [];
         }
+    },
+
+    /**
+     * Tải toàn bộ danh sách tài khoản học sinh & tiến độ học tập từ Firestore
+     * Phục vụ trang Quản Trị Giáo Viên (Mã bí mật "quanli")
+     */
+    async getAllUsersProgress() {
+        try {
+            const usersCol = collection(db, 'users');
+            const snap = await this._withTimeout(getDocs(usersCol), 4000);
+            const list = [];
+            snap.forEach(docSnap => {
+                const data = docSnap.data();
+                if (data) {
+                    list.push({
+                        uid: docSnap.id,
+                        ...data
+                    });
+                }
+            });
+            return list;
+        } catch (error) {
+            console.warn('[Firestore] Không thể tải danh sách users tiến độ:', error);
+            return [];
+        }
+    },
+
+    // --- 2b. ADMIN CONSOLE (trang quan_tri.html, yêu cầu role = 'admin') ---
+
+    async isAdminUser(uid) {
+        if (!uid) return false;
+        try {
+            const snap = await this._withTimeout(getDoc(doc(db, 'users', uid)), 4000);
+            return snap.exists() && snap.data().role === 'admin';
+        } catch (_) {
+            return false;
+        }
+    },
+
+    async adminList(colName, max = 300, orderField = null) {
+        const colRef = collection(db, colName);
+        const q = orderField
+            ? query(colRef, orderBy(orderField, 'desc'), limit(max))
+            : query(colRef, limit(max));
+        const snap = await getDocs(q);
+        const list = [];
+        snap.forEach(d => list.push({ _id: d.id, ...d.data() }));
+        return list;
+    },
+
+    async adminUpdate(colName, id, patch) {
+        await updateDoc(doc(db, colName, id), patch);
+    },
+
+    async adminDelete(colName, id) {
+        await deleteDoc(doc(db, colName, id));
     },
 
     // --- 3. FIREBASE STORAGE (LƯU TRỮ ẢNH & TÀI LIỆU) ---

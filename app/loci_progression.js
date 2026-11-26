@@ -85,6 +85,13 @@
 
             localStorage.setItem(STORAGE_KEY, JSON.stringify(prog));
 
+            // Đồng bộ ngay vào hồ sơ tài khoản để không bị mất khi chuyển trang hoặc đăng nhập lại
+            try {
+                if (window.LociAccountManager && typeof window.LociAccountManager.syncProgressionSnapshot === 'function') {
+                    window.LociAccountManager.syncProgressionSnapshot(prog);
+                }
+            } catch (_) {}
+
             // Kích hoạt event để các component khác lắng nghe
             if (typeof window.dispatchEvent === 'function') {
                 window.dispatchEvent(new CustomEvent('loci_progression_updated', { detail: prog }));

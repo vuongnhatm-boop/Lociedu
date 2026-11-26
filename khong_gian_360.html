@@ -49,7 +49,8 @@
 
 
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <script src="loci_mobile_experience.js"></script>
 
     <!-- Tự động giữ nguyên cách sắp xếp chuẩn máy tính và thu nhỏ theo tỉ lệ khi mở trên điện thoại di động -->
     <script id="desktop-scale-meta-controller">
@@ -3205,17 +3206,20 @@ function _decodeGeminiKey(s) {
         </div>
     </div>
 
-    <script src="app/loci_anchors_data.js"></script>
-    <script src="app/mentor.js"></script>
-    <script src="app/jsqr.min.js"></script>
-    <script src="app/qrcode.min.js"></script>
-    <script src="app/spatial_math.js?v=20261103"></script>
-    <script src="app/visual_recall.js?v=20261103"></script>
-    <script src="app/spatial_anchor.js?v=20261103c"></script>
+    <script src="app/loci_progression.js" onerror="this.onerror=null;this.src='loci_progression.js'"></script>
+    <script src="app/loci_account_manager.js" onerror="this.onerror=null;this.src='loci_account_manager.js'"></script>
+    <script src="app/loci_anchors_data.js" onerror="this.onerror=null;this.src='loci_anchors_data.js'"></script>
+    <script src="app/mentor.js" onerror="this.onerror=null;this.src='mentor.js'"></script>
+    <script src="app/jsqr.min.js" onerror="this.onerror=null;this.src='jsqr.min.js'"></script>
+    <script src="app/qrcode.min.js" onerror="this.onerror=null;this.src='qrcode.min.js'"></script>
+    <script src="app/spatial_math.js?v=20261103" onerror="this.onerror=null;this.src='spatial_math.js?v=20261103'"></script>
+    <script src="app/visual_recall.js?v=20261103" onerror="this.onerror=null;this.src='visual_recall.js?v=20261103'"></script>
+    <script src="app/spatial_anchor.js?v=20261103c" onerror="this.onerror=null;this.src='spatial_anchor.js?v=20261103c'"></script>
     <script type="module">
         import * as THREE from 'three';
         import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+        import { createLociGltfLoaders } from './loci_3d_loader.js';
 
         // Khởi tạo phòng vệ an toàn cho các biến metadata toàn cục
         window.frameBoxes = [];
@@ -3621,13 +3625,12 @@ function _decodeGeminiKey(s) {
             return vals[order - 1] || null;
         }
 
-        let dracoLoader = null;
+        let loci3DLoader360 = null;
         let gltfLoader = null;
         try {
-            dracoLoader = new DRACOLoader();
-            dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
-            gltfLoader = new GLTFLoader();
-            gltfLoader.setDRACOLoader(dracoLoader);
+            loci3DLoader360 = createLociGltfLoaders();
+            gltfLoader = loci3DLoader360.gltfLoader;
+            window.loci3DLoader360 = loci3DLoader360;
             window.gltfLoader = gltfLoader;
         } catch (e) {
             console.warn('[360] Lỗi khởi tạo GLTFLoader:', e);
@@ -3795,14 +3798,18 @@ function _decodeGeminiKey(s) {
             }
 
             const cfg = getStation3DConfig(space.lesson, a, i);
-            if (cfg && gltfLoader) {
+            if (cfg && (loci3DLoader360 || gltfLoader)) {
                 const modelList = (Array.isArray(cfg.models) && cfg.models.length > 0)
                     ? cfg.models
                     : (cfg.url ? [{ url: cfg.url, pos: [0, cfg.offsetY || 0, 0], scale: cfg.scale || 1.0, rotY: cfg.rotY || 0 }] : []);
 
                 modelList.forEach((sub, subIdx) => {
                     if (!sub.url) return;
-                    gltfLoader.load(sub.url, gltf => {
+                    const loadPromise = loci3DLoader360
+                        ? loci3DLoader360.enqueueGLB(sub.url)
+                        : new Promise((resolve, reject) => gltfLoader.load(sub.url, resolve, undefined, reject));
+
+                    loadPromise.then(gltf => {
                         const model = gltf.scene;
                         const bbox = new THREE.Box3().setFromObject(model);
                         const size = bbox.getSize(new THREE.Vector3());
@@ -3827,6 +3834,8 @@ function _decodeGeminiKey(s) {
 
                         model.traverse(child => {
                             if (child.isMesh) {
+                                child.castShadow = false;
+                                child.receiveShadow = false;
                                 child.userData = { anchorId: a.id, anchor: a };
                                 if (child.material && child.material.map) {
                                     child.material.map.colorSpace = THREE.SRGBColorSpace;
@@ -3843,7 +3852,7 @@ function _decodeGeminiKey(s) {
                             marker3DObjects[a.id].models.push(model);
                             marker3DObjects[a.id].model = model;
                         }
-                    }, undefined, err => {
+                    }).catch(err => {
                         console.warn('[360] Lỗi nạp mô hình sa bàn 3D:', a.id, sub.url, err);
                     });
                 });
@@ -9382,10 +9391,15 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         info.classList.add('on');
                     }
 
-                    // Ghi nhận tiến trình học tập trạm Loci
-                    if (window.LociProgression && typeof window.LociProgression.recordStationVisit === 'function') {
-                        try { window.LociProgression.recordStationVisit(space.lesson, a.id); } catch (_) {}
-                    }
+                    // Ghi nhận tiến trình học tập trạm Loci + đồng bộ tài khoản
+                    try {
+                        if (window.LociProgression && typeof window.LociProgression.recordStationVisit === 'function') {
+                            window.LociProgression.recordStationVisit(space.lesson || 'bai_6', a.id);
+                        }
+                        if (window.LociAccountManager && typeof window.LociAccountManager.completeStation === 'function') {
+                            window.LociAccountManager.completeStation(space.lesson || 'bai_6', a.order || 1);
+                        }
+                    } catch (_) {}
 
                     // Lắng nghe sự kiện lưu ghi chú vị trí neo Loci
                     
@@ -11513,13 +11527,14 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
         }
 
         async function lmarEnsurePlaceLibs() {
-            if (lmarPlace.THREE) return;
-            const [THREE, mod] = await Promise.all([
+            if (lmarPlace.THREE && lmarPlace.lociLoader) return;
+            const [THREE, loaderMod] = await Promise.all([
                 import('three'),
-                import('https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js')
+                import('./loci_3d_loader.js')
             ]);
             lmarPlace.THREE = THREE;
-            lmarPlace.GLTFLoader = mod.GLTFLoader;
+            lmarPlace.lociLoader = loaderMod.createLociGltfLoaders();
+            lmarPlace.GLTFLoader = lmarPlace.lociLoader.gltfLoader.constructor;
         }
 
         function lmarPlaceDispose(obj) {
@@ -11714,8 +11729,9 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
         async function lmarLoadPlaceModel(url) {
             const THREE = lmarPlace.THREE;
             if (!THREE || !lmarPlace.anchor) return;
-            const loader = new lmarPlace.GLTFLoader();
-            const gltf = await loader.loadAsync(url);
+            const gltf = lmarPlace.lociLoader
+                ? await lmarPlace.lociLoader.loadGLBRobust(url)
+                : await (new lmarPlace.GLTFLoader()).loadAsync(url);
             if (!lmarPlace.active) return;
             lmarPlace.anchor.children.slice().forEach((o) => {
                 lmarPlace.anchor.remove(o);

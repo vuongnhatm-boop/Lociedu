@@ -119,7 +119,8 @@ function _decodeGeminiKey(s) {
   </script>
 
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <script src="loci_mobile_experience.js"></script>
   <title>Cung Điện Ký Ức - Lịch Sử 12 | 3D Loft Living Room</title>
 
   <!-- Google Fonts: Plus Jakarta Sans & Space Grotesk -->
@@ -3524,10 +3525,11 @@ function _decodeGeminiKey(s) {
   <script type="module">
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-      import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { LociAIAssistant } from './ai_assistant.js';
     import { PlasmaRingVisualizer } from './plasma_ring.js';
+    import { createLociGltfLoaders } from './loci_3d_loader.js';
 
     /* --- DATA: Người dùng tự do cắm mốc ký ức theo ý muốn --- */
     const DEFAULT_LOCI = [];
@@ -3993,55 +3995,40 @@ function _decodeGeminiKey(s) {
     updateJourneyUI();
 
     /* --- MODEL LOADING --- */
-    let dracoLoader = null;
-      let gltfLoader = null;
-      try {
-        dracoLoader = new DRACOLoader();
-        dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
-        gltfLoader = new GLTFLoader();
-        gltfLoader.setDRACOLoader(dracoLoader);
-      } catch (e) {
-        console.warn('Lỗi khởi tạo DRACOLoader:', e);
-        gltfLoader = new GLTFLoader();
-      }
+    const loci3DLoaderCD = createLociGltfLoaders();
+    const gltfLoader = loci3DLoaderCD.gltfLoader;
+    window.gltfLoader = gltfLoader;
     const MODEL_PATHS = [
       './loft_13_living_room_interior.glb',
       '../loft_13_living_room_interior.glb',
+      './app/loft_13_living_room_interior.glb',
       './model không gian 3d/loft_13_living_room_interior.glb',
       '../model không gian 3d/loft_13_living_room_interior.glb',
-      './model%20kh%C3%B4ng%20gian%203d/loft_13_living_room_interior.glb',
-      '../model%20kh%C3%B4ng%20gian%203d/loft_13_living_room_interior.glb',
-      './app/loft_13_living_room_interior.glb'
+      './trien_lam_nau.glb',
+      './app/trien_lam_nau.glb'
     ];
 
     let roomMesh = null;
 
-    function loadModelFromPath(index = 0) {
-      if (index >= MODEL_PATHS.length) {
-        loaderOverlay.classList.add('hidden');
-        corsFallback.classList.add('visible');
-        return;
-      }
-
-      const path = MODEL_PATHS[index];
-      loaderText.textContent = `Đang nạp kiến trúc phòng Loft (${index + 1}/${MODEL_PATHS.length})…`;
-
-      gltfLoader.load(
-        path,
-        (gltf) => {
-          onModelLoaded(gltf.scene);
-        },
-        (xhr) => {
+    function loadModelFromPath() {
+      loaderText.textContent = 'Đang nạp kiến trúc Cung điện 3D…';
+      loci3DLoaderCD.loadGLBRobust(MODEL_PATHS[0], {
+        candidates: MODEL_PATHS.map(p => encodeURI(p)),
+        preferSameDir: true,
+        cacheScene: false,
+        onProgress: (xhr) => {
           if (xhr.lengthComputable) {
-            const pct = Math.round((xhr.loaded / xhr.total) * 100);
+            const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
             loaderText.textContent = `Đang tải Cung điện 3D… ${pct}%`;
           }
-        },
-        (err) => {
-          console.warn(`Thử đường dẫn ${path} thất bại, thử tiếp...`, err);
-          loadModelFromPath(index + 1);
         }
-      );
+      }).then((gltf) => {
+        onModelLoaded(gltf.scene);
+      }).catch((err) => {
+        console.warn('Nạp model Cung điện 3D thất bại:', err);
+        loaderOverlay.classList.add('hidden');
+        corsFallback.classList.add('visible');
+      });
     }
 
     function onModelLoaded(loadedScene) {

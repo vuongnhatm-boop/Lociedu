@@ -2,7 +2,8 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <script src="loci_mobile_experience.js"></script>
     <title>Trình Chiếu Slide Cung Điện Ký Ức - LOCI EDU</title>
     <link rel="icon" type="image/png" href="assets/images/logo_loci_edu.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -658,13 +659,22 @@
                 }
             }
 
-            // Fullscreen Toggle
+            // Fullscreen Toggle (compatible with mobile auto-fullscreen)
             function toggleFullscreen() {
+                if (document.documentElement.classList.contains('loci-mobile-device')) {
+                    const isPresenting = document.documentElement.classList.toggle('loci-slide-present');
+                    if (isPresenting && slideStage.requestFullscreen) {
+                        slideStage.requestFullscreen().catch(() => {});
+                    }
+                    return;
+                }
                 if (!document.fullscreenElement) {
+                    document.documentElement.classList.add('loci-slide-present');
                     slideStage.requestFullscreen().catch(err => {
                         console.warn('Error attempting to enable fullscreen:', err);
                     });
                 } else {
+                    document.documentElement.classList.remove('loci-slide-present');
                     document.exitFullscreen().catch(() => {});
                 }
             }

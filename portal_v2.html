@@ -160,23 +160,34 @@
             };
 
             const s = studentMap[studentId] || studentMap['me'];
+            const randAv = (window.LociAccountManager && typeof window.LociAccountManager.getRandomAvatar === 'function')
+                ? window.LociAccountManager.getRandomAvatar()
+                : 'assets/images/avatars/01-tap-4-avatar-goc_1.webp';
+            s.avatarUrl = s.avatarUrl || randAv;
+            s.photoURL = s.photoURL || s.avatarUrl;
+            if (window.LociAccountManager && typeof window.LociAccountManager.login === 'function') {
+                const mgrUser = window.LociAccountManager.login(s.username, '', s.displayName);
+                if (mgrUser) {
+                    s.avatarUrl = mgrUser.avatarUrl;
+                    s.photoURL = mgrUser.photoURL;
+                }
+            }
             window._lociLocalUser = s;
             try {
                 localStorage.setItem('loci_user_profile', JSON.stringify(s));
                 localStorage.setItem('loci_active_student_uid', s.uid);
+                localStorage.setItem('loci_user_avatar_' + s.uid, s.avatarUrl);
+                localStorage.setItem('loci_user_custom_avatar', s.avatarUrl);
             } catch (_) { }
 
             // Cập nhật Topbar
             const nameEl = document.getElementById('user-name');
             const roleEl = document.getElementById('user-role');
-            const avatarEl = document.getElementById('user-avatar');
             const lvlEl = document.getElementById('header-user-level-badge');
             if (nameEl) nameEl.textContent = s.displayName;
             if (roleEl) roleEl.innerHTML = '<span class="user-capsule-status-dot"></span><span>' + s.role + '</span>';
-            if (avatarEl) {
-                avatarEl.textContent = s.avatar;
-                avatarEl.style.background = s.bg;
-                avatarEl.style.color = '#ffffff';
+            if (typeof window.applyUserAvatar === 'function') {
+                window.applyUserAvatar(s.avatarUrl, s.displayName.charAt(0).toUpperCase());
             }
             if (lvlEl) lvlEl.textContent = s.level;
 
@@ -244,7 +255,21 @@
                     || (window._lociLocalUser && window._lociLocalUser.uid)
                     || localStorage.getItem('loci_active_student_uid');
                 const localUidPhoto = activeUid ? localStorage.getItem('loci_user_avatar_' + activeUid) : null;
-                const finalPhoto = photoUrl || custom || localUidPhoto || (window.LociFirebase && window.LociFirebase.currentUser && window.LociFirebase.currentUser.photoURL);
+                const activeUser = (window.LociAccountManager && typeof window.LociAccountManager.getUser === 'function')
+                    ? window.LociAccountManager.getUser()
+                    : null;
+                let finalPhoto = photoUrl || custom || localUidPhoto
+                    || (activeUser && (activeUser.avatarUrl || activeUser.photoURL))
+                    || (window.LociFirebase && window.LociFirebase.currentUser && window.LociFirebase.currentUser.photoURL);
+                if (!finalPhoto || (!finalPhoto.includes('/') && !finalPhoto.startsWith('data:') && !finalPhoto.startsWith('http'))) {
+                    if (window.LociAccountManager && typeof window.LociAccountManager.getRandomAvatar === 'function') {
+                        finalPhoto = window.LociAccountManager.getRandomAvatar();
+                        try {
+                            if (activeUid) localStorage.setItem('loci_user_avatar_' + activeUid, finalPhoto);
+                            localStorage.setItem('loci_user_custom_avatar', finalPhoto);
+                        } catch (_) {}
+                    }
+                }
 
                 let finalInitial = initial;
                 if (!finalInitial) {
@@ -358,30 +383,47 @@
 
         window.removeCustomAvatar = function () {
             try {
-                localStorage.removeItem('loci_user_custom_avatar');
-                const activeUid = (window.LociFirebase && window.LociFirebase.currentUser && window.LociFirebase.currentUser.uid)
-                    || (window._lociLocalUser && window._lociLocalUser.uid)
-                    || localStorage.getItem('loci_active_student_uid');
-                if (activeUid) localStorage.removeItem('loci_user_avatar_' + activeUid);
+                const newAv = (window.LociAccountManager && typeof window.LociAccountManager.randomizeUserAvatar === 'function')
+                    ? window.LociAccountManager.randomizeUserAvatar()
+                    : (HISTORICAL_AVATARS_LIST[Math.floor(Math.random() * HISTORICAL_AVATARS_LIST.length)] || {}).file || '';
+                window.applyUserAvatar(newAv);
+                if (typeof window.syncUserIdentityUI === 'function') window.syncUserIdentityUI();
+                window.closeAvatarPickerModal();
+                try {
+                    new Audio('https://tiengdong.com/wp-content/uploads/tieng-tinh-tinh-www_tiengdong_com.mp3').play();
+                } catch (_) { }
+                if (typeof window.showToast === 'function') {
+                    window.showToast('🎲 Đã đổi ảnh đại diện ngẫu nhiên mới!', 'success', 2500);
+                }
             } catch (_) { }
-            window.applyUserAvatar('');
-            window.closeAvatarPickerModal();
-            try {
-                new Audio('https://tiengdong.com/wp-content/uploads/tieng-tinh-tinh-www_tiengdong_com.mp3').play();
-            } catch (_) { }
-            alert('Đã đặt lại ảnh đại diện mặc định!');
+        };
+
+        window.randomizeUserAvatar = function () {
+            const newAv = (window.LociAccountManager && typeof window.LociAccountManager.randomizeUserAvatar === 'function')
+                ? window.LociAccountManager.randomizeUserAvatar()
+                : (HISTORICAL_AVATARS_LIST[Math.floor(Math.random() * HISTORICAL_AVATARS_LIST.length)] || {}).file || '';
+            if (newAv && typeof window.selectHistoricalAvatar === 'function') {
+                window.selectHistoricalAvatar(newAv);
+            }
         };
 
         
-    const HISTORICAL_AVATARS_LIST = [
-        { id: 'av_cotco', name: 'Cột Cờ & Khối Đại Đoàn Kết', file: 'assets/images/avatars/avatar_cotco_nhandan.jpg', tag: 'Dân Tộc' },
-        { id: 'av_bacho', name: 'Hòa Bình - Độc Lập (Bác Hồ)', file: 'assets/images/avatars/avatar_bac_ho_hoabinh.jpg', tag: 'Lịch Sử' },
-        { id: 'av_vndoclap', name: 'Việt Nam Độc Lập - Tự Do', file: 'assets/images/avatars/avatar_vietnam_doclap.jpg', tag: 'Tổ Quốc' },
-        { id: 'av_chibi', name: 'Ngôi Sao Tri Thức Loci', file: 'assets/images/avatars/avatar_chibi_redstar.jpg', tag: 'Tuổi Trẻ' },
-        { id: 'av_toilavn', name: 'Tôi Là Người Việt Nam', file: 'assets/images/avatars/avatar_toilavietnam.jpg', tag: 'Tự Hào' },
-        { id: 'av_vietnamstar', name: 'Biểu Tượng Sao Vàng', file: 'assets/images/avatars/avatar_vietnam_star.jpg', tag: 'Ý Chí' },
-        { id: 'av_doclap', name: 'Bước Chân Độc Lập', file: 'assets/images/avatars/avatar_doclap_buochan.jpg', tag: 'Kháng Chiến' }
-    ];
+    const HISTORICAL_AVATARS_LIST = ((typeof window !== 'undefined' && window.LociAccountManager && typeof window.LociAccountManager.getAllAvatars === 'function')
+        ? window.LociAccountManager.getAllAvatars().map((filePath, idx) => {
+            const rawName = filePath.split('/').pop().replace(/\.(webp|jpg|jpeg|png)$/i, '').replace(/[-_]+/g, ' ').replace(/^\d+\s*/, '');
+            const pretty = rawName.replace(/\b\w/g, c => c.toUpperCase());
+            const tag = filePath.includes('student_') ? 'Đồng Sử' : (filePath.includes('avatar_') ? 'Lịch Sử' : 'Loci Avatar');
+            return { id: 'av_' + idx, name: pretty || ('Avatar ' + (idx + 1)), file: filePath, tag: tag };
+        })
+        : [
+            { id: 'av_cotco', name: 'Cột Cờ & Khối Đại Đoàn Kết', file: 'assets/images/avatars/avatar_cotco_nhandan.jpg', tag: 'Dân Tộc' },
+            { id: 'av_bacho', name: 'Hòa Bình - Độc Lập (Bác Hồ)', file: 'assets/images/avatars/avatar_bac_ho_hoabinh.jpg', tag: 'Lịch Sử' },
+            { id: 'av_vndoclap', name: 'Việt Nam Độc Lập - Tự Do', file: 'assets/images/avatars/avatar_vietnam_doclap.jpg', tag: 'Tổ Quốc' },
+            { id: 'av_chibi', name: 'Ngôi Sao Tri Thức Loci', file: 'assets/images/avatars/avatar_chibi_redstar.jpg', tag: 'Tuổi Trẻ' },
+            { id: 'av_toilavn', name: 'Tôi Là Người Việt Nam', file: 'assets/images/avatars/avatar_toilavietnam.jpg', tag: 'Tự Hào' },
+            { id: 'av_vietnamstar', name: 'Biểu Tượng Sao Vàng', file: 'assets/images/avatars/avatar_vietnam_star.jpg', tag: 'Ý Chí' },
+            { id: 'av_doclap', name: 'Bước Chân Độc Lập', file: 'assets/images/avatars/avatar_doclap_buochan.jpg', tag: 'Kháng Chiến' }
+        ]);
 
     const PRESET_AVATAR_SVGS = [
             {
@@ -437,18 +479,27 @@
         window.renderPresetAvatars = function () {
             const grid = document.getElementById('preset-avatars-grid');
             if (!grid) return;
-            grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(110px, 1fr))';
+            grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(105px, 1fr))';
             grid.style.gap = '10px';
             grid.style.maxHeight = '320px';
             grid.style.overflowY = 'auto';
             grid.style.padding = '4px';
 
-            grid.innerHTML = HISTORICAL_AVATARS_LIST.map(p => `
+            const allAvatars = (window.LociAccountManager && typeof window.LociAccountManager.getAllAvatars === 'function')
+                ? window.LociAccountManager.getAllAvatars().map((filePath, idx) => {
+                    const rawName = filePath.split('/').pop().replace(/\.(webp|jpg|jpeg|png)$/i, '').replace(/[-_]+/g, ' ').replace(/^\d+\s*/, '');
+                    const pretty = rawName.replace(/\b\w/g, c => c.toUpperCase());
+                    const tag = filePath.includes('student_') ? 'Đồng Sử' : (filePath.includes('avatar_') ? 'Lịch Sử' : 'Loci Avatar');
+                    return { id: 'av_' + idx, name: pretty || ('Avatar ' + (idx + 1)), file: filePath, tag: tag };
+                })
+                : HISTORICAL_AVATARS_LIST;
+
+            grid.innerHTML = allAvatars.map(p => `
                 <div onclick="window.selectHistoricalAvatar('${p.file}')"
                     style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:14px; padding:10px 6px; text-align:center; cursor:pointer; transition:all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.04);"
                     onmouseover="this.style.borderColor='#0284c7'; this.style.transform='translateY(-2px)';"
                     onmouseout="this.style.borderColor='#e2e8f0'; this.style.transform='none';">
-                    <img src="${p.file}" alt="${p.name}" style="width:56px; height:56px; border-radius:50%; object-fit:cover; margin:0 auto 6px; display:block; border: 2px solid #38bdf8;">
+                    <img src="${p.file}" alt="${p.name}" loading="lazy" style="width:56px; height:56px; border-radius:50%; object-fit:cover; margin:0 auto 6px; display:block; border: 2px solid #38bdf8;">
                     <div style="font-size:11.5px; font-weight:700; color:#0f172a; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</div>
                     <span style="font-size:10px; background:#e0f2fe; color:#0369a1; padding:2px 6px; border-radius:99px; font-weight:700;">${p.tag}</span>
                 </div>
@@ -458,24 +509,39 @@
         window.selectHistoricalAvatar = function(filePath) {
             try {
                 localStorage.setItem('loci_user_custom_avatar', filePath);
-                const activeUid = (window.LociFirebase && window.LociFirebase.currentUser) ? window.LociFirebase.currentUser.uid : localStorage.getItem('loci_active_student_uid');
+                const activeUid = (window.LociFirebase && window.LociFirebase.currentUser && window.LociFirebase.currentUser.uid)
+                    || (window._lociLocalUser && window._lociLocalUser.uid)
+                    || localStorage.getItem('loci_active_student_uid');
                 if (activeUid) {
                     localStorage.setItem('loci_avatar_' + activeUid, filePath);
+                    localStorage.setItem('loci_user_avatar_' + activeUid, filePath);
+                }
+                if (window.LociAccountManager && typeof window.LociAccountManager.getUser === 'function') {
+                    const mgrU = window.LociAccountManager.getUser();
+                    if (mgrU) {
+                        mgrU.avatarUrl = filePath;
+                        mgrU.photoURL = filePath;
+                        mgrU.avatar = filePath;
+                        window.LociAccountManager._persistAll(mgrU);
+                    }
                 }
                 const raw = localStorage.getItem('loci_user_profile');
                 if (raw) {
                     const u = JSON.parse(raw);
                     u.photoURL = filePath;
                     u.avatar = filePath;
+                    u.avatarUrl = filePath;
                     localStorage.setItem('loci_user_profile', JSON.stringify(u));
                 }
                 if (typeof window.applyUserAvatar === 'function') {
                     window.applyUserAvatar(filePath);
-                if (typeof window.syncUserIdentityUI === 'function') window.syncUserIdentityUI();
                 }
+                if (typeof window.syncUserIdentityUI === 'function') window.syncUserIdentityUI();
+                if (typeof window.renderLeaderboard === 'function') window.renderLeaderboard();
+                if (typeof window.renderOverviewTop3 === 'function') window.renderOverviewTop3();
                 window.closeAvatarPickerModal();
                 if (typeof window.showToast === 'function') {
-                    window.showToast('✅ Đã đổi ảnh đại diện Lịch sử thành công!', 'success');
+                    window.showToast('✅ Đã cập nhật ảnh đại diện thành công!', 'success');
                 }
             } catch (err) {
                 console.warn('selectHistoricalAvatar error:', err);
@@ -571,9 +637,10 @@
 
     <!-- HỆ THỐNG POP-UP THÔNG BÁO RIÊNG BIỆT LOCI EDU (THAY THẾ POP-UP HỆ THỐNG) -->
     <script src="custom_popup_system.js"></script>
+    <script src="loci_mobile_experience.js"></script>
 
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes, viewport-fit=cover">
     <title>LOCI EDU - Cung Điện Tri Thức</title>
     <link rel="icon" type="image/png" href="assets/images/logo_loci_edu.png">
     <link
@@ -13825,15 +13892,21 @@
             </div>
 
             <div
-                style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #f1f5f9; padding-top: 16px;">
-                <button type="button" onclick="window.removeCustomAvatar()"
-                    style="background: none; border: 1px solid #fee2e2; color: #ef4444; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;">
-                    Đặt Lại Mặc Định
+                style="display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid #f1f5f9; padding-top: 16px;">
+                <button type="button" onclick="window.randomizeUserAvatar()"
+                    style="background: linear-gradient(135deg, #0284c7, #06b6d4); border: none; color: #ffffff; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 4px 12px rgba(2,132,199,0.25);">
+                    🎲 Đổi Ngẫu Nhiên
                 </button>
-                <button type="button" onclick="window.closeAvatarPickerModal()"
-                    style="background: #0f172a; color: #ffffff; border: none; padding: 8px 20px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;">
-                    Hoàn Tất
-                </button>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" onclick="window.removeCustomAvatar()"
+                        style="background: none; border: 1px solid #fee2e2; color: #ef4444; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;">
+                        Đặt Lại Mặc Định
+                    </button>
+                    <button type="button" onclick="window.closeAvatarPickerModal()"
+                        style="background: #0f172a; color: #ffffff; border: none; padding: 8px 20px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;">
+                        Hoàn Tất
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -14783,16 +14856,22 @@
         window._handleLocalAuthSuccess = function (username, displayName) {
             window._isUserExplicitlyLoggedIn = true;
             let localUser = null;
+            const cleanUname = String(username || 'hocsinh').replace(/[^a-zA-Z0-9_-]/g, '').toLowerCase() || 'hocsinh';
             if (window.LociAccountManager && typeof window.LociAccountManager.login === 'function') {
-                localUser = window.LociAccountManager.login(username, '', displayName);
+                localUser = window.LociAccountManager.login(cleanUname, '', displayName);
             }
             if (!localUser) {
-                const cleanUname = String(username || 'hocsinh').replace(/[^a-zA-Z0-9_-]/g, '').toLowerCase() || 'hocsinh';
+                const randAv = (window.LociAccountManager && typeof window.LociAccountManager.getRandomAvatar === 'function')
+                    ? window.LociAccountManager.getRandomAvatar()
+                    : 'assets/images/avatars/01-tap-4-avatar-goc_1.webp';
                 localUser = {
                     uid: 'loci_' + cleanUname,
                     username: cleanUname,
                     displayName: displayName || username,
                     email: cleanUname + '@loci.edu.vn',
+                    avatarUrl: randAv,
+                    photoURL: randAv,
+                    avatar: randAv,
                     xp: 50,
                     level: 1,
                     tierName: 'Tập sự Loci'
@@ -14806,7 +14885,15 @@
                 localStorage.setItem('loci_user_profile', JSON.stringify(localUser));
                 localStorage.setItem('loci_active_student_uid', localUser.uid);
                 localStorage.setItem('loci_last_login_user', localUser.username || cleanUname);
+                if (localUser.avatarUrl) {
+                    localStorage.setItem('loci_user_custom_avatar', localUser.avatarUrl);
+                    localStorage.setItem('loci_user_avatar_' + localUser.uid, localUser.avatarUrl);
+                }
             } catch (_) {}
+
+            if (typeof window.syncUserIdentityUI === 'function') window.syncUserIdentityUI();
+            if (typeof window.renderLeaderboard === 'function') window.renderLeaderboard();
+            if (typeof window.renderOverviewTop3 === 'function') window.renderOverviewTop3();
 
             // 1. ẨN HERO GATE (GIỮ NGUYÊN DOM ĐỂ KHI ĐĂNG XUẤT CÓ THỂ HIỂN THỊ LẠI)
             document.body.classList.remove('gate-active');
@@ -16252,13 +16339,18 @@
             applyAvatarFrame(settingSlot, frameName);
         }
 
-        // --- CÔNG THỨC TÍNH XP & CẤP BẬC TIẾN TRÌNH ---
+        // --- CÔNG THỨC TÍNH XP & CẤP BẬC TIẾN TRÌNH (ĐỒNG BỘ ACCOUNT + MENTOR + PROGRESSION) ---
         function calculateUserLevel(user, stats) {
             let answered = 0;
             let streak = 0;
             let spacesCount = 0;
             let weekMin = 0;
             let accuracy = 0;
+
+            const mgrUser = (window.LociAccountManager && typeof window.LociAccountManager.getUser === 'function')
+                ? window.LociAccountManager.getUser()
+                : null;
+            const refUser = mgrUser || user;
 
             if (stats) {
                 answered = stats.answered || 0;
@@ -16273,16 +16365,34 @@
                 streak = parseInt(localStorage.getItem('loci_user_streak') || '0', 10);
             }
 
+            if (refUser && refUser.stats) {
+                answered = Math.max(answered, refUser.stats.answered || 0);
+                weekMin = Math.max(weekMin, refUser.stats.weeklyMinutes || 0);
+                if (typeof refUser.stats.accuracy === 'number') accuracy = Math.max(accuracy, refUser.stats.accuracy);
+            }
+            if (refUser && refUser.streak) streak = Math.max(streak, refUser.streak);
+
             try {
                 const spaces = JSON.parse(localStorage.getItem('loci360_spaces_meta_v2') || '[]');
                 spacesCount = spaces.length;
             } catch (_) { }
 
-            let xp = (answered * 5) + (streak * 15) + (spacesCount * 20) + (weekMin * 2);
-            if (accuracy >= 80) xp += 50;
-            if (accuracy >= 90) xp += 50;
+            let stationBonusXp = 0;
+            try {
+                const prog = JSON.parse(localStorage.getItem('loci_study_progression') || '{}');
+                Object.values(prog).forEach(p => {
+                    if (p && Array.isArray(p.stationsVisited)) stationBonusXp += p.stationsVisited.length * 25;
+                    if (p && p.flashcardsReviewed) stationBonusXp += 40;
+                    if (p && p.quizPassed) stationBonusXp += 100;
+                });
+            } catch (_) {}
 
-            if (user && !user.isAnonymous && xp < 30) xp = 30;
+            let xpFromActivity = (answered * 5) + (streak * 15) + (spacesCount * 20) + (weekMin * 2) + stationBonusXp;
+            if (accuracy >= 80) xpFromActivity += 50;
+            if (accuracy >= 90) xpFromActivity += 50;
+
+            let xp = Math.max(xpFromActivity, (refUser && parseInt(refUser.xp, 10)) || 0);
+            if (refUser && !refUser.isAnonymous && xp < 50) xp = 50;
             else if (xp < 10) xp = 10;
 
             let currentTier = PROGRESSION_TIERS[0];
@@ -21035,16 +21145,30 @@
                 answered = rep.answered || 0;
                 accuracy = rep.accuracy;
             }
-            const currentUser = (window.LociFirebase && window.LociFirebase.currentUser) || (window.firebaseUser || null);
+            const mgrUser = (window.LociAccountManager && typeof window.LociAccountManager.getUser === 'function')
+                ? window.LociAccountManager.getUser()
+                : null;
+            const currentUser = (window.LociFirebase && window.LociFirebase.currentUser) || mgrUser || window._lociLocalUser || null;
             let name = 'Bạn';
-            if (currentUser && currentUser.displayName) name = currentUser.displayName;
+            if (currentUser && (currentUser.displayName || currentUser.username)) name = currentUser.displayName || currentUser.username;
 
-            const localAvatar = currentUser ? localStorage.getItem('loci_user_avatar_' + currentUser.uid) : null;
-            const photo = localAvatar || (currentUser ? currentUser.photoURL : null);
+            const customAv = localStorage.getItem('loci_user_custom_avatar');
+            const localAvatar = currentUser ? (localStorage.getItem('loci_user_avatar_' + currentUser.uid) || localStorage.getItem('loci_avatar_' + currentUser.uid)) : null;
+            const photo = customAv || localAvatar || (mgrUser && (mgrUser.avatarUrl || mgrUser.photoURL)) || (currentUser ? (currentUser.photoURL || currentUser.avatarUrl) : null);
+
+            if (mgrUser) {
+                streak = Math.max(streak, mgrUser.streak || 0);
+                if (mgrUser.stats) {
+                    answered = Math.max(answered, mgrUser.stats.answered || 0);
+                    weekMin = Math.max(weekMin, mgrUser.stats.weeklyMinutes || 0);
+                    if (accuracy === null && typeof mgrUser.stats.accuracy === 'number') accuracy = mgrUser.stats.accuracy;
+                }
+            }
 
             const accNum = accuracy !== null ? accuracy : 0;
             const approxCorrect = Math.round(answered * (accNum / 100));
-            const userScore = (streak * 120) + (approxCorrect * 15) + (weekMin * 6) + (accNum * 8);
+            const baseAccountXp = (mgrUser && mgrUser.xp) ? Number(mgrUser.xp) : 0;
+            const userScore = Math.max(baseAccountXp, (streak * 120) + (approxCorrect * 15) + (weekMin * 6) + (accNum * 8));
 
             let userMark = 'Mầm Non Loci';
             let userMarkType = 'green';
@@ -25016,18 +25140,28 @@
 
         // VÀO KHÔNG GIAN 3D TRỰC TIẾP, AN TOÀN, TỰ ĐỘNG CẤP QUYỀN TRẢI NGHIỆM
         window.enterSpatialRoom = function(href, spaceName, lessonId, isTourMode) {
-            // 1. Tự động cấp quyền Khách nếu chưa đăng nhập (không chặn cửa, không ép popup)
+            if (typeof window.lociEnterFullscreenLandscape === 'function') {
+                try { window.lociEnterFullscreenLandscape(); } catch (_) {}
+            }
+            // 1. Tự động cấp quyền Khách nếu chưa đăng nhập (kèm avatar ngẫu nhiên)
             if (!window.isUserLoggedIn()) {
                 try {
+                    const randAv = (window.LociAccountManager && typeof window.LociAccountManager.getRandomAvatar === 'function')
+                        ? window.LociAccountManager.getRandomAvatar()
+                        : 'assets/images/avatars/01-tap-4-avatar-goc_1.webp';
                     var guestUser = {
                         uid: 'guest_' + Date.now().toString(36),
                         displayName: 'Học sinh Khách (Trải nghiệm)',
                         username: 'khach',
+                        avatarUrl: randAv,
+                        photoURL: randAv,
+                        avatar: randAv,
                         role: 'guest',
                         isGuest: true
                     };
                     localStorage.setItem('loci_local_user', JSON.stringify(guestUser));
                     localStorage.setItem('loci_auth_session', 'active');
+                    localStorage.setItem('loci_user_custom_avatar', randAv);
                     window._isUserExplicitlyLoggedIn = true;
                 } catch(_) {}
             }
