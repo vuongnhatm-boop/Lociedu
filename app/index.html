@@ -135,6 +135,35 @@
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <script id="loci-early-glb-preload">
+    (function () {
+      try {
+        if (window.location && window.location.protocol === 'file:') return;
+        var sp = new URLSearchParams(window.location.search || '');
+        var lesson = (sp.get('lesson') || sp.get('bai') || '').toLowerCase();
+        var customM = (sp.get('model') || '').trim();
+        var isInApp = (window.location.pathname || '').indexOf('/app/') !== -1;
+        var roomFile = 'trien_lam_nau.glb?v=8.5';
+        if (lesson === 'bai_7' || lesson === '7' || (customM && /commercial|building|backrooms/i.test(customM))) {
+          roomFile = 'big_square_commercial_building_opt.glb?v=8.5';
+        } else if (lesson === 'bai_8' || lesson === '8' || (customM && /city|abandoned/i.test(customM))) {
+          roomFile = 'abandoned_city_street_opt.glb?v=8.5';
+        }
+        var prefix = isInApp ? './' : './';
+        var addPreload = function (href, asType, isCors) {
+          var l = document.createElement('link');
+          l.rel = 'preload';
+          l.as = asType || 'fetch';
+          l.href = href;
+          if (isCors) l.crossOrigin = 'anonymous';
+          document.head.appendChild(l);
+        };
+        addPreload(prefix + roomFile, 'fetch', true);
+        addPreload('./libs/draco/draco_wasm_wrapper.js', 'script', true);
+        addPreload('./libs/draco/draco_decoder.wasm', 'fetch', true);
+      } catch (_) {}
+    })();
+  </script>
   <script src="loci_mobile_experience.js"></script>
 
   <title>Cung Điện Ký Ức - Lịch Sử 12 | 3D Loft Living Room</title>
@@ -5671,7 +5700,7 @@
   <!-- NẠP HỆ THỐNG ÔN TẬP NGẮT QUÃNG & SINH BÀI TẬP AI -->
   <script src="./review_engine.js"></script>
   <!-- THẺ ÔN TẬP BẤT CHỢT SM-2 PHẢN XẠ NHANH -->
-  <script src="./surprise_recall.js?v=7.3"></script>
+  <script src="./surprise_recall.js?v=7.4"></script>
   <script src="./mentor.js"></script>
   <script src="./bai6_spatial_director.js?v=1.0"></script>
   <script src="./bai7_spatial_director.js?v=1.0"></script>
@@ -5704,6 +5733,12 @@
     window.invalidateModelLoads = function () { _modelLoadGeneration++; };
 
     function enqueueStationModelLoad(task) {
+      if (task && loci3DLoader.hasCachedScene && loci3DLoader.hasCachedScene(task.url)) {
+        loci3DLoader.loadGLBRobust(task.url, { onProgress: task.onProgress, cacheScene: task.cacheScene !== false })
+          .then((gltf) => { try { if (task.onSuccess) task.onSuccess(gltf); } catch (_) {} })
+          .catch((err) => { try { if (task.onError) task.onError(err); } catch (_) {} });
+        return;
+      }
       task._generation = _modelLoadGeneration;
       _modelLoadQueue.push(task);
       processModelLoadQueue();
@@ -5711,7 +5746,7 @@
     window.enqueueStationModelLoad = enqueueStationModelLoad;
 
     function processModelLoadQueue() {
-      const maxConcurrent = loci3DLoader.isMobile ? 1 : 2;
+      const maxConcurrent = loci3DLoader.isMobile ? 3 : 4;
       if (_modelLoadQueue.length === 0 || _activeLoadCount >= maxConcurrent) return;
 
       // Ưu tiên nạp trạm gần vị trí hiện tại của camera trước
@@ -5731,7 +5766,7 @@
 
         const finishTask = () => {
           _activeLoadCount--;
-          setTimeout(processModelLoadQueue, loci3DLoader.isMobile ? 95 : 40);
+          if (_modelLoadQueue.length > 0) setTimeout(processModelLoadQueue, 10);
         };
 
         const runPromise = (task.loader && task.loader !== gltfLoader)
@@ -13101,7 +13136,7 @@
       window.marker3DObjects = marker3DObjects;
       if (typeof updateStationLODAndCulling === 'function') updateStationLODAndCulling();
     }
-    refresh3DMarkers();
+    // Ưu tiên tải xong mô hình phòng 3D chính ở loadModelFromPath() rồi mới nạp các trạm ở onModelLoaded()
     window.lociList = lociList;
     window.marker3DObjects = marker3DObjects;
     window.openLocusModal = openLocusModal;
@@ -13386,20 +13421,27 @@
         preferSameDir: true,
         cacheScene: false,
         onProgress: (xhr) => {
-          if (xhr.lengthComputable) {
+          if (xhr.lengthComputable && xhr.total > 0) {
             const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
-            loaderText.textContent = `Đang tải Cung điện 3D… ${pct}%`;
+            loaderText.textContent = pct >= 99
+              ? 'Đang giải mã mô hình 3D…'
+              : `Đang tải Cung điện 3D… ${pct}%`;
           }
         }
       }).then((gltf) => {
         if (gltf && gltf.scene) {
           gltf.scene.traverse(c => { if (c.isMesh) c.frustumCulled = true; });
         }
+        window._lociRoomLoaded = true;
         onModelLoaded(gltf.scene);
       }).catch((err) => {
         console.warn('Nạp model phòng 3D thất bại:', err);
         loaderOverlay.classList.add('hidden');
         corsFallback.classList.add('visible');
+        if (!window._lociMarkersInitialized) {
+          window._lociMarkersInitialized = true;
+          refresh3DMarkers();
+        }
       });
     }
 
@@ -13595,6 +13637,7 @@
             hasInitEuler = true;
           }
         }
+        window._lociMarkersInitialized = true;
         refresh3DMarkers();
 
         // Ẩn lớp phủ tải
@@ -13621,6 +13664,7 @@
         console.error('Lỗi onModelLoaded:', err);
         const loader = document.getElementById('loader-overlay');
         if (loader) { loader.classList.add('hidden'); loader.style.display = 'none'; }
+        window._lociMarkersInitialized = true;
         refresh3DMarkers();
       }
     }
@@ -13645,13 +13689,23 @@
 
     // Start auto load
     loadModelFromPath(0);
-    // FAILSAFE: Đảm bảo màn hình tải luôn biến mất sau tối đa 2.5 giây, không bao giờ để đen màn hình
+    // FAILSAFE: Đảm bảo màn hình tải luôn cho phép vào 3D nếu mạng quá chậm (sau tối đa 9 giây) và bảo đảm các trạm được dựng
     setTimeout(() => {
+      if (!window._lociMarkersInitialized && typeof refresh3DMarkers === 'function') {
+        window._lociMarkersInitialized = true;
+        refresh3DMarkers();
+      }
       const loader = document.getElementById('loader-overlay');
-      if (loader) loader.classList.add('hidden');
+      if (loader) {
+        loader.classList.add('hidden');
+        loader.style.display = 'none';
+      }
       const startOv = document.getElementById('start-overlay');
-      if (startOv) startOv.classList.add('hidden');
-    }, 2500);
+      if (startOv) {
+        startOv.classList.add('hidden');
+        startOv.style.display = 'none';
+      }
+    }, 9000);
 
 
     /* --- FIRST-PERSON MOVEMENT CONTROLLER --- */

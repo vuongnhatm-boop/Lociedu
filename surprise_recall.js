@@ -212,11 +212,10 @@
   const STYLES = `
     .loci-surprise-wrapper {
       position: fixed;
-      bottom: 24px;
-      right: 24px;
+      bottom: 20px;
+      right: 20px;
       z-index: 2147483646;
-      width: 450px;
-      max-width: calc(100vw - 32px);
+      width: min(420px, calc(100vw - 24px));
       pointer-events: auto;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       animation: lociSurpriseSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -232,15 +231,142 @@
     .loci-surprise-card {
       background: #ffffff !important;
       border: 2px solid #e2e8f0 !important;
-      border-radius: 24px !important;
+      border-radius: 22px !important;
       box-shadow: 
         0 25px 60px -10px rgba(15, 23, 42, 0.35),
         0 10px 25px rgba(0, 0, 0, 0.12),
         0 0 0 1px rgba(148, 163, 184, 0.25) !important;
-      padding: 22px 24px !important;
+      padding: 18px 20px !important;
       color: #0f172a !important;
       position: relative;
+      max-height: calc(100vh - 24px);
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      box-sizing: border-box;
+    }
+    .loci-surprise-3d-viewport {
+      width: 100%;
+      height: 178px;
+      margin: 6px 0 10px 0;
+      border-radius: 16px;
       overflow: hidden;
+      position: relative;
+      background: radial-gradient(circle at 50% 50%, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.98) 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.4);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5), 0 8px 25px -4px rgba(0, 0, 0, 0.3);
+      flex-shrink: 0;
+    }
+    .loci-surprise-3d-body {
+      display: flex;
+      flex-direction: column;
+    }
+    /* MOBILE / PORTRAIT COMPACT */
+    @media (max-width: 960px), (max-height: 560px) {
+      .loci-surprise-wrapper {
+        bottom: 10px;
+        right: 10px;
+        left: 10px;
+        width: min(350px, calc(100vw - 20px));
+        margin-left: auto;
+      }
+      .loci-surprise-card {
+        padding: 12px 14px !important;
+        border-radius: 18px !important;
+        max-height: calc(100dvh - 18px);
+      }
+      .loci-surprise-head {
+        margin-bottom: 6px !important;
+      }
+      .loci-surprise-pill-title {
+        font-size: 9.5px !important;
+        padding: 3px 8px !important;
+      }
+      .loci-surprise-status-badge {
+        font-size: 9.5px !important;
+        padding: 2px 7px !important;
+      }
+      .loci-surprise-dismiss-btn {
+        width: 24px !important;
+        height: 24px !important;
+        font-size: 11px !important;
+      }
+      .loci-surprise-meta-sub {
+        font-size: 10.5px !important;
+        margin-bottom: 6px !important;
+      }
+      .loci-surprise-3d-viewport {
+        height: 115px !important;
+        margin: 2px 0 8px 0 !important;
+        border-radius: 12px !important;
+      }
+      .loci-surprise-question {
+        font-size: 12.5px !important;
+        line-height: 1.38 !important;
+        padding: 8px 10px !important;
+        margin-bottom: 8px !important;
+        border-radius: 10px !important;
+      }
+      .loci-typein-input {
+        padding: 8px 11px !important;
+        font-size: 12.5px !important;
+        border-radius: 11px !important;
+      }
+      .loci-btn-typein-submit, #loci-btn-hint, .loci-btn-continue {
+        padding: 8px 10px !important;
+        font-size: 12px !important;
+        border-radius: 10px !important;
+      }
+    }
+    /* MOBILE LANDSCAPE SPLIT COMPACT (height <= 540px, wide screen) */
+    @media (min-width: 520px) and (max-height: 540px) {
+      .loci-surprise-wrapper {
+        left: auto;
+        bottom: 8px;
+        right: 10px;
+        width: min(465px, calc(100vw - 24px));
+      }
+      .loci-surprise-card {
+        padding: 10px 12px !important;
+        border-radius: 16px !important;
+        max-height: calc(100dvh - 16px);
+      }
+      .loci-surprise-3d-body {
+        display: grid !important;
+        grid-template-columns: 162px 1fr;
+        gap: 10px;
+        align-items: start;
+      }
+      .loci-surprise-3d-viewport {
+        height: 132px !important;
+        margin: 0 !important;
+      }
+      .loci-surprise-3d-right {
+        min-width: 0;
+      }
+      .loci-surprise-question {
+        font-size: 11.8px !important;
+        line-height: 1.35 !important;
+        padding: 7px 9px !important;
+        margin-bottom: 7px !important;
+      }
+    }
+    /* MOBILE PORTAL (1240px desktop-mirrored viewport with html.loci-mobile-device) */
+    @media (min-width: 961px) {
+      html.loci-mobile-device .loci-surprise-wrapper {
+        width: 390px;
+        bottom: 14px;
+        right: 14px;
+        left: auto;
+      }
+      html.loci-mobile-device .loci-surprise-card {
+        padding: 14px 16px !important;
+        max-height: calc(var(--loci-vh, 100dvh) - 24px);
+      }
+      html.loci-mobile-device .loci-surprise-3d-viewport {
+        height: 140px;
+      }
     }
     body.dark-mode .loci-surprise-card {
       background: #0f172a !important;
@@ -1337,76 +1463,70 @@
             <span>🏛️ ${lessonName}</span> • <span style="color:#0284c7;">Mô hình: ${item.modelName}</span>
           </div>
 
-          <!-- MÔ HÌNH 3D XUẤT HIỆN TRỰC QUAN XOAY 360 ĐỘ -->
-          <div class="loci-surprise-3d-viewport" style="
-            width: 100%;
-            height: 200px;
-            margin: 6px 0 12px 0;
-            border-radius: 18px;
-            overflow: hidden;
-            position: relative;
-            background: radial-gradient(circle at 50% 50%, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.98) 100%);
-            border: 1.5px solid rgba(56, 189, 248, 0.4);
-            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5), 0 8px 25px -4px rgba(0, 0, 0, 0.3);
-          ">
-            <model-viewer
-              src="${modelUrl}"
-              alt="${item.modelName}"
-              auto-rotate
-              rotation-per-second="28deg"
-              camera-controls
-              shadow-intensity="1.5"
-              shadow-softness="0.75"
-              exposure="1.15"
-              loading="eager"
-              reveal="auto"
-              touch-action="pan-y"
-              style="width: 100%; height: 100%; background: transparent;"
-            >
-              <div slot="poster" style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; color:#38bdf8; font-size:12px; font-weight:700; gap:8px;">
-                <div class="pulse-dot" style="width:12px; height:12px; background:#38bdf8;"></div>
-                <span>Đang tải mô hình 3D...</span>
+          <div class="loci-surprise-3d-body">
+            <!-- MÔ HÌNH 3D XUẤT HIỆN TRỰC QUAN XOAY 360 ĐỘ -->
+            <div class="loci-surprise-3d-viewport">
+              <model-viewer
+                src="${modelUrl}"
+                alt="${item.modelName}"
+                auto-rotate
+                rotation-per-second="28deg"
+                camera-controls
+                shadow-intensity="1.5"
+                shadow-softness="0.75"
+                exposure="1.15"
+                loading="eager"
+                reveal="auto"
+                touch-action="pan-y"
+                style="width: 100%; height: 100%; background: transparent;"
+              >
+                <div slot="poster" style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; color:#38bdf8; font-size:12px; font-weight:700; gap:8px;">
+                  <div class="pulse-dot" style="width:12px; height:12px; background:#38bdf8;"></div>
+                  <span>Đang tải mô hình 3D...</span>
+                </div>
+              </model-viewer>
+              <div style="position:absolute; bottom:5px; left:6px; right:6px; display:flex; justify-content:space-between; align-items:center; font-size:9.5px; color:#cbd5e1; pointer-events:none;">
+                <span style="background:rgba(0,0,0,0.65); padding:2px 6px; border-radius:6px; border:1px solid rgba(255,255,255,0.15);">🔄 Xoay 360°</span>
+                <span style="background:rgba(56,189,248,0.25); color:#38bdf8; padding:2px 6px; border-radius:6px; border:1px solid rgba(56,189,248,0.4); font-weight:700;">3D GLB</span>
               </div>
-            </model-viewer>
-            <div style="position:absolute; bottom:6px; left:10px; right:10px; display:flex; justify-content:space-between; align-items:center; font-size:10.5px; color:#cbd5e1; pointer-events:none;">
-              <span style="background:rgba(0,0,0,0.65); padding:2px 8px; border-radius:6px; border:1px solid rgba(255,255,255,0.15);">🔄 Kéo xoay 360° · Thu phóng</span>
-              <span style="background:rgba(56,189,248,0.25); color:#38bdf8; padding:2px 8px; border-radius:6px; border:1px solid rgba(56,189,248,0.4); font-weight:700;">3D GLB</span>
             </div>
-          </div>
 
-          <div class="loci-surprise-question" style="font-size:14.5px; font-weight:700; color:#0f172a; line-height:1.5; margin-bottom:12px;">
-            ${item.prompt}
-          </div>
+            <div class="loci-surprise-3d-right">
+              <div class="loci-surprise-question">
+                ${item.prompt}
+              </div>
 
-          <div class="loci-typein-container">
-            <input type="text" class="loci-typein-input" id="loci-typein-input"
-                   placeholder="Gõ chính xác câu trả lời rồi nhấn Enter..."
-                   autocomplete="off" spellcheck="false" />
-            
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="loci-btn-typein-submit" id="loci-typein-submit" style="flex:2;">
-                <span>Kiểm tra đáp án [Enter]</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              </button>
-              <button type="button" id="loci-btn-hint" style="
-                flex:1;
-                background:rgba(245,158,11,0.1);
-                border:1px solid rgba(245,158,11,0.3);
-                color:#d97706;
-                border-radius:12px;
-                font-weight:700;
-                font-size:12.5px;
-                cursor:pointer;
-                display:flex;
-                align-items:center;
-                justify-content:center;
-                gap:4px;
-              " title="Xem gợi ý nếu gặp khó khăn">
-                <span>💡 Gợi ý</span>
-              </button>
-            </div>
-            <div id="loci-hint-text" style="display:none; font-size:12.5px; color:#92400e; background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); padding:8px 12px; border-radius:10px; margin-top:6px;">
-              <b>Gợi ý:</b> ${item.hint}
+              <div class="loci-typein-container">
+                <input type="text" class="loci-typein-input" id="loci-typein-input"
+                       placeholder="Gõ chính xác câu trả lời rồi nhấn Enter..."
+                       autocomplete="off" spellcheck="false" />
+                
+                <div style="display:flex; gap:8px;">
+                  <button type="button" class="loci-btn-typein-submit" id="loci-typein-submit" style="flex:2;">
+                    <span>Kiểm tra đáp án [Enter]</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </button>
+                  <button type="button" id="loci-btn-hint" style="
+                    flex:1;
+                    background:rgba(245,158,11,0.1);
+                    border:1px solid rgba(245,158,11,0.3);
+                    color:#d97706;
+                    border-radius:12px;
+                    font-weight:700;
+                    font-size:12.5px;
+                    cursor:pointer;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    gap:4px;
+                  " title="Xem gợi ý nếu gặp khó khăn">
+                    <span>💡 Gợi ý</span>
+                  </button>
+                </div>
+                <div id="loci-hint-text" style="display:none; font-size:12px; color:#92400e; background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); padding:7px 10px; border-radius:10px; margin-top:4px;">
+                  <b>Gợi ý:</b> ${item.hint}
+                </div>
+              </div>
             </div>
           </div>
 

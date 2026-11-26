@@ -72,8 +72,14 @@ export function optimizeModelForDevice(rootObj, isMobile) {
           if (!mat) continue;
           const texKeys = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'];
           for (const k of texKeys) {
-            if (mat[k] && mat[k].isTexture) {
-              mat[k].anisotropy = 1;
+            const tex = mat[k];
+            if (tex && tex.isTexture) {
+              tex.anisotropy = 1;
+              if (tex.generateMipmaps !== false && tex.image && Math.max(tex.image.width || 0, tex.image.height || 0) > 1024) {
+                tex.minFilter = THREE.LinearFilter;
+                tex.generateMipmaps = false;
+                tex.needsUpdate = true;
+              }
             }
           }
         }
@@ -85,7 +91,7 @@ export function optimizeModelForDevice(rootObj, isMobile) {
 
 export function createLociGltfLoaders() {
   const isMobile = detectMobileDevice();
-  const workerLimit = isMobile ? 1 : 2;
+  const workerLimit = isMobile ? 2 : 3;
 
   function makeLoader(decoderPath, decoderType) {
     const loader = new GLTFLoader();
@@ -123,11 +129,120 @@ export function createLociGltfLoaders() {
   const loaders = [localWasmLoader, localJsLoader, cdnWasmLoader, gstaticJsLoader];
   const sceneCache = new Map();
   const inflightMap = new Map();
+  const bufferInflightMap = new Map();
+  const GLB_CACHE_NAME = 'loci-glb-bin-v2';
 
   function loadWithSingleLoader(loader, url, onProgress) {
     return new Promise((resolve, reject) => {
       loader.load(url, resolve, onProgress, reject);
     });
+  }
+
+  function parseBufferWithLoader(loader, arrayBuffer, resourceBaseUrl) {
+    return new Promise((resolve, reject) => {
+      try {
+        // Clone ArrayBuffer so worker transfer in DRACOLoader cannot detach our cached copy
+        loader.parse(arrayBuffer.slice(0), resourceBaseUrl, resolve, reject);
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  async function fetchArrayBufferWithCache(url, onProgress) {
+    if (bufferInflightMap.has(url)) {
+      return bufferInflightMap.get(url);
+    }
+
+    const fetchPromise = (async () => {
+      let cache = null;
+      const canUseCacheApi = typeof window !== 'undefined' && window.caches && typeof window.caches.open === 'function' && /^https?:/i.test(window.location.protocol || '');
+      if (canUseCacheApi) {
+        try {
+          cache = await window.caches.open(GLB_CACHE_NAME);
+          const cachedResp = await cache.match(url);
+          if (cachedResp && cachedResp.ok) {
+            const buf = await cachedResp.arrayBuffer();
+            if (buf && buf.byteLength > 64) {
+              if (onProgress) {
+                try { onProgress({ lengthComputable: true, loaded: buf.byteLength, total: buf.byteLength }); } catch (_) {}
+              }
+              return buf;
+            }
+          }
+        } catch (_) {
+          cache = null;
+        }
+      }
+
+      const resp = await fetch(url, { mode: 'cors', credentials: 'same-origin' });
+      if (!resp.ok) {
+        throw new Error('HTTP ' + resp.status + ' loading ' + url);
+      }
+
+      const contentLenHeader = resp.headers ? resp.headers.get('content-length') : null;
+      const total = contentLenHeader ? parseInt(contentLenHeader, 10) : 0;
+
+      let finalBuf;
+      if (onProgress && resp.body && typeof resp.body.getReader === 'function' && total > 0) {
+        const reader = resp.body.getReader();
+        const chunks = [];
+        let loaded = 0;
+        let lastReport = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value && value.byteLength) {
+            chunks.push(value);
+            loaded += value.byteLength;
+            const now = Date.now();
+            if (now - lastReport > 70 || loaded >= total) {
+              lastReport = now;
+              try { onProgress({ lengthComputable: true, loaded, total }); } catch (_) {}
+            }
+          }
+        }
+        const merged = new Uint8Array(loaded);
+        let offset = 0;
+        for (const chunk of chunks) {
+          merged.set(chunk, offset);
+          offset += chunk.byteLength;
+        }
+        finalBuf = merged.buffer;
+      } else {
+        finalBuf = await resp.arrayBuffer();
+        if (onProgress) {
+          try { onProgress({ lengthComputable: true, loaded: finalBuf.byteLength, total: finalBuf.byteLength }); } catch (_) {}
+        }
+      }
+
+      if (cache && finalBuf && finalBuf.byteLength > 64) {
+        try {
+          const storeResp = new Response(finalBuf.slice(0), {
+            status: 200,
+            headers: {
+              'Content-Type': 'model/gltf-binary',
+              'Cache-Control': 'public, max-age=31536000'
+            }
+          });
+          cache.put(url, storeResp).catch(() => {});
+        } catch (_) {}
+      }
+
+      return finalBuf;
+    })();
+
+    bufferInflightMap.set(url, fetchPromise);
+    try {
+      return await fetchPromise;
+    } finally {
+      bufferInflightMap.delete(url);
+    }
+  }
+
+  function hasCachedScene(relUrl) {
+    const cacheKey = String(relUrl || '').split('?')[0].replace(/^(\.\.\/|\.\/|\/)+/, '');
+    return sceneCache.has(cacheKey);
   }
 
   async function loadGLBRobust(relUrl, options = {}) {
@@ -154,29 +269,42 @@ export function createLociGltfLoaders() {
       ? options.candidates
       : resolveAssetUrlCandidates(relUrl, preferSameDir);
 
+    const isFileProto = typeof window !== 'undefined' && window.location && window.location.protocol === 'file:';
+
     const runFetch = (async () => {
       let lastErr = null;
       for (const candidateUrl of candidates) {
-        // First try fast local WASM loader
+        if (isFileProto) {
+          try {
+            const gltf = await loadWithSingleLoader(loaders[0], candidateUrl, onProgress);
+            optimizeModelForDevice(gltf.scene, isMobile);
+            return gltf;
+          } catch (err0) {
+            lastErr = err0;
+            continue;
+          }
+        }
+
+        let buf = null;
         try {
-          const gltf = await loadWithSingleLoader(loaders[0], candidateUrl, onProgress);
-          optimizeModelForDevice(gltf.scene, isMobile);
-          return gltf;
-        } catch (err0) {
-          lastErr = err0;
-          // If it's a 404/HTTP missing error, skip directly to next candidate URL instead of retrying other decoders on same missing URL
-          const msg = String(err0 && (err0.message || err0.status || err0) || '');
-          const isHttpMiss = /\b404\b|\b403\b|Failed to fetch|NetworkError/i.test(msg);
-          if (!isHttpMiss) {
-            for (let li = 1; li < loaders.length; li++) {
-              try {
-                const gltfAlt = await loadWithSingleLoader(loaders[li], candidateUrl, onProgress);
-                optimizeModelForDevice(gltfAlt.scene, isMobile);
-                return gltfAlt;
-              } catch (errAlt) {
-                lastErr = errAlt;
-              }
-            }
+          buf = await fetchArrayBufferWithCache(candidateUrl, onProgress);
+        } catch (netErr) {
+          lastErr = netErr;
+          continue; // 404 or network miss: jump straight to next candidate path
+        }
+
+        const qIdx = candidateUrl.indexOf('?');
+        const cleanUrl = qIdx !== -1 ? candidateUrl.slice(0, qIdx) : candidateUrl;
+        const slashIdx = cleanUrl.lastIndexOf('/');
+        const resourceBase = slashIdx !== -1 ? cleanUrl.slice(0, slashIdx + 1) : './';
+
+        for (let li = 0; li < loaders.length; li++) {
+          try {
+            const gltf = await parseBufferWithLoader(loaders[li], buf, resourceBase);
+            optimizeModelForDevice(gltf.scene, isMobile);
+            return gltf;
+          } catch (decodeErr) {
+            lastErr = decodeErr;
           }
         }
       }
@@ -203,12 +331,12 @@ export function createLociGltfLoaders() {
     }
   }
 
-  // Serialized queue so mobile devices never decode dozens of GLBs concurrently
+  // Parallel-safe HTTP/2 + multi-worker queue so mobile phones saturate bandwidth quickly without UI lockups
   const queue = [];
   let activeCount = 0;
 
   function drainQueue() {
-    const maxConcurrent = isMobile ? 1 : 2;
+    const maxConcurrent = isMobile ? 3 : 4;
     while (activeCount < maxConcurrent && queue.length > 0) {
       const task = queue.shift();
       activeCount++;
@@ -221,12 +349,15 @@ export function createLociGltfLoaders() {
         })
         .finally(() => {
           activeCount--;
-          setTimeout(drainQueue, isMobile ? 90 : 30);
+          if (queue.length > 0) setTimeout(drainQueue, 0);
         });
     }
   }
 
   function enqueueGLB(relUrl, options = {}) {
+    if (options.cacheScene !== false && hasCachedScene(relUrl)) {
+      return loadGLBRobust(relUrl, options);
+    }
     return new Promise((resolve, reject) => {
       queue.push({ url: relUrl, options, resolve, reject });
       drainQueue();
@@ -237,6 +368,7 @@ export function createLociGltfLoaders() {
     isMobile,
     gltfLoader: localWasmLoader,
     loaders,
+    hasCachedScene,
     loadGLBRobust,
     enqueueGLB,
     resolveAssetUrlCandidates,

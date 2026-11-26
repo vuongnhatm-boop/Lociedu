@@ -20,54 +20,50 @@
     TOKEN: 'loci_auth_token'
   };
 
-  // Toàn bộ 45 ảnh Avatar thật trong thư mục assets/images/avatars/
+  // Bộ 18 ảnh Avatar Chubby / Chibi sinh động độc quyền trong bộ sưu tập của bạn
   const LOCI_AVATAR_FILES = [
-    'assets/images/avatars/01-tap-4-avatar-goc_1.webp',
-    'assets/images/avatars/01-tap-4-avatar-goc_2.webp',
-    'assets/images/avatars/01-tap-4-avatar-goc_3.webp',
-    'assets/images/avatars/01-tap-4-avatar-goc_4.webp',
-    'assets/images/avatars/02-tap-4-avatar-cute_1.webp',
-    'assets/images/avatars/02-tap-4-avatar-cute_2.webp',
-    'assets/images/avatars/02-tap-4-avatar-cute_3.webp',
-    'assets/images/avatars/02-tap-4-avatar-cute_4.webp',
     'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp',
     'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_2.webp',
     'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_3.webp',
     'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_4.webp',
+    'assets/images/avatars/02-tap-4-avatar-cute_1.webp',
+    'assets/images/avatars/02-tap-4-avatar-cute_2.webp',
+    'assets/images/avatars/02-tap-4-avatar-cute_3.webp',
+    'assets/images/avatars/02-tap-4-avatar-cute_4.webp',
     'assets/images/avatars/04-hai-ba-trung.webp',
     'assets/images/avatars/05-vua-ly.webp',
     'assets/images/avatars/06-bach-dang.webp',
     'assets/images/avatars/07-le-hoi-dan-gian.webp',
-    'assets/images/avatars/08-le-loi-ho-guom.webp',
-    'assets/images/avatars/09-ba-trieu.webp',
-    'assets/images/avatars/10-thay-do-van-mieu.webp',
-    'assets/images/avatars/11-an-duong-vuong.webp',
-    'assets/images/avatars/avatar_bac_ho_hoabinh.jpg',
     'assets/images/avatars/avatar_chibi_redstar.jpg',
     'assets/images/avatars/avatar_cotco_nhandan.jpg',
-    'assets/images/avatars/avatar_doclap_buochan.jpg',
-    'assets/images/avatars/avatar_toilavietnam.jpg',
-    'assets/images/avatars/avatar_vietnam_doclap.jpg',
-    'assets/images/avatars/avatar_vietnam_star.jpg',
-    'assets/images/avatars/student_1.jpg',
-    'assets/images/avatars/student_2.jpg',
-    'assets/images/avatars/student_3.jpg',
-    'assets/images/avatars/student_4.jpg',
-    'assets/images/avatars/student_5.jpg',
-    'assets/images/avatars/student_6.jpg',
-    'assets/images/avatars/student_7.jpg',
-    'assets/images/avatars/student_8.jpg',
-    'assets/images/avatars/student_9.jpg',
-    'assets/images/avatars/student_10.jpg',
-    'assets/images/avatars/student_11.jpg',
-    'assets/images/avatars/student_12.jpg',
-    'assets/images/avatars/student_13.jpg',
-    'assets/images/avatars/student_14.jpg',
-    'assets/images/avatars/student_15.jpg',
-    'assets/images/avatars/student_16.jpg',
-    'assets/images/avatars/student_17.jpg',
-    'assets/images/avatars/student_18.jpg'
+    'assets/images/avatar_thaolinh.jpg',
+    'assets/images/avatar_hamy.jpg',
+    'assets/images/avatar_quangminh.jpg',
+    'assets/images/avatar_baoanh.jpg'
   ];
+
+  const LOCI_AVATAR_SET = new Set(LOCI_AVATAR_FILES);
+
+  const LOCI_AVATAR_META = {
+    'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp': { name: 'Hùng Vương Chibi', tag: 'Chubby' },
+    'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_2.webp': { name: 'Trần Hưng Đạo Chibi', tag: 'Chubby' },
+    'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_3.webp': { name: 'Nhà Sử Học Chibi', tag: 'Chubby' },
+    'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_4.webp': { name: 'Sử Học Hiện Đại', tag: 'Chubby' },
+    'assets/images/avatars/02-tap-4-avatar-cute_1.webp': { name: 'Thời Hùng Vương', tag: 'Dễ Thương' },
+    'assets/images/avatars/02-tap-4-avatar-cute_2.webp': { name: 'Đại Anh Hùng', tag: 'Dễ Thương' },
+    'assets/images/avatars/02-tap-4-avatar-cute_3.webp': { name: 'Sử Gia Thế Kỷ 19', tag: 'Dễ Thương' },
+    'assets/images/avatars/02-tap-4-avatar-cute_4.webp': { name: 'Nghiên Cứu Sinh', tag: 'Dễ Thương' },
+    'assets/images/avatars/04-hai-ba-trung.webp': { name: 'Hai Bà Trưng Chibi', tag: 'Anh Hùng' },
+    'assets/images/avatars/05-vua-ly.webp': { name: 'Vua Lý Thái Tổ Chibi', tag: 'Lịch Sử' },
+    'assets/images/avatars/06-bach-dang.webp': { name: 'Ngô Quyền Bạch Đằng', tag: 'Anh Hùng' },
+    'assets/images/avatars/07-le-hoi-dan-gian.webp': { name: 'Lễ Hội Dân Gian', tag: 'Văn Hóa' },
+    'assets/images/avatars/avatar_chibi_redstar.jpg': { name: 'Chibi Ngôi Sao Đỏ', tag: 'Sinh Động' },
+    'assets/images/avatars/avatar_cotco_nhandan.jpg': { name: 'Cột Cờ Đại Đoàn Kết', tag: 'Sinh Động' },
+    'assets/images/avatar_thaolinh.jpg': { name: 'Mochi Bộ Đội Chibi', tag: 'Chubby' },
+    'assets/images/avatar_hamy.jpg': { name: 'Cô Bé Sao Vàng', tag: 'Chubby' },
+    'assets/images/avatar_quangminh.jpg': { name: 'Cậu Bé Nón Lá', tag: 'Chubby' },
+    'assets/images/avatar_baoanh.jpg': { name: 'Ngôi Sao Thống Nhất', tag: 'Sinh Động' }
+  };
 
   function pickRandomAvatar(excludePath) {
     if (!LOCI_AVATAR_FILES.length) return '';
@@ -85,11 +81,17 @@
     return s.startsWith('data:image/') || s.includes('ibb.co') || s.includes('googleusercontent.com') || s.includes('firebasestorage');
   }
 
+  function isChubbyAvatar(url) {
+    if (!url || typeof url !== 'string') return false;
+    const clean = url.trim().replace(/^(\.\.\/|\.\/|\/)+/, '').split('?')[0];
+    return LOCI_AVATAR_SET.has(clean);
+  }
+
   function isValidAvatarFile(url) {
     if (!url || typeof url !== 'string') return false;
     const s = url.trim();
     if (!s) return false;
-    return isUploadedExternalOrDataAvatar(s) || LOCI_AVATAR_FILES.includes(s) || s.includes('assets/images/avatars/');
+    return isUploadedExternalOrDataAvatar(s) || isChubbyAvatar(s);
   }
 
   const WORKSPACE_KEYS = [
@@ -377,6 +379,16 @@
       return LOCI_AVATAR_FILES.slice();
     },
 
+    isChubbyAvatar(url) {
+      return isChubbyAvatar(url);
+    },
+
+    getAvatarMeta(filePath, idx) {
+      const clean = String(filePath || '').trim().replace(/^(\.\.\/|\.\/|\/)+/, '').split('?')[0];
+      if (LOCI_AVATAR_META[clean]) return LOCI_AVATAR_META[clean];
+      return { name: 'Chubby Loci ' + ((idx || 0) + 1), tag: 'Chubby' };
+    },
+
     getRandomAvatar(excludePath) {
       return pickRandomAvatar(excludePath);
     },
@@ -393,57 +405,55 @@
           }
         });
 
-        // Tự động đổi avatar ngẫu nhiên theo thư mục avatar cho TẤT CẢ tài khoản người dùng
-        const migratedKey = 'loci_all_avatars_randomized_v2';
-        if (!localStorage.getItem(migratedKey)) {
-          Object.keys(accs).forEach(k => {
-            const acc = accs[k];
-            if (acc && typeof acc === 'object') {
-              const curAv = acc.avatarUrl || acc.photoURL || acc.avatar || '';
-              if (!isUploadedExternalOrDataAvatar(curAv)) {
-                const newAv = pickRandomAvatar(curAv);
-                acc.avatarUrl = newAv;
-                acc.photoURL = newAv;
-                acc.avatar = newAv;
-                if (acc.uid) {
-                  try {
-                    localStorage.setItem('loci_user_avatar_' + acc.uid, newAv);
-                    localStorage.setItem('loci_avatar_' + acc.uid, newAv);
-                  } catch (_) {}
-                }
+        // Chỉ sử dụng bộ 18 ảnh Avatar Chubby/Chibi của người dùng (tự động thay thế ảnh cũ không phải chubby)
+        const migratedKey = 'loci_all_avatars_randomized_v3';
+        const needFullPass = !localStorage.getItem(migratedKey);
+        Object.keys(accs).forEach(k => {
+          const acc = accs[k];
+          if (acc && typeof acc === 'object') {
+            const curAv = acc.avatarUrl || acc.photoURL || acc.avatar || '';
+            if (!isUploadedExternalOrDataAvatar(curAv) && (needFullPass || !isChubbyAvatar(curAv))) {
+              const newAv = pickRandomAvatar(curAv);
+              acc.avatarUrl = newAv;
+              acc.photoURL = newAv;
+              acc.avatar = newAv;
+              if (acc.uid) {
+                try {
+                  localStorage.setItem('loci_user_avatar_' + acc.uid, newAv);
+                  localStorage.setItem('loci_avatar_' + acc.uid, newAv);
+                } catch (_) {}
+              }
+              updated = true;
+            }
+          }
+        });
+        if (needFullPass) {
+          localStorage.setItem(migratedKey, 'done');
+        }
+
+        // Đồng bộ cho custom avatar & profile đang đăng nhập (chỉ giữ ảnh chubby hoặc ảnh người dùng tự tải lên)
+        const curCustom = localStorage.getItem('loci_user_custom_avatar') || '';
+        if (curCustom && !isUploadedExternalOrDataAvatar(curCustom) && !isChubbyAvatar(curCustom)) {
+          localStorage.removeItem('loci_user_custom_avatar');
+        }
+        [STORAGE_KEYS.PROFILE, STORAGE_KEYS.LOCAL_USER, STORAGE_KEYS.CURRENT_USER].forEach(sKey => {
+          try {
+            const sRaw = localStorage.getItem(sKey);
+            if (sRaw) {
+              const parsed = JSON.parse(sRaw);
+              const curAv = parsed.avatarUrl || parsed.photoURL || (typeof parsed.avatar === 'string' && parsed.avatar.includes('/') ? parsed.avatar : '') || '';
+              if (!isUploadedExternalOrDataAvatar(curAv) && (needFullPass || !isChubbyAvatar(curAv))) {
+                const uname = (parsed.username || '').toLowerCase();
+                const accAv = (uname && accs[uname] && isChubbyAvatar(accs[uname].avatarUrl)) ? accs[uname].avatarUrl : '';
+                const freshAv = accAv || pickRandomAvatar(curAv);
+                parsed.avatarUrl = freshAv;
+                parsed.photoURL = freshAv;
+                parsed.avatar = freshAv;
+                localStorage.setItem(sKey, JSON.stringify(parsed));
               }
             }
-          });
-          localStorage.setItem(migratedKey, 'done');
-          updated = true;
-
-          // Đồng bộ luôn cho profile đang đăng nhập (nếu không phải ảnh tự upload)
-          const curCustom = localStorage.getItem('loci_user_custom_avatar') || '';
-          if (curCustom && !isUploadedExternalOrDataAvatar(curCustom)) {
-            localStorage.removeItem('loci_user_custom_avatar');
-          }
-          [STORAGE_KEYS.PROFILE, STORAGE_KEYS.LOCAL_USER, STORAGE_KEYS.CURRENT_USER].forEach(sKey => {
-            try {
-              const sRaw = localStorage.getItem(sKey);
-              if (sRaw) {
-                const parsed = JSON.parse(sRaw);
-                const uname = (parsed.username || '').toLowerCase();
-                if (uname && accs[uname] && accs[uname].avatarUrl && !isUploadedExternalOrDataAvatar(parsed.avatarUrl || parsed.photoURL || '')) {
-                  parsed.avatarUrl = accs[uname].avatarUrl;
-                  parsed.photoURL = accs[uname].avatarUrl;
-                  parsed.avatar = accs[uname].avatarUrl;
-                  localStorage.setItem(sKey, JSON.stringify(parsed));
-                } else if (!isUploadedExternalOrDataAvatar(parsed.avatarUrl || parsed.photoURL || '')) {
-                  const freshAv = pickRandomAvatar(parsed.avatarUrl || parsed.photoURL || '');
-                  parsed.avatarUrl = freshAv;
-                  parsed.photoURL = freshAv;
-                  parsed.avatar = freshAv;
-                  localStorage.setItem(sKey, JSON.stringify(parsed));
-                }
-              }
-            } catch (_) {}
-          });
-        }
+          } catch (_) {}
+        });
 
         if (updated || !raw) {
           localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(accs));

@@ -106,11 +106,11 @@
 
         // Danh sách đối thủ thông minh mô phỏng học sinh trường chuyên (khi không có người thật ghép cùng giây)
         OPPONENT_BOTS: [
-            { name: 'Nguyễn Hoàng Long', school: 'Đồng Sử K12', avatar: 'assets/images/avatars/student_8.jpg', accuracy: 0.82, speedMin: 4, speedMax: 12 },
-            { name: 'Trần Bảo Ngọc', school: 'Đồng Sử K12', avatar: 'assets/images/avatars/student_3.jpg', accuracy: 0.85, speedMin: 3, speedMax: 10 },
-            { name: 'Đặng Tuấn Kiệt', school: 'Đồng Sử K12', avatar: 'assets/images/avatars/student_11.jpg', accuracy: 0.88, speedMin: 5, speedMax: 14 },
-            { name: 'Lê Thùy Dung', school: 'Đồng Sử K12', avatar: 'assets/images/avatars/student_5.jpg', accuracy: 0.80, speedMin: 4, speedMax: 11 },
-            { name: 'Phạm Minh Quân', school: 'Đồng Sử K12', avatar: 'assets/images/avatars/student_9.jpg', accuracy: 0.84, speedMin: 3, speedMax: 9 }
+            { name: 'Nguyễn Hoàng Long', school: 'Đồng Sử K12', avatar: 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_2.webp', accuracy: 0.82, speedMin: 4, speedMax: 12 },
+            { name: 'Trần Bảo Ngọc', school: 'Đồng Sử K12', avatar: 'assets/images/avatars/04-hai-ba-trung.webp', accuracy: 0.85, speedMin: 3, speedMax: 10 },
+            { name: 'Đặng Tuấn Kiệt', school: 'Đồng Sử K12', avatar: 'assets/images/avatars/05-vua-ly.webp', accuracy: 0.88, speedMin: 5, speedMax: 14 },
+            { name: 'Lê Thùy Dung', school: 'Đồng Sử K12', avatar: 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_4.webp', accuracy: 0.80, speedMin: 4, speedMax: 11 },
+            { name: 'Phạm Minh Quân', school: 'Đồng Sử K12', avatar: 'assets/images/avatars/06-bach-dang.webp', accuracy: 0.84, speedMin: 3, speedMax: 9 }
         ],
 
         init() {
@@ -1611,14 +1611,16 @@
 
         getMyUser() {
             let name = 'Đồng Sử Loci';
-            let avatar = 'assets/images/avatars/student_1.jpg';
+            let avatar = 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp';
             try {
                 const u = window.LociAccountManager ? window.LociAccountManager.getUser() : null;
                 if (u && (u.displayName || u.username)) {
                     name = u.displayName || u.username;
                 }
                 const customAv = localStorage.getItem('loci_user_custom_avatar') || (u && (u.avatarUrl || u.avatar || u.photoURL));
-                if (customAv) avatar = customAv;
+                if (customAv && (!window.LociAccountManager || typeof window.LociAccountManager.isChubbyAvatar !== 'function' || window.LociAccountManager.isChubbyAvatar(customAv) || customAv.startsWith('data:'))) {
+                    avatar = customAv;
+                }
             } catch (_) {}
             return { name, avatar };
         },
@@ -1669,7 +1671,7 @@
                                 "school": "Lớp 12A3",
                                 "wins": 31,
                                 "points": 4663,
-                                "avatar": "assets/images/avatars/avatar_toilavietnam.jpg",
+                                "avatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp",
                                 "badgeIcon": "👑",
                                 "badgeName": "Quán Quân Top 1"
                 },
@@ -1678,7 +1680,7 @@
                                 "school": "Lớp 12A1",
                                 "wins": 28,
                                 "points": 4588,
-                                "avatar": "assets/images/avatars/avatar_vietnam_doclap.jpg",
+                                "avatar": "assets/images/avatars/04-hai-ba-trung.webp",
                                 "badgeIcon": "👑",
                                 "badgeName": "Á Quân Top 2"
                 },
@@ -1696,7 +1698,7 @@
                                 "school": "Lớp 12C1",
                                 "wins": 26,
                                 "points": 4499,
-                                "avatar": "assets/images/avatars/student_5.jpg",
+                                "avatar": "assets/images/avatars/05-vua-ly.webp",
                                 "badgeIcon": "💎",
                                 "badgeName": "Chiến Binh Loci"
                 },
@@ -1714,7 +1716,7 @@
                                 "school": "Lớp 12A2",
                                 "wins": 25,
                                 "points": 4410,
-                                "avatar": "assets/images/avatars/08-le-loi-ho-guom.webp",
+                                "avatar": "assets/images/avatars/06-bach-dang.webp",
                                 "badgeIcon": "🥇",
                                 "badgeName": "Chuyên Cần Loci"
                 },
@@ -1744,7 +1746,7 @@
                             school: s.school || ('Lớp ' + (s.classRoom || '12')),
                             wins: s.wins || 0,
                             points: s.score || s.elo || 1200,
-                            avatar: s.avatar || 'assets/images/avatars/student_1.jpg',
+                            avatar: s.avatar || 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp',
                             badgeIcon: idx === 0 ? '👑' : (idx === 1 ? '👑' : (idx === 2 ? '💎' : badge.icon)),
                             badgeName: idx === 0 ? 'Quán Quân Top 1' : (idx === 1 ? 'Á Quân Top 2' : (idx === 2 ? 'Quý Quân Top 3' : badge.name))
                         };

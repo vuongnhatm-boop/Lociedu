@@ -146,7 +146,7 @@ export const LociFirebase = {
 
         const randomAvatars = (typeof window !== 'undefined' && window.LociAccountManager && Array.isArray(window.LociAccountManager.AVATAR_FILES))
             ? window.LociAccountManager.AVATAR_FILES
-            : ['assets/images/avatars/student_1.jpg', 'assets/images/avatars/01-tap-4-avatar-goc_1.webp', 'assets/images/avatars/02-tap-4-avatar-cute_1.webp', 'assets/images/avatars/04-hai-ba-trung.webp'];
+            : ['assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp', 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_2.webp', 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_3.webp', 'assets/images/avatars/04-hai-ba-trung.webp'];
         const chosenAvatar = randomAvatars[Math.floor(Math.random() * randomAvatars.length)];
 
         const userData = {

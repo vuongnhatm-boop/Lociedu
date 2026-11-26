@@ -392,10 +392,10 @@
 
         // 4 Đồng Sử
         players: [
-            { id: 'p1', name: 'Bạn', school: 'Đồng Sử Loci', score: 0, avatar: 'assets/images/avatars/student_1.jpg', isUser: true, hopeStarUsed: false },
-            { id: 'p2', name: 'Hoàng Huyền Trân', school: 'Lớp 12A1', score: 0, avatar: 'assets/images/avatars/student_2.jpg', isUser: false, hopeStarUsed: false },
-            { id: 'p3', name: 'Trần Đức Toàn', school: 'Lớp 12A3', score: 0, avatar: 'assets/images/avatars/student_10.jpg', isUser: false, hopeStarUsed: false },
-            { id: 'p4', name: 'Má Thị Dua', school: 'Lớp 12A2', score: 0, avatar: 'assets/images/avatars/student_4.jpg', isUser: false, hopeStarUsed: false }
+            { id: 'p1', name: 'Bạn', school: 'Đồng Sử Loci', score: 0, avatar: 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp', isUser: true, hopeStarUsed: false },
+            { id: 'p2', name: 'Hoàng Huyền Trân', school: 'Lớp 12A1', score: 0, avatar: 'assets/images/avatars/04-hai-ba-trung.webp', isUser: false, hopeStarUsed: false },
+            { id: 'p3', name: 'Trần Đức Toàn', school: 'Lớp 12A3', score: 0, avatar: 'assets/images/avatars/02-tap-4-avatar-cute_2.webp', isUser: false, hopeStarUsed: false },
+            { id: 'p4', name: 'Má Thị Dua', school: 'Lớp 12A2', score: 0, avatar: 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_4.webp', isUser: false, hopeStarUsed: false }
         ],
 
         // Trạng thái các vòng thi
@@ -619,7 +619,7 @@
             try {
                 const randAv = (window.LociAccountManager && typeof window.LociAccountManager.getRandomAvatar === 'function')
                     ? window.LociAccountManager.getRandomAvatar()
-                    : 'assets/images/avatars/01-tap-4-avatar-goc_1.webp';
+                    : 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp';
                 let name = 'Bạn';
                 let avatar = randAv;
                 const u = window.LociAccountManager && (
@@ -1168,9 +1168,9 @@
             }
             if (!opponents || opponents.length < 3) {
                 opponents = [
-                    { id: 'bot_1', name: 'Đồng Sử Hoàng Huyền Trân', school: 'Đồng Sử Loci', avatar: 'assets/images/avatars/student_2.jpg', score: 0, isUser: false, speed: 2.2, accuracy: 0.8 },
-                    { id: 'bot_2', name: 'Đồng Sử Đặng Thùy Dương', school: 'Đồng Sử Loci', avatar: 'assets/images/avatars/student_6.jpg', score: 0, isUser: false, speed: 2.5, accuracy: 0.75 },
-                    { id: 'bot_3', name: 'Đồng Sử Lý Văn Đoàn', school: 'Đồng Sử Loci', avatar: 'assets/images/avatars/student_7.jpg', score: 0, isUser: false, speed: 2.8, accuracy: 0.7 }
+                    { id: 'bot_1', name: 'Đồng Sử Hoàng Huyền Trân', school: 'Đồng Sử Loci', avatar: 'assets/images/avatars/04-hai-ba-trung.webp', score: 0, isUser: false, speed: 2.2, accuracy: 0.8 },
+                    { id: 'bot_2', name: 'Đồng Sử Đặng Thùy Dương', school: 'Đồng Sử Loci', avatar: 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_4.webp', score: 0, isUser: false, speed: 2.5, accuracy: 0.75 },
+                    { id: 'bot_3', name: 'Đồng Sử Lý Văn Đoàn', school: 'Đồng Sử Loci', avatar: 'assets/images/avatars/02-tap-4-avatar-cute_2.webp', score: 0, isUser: false, speed: 2.8, accuracy: 0.7 }
                 ];
             }
 
