@@ -10,16 +10,23 @@ export function detectMobileDevice() {
     (('ontouchstart' in window || navigator.maxTouchPoints > 0) && Math.min(window.innerWidth || 9999, window.innerHeight || 9999) <= 920);
 }
 
+export const LOCI_3D_CDN_BASE = 'https://loci-3d-assets.pages.dev';
+
 export function resolveAssetUrlCandidates(relPath, preferSameDir = false) {
   if (!relPath) return [];
   const raw = String(relPath).trim();
   if (/^(https?:|blob:|data:|file:)/i.test(raw)) return [raw];
 
   const clean = raw.replace(/^(\.\.\/|\.\/|\/)+/, '');
+  const cdnClean = clean.replace(/^app\//, '');
   const pName = (typeof window !== 'undefined' && window.location) ? (window.location.pathname || '') : '';
+  const isHttp = typeof window !== 'undefined' && window.location && /^https?:/i.test(window.location.protocol || '');
   const isInApp = pName.indexOf('/app/') !== -1;
 
   const list = [];
+  if (isHttp && LOCI_3D_CDN_BASE) {
+    list.push(LOCI_3D_CDN_BASE + '/' + cdnClean);
+  }
   if (preferSameDir) {
     list.push('./' + clean);
     if (!isInApp) list.push('./app/' + clean);
@@ -130,7 +137,7 @@ export function createLociGltfLoaders() {
   const sceneCache = new Map();
   const inflightMap = new Map();
   const bufferInflightMap = new Map();
-  const GLB_CACHE_NAME = 'loci-glb-bin-v2';
+  const GLB_CACHE_NAME = 'loci-glb-bin-v3';
 
   function loadWithSingleLoader(loader, url, onProgress) {
     return new Promise((resolve, reject) => {

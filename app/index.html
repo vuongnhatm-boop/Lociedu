@@ -149,7 +149,15 @@
         } else if (lesson === 'bai_8' || lesson === '8' || (customM && /city|abandoned/i.test(customM))) {
           roomFile = 'abandoned_city_street_opt.glb?v=8.5';
         }
-        var prefix = isInApp ? './' : './';
+        var CDN_BASE = 'https://loci-3d-assets.pages.dev/';
+        var addPreconnect = function (origin) {
+          var l = document.createElement('link');
+          l.rel = 'preconnect';
+          l.href = origin;
+          l.crossOrigin = 'anonymous';
+          document.head.appendChild(l);
+        };
+        addPreconnect('https://loci-3d-assets.pages.dev');
         var addPreload = function (href, asType, isCors) {
           var l = document.createElement('link');
           l.rel = 'preload';
@@ -158,7 +166,7 @@
           if (isCors) l.crossOrigin = 'anonymous';
           document.head.appendChild(l);
         };
-        addPreload(prefix + roomFile, 'fetch', true);
+        addPreload(CDN_BASE + roomFile, 'fetch', true);
         addPreload('./libs/draco/draco_wasm_wrapper.js', 'script', true);
         addPreload('./libs/draco/draco_decoder.wasm', 'fetch', true);
       } catch (_) {}
@@ -5700,7 +5708,7 @@
   <!-- NẠP HỆ THỐNG ÔN TẬP NGẮT QUÃNG & SINH BÀI TẬP AI -->
   <script src="./review_engine.js"></script>
   <!-- THẺ ÔN TẬP BẤT CHỢT SM-2 PHẢN XẠ NHANH -->
-  <script src="./surprise_recall.js?v=7.4"></script>
+  <script src="./surprise_recall.js?v=7.5"></script>
   <script src="./mentor.js"></script>
   <script src="./bai6_spatial_director.js?v=1.0"></script>
   <script src="./bai7_spatial_director.js?v=1.0"></script>
@@ -5728,6 +5736,8 @@
     // Chống đơ giật & WebGL OOM khi nạp 20-25 file GLB trên điện thoại & máy yếu
     // ══════════════════════════════════════════════════════════════════════════
     const _modelLoadQueue = [];
+    const _deferredStationTasks = [];
+    const LAZY_STATION_RADIUS = loci3DLoader.isMobile ? 9.5 : 14.0;
     let _activeLoadCount = 0;
     let _modelLoadGeneration = 0;
     window.invalidateModelLoads = function () { _modelLoadGeneration++; };
@@ -5740,10 +5750,42 @@
         return;
       }
       task._generation = _modelLoadGeneration;
+
+      // Lazy-load theo khoảng cách: chỉ nạp ngay trạm gần vị trí đứng, trạm ở xa sẽ tự động nạp khi lại gần hoặc chuyển bước
+      if (task.pos && typeof camera !== 'undefined' && camera && camera.position) {
+        const dist = Math.hypot(task.pos[0] - (camera.position.x || 0), task.pos[2] - (camera.position.z || 0));
+        if (dist > LAZY_STATION_RADIUS && (_modelLoadQueue.length + _activeLoadCount) >= 4) {
+          _deferredStationTasks.push(task);
+          return;
+        }
+      }
+
       _modelLoadQueue.push(task);
       processModelLoadQueue();
     }
     window.enqueueStationModelLoad = enqueueStationModelLoad;
+
+    function flushNearbyDeferredModels(focusPos) {
+      if (_deferredStationTasks.length === 0) return;
+      const refX = focusPos ? (Array.isArray(focusPos) ? focusPos[0] : (focusPos.x || 0)) : ((typeof camera !== 'undefined' && camera && camera.position) ? camera.position.x : 0);
+      const refZ = focusPos ? (Array.isArray(focusPos) ? focusPos[2] : (focusPos.z || 0)) : ((typeof camera !== 'undefined' && camera && camera.position) ? camera.position.z : 0);
+      let pushed = false;
+      for (let i = _deferredStationTasks.length - 1; i >= 0; i--) {
+        const t = _deferredStationTasks[i];
+        if (!t || t._generation !== _modelLoadGeneration) {
+          _deferredStationTasks.splice(i, 1);
+          continue;
+        }
+        const dist = t.pos ? Math.hypot(t.pos[0] - refX, t.pos[2] - refZ) : 0;
+        if (dist <= LAZY_STATION_RADIUS) {
+          _deferredStationTasks.splice(i, 1);
+          _modelLoadQueue.push(t);
+          pushed = true;
+        }
+      }
+      if (pushed) processModelLoadQueue();
+    }
+    window.flushNearbyDeferredModels = flushNearbyDeferredModels;
 
     function processModelLoadQueue() {
       const maxConcurrent = loci3DLoader.isMobile ? 3 : 4;
@@ -5801,6 +5843,7 @@
     }
     window.clearModelLoadQueue = function () {
       _modelLoadQueue.length = 0;
+      _deferredStationTasks.length = 0;
       _modelLoadGeneration++;
     };
 
@@ -13312,6 +13355,9 @@
       drawJourneyRoute(); // update highlighted badges
 
       const target = lociList[currentJourneyIndex];
+      if (target && target.pos && typeof flushNearbyDeferredModels === 'function') {
+        flushNearbyDeferredModels(target.pos);
+      }
       smoothGlideToLocus(target);
 
       if (autoSpeak && typeof ai !== 'undefined' && ai.speak) {
@@ -13391,21 +13437,26 @@
     /* --- MODEL LOADING --- */
     // gltfLoader đã được khởi tạo toàn cục kèm DracoLoader & MeshoptDecoder ở đầu file
 
-    // Xây dựng danh sách ưu tiên nạp mô hình kèm version cố định giúp trình duyệt di động cache hiệu quả
+    // Xây dựng danh sách ưu tiên nạp mô hình từ Cloudflare CDN (có failover cục bộ)
     let MODEL_PATHS = [];
-    const cb = '?v=8.5';
+    const cb = '?v=8.6';
+    const CDN_3D_BASE = 'https://loci-3d-assets.pages.dev';
+    const isOnlineHttp = typeof window !== 'undefined' && window.location && /^https?:/i.test(window.location.protocol || '');
 
     if (EFFECTIVE_LESSON_KEY === 'bai_7' || (customModelUrl && (customModelUrl.includes('commercial') || customModelUrl.includes('building') || customModelUrl.includes('backrooms')))) {
+      if (isOnlineHttp) MODEL_PATHS.push(CDN_3D_BASE + '/big_square_commercial_building_opt.glb' + cb);
       MODEL_PATHS.push('./big_square_commercial_building_opt.glb' + cb);
       MODEL_PATHS.push('./app/big_square_commercial_building_opt.glb' + cb);
       MODEL_PATHS.push('../big_square_commercial_building_opt.glb' + cb);
       MODEL_PATHS.push('/big_square_commercial_building_opt.glb' + cb);
     } else if (EFFECTIVE_LESSON_KEY === 'bai_8' || (customModelUrl && (customModelUrl.includes('city') || customModelUrl.includes('abandoned')))) {
+      if (isOnlineHttp) MODEL_PATHS.push(CDN_3D_BASE + '/abandoned_city_street_opt.glb' + cb);
       MODEL_PATHS.push('./abandoned_city_street_opt.glb' + cb);
       MODEL_PATHS.push('./app/abandoned_city_street_opt.glb' + cb);
       MODEL_PATHS.push('../abandoned_city_street_opt.glb' + cb);
       MODEL_PATHS.push('/abandoned_city_street_opt.glb' + cb);
     } else {
+      if (isOnlineHttp) MODEL_PATHS.push(CDN_3D_BASE + '/trien_lam_nau.glb' + cb);
       MODEL_PATHS.push('./trien_lam_nau.glb' + cb);
       MODEL_PATHS.push('./app/trien_lam_nau.glb' + cb);
       MODEL_PATHS.push('../trien_lam_nau.glb' + cb);
@@ -18399,6 +18450,9 @@
 
     function openLocusModal(locus) {
       if (!locus) return;
+      if (locus.pos && typeof flushNearbyDeferredModels === 'function') {
+        flushNearbyDeferredModels(locus.pos);
+      }
       locus._visited = true;
       try {
         const curLesson = (typeof EFFECTIVE_LESSON_KEY !== 'undefined' && EFFECTIVE_LESSON_KEY) ? EFFECTIVE_LESSON_KEY : 'bai_6';
@@ -23364,12 +23418,15 @@
     let _fpsAutoTuned = false;
 
     function updateStationLODAndCulling() {
+      if (typeof flushNearbyDeferredModels === 'function' && typeof camera !== 'undefined' && camera) {
+        flushNearbyDeferredModels(camera.position);
+      }
       if (!marker3DObjects || marker3DObjects.length === 0 || !camera) return;
       const camPos = camera.position;
       const isMobile = isMobileDevice;
 
-      // Khoảng cách bình phương culling: giữ hiển thị rõ mọi trạm 3D trong tầm nhìn phòng học trên điện thoại & máy tính
-      const modelsCutoffSq = isMobile ? 144.0 : 256.0;
+      // Khoảng cách bình phương culling: giữ hiển thị rõ các trạm lân cận để tối ưu 60 FPS GPU
+      const modelsCutoffSq = isMobile ? 100.0 : 225.0;
 
       for (let i = 0; i < marker3DObjects.length; i++) {
         const m = marker3DObjects[i];

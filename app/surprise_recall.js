@@ -1442,7 +1442,12 @@
           ? 'Bài 7: Kháng chiến chống thực dân Pháp (1945 – 1954)'
           : 'Bài 6: Cách mạng Tháng Tám năm 1945');
 
-      const modelUrl = item.modelUrl || '';
+      const rawModelUrl = item.modelUrl || '';
+      const cleanModelPath = rawModelUrl.replace(/^(\.\.\/|\.\/|\/)+/, '').replace(/^app\//, '');
+      const isOnlineHttp = typeof window !== 'undefined' && window.location && /^https?:/i.test(window.location.protocol || '');
+      const modelUrl = (isOnlineHttp && rawModelUrl && !/^(https?:|blob:|data:)/i.test(rawModelUrl))
+        ? ('https://loci-3d-assets.pages.dev/' + encodeURI(cleanModelPath))
+        : rawModelUrl;
 
       wrapper.innerHTML = `
         <div class="loci-surprise-card">
@@ -1536,6 +1541,15 @@
 
       document.body.appendChild(wrapper);
       this.activeCardEl = wrapper;
+
+      const mvEl = wrapper.querySelector('model-viewer');
+      if (mvEl && rawModelUrl && modelUrl !== rawModelUrl) {
+        mvEl.addEventListener('error', () => {
+          if (mvEl.getAttribute('src') !== rawModelUrl) {
+            mvEl.setAttribute('src', rawModelUrl);
+          }
+        }, { once: true });
+      }
 
       const dismissBtn = wrapper.querySelector('#btn-surprise-dismiss');
       if (dismissBtn) {

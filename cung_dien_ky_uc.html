@@ -119,6 +119,7 @@ function _decodeGeminiKey(s) {
   </script>
 
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <script src="loci_mobile_experience.js"></script>
   <title>Cung Điện Ký Ức - Lịch Sử 12 | 3D Loft Living Room</title>
@@ -3999,11 +4000,15 @@ function _decodeGeminiKey(s) {
     const gltfLoader = loci3DLoaderCD.gltfLoader;
     window.gltfLoader = gltfLoader;
     const MODEL_PATHS = [
+      'https://loci-3d-assets.pages.dev/loft_13_living_room_interior.glb',
       './loft_13_living_room_interior.glb',
       '../loft_13_living_room_interior.glb',
       './app/loft_13_living_room_interior.glb',
       './model không gian 3d/loft_13_living_room_interior.glb',
       '../model không gian 3d/loft_13_living_room_interior.glb',
+      './model%20kh%C3%B4ng%20gian%203d/loft_13_living_room_interior.glb',
+      '../model%20kh%C3%B4ng%20gian%203d/loft_13_living_room_interior.glb',
+      'https://loci-3d-assets.pages.dev/trien_lam_nau.glb',
       './trien_lam_nau.glb',
       './app/trien_lam_nau.glb'
     ];
@@ -4017,9 +4022,9 @@ function _decodeGeminiKey(s) {
         preferSameDir: true,
         cacheScene: false,
         onProgress: (xhr) => {
-          if (xhr.lengthComputable) {
+          if (xhr.lengthComputable && xhr.total > 0) {
             const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
-            loaderText.textContent = `Đang tải Cung điện 3D… ${pct}%`;
+            loaderText.textContent = pct >= 99 ? 'Đang giải mã mô hình 3D…' : `Đang tải Cung điện 3D… ${pct}%`;
           }
         }
       }).then((gltf) => {
