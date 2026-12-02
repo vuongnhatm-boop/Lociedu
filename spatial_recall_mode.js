@@ -92,7 +92,7 @@
     if (hitWordsCount >= 2 && dateScore > 0) finalScore = Math.max(finalScore, 75);
 
     const passed = finalScore >= 50;
-    let grade = passed ? (finalScore >= 85 ? 'Xuất sắc — Vượt qua phần này! 🌟' : 'Tốt — Đủ điểm qua phần này! 👍') : 'Chưa đủ điểm để qua (Cần >= 50%) ❌';
+    let grade = passed ? (finalScore >= 85 ? 'Xuất sắc — Vượt qua phần này!' : 'Tốt — Đủ điểm qua phần này!') : 'Chưa đủ điểm để qua (Cần >= 50%)';
     let gradeColor = passed ? (finalScore >= 85 ? '#10b981' : '#06b6d4') : '#ef4444';
 
     return {
@@ -261,14 +261,14 @@
     }
     ind.innerHTML = `
       <span style="background:#f59e0b; color:#0f172a; font-size:11px; font-weight:800; padding:2px 8px; border-radius:99px;">ÔN TẬP</span>
-      <span>🎯 Chế độ Ôn tập: Đang bật. Nhập kiến thức lần lượt từng Phần 1, 2, 3... để qua mốc!</span>
-      <a href="de_thi.html" style="background:linear-gradient(135deg, #6366f1, #4f46e5); color:#fff; text-decoration:none; border-radius:99px; padding:3px 12px; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:4px; box-shadow:0 2px 8px rgba(79,70,229,0.35);" title="Vào Phòng thi chuẩn THPT Quốc Gia (28 câu · 50 phút)">📝 Đề thi THPT</a>
+      <span>Chế độ Ôn tập: Đang bật. Nhập kiến thức lần lượt từng Phần 1, 2, 3... để qua mốc!</span>
+      <a href="de_thi.html" style="background:linear-gradient(135deg, #6366f1, #4f46e5); color:#fff; text-decoration:none; border-radius:99px; padding:3px 12px; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:4px; box-shadow:0 2px 8px rgba(79,70,229,0.35);" title="Vào Phòng thi chuẩn THPT Quốc Gia (28 câu · 50 phút)">Đề thi THPT</a>
       <button onclick="window.SpatialRecallMode.toggle()" style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); color:#cbd5e1; border-radius:99px; padding:2px 10px; font-size:11px; cursor:pointer;">Thoát [R]</button>
     `;
 
     const toggleBtn = document.getElementById('btn-spatial-recall-toggle');
     if (toggleBtn) {
-      toggleBtn.innerHTML = '<span>🎯</span><span>Chế độ Ôn tập: ĐANG BẬT</span>';
+      toggleBtn.innerHTML = '<span></span><span>Chế độ Ôn tập: ĐANG BẬT</span>';
       toggleBtn.style.background = 'linear-gradient(135deg, #10b981, #06b6d4)';
       toggleBtn.style.borderColor = '#10b981';
     }
@@ -295,7 +295,7 @@
 
     const toggleBtn = document.getElementById('btn-spatial-recall-toggle');
     if (toggleBtn) {
-      toggleBtn.innerHTML = '<span>🎯</span><span>Ôn tập Ký ức [R]</span>';
+      toggleBtn.innerHTML = '<span></span><span>Ôn tập Ký ức [R]</span>';
       toggleBtn.style.background = 'linear-gradient(135deg, rgba(2, 132, 199, 0.95), rgba(6, 182, 212, 0.95))';
       toggleBtn.style.borderColor = '#00f2fe';
     }
@@ -329,14 +329,14 @@
         window.showCustomDialog({
           type: 'success',
           title: 'Hoàn Thành Tất Cả Các Mốc!',
-          icon: '🏆',
+          icon: '',
           badge: 'XUẤT SẮC 100%',
-          message: '🎉 Chúc mừng bạn đã hoàn thành xuất sắc toàn bộ các mốc ký ức trong bài học này!\n- Ký ức không gian đã được củng cố vững chắc vào Hồi hải mã.\n- Giờ hãy thử sức ngay với Đề thi chuẩn THPT Quốc Gia (28 câu) để kiểm tra toàn diện kiến thức!',
+          message: 'Chúc mừng bạn đã hoàn thành xuất sắc toàn bộ các mốc ký ức trong bài học này!\n- Ký ức không gian đã được củng cố vững chắc vào Hồi hải mã.\n- Giờ hãy thử sức ngay với Đề thi chuẩn THPT Quốc Gia (28 câu) để kiểm tra toàn diện kiến thức!',
           confirmText: 'Vào Phòng thi THPT ➔',
           onConfirm: () => { window.location.href = 'de_thi.html'; }
         });
       } else {
-        alert('🎉 Chúc mừng bạn đã hoàn thành ôn tập tất cả các mốc trong không gian! Hãy vào Đề thi THPT để kiểm tra toàn diện.');
+        alert('Chúc mừng bạn đã hoàn thành ôn tập tất cả các mốc trong không gian! Hãy vào Đề thi THPT để kiểm tra toàn diện.');
         window.location.href = 'de_thi.html';
       }
     }

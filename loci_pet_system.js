@@ -231,14 +231,14 @@
             if (newLevel > prevLevel) {
                 this.petData.level = newLevel;
                 window.playTingTing();
-                this.showFloatingEffect(`🎉 LINH THÚ THĂNG CẤP ${newLevel}!`);
+                this.showFloatingEffect(`LINH THÚ THĂNG CẤP ${newLevel}!`);
             }
             this.petData.maxExp = getNextTierXp(this.petData.level);
 
             // Cho phép nhận nuôi thêm Linh thú khi đã đạt Cấp 7 (1000 XP)
             if (this.petData.level >= 7 && !this.petData.canAdoptNext) {
                 this.petData.canAdoptNext = true;
-                this.showFloatingEffect(`🌟 Linh thú đã đạt Cấp 7 Bác học! Đồng Sử có thể nhận nuôi thêm Thần thú mới!`);
+                this.showFloatingEffect(`Linh thú đã đạt Cấp 7 Bác học! Đồng Sử có thể nhận nuôi thêm Thần thú mới!`);
             }
 
             this.saveData();
@@ -464,7 +464,7 @@
 
         selectSpecies(speciesId) {
             if (this.petData && !this.canAdoptNewPet() && this.petData.speciesId !== speciesId) {
-                alert(`⚠️ Cơ chế Loci: Mỗi lần bạn chỉ được nuôi 1 linh thú! Hãy đồng hành nuôi lớn linh thú hiện tại đạt cấp cao nhất (Hoàn thành) trước khi nhận nuôi linh thú tiếp theo.`);
+                alert(`Cơ chế Loci: Mỗi lần bạn chỉ được nuôi 1 linh thú! Hãy đồng hành nuôi lớn linh thú hiện tại đạt cấp cao nhất (Hoàn thành) trước khi nhận nuôi linh thú tiếp theo.`);
                 return;
             }
             if (typeof window.selectCompanionPet === 'function') {

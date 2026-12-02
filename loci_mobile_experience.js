@@ -14,9 +14,11 @@
   var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
   var isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
   var minScreenDim = Math.min(window.screen ? (window.screen.width || 9999) : 9999, window.screen ? (window.screen.height || 9999) : 9999);
-  var isMobile = isMobileUA || (isTouch && minScreenDim <= 920);
+  var maxScreenDim = Math.max(window.screen ? (window.screen.width || 9999) : 9999, window.screen ? (window.screen.height || 9999) : 9999);
+  var isMobile = isMobileUA || (isTouch && minScreenDim <= 640 && maxScreenDim <= 960);
   var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var isInIframe = (window.self !== window.top);
+  var isEmbedQuery = /[?&]embed=1(?:&|$)/i.test(window.location ? (window.location.search || '') : '');
+  var isInIframe = (window.self !== window.top) || isEmbedQuery;
 
   var pathname = (window.location.pathname || '').toLowerCase();
   var is3DSpaceOrGame =
@@ -412,7 +414,7 @@
     pill.id = 'loci-mobile-fs-pill';
     pill.innerHTML =
       '<span class="fs-txt">Xoay ngang & Toàn màn hình</span>' +
-      '<button type="button" class="fs-go">⛶ Bật ngay</button>' +
+      '<button type="button" class="fs-go">Bật ngay</button>' +
       '<button type="button" class="fs-x" aria-label="Đóng">✕</button>';
     pill.querySelector('.fs-go').addEventListener('click', function (e) {
       e.stopPropagation();
@@ -479,19 +481,21 @@
       if (document.getElementById('loci-pwa-setup-style')) return;
       var s = document.createElement('style');
       s.id = 'loci-pwa-setup-style';
+      var isMainAppSpace = /\/app(\/index\.html|\/)?$/.test(pathname) || pathname.indexOf('/3d') !== -1;
       s.textContent =
         '#loci-pwa-setup-dock {' +
         '  position: fixed; z-index: 2147483645;' +
         '  right: calc(14px + env(safe-area-inset-right, 0px));' +
-        '  bottom: calc(16px + env(safe-area-inset-bottom, 0px));' +
+        '  bottom: calc(' + (isMainAppSpace ? '64px' : '16px') + ' + env(safe-area-inset-bottom, 0px));' +
+        '  top: auto;' +
         '  width: min(352px, calc(100vw - 24px));' +
         '  font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;' +
         '  color: #f8fafc; pointer-events: auto;' +
         '}' +
         'html.loci-mobile-device #loci-pwa-setup-dock {' +
         '  right: auto; left: 50%; transform: translateX(-50%);' +
-        '  bottom: auto; top: calc(10px + env(safe-area-inset-top, 0px));' +
-        '  width: min(360px, calc(100vw - 24px));' +
+        '  top: auto; bottom: calc(60px + env(safe-area-inset-bottom, 0px));' +
+        '  width: min(350px, calc(100vw - 24px));' +
         '}' +
         '#loci-pwa-setup-dock .lpwa-glass-bar {' +
         '  width: 100%; display: flex; align-items: center; gap: 10px;' +
@@ -536,7 +540,7 @@
     }
 
     function sendWelcomeNotification() {
-      var title = '🎉 LOCI EDU đã bật thông báo!';
+      var title = 'LOCI EDU đã bật thông báo!';
       var opts = {
         body: 'Hệ thống sẽ nhắc bạn ôn tập Lịch sử 12 theo chu kỳ vàng 1-3-7.',
         icon: '/assets/images/pwa-icon-192.png?v=3',
@@ -655,10 +659,10 @@
       if (pwaShowManualGuide) {
         if (!installed) {
           hintHtml = isIOS
-            ? '<div class="lpwa-hint">Trên Safari: chạm <b>Chia sẻ ⬆️</b> → <b>Thêm vào MH chính</b>, rồi mở app để bật thông báo.</div>'
+            ? '<div class="lpwa-hint">Trên Safari: chạm <b>Chia sẻ</b> → <b>Thêm vào MH chính</b>, rồi mở app để bật thông báo.</div>'
             : '<div class="lpwa-hint">Chạm menu <b>⋮</b> trên trình duyệt → chọn <b>Thêm vào màn hình chính / Cài đặt ứng dụng</b>.</div>';
         } else if (noti === 'denied') {
-          hintHtml = '<div class="lpwa-hint">Thông báo đang bị chặn: chạm 🔒 trên thanh địa chỉ → <b>Thông báo</b> → <b>Cho phép</b>.</div>';
+          hintHtml = '<div class="lpwa-hint">Thông báo đang bị chặn: chạm biểu tượng khóa trên thanh địa chỉ → <b>Thông báo</b> → <b>Cho phép</b>.</div>';
         }
       }
 

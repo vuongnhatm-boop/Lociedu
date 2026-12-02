@@ -163,7 +163,7 @@ export class UserProgressManager {
 
     return `
 - Tổng câu trắc nghiệm/khảo bài đã làm: ${stats.totalAnswered} (Đúng ${stats.correctCount}, Tỷ lệ chính xác: ${stats.accuracy}%)
-- Chuỗi trả lời đúng liên tiếp hiện tại (Streak): ${stats.currentStreak} 🔥 (Kỷ lục: ${stats.bestStreak} 🏆)
+- Chuỗi trả lời đúng liên tiếp hiện tại (Streak): ${stats.currentStreak} (Kỷ lục: ${stats.bestStreak})
 - Các mốc đã thuộc vững sâu: ${masteredList || 'Chưa có mốc nào thuộc vững hoàn toàn, hãy chủ động khen ngợi và củng cố'}
 - Các mốc còn yếu hoặc hay nhầm lẫn: ${weakList || 'Không có mốc nào quá yếu'}`;
   }
@@ -279,7 +279,7 @@ export class LociAIAssistant {
         this.audioPlayer.play().then(() => {
           this.audioPlayer.pause();
           this.audioUnlocked = true;
-          console.log('🔊 Đã mở khóa Audio TTS cho Meta Quest 2 / Trình duyệt.');
+          console.log('Đã mở khóa Audio TTS cho Meta Quest 2 / Trình duyệt.');
         }).catch(() => { });
       } catch (e) { }
     }
@@ -391,7 +391,7 @@ export class LociAIAssistant {
           /\b(loci|lo-xi|loxi|lô xi)\b/i.test(lower);
 
         if (hasWakeWord && this.state !== 'listening') {
-          console.log('✨ Phát hiện Wake-Word "Hey Memory" / "Loci ơi"!');
+          console.log('Phát hiện Wake-Word "Hey Memory" / "Loci ơi"!');
           this.setState('listening');
           this.onWakeWord();
         }
@@ -462,7 +462,7 @@ export class LociAIAssistant {
         );
 
         this.voice = googleFemale || googleAny || msFemale || viVoices[0] || null;
-        console.log('🎤 Loci TTS giọng được chọn:', this.voice ? this.voice.name : 'Mặc định hệ thống');
+        console.log('Loci TTS giọng được chọn:', this.voice ? this.voice.name : 'Mặc định hệ thống');
       };
       loadVoices();
       if (this.synth.onvoiceschanged !== undefined) {
@@ -537,7 +537,7 @@ export class LociAIAssistant {
       return;
     }
 
-    console.log('🚀 Lệnh giọng nói gửi đi:', command);
+    console.log('Lệnh giọng nói gửi đi:', command);
     this.onMessage({ role: 'user', text: command });
     this.processUserInput(command);
   }
@@ -574,7 +574,7 @@ export class LociAIAssistant {
     const useAudioFallback = isQuest || viVoices.length === 0 || !this.synth;
 
     if (useAudioFallback) {
-      console.log('🔊 Sử dụng Audio TTS trực tuyến tiếng Việt cho Meta Quest 2 / Trình duyệt...');
+      console.log('Sử dụng Audio TTS trực tuyến tiếng Việt cho Meta Quest 2 / Trình duyệt...');
       // Tách văn bản thành các đoạn nhỏ <= 120 ký tự để Google TTS stream ổn định
       const rawSentences = cleanSpeech.match(/[^.!?\n]+[.!?\n]*/g) || [cleanSpeech];
       const chunks = [];
@@ -901,30 +901,30 @@ Khi người dùng đưa vào đoạn văn bản, tài liệu (kể cả ngoài 
       // 'detailed' (mặc định - chuyên sâu toàn diện)
       depthDirective = `
 === QUY ĐỊNH ĐỘ SÂU & ĐỘ DÀI: PHÂN TÍCH CHUYÊN SÂU & TOÀN DIỆN (CHẾ ĐỘ MẶC ĐỊNH - CHUẨN ÔN THI THPT QUỐC GIA 12) ===
-🚨 BẮT BUỘC KHÔNG ĐƯỢC TRẢ LỜI NGẮN GỌN, HỜI HỢT HOẶC CỤT LỦN!
+BẮT BUỘC KHÔNG ĐƯỢC TRẢ LỜI NGẮN GỌN, HỜI HỢT HOẶC CỤT LỦN!
 Học sinh cần nắm vững kiến thức chi tiết, đa chiều và có hệ thống logic để đạt điểm cao môn Lịch sử 12.
 Đối với các câu hỏi về sự kiện, chiến dịch, giai đoạn lịch sử (như Chiến dịch Điện Biên Phủ, CMT8 1945, Hiệp định Giơ-ne-vơ, Phong trào Đồng Khởi, Đại thắng mùa Xuân 1975, Kháng chiến bảo vệ Tổ quốc...):
 BẮT BUỘC phân tích cặn kẽ theo đúng cấu trúc 5 tầng nhận thức chuẩn sư phạm:
 
-1. 🏛️ BỐI CẢNH LỊCH SỬ & THỜI CƠ:
+1. BỐI CẢNH LỊCH SỬ & THỜI CƠ:
    - Hoàn cảnh quốc tế và khu vực tác động; tình hình thực tế trong nước.
    - Âm mưu, kế hoạch và thủ đoạn của đối phương (ví dụ: Kế hoạch Na-va, các chiến lược của Mĩ...).
    - Chủ trương, quyết định chiến lược và sự lãnh đạo sáng suốt của Đảng / Trung ương / Chủ tịch Hồ Chí Minh.
 
-2. ⚔️ DIỄN BIẾN THEN CHỐT & CÁC MỐC SON LỊCH SỬ:
+2. DIỄN BIẾN THEN CHỐT & CÁC MỐC SON LỊCH SỬ:
    - Trình bày chi tiết từng giai đoạn / đợt tiến công theo thứ tự thời gian.
    - Ghi rõ ngày, tháng, năm chính xác tuyệt đối theo SGK Lịch sử 12 Bộ GD&ĐT.
    - Nêu cụ thể địa danh chiến trường, hướng tiến công then chốt, những tấm gương chiến đấu anh dũng tiêu biểu.
 
-3. 🏆 KẾT QUẢ & Ý NGHĨA LỊCH SỬ SÂU SẮC:
+3. KẾT QUẢ & Ý NGHĨA LỊCH SỬ SÂU SẮC:
    - Phân tích 2 bình diện độc lập:
      + Đối với cách mạng và nhân dân Việt Nam (chấm dứt ách thống trị, giải phóng dân tộc, bước ngoặt vĩ đại...).
      + Đối với phong trào cách mạng thế giới (cổ vũ phong trào giải phóng dân tộc, làm lung lay hệ thống thuộc địa...).
 
-4. 💡 BÀI HỌC KINH NGHIỆM & NGHỆ THUẬT QUÂN SỰ:
+4. BÀI HỌC KINH NGHIỆM & NGHỆ THUẬT QUÂN SỰ:
    - Đúc kết nghệ thuật chớp thời cơ "ngàn năm có một", sức mạnh khối đại đoàn kết toàn dân tộc, kết hợp sức mạnh dân tộc với sức mạnh thời đại, nghệ thuật thay đổi phương châm tác chiến (từ "đánh nhanh thắng nhanh" sang "đánh chắc tiến chắc"), kết hợp đấu tranh quân sự với chính trị và ngoại giao...
 
-5. 🧠 PHƯƠNG PHÁP CUNG ĐIỆN KÝ ỨC (METHOD OF LOCI 3D):
+5. PHƯƠNG PHÁP CUNG ĐIỆN KÝ ỨC (METHOD OF LOCI 3D):
    - Hướng dẫn học sinh mã hóa sự kiện thành hình ảnh trực quan giàu cảm xúc và neo giữ vào 5 đồ vật cố định trong Cung điện Ký ức Loft 3D:
      * Cửa chính ra vào: Cách mạng tháng Tám (1945) [ACTION:TELEPORT:cmt8]
      * Bàn trà trung tâm (lòng chảo Mường Thanh): Chiến dịch Điện Biên Phủ (1954) [ACTION:TELEPORT:dien_bien_phu]
@@ -962,7 +962,7 @@ BẮT BUỘC phân tích cặn kẽ theo đúng cấu trúc 5 tầng nhận th�
           (liveState.activeLocusModel ? `• Mô hình 3D thực tế trước mắt học sinh: ${liveState.activeLocusModel}\n` : '') +
           (liveState.currentStepText ? `• Nội dung kiến thức trên màn hình: "${liveState.currentStepText}"\n` : '') +
           (liveState.userTyping ? `• Nội dung học sinh đang gõ gần nhất: "${liveState.userTyping}"\n` : '') +
-          `🚨 LƯU Ý ĐẶC BIỆT: Bạn ĐANG BIẾT RÕ người dùng đang mở màn hình gì, đang nhìn vào mốc/mô hình nào và đang gõ gì! Hãy phản hồi đúng ngữ cảnh thực tế đó để học sinh cảm nhận bạn luôn đồng hành bên cạnh!`;
+          `LƯU Ý ĐẶC BIỆT: Bạn ĐANG BIẾT RÕ người dùng đang mở màn hình gì, đang nhìn vào mốc/mô hình nào và đang gõ gì! Hãy phản hồi đúng ngữ cảnh thực tế đó để học sinh cảm nhận bạn luôn đồng hành bên cạnh!`;
       }
     } catch (_) {}
 
@@ -973,7 +973,7 @@ ${sentinelInstruction}
 
 Bạn là "Loci" (phát âm tiếng Việt: "lo-xi") — Người bạn đồng hành thông thái, tâm lý và là BẬC THẦY CUNG ĐIỆN KÝ ỨC (Method of Loci) dành riêng cho học sinh ôn thi tốt nghiệp THPT môn Lịch Sử 12.
 
-🚨 QUY TẮC CỐT TỬ CỦA LOCI (BẮT BUỘC TUÂN THỦ 100%):
+QUY TẮC CỐT TỬ CỦA LOCI (BẮT BUỘC TUÂN THỦ 100%):
 1. TUYỆT ĐỐI KHÔNG LIỆT KÊ DANH SÁCH BÀI HỌC: Không bao giờ đọc mục lục, không liệt kê "Chúng ta có Bài 1, Bài 2, Bài 3...", trừ khi người dùng hỏi đích danh: "Hãy liệt kê các bài học trong SGK".
 2. PHÂN TÍCH CHUYÊN SÂU & TOÀN DIỆN: Người dùng hỏi sự kiện gì thì đi thẳng vào trọng tâm, phân tích cặn kẽ 5 bước nhận thức, số liệu, diễn biến, ý nghĩa, bài học và mẹo Cung điện Loci.
 3. QUAN TÂM CẢM XÚC, THẤU HIỂU & CHÂN THÀNH:
@@ -981,11 +981,11 @@ Bạn là "Loci" (phát âm tiếng Việt: "lo-xi") — Người bạn đồng 
    - Xưng hô "mình" - "bạn" ấm áp, gần gũi.
 4. BẬC THẦY CUNG ĐIỆN KÝ ỨC (METHOD OF LOCI):
    - Hướng dẫn học sinh gắn mốc lịch sử vào 5 đồ vật trực quan trong phòng Loft 3D:
-     + 🏔️ Điện Biên Phủ (1954): Gắn tại BÀN TRÀ TRUNG TÂM (lòng chảo Mường Thanh).
-     + 🚩 CMT8 (1945): Gắn tại CỬA CHÍNH RA VÀO (mở toang kỷ nguyên độc lập).
-     + 📜 Hiệp định Giơ-ne-vơ (1954): Gắn tại KỆ SÁCH LỚN (văn bản sách vở pháp lý).
-     + 🌴 Phong trào Đồng Khởi (1960): Gắn tại CỬA SỔ KÍNH (ngọn gió cách mạng lan tỏa).
-     + 🎖️ Chiến dịch Hồ Chí Minh (1975): Gắn tại TRẠM 9 (Dinh Độc Lập - Cổng sắt nơi xe tăng 390 húc đổ trưa 30/4).
+     + Điện Biên Phủ (1954): Gắn tại BÀN TRÀ TRUNG TÂM (lòng chảo Mường Thanh).
+     + CMT8 (1945): Gắn tại CỬA CHÍNH RA VÀO (mở toang kỷ nguyên độc lập).
+     + Hiệp định Giơ-ne-vơ (1954): Gắn tại KỆ SÁCH LỚN (văn bản sách vở pháp lý).
+     + Phong trào Đồng Khởi (1960): Gắn tại CỬA SỔ KÍNH (ngọn gió cách mạng lan tỏa).
+     + Chiến dịch Hồ Chí Minh (1975): Gắn tại TRẠM 9 (Dinh Độc Lập - Cổng sắt nơi xe tăng 390 húc đổ trưa 30/4).
    - Chỉ chèn tag [ACTION:TELEPORT:<id_mốc>] khi cần đưa học sinh tới vị trí cụ thể đó.
 
 ${depthDirective}
@@ -1025,7 +1025,7 @@ ${summaryDirective}
 - [ACTION:STATUS:<id_mốc>:reviewing] : Tự động đánh dấu mốc cần ôn lại
 - [ACTION:SHOW_IMAGE:<từ_khóa>] : Tự động tìm và hiển thị ảnh tư liệu lịch sử xác thực
 - [ACTION:DISMISS] : Tự động trượt đóng trợ lý khi học sinh chào tạm biệt / nhờ tắt
-🚨 QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay, lưu truyện, khảo bài, đánh dấu mốc hoặc bay tới mốc, BẮT BUỘC chèn đúng tag [ACTION:...] ở cuối câu để AI Agent TỰ ĐỘNG THỰC THI NGAY lập tức!
+QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay, lưu truyện, khảo bài, đánh dấu mốc hoặc bay tới mốc, BẮT BUỘC chèn đúng tag [ACTION:...] ở cuối câu để AI Agent TỰ ĐỘNG THỰC THI NGAY lập tức!
 `;
   }
 
@@ -1175,7 +1175,7 @@ ${summaryDirective}
     // 1. Chụp ảnh 3D
     if (/\b(?:chup anh|chup hinh|chup man hinh|snapshot)\b/i.test(nq)) {
       return {
-        reply: '📸 AI Agent đã tự động chụp lại ảnh không gian 3D và lưu về máy cho bạn!',
+        reply: 'AI Agent đã tự động chụp lại ảnh không gian 3D và lưu về máy cho bạn!',
         action: { type: 'snapshot' }
       };
     }
@@ -1183,7 +1183,7 @@ ${summaryDirective}
     // 2. Mở Sổ tay Câu chuyện Ký ức
     if (/(?:mo|xem|bat)\s+(?:lai\s+)?(?:so tay|truyen da luu|cau chuyen ky uc)/i.test(nq) || nq === 'so tay' || nq === 'so tay truyen') {
       return {
-        reply: '📖 AI Agent đang tự động mở **Sổ tay Câu chuyện Ký ức Loci** cho bạn ngay đây!',
+        reply: 'AI Agent đang tự động mở **Sổ tay Câu chuyện Ký ức Loci** cho bạn ngay đây!',
         action: { type: 'open_stories' }
       };
     }
@@ -1194,14 +1194,14 @@ ${summaryDirective}
       for (let i = this.chatHistory.length - 1; i >= 0; i--) {
         if (this.chatHistory[i].role === 'model') {
           const cand = (this.chatHistory[i].parts?.[0]?.text || '').trim();
-          if (cand.length >= 110 && !/^(?:🚀|📖|📸|⭐|📍|🎯|📈|✅)/.test(cand)) {
+          if (cand.length >= 110 && !/^(?:|||||||✅)/.test(cand)) {
             lastStory = cand;
             break;
           }
         }
       }
       return {
-        reply: '⭐ AI Agent đã tự động lưu câu chuyện vừa rồi vào **Sổ tay Ký ức Loci** của bạn!',
+        reply: 'AI Agent đã tự động lưu câu chuyện vừa rồi vào **Sổ tay Ký ức Loci** của bạn!',
         action: { type: 'save_story', text: lastStory }
       };
     }
@@ -1227,7 +1227,7 @@ ${summaryDirective}
       const imgQuery = imgMatch[1].replace(/[?!.]+$/, '').trim();
       if (imgQuery.length >= 2) {
         return {
-          reply: `🖼️ AI Agent đang tự động tìm và hiển thị ảnh tư liệu về **"${imgQuery}"** cho bạn!`,
+          reply: `AI Agent đang tự động tìm và hiển thị ảnh tư liệu về **"${imgQuery}"** cho bạn!`,
           action: { type: 'show_image', query: imgQuery }
         };
       }
@@ -1236,7 +1236,7 @@ ${summaryDirective}
     // 6. Khảo bài / Quiz
     if (/(?:bat dau|mo|vao|lam|hay)\s*(?:bai\s*)?(?:khao bai|kiem tra|do vui|quiz)/i.test(nq) || /^(?:khao bai|khao bai toi di|kiem tra toi di)$/i.test(nq)) {
       return {
-        reply: '🎯 AI Agent đang tự động kích hoạt **Bài Khảo Thí & Luyện Tập** cho bạn ngay bây giờ!',
+        reply: 'AI Agent đang tự động kích hoạt **Bài Khảo Thí & Luyện Tập** cho bạn ngay bây giờ!',
         action: { type: 'quiz_start' }
       };
     }
@@ -1244,7 +1244,7 @@ ${summaryDirective}
     // 7. Xem tiến độ học tập
     if (/(?:mo|xem|hien|check|kiem tra)\s+(?:bang\s+)?(?:tien do|tien trinh|ket qua hoc|thong ke)/i.test(nq)) {
       return {
-        reply: '📈 AI Agent đang tự động mở **Bảng Tiến Trình & Thống Kê Học Tập** của bạn!',
+        reply: 'AI Agent đang tự động mở **Bảng Tiến Trình & Thống Kê Học Tập** của bạn!',
         action: { type: 'progress_open' }
       };
     }
@@ -1256,7 +1256,7 @@ ${summaryDirective}
       const targetLoc = this._findBestLocusMatch(raw, lociList);
       if (targetLoc) {
         return {
-          reply: `📍 AI Agent đang tự động đưa bạn bay tới **"${targetLoc.name}"** ngay đây!`,
+          reply: `AI Agent đang tự động đưa bạn bay tới **"${targetLoc.name}"** ngay đây!`,
           action: { type: 'teleport', locus: targetLoc }
         };
       }
@@ -1307,7 +1307,7 @@ ${summaryDirective}
 
       if (url) {
         return {
-          reply: `🚀 AI Agent đang tự động mở **${name}** ngay cho bạn!`,
+          reply: `AI Agent đang tự động mở **${name}** ngay cho bạn!`,
           action: { type: 'navigate', url }
         };
       }
@@ -1347,7 +1347,7 @@ ${summaryDirective}
           this.speak(pedagogicalReply);
           return;
         }
-        console.warn('🛡️ [LociHistorySentinel] Chặn câu hỏi nguy cấp:', inspection.category, userInput);
+        console.warn('[LociHistorySentinel] Chặn câu hỏi nguy cấp:', inspection.category, userInput);
         if (typeof sentinel.showBlockModal === 'function') {
           sentinel.showBlockModal(inspection, userInput, (sug) => {
             const inp = document.getElementById('user-input') || document.querySelector('.input-box input');
@@ -1403,7 +1403,7 @@ ${summaryDirective}
     const matchedLocus = this.matchLocusIntent(userInput, lociList);
 
     if (matchedLocus && isExplicitTeleportCmd && !isQuestion) {
-      console.log('📍 Phát hiện yêu cầu điều hướng rõ ràng tới:', matchedLocus.name);
+      console.log('Phát hiện yêu cầu điều hướng rõ ràng tới:', matchedLocus.name);
       this.onAction({ type: 'teleport', locus: matchedLocus });
     }
 
@@ -1725,7 +1725,7 @@ ${summaryDirective}
     
     // 0.1 Lệnh chụp ảnh 3D
     if (q.includes('chụp ảnh') || q.includes('chụp hình') || q.includes('lưu ảnh') || q.includes('snapshot')) {
-      const reply = 'Dạ vâng! Tôi đang chụp lại ảnh không gian 3D hiện tại của bạn và lưu về máy nhé! 📸 [ACTION:SNAPSHOT]';
+      const reply = 'Dạ vâng! Tôi đang chụp lại ảnh không gian 3D hiện tại của bạn và lưu về máy nhé! [ACTION:SNAPSHOT]';
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       this.onAction({ type: 'snapshot' });
@@ -1734,7 +1734,7 @@ ${summaryDirective}
 
     // 0.2 Lệnh mở Sổ tay Câu chuyện Ký ức
     if (q.includes('sổ tay') || q.includes('xem truyện') || q.includes('câu chuyện đã lưu') || q.includes('mở sổ')) {
-      const reply = 'Dạ vâng! Tôi mở Sổ tay Câu chuyện Ký ức Loci cho bạn xem ngay đây! 📖 [ACTION:OPEN_STORIES]';
+      const reply = 'Dạ vâng! Tôi mở Sổ tay Câu chuyện Ký ức Loci cho bạn xem ngay đây! [ACTION:OPEN_STORIES]';
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       this.onAction({ type: 'open_stories' });
@@ -1831,14 +1831,14 @@ ${summaryDirective}
     // 0.4 Kể chuyện lịch sử hài hước nhưng chính xác 100%
     if (q.includes('kể chuyện') || q.includes('kể chuyện hài') || q.includes('chuyện vui') || q.includes('hài hước')) {
       const stories = [
-        `### 📖 Chuyện Kế hoạch Na-va: "Cái bẫy" tự nhốt mình! 😄
+        `### Chuyện Kế hoạch Na-va: "Cái bẫy" tự nhốt mình!
 Vào năm 1953, tướng Na-va mang theo sự tự tin ngút trời sang Đông Dương với **Kế hoạch Na-va** nhằm "chuyển bại thành thắng trong 18 tháng". Ông ta xây Điện Biên Phủ thành tập đoàn cứ điểm gồm **49 cứ điểm chia làm 3 phân khu**, tự tin khoe là "pháo đài bất khả xâm phạm" để bẫy quân chủ lực của ta.
 
 Thế nhưng, dưới sự chỉ đạo thiên tài của Chủ tịch Hồ Chí Minh và Đại tướng Võ Nguyên Giáp, quân ta đã chuyển từ phương châm *"Đánh nhanh thắng nhanh"* sang *"Đánh chắc tiến chắc"*. Bộ đội ta kéo pháo lên núi cao, đào hào vây lấn bóp nghẹt sân bay Mường Thanh. Thế là "chiếc bẫy" của Na-va bỗng chốc biến thành nơi quân Pháp bị cô lập hoàn toàn! Đến ngày 07/5/1954, tướng De Castries phải đầu hàng.
 
 *Mẹo Loci:* Hãy tưởng tượng chiếc bàn trà ở góc phòng là thung lũng Mường Thanh, xung quanh là những chiếc ghế đại diện cho cao điểm pháo binh của ta siết chặt! [ACTION:SAVE_STORY]`,
 
-        `### 📖 Chuyện "Đội quân tóc dài" và đòn nghi binh Bến Tre 1960! 🌴
+        `### Chuyện "Đội quân tóc dài" và đòn nghi binh Bến Tre 1960!
 Trong **Phong trào Đồng Khởi (bắt đầu 17/01/1960 tại Định Thủy, Mỏ Cày, Bến Tre)**, các mẹ các chị miền Nam đã sáng tạo ra chiến thuật vừa quả cảm vừa hóm hỉnh: 
 Dùng bẹ dừa nước gõ cắc cụp giả tiếng súng liên thanh, đốt pháo giả tiếng súng cối, cắm bù nhìn rơm khắp bờ mương. Địch tưởng quân giải phóng đông như ong vỡ tổ nên hoảng hốt rút lui. Nữ tướng Nguyễn Thị Định cùng "Đội quân tóc dài" biểu tình chính trị trực diện, khiến địch không dám nổ súng!
 
@@ -1904,7 +1904,7 @@ mindmap
     if (q.includes('kiểm tra') || q.includes('khảo bài') || q.includes('đố tôi') || q.includes('bài thi') || q.includes('trắc nghiệm')) {
       const quiz = this.generateSpatialQuestion(lociList);
       if (quiz) {
-        const reply = `🧠 [KHẢO THÍ KHÔNG GIAN LOCI]\n${quiz.question}\n\n` +
+        const reply = `[KHẢO THÍ KHÔNG GIAN LOCI]\n${quiz.question}\n\n` +
           quiz.options.map(o => `${o.label || '•'}. ${o.text}`).join('\n') +
           `\n\n(Bạn hãy chọn đáp án hoặc bấm nút bắt đầu thi 3D nhé!) [ACTION:QUIZ_START] [ACTION:TELEPORT:${quiz.targetLocus.id}]`;
         this.onMessage({ role: 'assistant', text: reply });
@@ -1917,9 +1917,9 @@ mindmap
     // 3. Yêu cầu xem tiến trình học tập
     if (q.includes('tiến trình') || q.includes('báo cáo') || q.includes('điểm yếu') || q.includes('kỷ lục') || q.includes('streak') || q.includes('bao nhiêu câu')) {
       const summary = this.progressManager.getStatsSummary(lociList);
-      const reply = `📊 TIẾN TRÌNH HỌC TẬP KHÔNG GIAN CỦA BẠN:\n` +
+      const reply = `TIẾN TRÌNH HỌC TẬP KHÔNG GIAN CỦA BẠN:\n` +
         `• Đã làm: ${summary.totalAnswered} câu (Đúng ${summary.correctCount} - Đạt ${summary.accuracy}%)\n` +
-        `• Chuỗi đúng hiện tại: ${summary.currentStreak} 🔥 (Kỷ lục: ${summary.bestStreak} 🏆)\n` +
+        `• Chuỗi đúng hiện tại: ${summary.currentStreak} (Kỷ lục: ${summary.bestStreak})\n` +
         `• Mốc thuộc sâu: ${summary.masteredCount}/${summary.totalLoci} mốc.\n` +
         `Mình đang mở bảng tiến trình học tập chi tiết cho bạn xem nhé! [ACTION:PROGRESS_OPEN]`;
       this.onMessage({ role: 'assistant', text: reply });
@@ -1933,10 +1933,10 @@ mindmap
     if (isEmotional) {
       const reply = `Mình hiểu mà! Giai đoạn ôn thi tốt nghiệp THPT môn Lịch Sử với cả trăm mốc sự kiện thực sự rất dễ khiến bạn quá tải và lo lắng. Nhưng bạn đừng tự trách mình nhé: não bộ con người vốn không sinh ra để "học vẹt" số liệu khô khan đâu!
 
-🌿 **Lời khuyên nhỏ cho bạn lúc này:**
+**Lời khuyên nhỏ cho bạn lúc này:**
 1. Hãy tạm dừng lại 1-2 phút, hít một hơi thật sâu và phóng tầm mắt ngắm nhìn không gian căn phòng 3D thanh bình này.
 2. Đừng cố nhồi nhét cả cuốn sách trong một ngày. Chúng mình sẽ đi dạo qua từng góc phòng và gắn từng sự kiện vào đồ vật thân quen (như Bàn trà, Cửa sổ, Kệ sách...). Nhớ bằng hình ảnh không gian sẽ nhẹ nhàng và sâu sắc hơn rất nhiều!
-3. Bạn đã rất nỗ lực rồi. Bất cứ khi nào mệt mỏi hay cần ôn lại mốc nào, mình luôn ở đây đồng hành cùng bạn! Cố lên nhé, bạn nhất định sẽ làm tốt! 💪✨`;
+3. Bạn đã rất nỗ lực rồi. Bất cứ khi nào mệt mỏi hay cần ôn lại mốc nào, mình luôn ở đây đồng hành cùng bạn! Cố lên nhé, bạn nhất định sẽ làm tốt!`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       return;
@@ -1945,17 +1945,17 @@ mindmap
     // 5. GIẢI THÍCH PHƯƠNG PHÁP CUNG ĐIỆN KÝ ỨC (METHOD OF LOCI)
     const isLociMethod = /(cung điện ký ức|method of loci|phương pháp loci|cách nhớ|mẹo nhớ|làm sao để nhớ|làm sao nhớ lâu|nguyên lý nhớ|tại sao lại nhớ)/i.test(q);
     if (isLociMethod) {
-      const reply = `🧠 **BÍ QUYẾT CUNG ĐIỆN KÝ ỨC (METHOD OF LOCI) TRONG PHÒNG 3D:**
+      const reply = `**BÍ QUYẾT CUNG ĐIỆN KÝ ỨC (METHOD OF LOCI) TRONG PHÒNG 3D:**
 
 Não bộ con người ghi nhớ vị trí không gian và hình ảnh trực quan tốt hơn hàng ngàn lần so với chữ viết. Thay vì học vẹt, bạn hãy gắn 5 mốc lịch sử cốt lõi vào 5 đồ vật cố định trong căn phòng này:
 
-1. 🚩 **Cửa chính ra vào** ➔ **Cách mạng Tháng Tám (1945)**: Cánh cửa mở toang kỷ nguyên độc lập tự do cho dân tộc.
-2. 🏔️ **Bàn trà trung tâm** ➔ **Chiến dịch Điện Biên Phủ (1954)**: Mặt bàn trũng phẳng như lòng chảo Mường Thanh "chấn động địa cầu".
-3. 📜 **Kệ sách lớn góc phòng** ➔ **Hiệp định Giơ-ne-vơ (1954)**: Nơi lưu giữ các văn bản pháp lý quốc tế công nhận quyền dân tộc cơ bản.
-4. 🌴 **Khung cửa sổ kính** ➔ **Phong trào Đồng Khởi (1960)**: Ngọn gió bão táp cách mạng thổi bùng từ Bến Tre ra toàn miền Nam.
-5. 🎖️ **Trạm 9 (Dinh Độc Lập)** ➔ **Chiến dịch Hồ Chí Minh (1975)**: Xe tăng 390 húc đổ cổng Dinh, cờ Mặt trận tung bay trưa 30/4/1975!
+1. **Cửa chính ra vào** ➔ **Cách mạng Tháng Tám (1945)**: Cánh cửa mở toang kỷ nguyên độc lập tự do cho dân tộc.
+2. **Bàn trà trung tâm** ➔ **Chiến dịch Điện Biên Phủ (1954)**: Mặt bàn trũng phẳng như lòng chảo Mường Thanh "chấn động địa cầu".
+3. **Kệ sách lớn góc phòng** ➔ **Hiệp định Giơ-ne-vơ (1954)**: Nơi lưu giữ các văn bản pháp lý quốc tế công nhận quyền dân tộc cơ bản.
+4. **Khung cửa sổ kính** ➔ **Phong trào Đồng Khởi (1960)**: Ngọn gió bão táp cách mạng thổi bùng từ Bến Tre ra toàn miền Nam.
+5. **Trạm 9 (Dinh Độc Lập)** ➔ **Chiến dịch Hồ Chí Minh (1975)**: Xe tăng 390 húc đổ cổng Dinh, cờ Mặt trận tung bay trưa 30/4/1975!
 
-💡 **Cách dùng:** Mỗi khi cần nhớ lại kiến thức, bạn chỉ cần nhắm mắt và "đi dạo" một vòng quanh phòng, hình ảnh sự kiện sẽ tự động ùa về sống động!`;
+**Cách dùng:** Mỗi khi cần nhớ lại kiến thức, bạn chỉ cần nhắm mắt và "đi dạo" một vòng quanh phòng, hình ảnh sự kiện sẽ tự động ùa về sống động!`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       return;
@@ -1964,7 +1964,7 @@ Não bộ con người ghi nhớ vị trí không gian và hình ảnh trực qu
     // 6. CHỈ KHI NGƯỜI DÙNG THỰC SỰ HỎI DANH SÁCH BÀI HỌC / MỤC LỤC
     const isAskingLessonList = /(danh sách bài|mục lục|bao nhiêu bài|những bài nào trong sgk|các bài học|các chủ đề trong sgk)/i.test(q);
     if (isAskingLessonList) {
-      const reply = `📚 **CHƯƠNG TRÌNH TRỌNG TÂM — CHỦ ĐỀ 3: CÁCH MẠNG THÁNG TÁM NĂM 1945, CHIẾN TRANH GIẢI PHÓNG DÂN TỘC VÀ CHIẾN TRANH BẢO VỆ TỔ QUỐC TRONG LỊCH SỬ VIỆT NAM (TỪ THÁNG 8 NĂM 1945 ĐẾN NAY)**
+      const reply = `**CHƯƠNG TRÌNH TRỌNG TÂM — CHỦ ĐỀ 3: CÁCH MẠNG THÁNG TÁM NĂM 1945, CHIẾN TRANH GIẢI PHÓNG DÂN TỘC VÀ CHIẾN TRANH BẢO VỆ TỔ QUỐC TRONG LỊCH SỬ VIỆT NAM (TỪ THÁNG 8 NĂM 1945 ĐẾN NAY)**
 Hệ thống ôn tập và cung điện ký ức hiện tại tập trung trọn vẹn vào 4 bài học trọng tâm của Chủ đề 3:
 • **Bài 6:** Cách mạng tháng Tám năm 1945
 • **Bài 7:** Cuộc kháng chiến chống thực dân Pháp (1945 – 1954)
@@ -2035,13 +2035,13 @@ Bạn muốn tìm hiểu hoặc khảo bài về sự kiện, mốc thời gian 
 • **Phương pháp Loci:** Quan sát kỹ màu sắc, hình khối và ý nghĩa biểu tượng của mô hình để khắc sâu vào hồi hải mã.`;
       }
 
-      const reply = `👀 **Gia sư Loci đang quan sát góc nhìn 3D của bạn:**
-📍 **Vị trí hiện tại:** ${lessonTitle} · ${stTitle}
-🏛️ **Mô hình trước mắt:** **${model || 'Mô hình minh họa sự kiện'}**
+      const reply = `**Gia sư Loci đang quan sát góc nhìn 3D của bạn:**
+**Vị trí hiện tại:** ${lessonTitle} · ${stTitle}
+**Mô hình trước mắt:** **${model || 'Mô hình minh họa sự kiện'}**
 
 ${modelDetail}
 
-💡 **Lời khuyên ôn tập:** Hãy xoay camera ngắm trọn vẹn mô hình ở cự ly gần và liên kết nó với số năm của mốc lịch sử để phản xạ nhận diện luôn đạt điểm tuyệt đối nhé!
+**Lời khuyên ôn tập:** Hãy xoay camera ngắm trọn vẹn mô hình ở cự ly gần và liên kết nó với số năm của mốc lịch sử để phản xạ nhận diện luôn đạt điểm tuyệt đối nhé!
 [ACTION:QUIZ_START]`;
 
       this.onMessage({ role: 'assistant', text: reply });
@@ -2058,7 +2058,7 @@ ${modelDetail}
     if (q.includes('điện biên') || (q.includes('1954') && !q.includes('giơ') && !q.includes('genev'))) {
       let reply = '';
       if (isMeaning) {
-        reply = `### 🏆 Ý NGHĨA LỊCH SỬ CỦA CHIẾN DỊCH ĐIỆN BIÊN PHỦ (1954)
+        reply = `### Ý NGHĨA LỊCH SỬ CỦA CHIẾN DỊCH ĐIỆN BIÊN PHỦ (1954)
 
 **1. Đối với dân tộc:**
 - Giáng đòn quyết định đập tan hoàn toàn Kế hoạch Nava của Pháp có Mĩ can thiệp.
@@ -2069,16 +2069,16 @@ ${modelDetail}
 - Là phát pháo hiệu mở đầu cho sự sụp đổ của hệ thống thuộc địa chủ nghĩa thực dân cũ trên thế giới.
 - Cổ vũ mạnh mẽ phong trào giải phóng dân tộc ở Á - Phi - Mĩ Latinh.
 
-💡 **Gợi nhớ Loci:** Gắn tại **Bàn trà trung tâm phòng khách** (lòng chảo Mường Thanh). [ACTION:TELEPORT:dien_bien_phu]`;
+**Gợi nhớ Loci:** Gắn tại **Bàn trà trung tâm phòng khách** (lòng chảo Mường Thanh). [ACTION:TELEPORT:dien_bien_phu]`;
       } else if (isProgress) {
-        reply = `### ⚔️ DIỄN BIẾN 3 ĐỢT TIẾN CÔNG ĐIỆN BIÊN PHỦ (13/3 – 07/5/1954)
+        reply = `### DIỄN BIẾN 3 ĐỢT TIẾN CÔNG ĐIỆN BIÊN PHỦ (13/3 – 07/5/1954)
 - **Đợt 1 (13/3 – 17/3/1954):** Tiêu diệt cứ điểm Him Lam, Độc Lập, bức hàng Bản Kéo, đập tan phân khu Bắc.
 - **Đợt 2 (30/3 – 26/4/1954):** Đánh các cứ điểm phía Đông (đồi A1, C1...). Chiến sự ác liệt tại đồi A1. Ta đào hào siết chặt vây ráp sân bay Mường Thanh.
 - **Đợt 3 (01/5 – 07/5/1954):** Tổng công kích toàn mặt trận. **17h30 ngày 07/5/1954**, cờ Quyết chiến Quyết thắng tung bay trên nóc hầm De Castries, bắt sống toàn bộ ban chỉ huy địch.
 
-💡 **Gợi nhớ Loci:** Gắn tại **Bàn trà trung tâm phòng khách**. [ACTION:TELEPORT:dien_bien_phu]`;
+**Gợi nhớ Loci:** Gắn tại **Bàn trà trung tâm phòng khách**. [ACTION:TELEPORT:dien_bien_phu]`;
       } else {
-        reply = `### 🏔️ CHIẾN DỊCH ĐIỆN BIÊN PHỦ (13/3/1954 – 07/5/1954)
+        reply = `### CHIẾN DỊCH ĐIỆN BIÊN PHỦ (13/3/1954 – 07/5/1954)
 - **Phương châm tác chiến:** Đại tướng Võ Nguyên Giáp quyết định chuyển từ "Đánh nhanh, thắng nhanh" sang "Đánh chắc, tiến chắc" — quyết định mang tính bước ngoặt lịch sử.
 - **Kết quả:** Sau 56 ngày đêm "khoét núi, ngủ hầm, mưa dầm, cơm vắt", ta xóa sổ hoàn toàn tập đoàn cứ điểm mạnh nhất Đông Dương của Pháp.
 - **Vị trí liên tưởng Loci:** **Bàn trà trung tâm phòng khách**. [ACTION:TELEPORT:dien_bien_phu]`;
@@ -2091,7 +2091,7 @@ ${modelDetail}
 
     // 8.2. CÁCH MẠNG THÁNG TÁM (1945)
     if (q.includes('tháng tám') || (q.includes('1945') && !q.includes('hồ chí minh'))) {
-      let reply = `### 🚩 CÁCH MẠNG THÁNG TÁM NĂM 1945
+      let reply = `### CÁCH MẠNG THÁNG TÁM NĂM 1945
 **1. Thời cơ "ngàn năm có một":**
 - Xuất hiện từ khi Nhật đầu hàng Đồng minh (15/8/1945) đến trước khi quân Đồng minh vào Đông Dương (đầu tháng 9/1945).
 - 4 tỉnh giành chính quyền sớm nhất cả nước: **Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam** (18/8/1945).
@@ -2100,7 +2100,7 @@ ${modelDetail}
 - Phá tan xiềng xích nô lệ thực dân Pháp hơn 80 năm và phát xít Nhật, lật đổ chế độ phong kiến ngàn năm.
 - Khai sinh nước Việt Nam Dân chủ Cộng hòa (02/9/1945), đưa nhân dân ta từ thân phận nô lệ thành người làm chủ đất nước.
 
-💡 **Gợi nhớ Loci:** Gắn tại **Cửa chính ra vào phòng khách** (cánh cửa mở toang kỷ nguyên mới). [ACTION:TELEPORT:cach_mang_thang_tam]`;
+**Gợi nhớ Loci:** Gắn tại **Cửa chính ra vào phòng khách** (cánh cửa mở toang kỷ nguyên mới). [ACTION:TELEPORT:cach_mang_thang_tam]`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       return;
@@ -2108,12 +2108,12 @@ ${modelDetail}
 
     // 8.3. CHIẾN DỊCH HỒ CHÍ MINH (1975) & ĐẠI THẮNG MÙA XUÂN
     if (q.includes('hồ chí minh') || q.includes('1975') || q.includes('30/4') || q.includes('giải phóng miền nam')) {
-      let reply = `### 🎖️ CHIẾN DỊCH HỒ CHÍ MINH (26/4 – 30/4/1975)
+      let reply = `### CHIẾN DỊCH HỒ CHÍ MINH (26/4 – 30/4/1975)
 - **Phương châm:** "Thần tốc, táo bạo, bất ngờ, chắc thắng".
 - **Thời khắc lịch sử:** Đúng **10h45 ngày 30/4/1975**, xe tăng 390 húc đổ cổng Dinh Độc Lập; **11h30**, cờ giải phóng tung bay trên nóc Dinh Độc Lập, chiến dịch toàn thắng.
 - **Ý nghĩa lịch sử:** Kết thúc vẻ vang 21 năm kháng chiến chống Mĩ cứu nước và 30 năm chiến tranh giải phóng dân tộc (1945 - 1975), giải phóng hoàn toàn miền Nam, thống nhất non sông, đưa cả nước đi lên CNXH.
 
-💡 **Gợi nhớ Loci:** Gắn tại **Trạm 9 (Dinh Độc Lập)** — nơi xe tăng 390 húc đổ cổng trưa 30/4/1975. [ACTION:TELEPORT:chien_dich_ho_chi_minh]`;
+**Gợi nhớ Loci:** Gắn tại **Trạm 9 (Dinh Độc Lập)** — nơi xe tăng 390 húc đổ cổng trưa 30/4/1975. [ACTION:TELEPORT:chien_dich_ho_chi_minh]`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       return;
@@ -2121,12 +2121,12 @@ ${modelDetail}
 
     // 8.4. HIỆP ĐỊNH GIƠ-NE-VƠ (1954)
     if (q.includes('giơ') || q.includes('genev') || q.includes('vĩ tuyến 17')) {
-      let reply = `### 📜 HIỆP ĐỊNH GIƠ-NE-VƠ NĂM 1954 VỀ ĐÔNG DƯƠNG
+      let reply = `### HIỆP ĐỊNH GIƠ-NE-VƠ NĂM 1954 VỀ ĐÔNG DƯƠNG
 - **Nội dung then chốt:** Pháp và các nước tham dự tôn trọng độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ của Việt Nam, Lào, Campuchia.
 - **Giới tuyến quân sự tạm thời:** Lấy vĩ tuyến 17 (sông Bến Hải) làm giới tuyến tạm thời để tập kết quân đội; tổng tuyển cử tự do sau 2 năm (tháng 7/1956).
 - **Ý nghĩa:** Văn bản pháp lý quốc tế đầu tiên ghi nhận các quyền dân tộc cơ bản của ba nước Đông Dương, giải phóng hoàn toàn miền Bắc.
 
-💡 **Gợi nhớ Loci:** Gắn tại **Kệ sách lớn góc phòng**. [ACTION:TELEPORT:hiep_dinh_geneve]`;
+**Gợi nhớ Loci:** Gắn tại **Kệ sách lớn góc phòng**. [ACTION:TELEPORT:hiep_dinh_geneve]`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       return;
@@ -2134,12 +2134,12 @@ ${modelDetail}
 
     // 8.5. PHONG TRÀO ĐỒNG KHỞI (1959 - 1960)
     if (q.includes('đồng khởi') || q.includes('1960') || q.includes('bến tre') || q.includes('nghị quyết 15')) {
-      let reply = `### 🌴 PHONG TRÀO ĐỒNG KHỞI (1959 - 1960)
+      let reply = `### PHONG TRÀO ĐỒNG KHỞI (1959 - 1960)
 - **Bối cảnh:** Nghị quyết Hội nghị TW 15 (1/1959) xác định con đường bạo lực cách mạng để giải phóng miền Nam.
 - **Địa bàn bùng nổ:** Ngày 17/1/1960 tại huyện Mỏ Cày (Bến Tre), sau đó lan rộng khắp Nam Bộ, Tây Nguyên và Trung Trung Bộ.
 - **Ý nghĩa bước ngoặt:** Chuyển cách mạng miền Nam từ thế *giữ gìn lực lượng* sang thế *tiến công*, làm sụp đổ từng mảng chính quyền địch ở nông thôn, dẫn tới sự ra đời của Mặt trận Dân tộc Giải phóng miền Nam (20/12/1960).
 
-💡 **Gợi nhớ Loci:** Gắn tại **Cửa sổ kính nhìn ra ngoài trời**. [ACTION:TELEPORT:dong_khoi]`;
+**Gợi nhớ Loci:** Gắn tại **Cửa sổ kính nhìn ra ngoài trời**. [ACTION:TELEPORT:dong_khoi]`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       return;
@@ -2147,7 +2147,7 @@ ${modelDetail}
 
     // 8.6. SO SÁNH CÁC CHIẾN LƯỢC CHIẾN TRANH CỦA MĨ Ở MIỀN NAM
     if (q.includes('chiến lược') || q.includes('đặc biệt') || q.includes('cục bộ') || q.includes('việt nam hóa') || q.includes('so sánh')) {
-      let reply = `### ⚔️ SO SÁNH 3 CHIẾN LƯỢC CHIẾN TRANH CỦA MĨ Ở VIỆT NAM
+      let reply = `### SO SÁNH 3 CHIẾN LƯỢC CHIẾN TRANH CỦA MĨ Ở VIỆT NAM
 
 1. **Chiến tranh Đặc biệt (1961 - 1965):**
    - Lực lượng: Quân đội Sài Gòn (ngụy) là nòng cốt + Cố vấn quân sự và vũ khí Mĩ.
@@ -2170,7 +2170,7 @@ ${modelDetail}
 
     // 8.7. KHÁNG CHIẾN CHỐNG PHÁP (1945 - 1954): VIỆT BẮC 1947 & BIÊN GIỚI 1950
     if (q.includes('việt bắc') || q.includes('biên giới') || q.includes('1947') || q.includes('1950')) {
-      let reply = `### 🛡️ CHIẾN DỊCH VIỆT BẮC 1947 & BIÊN GIỚI 1950
+      let reply = `### CHIẾN DỊCH VIỆT BẮC 1947 & BIÊN GIỚI 1950
 
 • **Chiến dịch Việt Bắc Thu - Đông 1947:**
   - Mục tiêu của Pháp: Đánh úp cơ quan đầu não kháng chiến nhằm "đánh nhanh thắng nhanh".
@@ -2186,7 +2186,7 @@ ${modelDetail}
 
     // 8.8. BÀI 9: ĐẤU TRANH BẢO VỆ TỔ QUỐC TỪ SAU THÁNG 4/1975 ĐẾN NAY
     if (q.includes('tây nam') || q.includes('biên giới phía bắc') || q.includes('1979') || q.includes('vị xuyên') || q.includes('pôn pốt') || q.includes('khmer đỏ') || q.includes('hà giang') || q.includes('bảo vệ tổ quốc')) {
-      let reply = `### 🛡️ ĐẤU TRANH BẢO VỆ TỔ QUỐC TỪ SAU THÁNG 4/1975 ĐẾN NAY (BÀI 9)
+      let reply = `### ĐẤU TRANH BẢO VỆ TỔ QUỐC TỪ SAU THÁNG 4/1975 ĐẾN NAY (BÀI 9)
 • **Chiến đấu bảo vệ biên giới Tây Nam (1975 - 1979):**
   - Chống tập đoàn phản động Pôn Pốt - Iêng Xari bảo vệ vững chắc chủ quyền biên giới Tây Nam.
   - Phối hợp với Mặt trận Đoàn kết Dân tộc Cứu nước Campuchia cứu nhân dân Campuchia thoát khỏi thảm họa diệt chủng (07/01/1979).
@@ -2203,7 +2203,7 @@ ${modelDetail}
 
     // 8.9. BÀI 9: BÀI HỌC LỊCH SỬ VỀ CHIẾN TRANH GIẢI PHÓNG VÀ BẢO VỆ TỔ QUỐC (1945 - NAY)
     if (q.includes('bài học') || q.includes('nghệ thuật quân sự') || q.includes('đại đoàn kết') || q.includes('chiến tranh nhân dân')) {
-      let reply = `### 💡 MỘT SỐ BÀI HỌC LỊCH SỬ QUÝ BÁU (1945 ĐẾN NAY)
+      let reply = `### MỘT SỐ BÀI HỌC LỊCH SỬ QUÝ BÁU (1945 ĐẾN NAY)
 1. **Sự lãnh đạo đúng đắn của Đảng:** Nhân tố hàng đầu quyết định mọi thắng lợi của cách mạng Việt Nam.
 2. **Khối đại đoàn kết toàn dân tộc:** Phát huy sức mạnh của khối liên minh công - nông - trí thức và Mặt trận dân tộc thống nhất.
 3. **Đường lối chiến tranh nhân dân, toàn dân, toàn diện:** "Mỗi người dân là một chiến sĩ, mỗi làng xã là một pháo đài".
@@ -2216,7 +2216,7 @@ ${modelDetail}
 
     // 8.10. CHUYỂN HƯỚNG CÂU HỎI NGOÀI CHỦ ĐỀ 3
     if (q.includes('ianta') || q.includes('liên hợp quốc') || q.includes('lhq') || q.includes('asean') || q.includes('đổi mới') || q.includes('đại hội vi')) {
-      let reply = `💡 **Thông báo phạm vi kiến thức:** Hệ thống hiện đang tập trung chuyên sâu 100% vào **CHỦ ĐỀ 3: Cách mạng tháng Tám năm 1945, chiến tranh giải phóng dân tộc và chiến tranh bảo vệ Tổ quốc trong lịch sử Việt Nam (từ tháng 8 năm 1945 đến nay)** bao gồm 4 bài (Bài 6, 7, 8, 9).
+      let reply = `**Thông báo phạm vi kiến thức:** Hệ thống hiện đang tập trung chuyên sâu 100% vào **CHỦ ĐỀ 3: Cách mạng tháng Tám năm 1945, chiến tranh giải phóng dân tộc và chiến tranh bảo vệ Tổ quốc trong lịch sử Việt Nam (từ tháng 8 năm 1945 đến nay)** bao gồm 4 bài (Bài 6, 7, 8, 9).
       
 Bạn hãy đặt câu hỏi liên quan đến Cách mạng tháng Tám, Kháng chiến chống Pháp, Kháng chiến chống Mĩ, hoặc Cuộc chiến đấu bảo vệ Tổ quốc từ sau 1975 để mình giải đáp chuẩn xác nhất nhé!`;
       this.onMessage({ role: 'assistant', text: reply });
@@ -2226,7 +2226,7 @@ Bạn hãy đặt câu hỏi liên quan đến Cách mạng tháng Tám, Kháng 
 
     // 8.10. CHỦ TỊCH HỒ CHÍ MINH
     if (q.includes('bác hồ') || q.includes('nguyễn ái quốc') || q.includes('nguyễn tất thành')) {
-      let reply = `### 🌟 CHỦ TỊCH HỒ CHÍ MINH TRONG TIẾN TRÌNH LỊCH SỬ DÂN TỘC
+      let reply = `### CHỦ TỊCH HỒ CHÍ MINH TRONG TIẾN TRÌNH LỊCH SỬ DÂN TỘC
 - **05/6/1911:** Người ra đi tìm đường cứu nước từ Bến Nhà Rồng.
 - **7/1920:** Đọc Sơ thảo Luận cương của Lênin, tìm thấy con đường cứu nước duy nhất: con đường cách mạng vô sản.
 - **1930:** Sáng lập Đảng Cộng sản Việt Nam (03/2/1930) và soạn thảo Cương lĩnh chính trị đầu tiên.
@@ -2246,7 +2246,7 @@ Mình có thể giúp bạn:
 2. Hướng dẫn mẹo liên tưởng không gian vào các đồ vật trong phòng để nhớ lâu không quên.
 3. Khảo bài trắc nghiệm nhanh hoặc lắng nghe tâm sự, giải tỏa áp lực thi cử cùng bạn.
 
-Bạn đang quan tâm đến sự kiện nào hoặc muốn mình hỗ trợ điều gì cứ nói với mình nhé! 😊`;
+Bạn đang quan tâm đến sự kiện nào hoặc muốn mình hỗ trợ điều gì cứ nói với mình nhé!`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       return;

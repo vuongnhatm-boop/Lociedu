@@ -1643,7 +1643,7 @@
                 <!-- THANH TÌM KIẾM ĐỒNG SỬ & KẾT BẠN -->
                 <div class="user-search-card" style="background: #ffffff; border-radius: 18px; padding: 14px 18px; border: 1.5px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <span style="font-size: 18px;">🔍</span>
+                        <span style="font-size: 18px;"></span>
                         <input type="text" id="mxh-user-search-input" 
                             placeholder="Tìm kiếm Đồng Sử (theo tên hoặc mã học sinh) để kết bạn & trò chuyện..."
                             style="flex: 1; border: none; outline: none; font-size: 14px; background: transparent; font-family: inherit; color: #0f172a;"
@@ -1707,10 +1707,10 @@
                 <!-- SWITCHER: CÁ NHÂN vs NHÓM HỌC TẬP (MAX 7 THÀNH VIÊN) -->
                 <div style="display: flex; gap: 6px; padding: 4px; background: #f1f5f9; border-radius: 12px; margin-bottom: 12px;">
                     <button type="button" id="lb-tab-btn-individual" onclick="window.setLeaderboardMode('individual')" style="flex: 1; padding: 7px 12px; font-size: 13px; font-weight: 800; border-radius: 8px; border: none; cursor: pointer; background: #ffffff; color: #0284c7; box-shadow: 0 1px 4px rgba(0,0,0,0.06); transition: all 0.2s;">
-                        👤 Cá Nhân
+                        Cá Nhân
                     </button>
                     <button type="button" id="lb-tab-btn-group" onclick="window.setLeaderboardMode('group')" style="flex: 1.25; padding: 7px 12px; font-size: 13px; font-weight: 800; border-radius: 8px; border: none; cursor: pointer; background: transparent; color: #64748b; transition: all 0.2s;">
-                        👥 Nhóm Học Tập (≤7 bạn)
+                        Nhóm Học Tập (≤7 bạn)
                     </button>
                 </div>
 
@@ -1811,7 +1811,7 @@
                 <!-- Thẻ Quy Định 15 Phút Online & Bộ Đếm Thời Gian Thực -->
                 <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-                        <span style="font-size: 12px; font-weight: 800; color: #0284c7; text-transform: uppercase;">⏱️ QUY CHẾ TÍCH ĐIỂM NHÓM</span>
+                        <span style="font-size: 12px; font-weight: 800; color: #0284c7; text-transform: uppercase;">QUY CHẾ TÍCH ĐIỂM NHÓM</span>
                         <span id="user-active-status-badge" style="font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: #e0f2fe; color: #0369a1;">Đang tải...</span>
                     </div>
                     <p style="font-size: 11.5px; color: #64748b; line-height: 1.45; margin: 0 0 8px;">
@@ -1829,7 +1829,7 @@
                 <!-- Banner Phần Thưởng Vinh Danh Nhóm Top 1-2-3 -->
                 <div style="background: linear-gradient(135deg, #fefce8 0%, #fffbeb 100%); border: 1.5px solid #facc15; border-radius: 14px; padding: 12px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(234, 179, 8, 0.1);">
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                        <span style="font-size: 16px;">🏆</span>
+                        <span style="font-size: 16px;"></span>
                         <span style="font-size: 12.5px; font-weight: 800; color: #854d0e;">PHẦN THƯỞNG VINH DANH NHÓM XUẤT SẮC</span>
                     </div>
                     <div style="font-size: 11.5px; color: #713f12; line-height: 1.45;">
@@ -1845,7 +1845,7 @@
                         <span>+</span> Tạo Nhóm (≤7 bạn)
                     </button>
                     <button type="button" onclick="window.openJoinGroupModal()" style="padding: 9px 12px; background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;">
-                        🔗 Nhập Mã
+                        Nhập Mã
                     </button>
                 </div>
 
@@ -1872,14 +1872,14 @@
         <div id="popup-friend-list-view" style="display: flex; flex-direction: column; height: 100%;">
             <div class="popup-header">
                 <div class="popup-header-title">
-                    <span>💬</span>
+                    <span></span>
                     <span>Tin nhắn & Bạn bè</span>
                     <span id="popup-online-badge" style="font-size: 11px; background: rgba(255,255,255,0.25); padding: 2px 7px; border-radius: 99px;">Online</span>
                 </div>
                 <button class="popup-close-btn" onclick="window.toggleChatPopup()" title="Đóng cửa sổ">✕</button>
             </div>
             <div style="padding: 8px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-                <input type="text" id="popup-friend-search-input" placeholder="🔍 Tìm nhanh bạn bè..." 
+                <input type="text" id="popup-friend-search-input" placeholder="Tìm nhanh bạn bè..." 
                     style="width: 100%; padding: 6px 12px; border-radius: 99px; border: 1px solid #cbd5e1; font-size: 12.5px; outline: none; background: #fff;"
                     oninput="window.renderPopupFriendList(this.value)">
             </div>
@@ -1892,7 +1892,7 @@
         <div id="popup-chat-view" class="popup-chat-view">
             <div class="popup-chat-header">
                 <button class="popup-chat-back-btn" onclick="window.backToFriendList()">
-                    <span>⬅</span> Danh sách
+                    <span></span> Danh sách
                 </button>
                 <div class="popup-chat-user">
                     <div class="popup-friend-avatar" style="width:28px; height:28px; font-size:12px;" id="popup-cw-avatar">U</div>
@@ -2113,8 +2113,8 @@
                 "authorAvatar": "L",
                 "authorBg": "#d97706",
                 "authorRole": "Thành viên Lớp 12C2 · 1909 pts",
-                "content": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12C2 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức 🏛️❤️",
-                "text": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12C2 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức 🏛️❤️",
+                "content": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12C2 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức",
+                "text": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12C2 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức",
                 "imageUrl": "assets/images/bai7/tram9.jpg",
                 "image": "assets/images/bai7/tram9.jpg",
                 "createdAt": "2026-11-07T20:38:09+07:00",
@@ -2147,8 +2147,8 @@
                                 "authorName": "Má Thị Dua",
                                 "authorClass": "Lớp 12A2",
                                 "authorAvatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_4.webp",
-                                "text": "Chúc tất cả 175 đồng sử khối 12 đạt điểm thật cao! 🎉",
-                                "content": "Chúc tất cả 175 đồng sử khối 12 đạt điểm thật cao! 🎉",
+                                "text": "Chúc tất cả 175 đồng sử khối 12 đạt điểm thật cao!",
+                                "content": "Chúc tất cả 175 đồng sử khối 12 đạt điểm thật cao!",
                                 "createdAt": "2026-11-07T21:56:09+07:00"
                         }
                 ]
@@ -2203,8 +2203,8 @@
                 "authorAvatar": "H",
                 "authorBg": "#4f46e5",
                 "authorRole": "Thành viên Lớp 12A3 · 2274 pts",
-                "content": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12A3 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức 🏛️❤️",
-                "text": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12A3 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức 🏛️❤️",
+                "content": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12A3 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức",
+                "text": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12A3 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức",
                 "imageUrl": "assets/images/bai6_chuan/b6_t5_mit_tinh_nha_hat_lon.png",
                 "image": "assets/images/bai6_chuan/b6_t5_mit_tinh_nha_hat_lon.png",
                 "createdAt": "2026-11-07T19:16:19+07:00",
@@ -2243,8 +2243,8 @@
                 "authorAvatar": "Q",
                 "authorBg": "#2563eb",
                 "authorRole": "Thành viên Lớp 12C2 · 1109 pts",
-                "content": "Chiều nay mưa ngồi ở nhà bật web làm liền 3 ván Đường lên đỉnh Loci với Phà Giá Sơ, ván nào cũng rượt đuổi điểm từng câu một đến phút chót 😆 Vui mà nhớ bài cực lâu!",
-                "text": "Chiều nay mưa ngồi ở nhà bật web làm liền 3 ván Đường lên đỉnh Loci với Phà Giá Sơ, ván nào cũng rượt đuổi điểm từng câu một đến phút chót 😆 Vui mà nhớ bài cực lâu!",
+                "content": "Chiều nay mưa ngồi ở nhà bật web làm liền 3 ván Đường lên đỉnh Loci với Phà Giá Sơ, ván nào cũng rượt đuổi điểm từng câu một đến phút chót Vui mà nhớ bài cực lâu!",
+                "text": "Chiều nay mưa ngồi ở nhà bật web làm liền 3 ván Đường lên đỉnh Loci với Phà Giá Sơ, ván nào cũng rượt đuổi điểm từng câu một đến phút chót Vui mà nhớ bài cực lâu!",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-11-07T12:12:36+07:00",
@@ -2257,8 +2257,8 @@
                                 "authorName": "Phà Giá Sơ",
                                 "authorClass": "Lớp 12C1",
                                 "authorAvatar": "assets/images/avatars/04-hai-ba-trung.webp",
-                                "text": "Trận cuối bạn bấm chuông nhanh hơn mình đúng 0.5 giây 😭",
-                                "content": "Trận cuối bạn bấm chuông nhanh hơn mình đúng 0.5 giây 😭",
+                                "text": "Trận cuối bạn bấm chuông nhanh hơn mình đúng 0.5 giây",
+                                "content": "Trận cuối bạn bấm chuông nhanh hơn mình đúng 0.5 giây",
                                 "createdAt": "2026-11-07T12:16:36+07:00"
                         },
                         {
@@ -2283,8 +2283,8 @@
                 "authorAvatar": "V",
                 "authorBg": "#db2777",
                 "authorRole": "Thành viên Lớp 12A2 · 1660 pts",
-                "content": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 73% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa 🌟",
-                "text": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 73% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa 🌟",
+                "content": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 73% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa",
+                "text": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 73% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa",
                 "imageUrl": "assets/images/bai7/tram9.jpg",
                 "image": "assets/images/bai7/tram9.jpg",
                 "createdAt": "2026-11-07T07:50:50+07:00",
@@ -2333,8 +2333,8 @@
                 "authorAvatar": "H",
                 "authorBg": "#059669",
                 "authorRole": "Thành viên Lớp 12C1 · 1547 pts",
-                "content": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 80% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa 🌟",
-                "text": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 80% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa 🌟",
+                "content": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 80% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa",
+                "text": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 80% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa",
                 "imageUrl": "assets/images/bai8/b8_img01.jpeg",
                 "image": "assets/images/bai8/b8_img01.jpeg",
                 "createdAt": "2026-11-06T21:16:53+07:00",
@@ -2397,8 +2397,8 @@
                                 "authorName": "Thào Hòa",
                                 "authorClass": "Lớp 12A3",
                                 "authorAvatar": "assets/images/avatar_baoanh.jpg",
-                                "text": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ 😅",
-                                "content": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ 😅",
+                                "text": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ",
+                                "content": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ",
                                 "createdAt": "2026-11-06T21:21:35+07:00"
                         }
                 ]
@@ -2413,8 +2413,8 @@
                 "authorAvatar": "V",
                 "authorBg": "#2563eb",
                 "authorRole": "Thành viên Lớp 12A3 · 1208 pts",
-                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện ⚡",
-                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện ⚡",
+                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện",
+                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-11-06T13:10:53+07:00",
@@ -2447,8 +2447,8 @@
                                 "authorName": "Triệu Thu Phượng",
                                 "authorClass": "Lớp 12A2",
                                 "authorAvatar": "assets/images/avatars/04-hai-ba-trung.webp",
-                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
-                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
+                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
+                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
                                 "createdAt": "2026-11-06T14:25:53+07:00"
                         }
                 ]
@@ -2463,8 +2463,8 @@
                 "authorAvatar": "K",
                 "authorBg": "#0891b2",
                 "authorRole": "Thành viên Lớp 12A2 · 4410 pts",
-                "content": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 97% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa 🌟",
-                "text": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 97% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa 🌟",
+                "content": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 97% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa",
+                "text": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 97% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa",
                 "imageUrl": "assets/images/bai6_chuan/b6_t3_dinh_tan_trao.png",
                 "image": "assets/images/bai6_chuan/b6_t3_dinh_tan_trao.png",
                 "createdAt": "2026-11-06T11:27:23+07:00",
@@ -2503,8 +2503,8 @@
                 "authorAvatar": "L",
                 "authorBg": "#d97706",
                 "authorRole": "Thành viên Lớp 12A3 · 899 pts",
-                "content": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12A3 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức 🏛️❤️",
-                "text": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12A3 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức 🏛️❤️",
+                "content": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12A3 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức",
+                "text": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12A3 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-11-05T22:35:59+07:00",
@@ -2537,8 +2537,8 @@
                                 "authorName": "Lùng Thị Ngọc Linh",
                                 "authorClass": "Lớp 12A1",
                                 "authorAvatar": "assets/images/avatars/02-tap-4-avatar-cute_2.webp",
-                                "text": "Chúc tất cả 175 đồng sử khối 12 đạt điểm thật cao! 🎉",
-                                "content": "Chúc tất cả 175 đồng sử khối 12 đạt điểm thật cao! 🎉",
+                                "text": "Chúc tất cả 175 đồng sử khối 12 đạt điểm thật cao!",
+                                "content": "Chúc tất cả 175 đồng sử khối 12 đạt điểm thật cao!",
                                 "createdAt": "2026-11-06T00:06:59+07:00"
                         }
                 ]
@@ -2553,8 +2553,8 @@
                 "authorAvatar": "D",
                 "authorBg": "#0d9488",
                 "authorRole": "Thành viên Lớp 12C1 · 2171 pts",
-                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện ⚡",
-                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện ⚡",
+                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện",
+                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện",
                 "imageUrl": "assets/images/bai6_chuan/b6_t5_mit_tinh_nha_hat_lon.png",
                 "image": "assets/images/bai6_chuan/b6_t5_mit_tinh_nha_hat_lon.png",
                 "createdAt": "2026-11-05T21:06:11+07:00",
@@ -2587,8 +2587,8 @@
                                 "authorName": "Sùng A Phông",
                                 "authorClass": "Lớp 12C2",
                                 "authorAvatar": "assets/images/avatars/05-vua-ly.webp",
-                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
-                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
+                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
+                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
                                 "createdAt": "2026-11-05T22:23:11+07:00"
                         }
                 ]
@@ -2603,8 +2603,8 @@
                 "authorAvatar": "T",
                 "authorBg": "#0891b2",
                 "authorRole": "Thành viên Lớp 12C2 · 3487 pts",
-                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện ⚡",
-                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện ⚡",
+                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện",
+                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện",
                 "imageUrl": "assets/images/bai8/b8_img15.jpg",
                 "image": "assets/images/bai8/b8_img15.jpg",
                 "createdAt": "2026-11-05T20:39:08+07:00",
@@ -2637,8 +2637,8 @@
                                 "authorName": "Lù Thị Như",
                                 "authorClass": "Lớp 12C1",
                                 "authorAvatar": "assets/images/avatars/avatar_chibi_redstar.jpg",
-                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
-                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
+                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
+                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
                                 "createdAt": "2026-11-05T21:36:08+07:00"
                         }
                 ]
@@ -2653,8 +2653,8 @@
                 "authorAvatar": "L",
                 "authorBg": "#ea580c",
                 "authorRole": "Thành viên Lớp 12A1 · 680 pts",
-                "content": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12A1 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé 💪",
-                "text": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12A1 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé 💪",
+                "content": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12A1 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé",
+                "text": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12A1 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé",
                 "imageUrl": "assets/images/bai6_chuan/b6_t4_bon_tinh_som_nhat.png",
                 "image": "assets/images/bai6_chuan/b6_t4_bon_tinh_som_nhat.png",
                 "createdAt": "2026-11-05T12:48:51+07:00",
@@ -2703,8 +2703,8 @@
                 "authorAvatar": "L",
                 "authorBg": "#0284c7",
                 "authorRole": "Thành viên Lớp 12A1 · 1635 pts",
-                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
-                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
+                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
+                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
                 "imageUrl": "assets/images/bai8/b8_img15.jpg",
                 "image": "assets/images/bai8/b8_img15.jpg",
                 "createdAt": "2026-11-04T21:13:39+07:00",
@@ -2743,8 +2743,8 @@
                 "authorAvatar": "M",
                 "authorBg": "#2563eb",
                 "authorRole": "Thành viên Lớp 12A3 · 436 pts",
-                "content": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12A3 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức 🏛️❤️",
-                "text": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12A3 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức 🏛️❤️",
+                "content": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12A3 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức",
+                "text": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12A3 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức",
                 "imageUrl": "assets/images/bai6_chuan/b6_t2_hoi_nghi_tan_trao.png",
                 "image": "assets/images/bai6_chuan/b6_t2_hoi_nghi_tan_trao.png",
                 "createdAt": "2026-11-04T19:39:02+07:00",
@@ -2783,8 +2783,8 @@
                 "authorAvatar": "M",
                 "authorBg": "#4f46e5",
                 "authorRole": "Thành viên Lớp 12C2 · 2649 pts",
-                "content": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12C2 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé 💪",
-                "text": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12C2 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé 💪",
+                "content": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12C2 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé",
+                "text": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12C2 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé",
                 "imageUrl": "assets/images/bai8/b8_img05.jpeg",
                 "image": "assets/images/bai8/b8_img05.jpeg",
                 "createdAt": "2026-11-04T13:10:14+07:00",
@@ -2823,8 +2823,8 @@
                 "authorAvatar": "V",
                 "authorBg": "#2563eb",
                 "authorRole": "Thành viên Lớp 12C2 · 2367 pts",
-                "content": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12C2 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức 🏛️❤️",
-                "text": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12C2 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức 🏛️❤️",
+                "content": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12C2 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức",
+                "text": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12C2 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức",
                 "imageUrl": "assets/images/bai7/tram1.jpg",
                 "image": "assets/images/bai7/tram1.jpg",
                 "createdAt": "2026-11-04T13:09:06+07:00",
@@ -2857,8 +2857,8 @@
                                 "authorName": "Lùng Thị Ngọc Linh",
                                 "authorClass": "Lớp 12A1",
                                 "authorAvatar": "assets/images/avatars/02-tap-4-avatar-cute_2.webp",
-                                "text": "Chúc tất cả 175 đồng sử khối 12 đạt điểm thật cao! 🎉",
-                                "content": "Chúc tất cả 175 đồng sử khối 12 đạt điểm thật cao! 🎉",
+                                "text": "Chúc tất cả 175 đồng sử khối 12 đạt điểm thật cao!",
+                                "content": "Chúc tất cả 175 đồng sử khối 12 đạt điểm thật cao!",
                                 "createdAt": "2026-11-04T14:13:06+07:00"
                         }
                 ]
@@ -2873,8 +2873,8 @@
                 "authorAvatar": "N",
                 "authorBg": "#0891b2",
                 "authorRole": "Thành viên Lớp 12C1 · 4212 pts",
-                "content": "Giữ được chuỗi streak 25 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn 🔥",
-                "text": "Giữ được chuỗi streak 25 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn 🔥",
+                "content": "Giữ được chuỗi streak 25 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn",
+                "text": "Giữ được chuỗi streak 25 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-11-04T06:59:45+07:00",
@@ -2897,8 +2897,8 @@
                                 "authorName": "Tẩn Phương Linh",
                                 "authorClass": "Lớp 12C2",
                                 "authorAvatar": "assets/images/avatars/02-tap-4-avatar-cute_3.webp",
-                                "text": "Mình đứt streak hôm 25/10 tiếc hùi hụi 😭",
-                                "content": "Mình đứt streak hôm 25/10 tiếc hùi hụi 😭",
+                                "text": "Mình đứt streak hôm 25/10 tiếc hùi hụi",
+                                "content": "Mình đứt streak hôm 25/10 tiếc hùi hụi",
                                 "createdAt": "2026-11-04T07:46:45+07:00"
                         },
                         {
@@ -2923,8 +2923,8 @@
                 "authorAvatar": "N",
                 "authorBg": "#059669",
                 "authorRole": "Thành viên Lớp 12A1 · 2170 pts",
-                "content": "Giữ được chuỗi streak 8 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn 🔥",
-                "text": "Giữ được chuỗi streak 8 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn 🔥",
+                "content": "Giữ được chuỗi streak 8 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn",
+                "text": "Giữ được chuỗi streak 8 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-11-03T19:40:45+07:00",
@@ -2947,8 +2947,8 @@
                                 "authorName": "Lù Thị Như",
                                 "authorClass": "Lớp 12C1",
                                 "authorAvatar": "assets/images/avatars/avatar_chibi_redstar.jpg",
-                                "text": "Mình đứt streak hôm 25/10 tiếc hùi hụi 😭",
-                                "content": "Mình đứt streak hôm 25/10 tiếc hùi hụi 😭",
+                                "text": "Mình đứt streak hôm 25/10 tiếc hùi hụi",
+                                "content": "Mình đứt streak hôm 25/10 tiếc hùi hụi",
                                 "createdAt": "2026-11-03T20:17:45+07:00"
                         }
                 ]
@@ -2963,8 +2963,8 @@
                 "authorAvatar": "D",
                 "authorBg": "#e11d48",
                 "authorRole": "Thành viên Lớp 12A3 · 777 pts",
-                "content": "Giữ được chuỗi streak 1 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn 🔥",
-                "text": "Giữ được chuỗi streak 1 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn 🔥",
+                "content": "Giữ được chuỗi streak 1 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn",
+                "text": "Giữ được chuỗi streak 1 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-11-03T16:08:58+07:00",
@@ -2987,8 +2987,8 @@
                                 "authorName": "Tráng Thị Di",
                                 "authorClass": "Lớp 12C1",
                                 "authorAvatar": "assets/images/avatar_thaolinh.jpg",
-                                "text": "Mình đứt streak hôm 25/10 tiếc hùi hụi 😭",
-                                "content": "Mình đứt streak hôm 25/10 tiếc hùi hụi 😭",
+                                "text": "Mình đứt streak hôm 25/10 tiếc hùi hụi",
+                                "content": "Mình đứt streak hôm 25/10 tiếc hùi hụi",
                                 "createdAt": "2026-11-03T16:43:58+07:00"
                         }
                 ]
@@ -3053,8 +3053,8 @@
                 "authorAvatar": "D",
                 "authorBg": "#e11d48",
                 "authorRole": "Thành viên Lớp 12A2 · 3048 pts",
-                "content": "Giữ được chuỗi streak 17 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn 🔥",
-                "text": "Giữ được chuỗi streak 17 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn 🔥",
+                "content": "Giữ được chuỗi streak 17 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn",
+                "text": "Giữ được chuỗi streak 17 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn",
                 "imageUrl": "assets/images/bai8/b8_img05.jpeg",
                 "image": "assets/images/bai8/b8_img05.jpeg",
                 "createdAt": "2026-11-03T08:12:30+07:00",
@@ -3077,8 +3077,8 @@
                                 "authorName": "Triệu Thu Phượng",
                                 "authorClass": "Lớp 12A2",
                                 "authorAvatar": "assets/images/avatars/04-hai-ba-trung.webp",
-                                "text": "Mình đứt streak hôm 25/10 tiếc hùi hụi 😭",
-                                "content": "Mình đứt streak hôm 25/10 tiếc hùi hụi 😭",
+                                "text": "Mình đứt streak hôm 25/10 tiếc hùi hụi",
+                                "content": "Mình đứt streak hôm 25/10 tiếc hùi hụi",
                                 "createdAt": "2026-11-03T08:52:30+07:00"
                         }
                 ]
@@ -3143,8 +3143,8 @@
                 "authorAvatar": "D",
                 "authorBg": "#d97706",
                 "authorRole": "Thành viên Lớp 12A3 · 924 pts",
-                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A1 bắn đáp án nhanh như điện ⚡",
-                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A1 bắn đáp án nhanh như điện ⚡",
+                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A1 bắn đáp án nhanh như điện",
+                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A1 bắn đáp án nhanh như điện",
                 "imageUrl": "assets/images/bai6_chuan/b6_t8_tuyen_ngon_doc_lap.png",
                 "image": "assets/images/bai6_chuan/b6_t8_tuyen_ngon_doc_lap.png",
                 "createdAt": "2026-11-02T20:59:40+07:00",
@@ -3177,8 +3177,8 @@
                                 "authorName": "Lùng Thị Ngọc Linh",
                                 "authorClass": "Lớp 12A1",
                                 "authorAvatar": "assets/images/avatars/02-tap-4-avatar-cute_2.webp",
-                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
-                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
+                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
+                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
                                 "createdAt": "2026-11-02T21:50:40+07:00"
                         }
                 ]
@@ -3193,8 +3193,8 @@
                 "authorAvatar": "D",
                 "authorBg": "#d97706",
                 "authorRole": "Thành viên Lớp 12C1 · 881 pts",
-                "content": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12C1 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức 🏛️❤️",
-                "text": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12C1 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức 🏛️❤️",
+                "content": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12C1 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức",
+                "text": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12C1 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức",
                 "imageUrl": "assets/images/bai7/tram9.jpg",
                 "image": "assets/images/bai7/tram9.jpg",
                 "createdAt": "2026-11-02T20:13:37+07:00",
@@ -3233,8 +3233,8 @@
                 "authorAvatar": "D",
                 "authorBg": "#e11d48",
                 "authorRole": "Thành viên Lớp 12C1 · 2103 pts",
-                "content": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 74% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa 🌟",
-                "text": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 74% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa 🌟",
+                "content": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 74% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa",
+                "text": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 74% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa",
                 "imageUrl": "assets/images/bai7/tram1.jpg",
                 "image": "assets/images/bai7/tram1.jpg",
                 "createdAt": "2026-11-02T20:05:37+07:00",
@@ -3273,8 +3273,8 @@
                 "authorAvatar": "D",
                 "authorBg": "#2563eb",
                 "authorRole": "Thành viên Lớp 12A3 · 2724 pts",
-                "content": "Chiều nay mưa ngồi ở nhà bật web làm liền 3 ván Đường lên đỉnh Loci với Tráng Thị Di, ván nào cũng rượt đuổi điểm từng câu một đến phút chót 😆 Vui mà nhớ bài cực lâu!",
-                "text": "Chiều nay mưa ngồi ở nhà bật web làm liền 3 ván Đường lên đỉnh Loci với Tráng Thị Di, ván nào cũng rượt đuổi điểm từng câu một đến phút chót 😆 Vui mà nhớ bài cực lâu!",
+                "content": "Chiều nay mưa ngồi ở nhà bật web làm liền 3 ván Đường lên đỉnh Loci với Tráng Thị Di, ván nào cũng rượt đuổi điểm từng câu một đến phút chót Vui mà nhớ bài cực lâu!",
+                "text": "Chiều nay mưa ngồi ở nhà bật web làm liền 3 ván Đường lên đỉnh Loci với Tráng Thị Di, ván nào cũng rượt đuổi điểm từng câu một đến phút chót Vui mà nhớ bài cực lâu!",
                 "imageUrl": "assets/images/bai8/b8_img01.jpeg",
                 "image": "assets/images/bai8/b8_img01.jpeg",
                 "createdAt": "2026-11-02T12:14:28+07:00",
@@ -3287,8 +3287,8 @@
                                 "authorName": "Tráng Thị Di",
                                 "authorClass": "Lớp 12C1",
                                 "authorAvatar": "assets/images/avatar_thaolinh.jpg",
-                                "text": "Trận cuối bạn bấm chuông nhanh hơn mình đúng 0.5 giây 😭",
-                                "content": "Trận cuối bạn bấm chuông nhanh hơn mình đúng 0.5 giây 😭",
+                                "text": "Trận cuối bạn bấm chuông nhanh hơn mình đúng 0.5 giây",
+                                "content": "Trận cuối bạn bấm chuông nhanh hơn mình đúng 0.5 giây",
                                 "createdAt": "2026-11-02T12:33:28+07:00"
                         },
                         {
@@ -3313,8 +3313,8 @@
                 "authorAvatar": "C",
                 "authorBg": "#0d9488",
                 "authorRole": "Thành viên Lớp 12A2 · 2048 pts",
-                "content": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 79% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa 🌟",
-                "text": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 79% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa 🌟",
+                "content": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 79% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa",
+                "text": "Vừa làm lại đề tổng hợp 3 bài (Bài 6, 7, 8) đạt 79% độ chính xác. Từ hồi học bằng phương pháp Loci gắn hình ảnh vào không gian 3D thấy học Sử nhẹ nhàng hơn hẳn, không còn áp lực học thuộc lòng nữa",
                 "imageUrl": "assets/images/bai6_chuan/b6_t3_dinh_tan_trao.png",
                 "image": "assets/images/bai6_chuan/b6_t3_dinh_tan_trao.png",
                 "createdAt": "2026-11-01T21:45:28+07:00",
@@ -3353,8 +3353,8 @@
                 "authorAvatar": "C",
                 "authorBg": "#65a30d",
                 "authorRole": "Thành viên Lớp 12A3 · 3177 pts",
-                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
-                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
+                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
+                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-11-01T20:21:05+07:00",
@@ -3403,8 +3403,8 @@
                 "authorAvatar": "L",
                 "authorBg": "#0d9488",
                 "authorRole": "Thành viên Lớp 12A3 · 1460 pts",
-                "content": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12A3 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé 💪",
-                "text": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12A3 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé 💪",
+                "content": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12A3 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé",
+                "text": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12A3 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé",
                 "imageUrl": "assets/images/bai6_chuan/b6_t3_quoc_dan_dai_hoi.png",
                 "image": "assets/images/bai6_chuan/b6_t3_quoc_dan_dai_hoi.png",
                 "createdAt": "2026-11-01T15:14:36+07:00",
@@ -3443,8 +3443,8 @@
                 "authorAvatar": "H",
                 "authorBg": "#4f46e5",
                 "authorRole": "Thành viên Lớp 12A1 · 2900 pts",
-                "content": "Chiều nay mưa ngồi ở nhà bật web làm liền 3 ván Đường lên đỉnh Loci với Lý Trấn Ngọc, ván nào cũng rượt đuổi điểm từng câu một đến phút chót 😆 Vui mà nhớ bài cực lâu!",
-                "text": "Chiều nay mưa ngồi ở nhà bật web làm liền 3 ván Đường lên đỉnh Loci với Lý Trấn Ngọc, ván nào cũng rượt đuổi điểm từng câu một đến phút chót 😆 Vui mà nhớ bài cực lâu!",
+                "content": "Chiều nay mưa ngồi ở nhà bật web làm liền 3 ván Đường lên đỉnh Loci với Lý Trấn Ngọc, ván nào cũng rượt đuổi điểm từng câu một đến phút chót Vui mà nhớ bài cực lâu!",
+                "text": "Chiều nay mưa ngồi ở nhà bật web làm liền 3 ván Đường lên đỉnh Loci với Lý Trấn Ngọc, ván nào cũng rượt đuổi điểm từng câu một đến phút chót Vui mà nhớ bài cực lâu!",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-11-01T12:25:20+07:00",
@@ -3457,8 +3457,8 @@
                                 "authorName": "Lý Trấn Ngọc",
                                 "authorClass": "Lớp 12A1",
                                 "authorAvatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_4.webp",
-                                "text": "Trận cuối bạn bấm chuông nhanh hơn mình đúng 0.5 giây 😭",
-                                "content": "Trận cuối bạn bấm chuông nhanh hơn mình đúng 0.5 giây 😭",
+                                "text": "Trận cuối bạn bấm chuông nhanh hơn mình đúng 0.5 giây",
+                                "content": "Trận cuối bạn bấm chuông nhanh hơn mình đúng 0.5 giây",
                                 "createdAt": "2026-11-01T12:45:20+07:00"
                         },
                         {
@@ -3493,8 +3493,8 @@
                 "authorAvatar": "D",
                 "authorBg": "#0d9488",
                 "authorRole": "Thành viên Lớp 12A3 · 2164 pts",
-                "content": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12A3 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé 💪",
-                "text": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12A3 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé 💪",
+                "content": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12A3 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé",
+                "text": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12A3 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé",
                 "imageUrl": "assets/images/bai6_chuan/b6_t8_tuyen_ngon_doc_lap.png",
                 "image": "assets/images/bai6_chuan/b6_t8_tuyen_ngon_doc_lap.png",
                 "createdAt": "2026-11-01T07:38:54+07:00",
@@ -3543,8 +3543,8 @@
                 "authorAvatar": "S",
                 "authorBg": "#e11d48",
                 "authorRole": "Thành viên Lớp 12C1 · 1617 pts",
-                "content": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12C1 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé 💪",
-                "text": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12C1 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé 💪",
+                "content": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12C1 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé",
+                "text": "Nước rút tuần cuối rồi mọi người ơi! Lớp 12C1 đang bám sát nút trên BXH nhóm, anh em tranh thủ vào làm thêm 1-2 ván Đấu trường với hoàn thành nốt trạm Bài 8 tối nay nhé",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-10-31T22:40:01+07:00",
@@ -3593,8 +3593,8 @@
                 "authorAvatar": "L",
                 "authorBg": "#ea580c",
                 "authorRole": "Thành viên Lớp 12C1 · 1686 pts",
-                "content": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12C1 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức 🏛️❤️",
-                "text": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12C1 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức 🏛️❤️",
+                "content": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12C1 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức",
+                "text": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12C1 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-10-31T19:29:25+07:00",
@@ -3673,8 +3673,8 @@
                 "authorAvatar": "P",
                 "authorBg": "#4f46e5",
                 "authorRole": "Thành viên Lớp 12A3 · 1587 pts",
-                "content": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12A3 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức 🏛️❤️",
-                "text": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12A3 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức 🏛️❤️",
+                "content": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12A3 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức",
+                "text": "Chốt sổ chặng ôn tập tháng 10 - đầu tháng 11! Cảm ơn cả nhóm 12A3 đã kéo nhau học đều suốt gần 1 tháng qua. Giờ đọc bất kỳ mốc nào từ 1945 đến 1975 là hình dung ra ngay vị trí trong Cung điện Ký ức",
                 "imageUrl": "assets/images/bai7/tram5.jpg",
                 "image": "assets/images/bai7/tram5.jpg",
                 "createdAt": "2026-10-31T13:19:38+07:00",
@@ -3713,8 +3713,8 @@
                 "authorAvatar": "A",
                 "authorBg": "#0891b2",
                 "authorRole": "Thành viên Lớp 12C1 · 2061 pts",
-                "content": "Chiều nay mưa ngồi ở nhà bật web làm liền 3 ván Đường lên đỉnh Loci với Triệu Thu Phượng, ván nào cũng rượt đuổi điểm từng câu một đến phút chót 😆 Vui mà nhớ bài cực lâu!",
-                "text": "Chiều nay mưa ngồi ở nhà bật web làm liền 3 ván Đường lên đỉnh Loci với Triệu Thu Phượng, ván nào cũng rượt đuổi điểm từng câu một đến phút chót 😆 Vui mà nhớ bài cực lâu!",
+                "content": "Chiều nay mưa ngồi ở nhà bật web làm liền 3 ván Đường lên đỉnh Loci với Triệu Thu Phượng, ván nào cũng rượt đuổi điểm từng câu một đến phút chót Vui mà nhớ bài cực lâu!",
+                "text": "Chiều nay mưa ngồi ở nhà bật web làm liền 3 ván Đường lên đỉnh Loci với Triệu Thu Phượng, ván nào cũng rượt đuổi điểm từng câu một đến phút chót Vui mà nhớ bài cực lâu!",
                 "imageUrl": "assets/images/bai7/tram1.jpg",
                 "image": "assets/images/bai7/tram1.jpg",
                 "createdAt": "2026-10-31T12:33:22+07:00",
@@ -3727,8 +3727,8 @@
                                 "authorName": "Triệu Thu Phượng",
                                 "authorClass": "Lớp 12A2",
                                 "authorAvatar": "assets/images/avatars/04-hai-ba-trung.webp",
-                                "text": "Trận cuối bạn bấm chuông nhanh hơn mình đúng 0.5 giây 😭",
-                                "content": "Trận cuối bạn bấm chuông nhanh hơn mình đúng 0.5 giây 😭",
+                                "text": "Trận cuối bạn bấm chuông nhanh hơn mình đúng 0.5 giây",
+                                "content": "Trận cuối bạn bấm chuông nhanh hơn mình đúng 0.5 giây",
                                 "createdAt": "2026-10-31T12:48:22+07:00"
                         },
                         {
@@ -3803,8 +3803,8 @@
                 "authorAvatar": "S",
                 "authorBg": "#059669",
                 "authorRole": "Thành viên Lớp 12C2 · 3969 pts",
-                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
-                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
+                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
+                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-10-30T19:01:44+07:00",
@@ -3837,8 +3837,8 @@
                                 "authorName": "Hoàng Thu Thảo",
                                 "authorClass": "Lớp 12A1",
                                 "authorAvatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_2.webp",
-                                "text": "Xin vía 10 điểm Sử của bạn nha ✨",
-                                "content": "Xin vía 10 điểm Sử của bạn nha ✨",
+                                "text": "Xin vía 10 điểm Sử của bạn nha",
+                                "content": "Xin vía 10 điểm Sử của bạn nha",
                                 "createdAt": "2026-10-30T20:22:44+07:00"
                         }
                 ]
@@ -3853,8 +3853,8 @@
                 "authorAvatar": "T",
                 "authorBg": "#0d9488",
                 "authorRole": "Thành viên Lớp 12A1 · 2613 pts",
-                "content": "Giữ được chuỗi streak 17 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn 🔥",
-                "text": "Giữ được chuỗi streak 17 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn 🔥",
+                "content": "Giữ được chuỗi streak 17 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn",
+                "text": "Giữ được chuỗi streak 17 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn",
                 "imageUrl": "assets/images/bai8/b8_img01.jpeg",
                 "image": "assets/images/bai8/b8_img01.jpeg",
                 "createdAt": "2026-10-30T14:21:11+07:00",
@@ -3877,8 +3877,8 @@
                                 "authorName": "Phạm Tuấn Tú",
                                 "authorClass": "Lớp 12C2",
                                 "authorAvatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_4.webp",
-                                "text": "Mình đứt streak hôm 25/10 tiếc hùi hụi 😭",
-                                "content": "Mình đứt streak hôm 25/10 tiếc hùi hụi 😭",
+                                "text": "Mình đứt streak hôm 25/10 tiếc hùi hụi",
+                                "content": "Mình đứt streak hôm 25/10 tiếc hùi hụi",
                                 "createdAt": "2026-10-30T14:51:11+07:00"
                         }
                 ]
@@ -3893,8 +3893,8 @@
                 "authorAvatar": "T",
                 "authorBg": "#0d9488",
                 "authorRole": "Thành viên Lớp 12C2 · 516 pts",
-                "content": "Giữ được chuỗi streak 3 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn 🔥",
-                "text": "Giữ được chuỗi streak 3 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn 🔥",
+                "content": "Giữ được chuỗi streak 3 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn",
+                "text": "Giữ được chuỗi streak 3 ngày liên tục từ giữa tháng 10 tới giờ rồi! Nhìn bảng xếp hạng toàn khối cạnh tranh từng chục điểm mà có động lực vào làm quiz mỗi tối hẳn",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-10-30T08:40:43+07:00",
@@ -3917,8 +3917,8 @@
                                 "authorName": "Tẩn Phương Linh",
                                 "authorClass": "Lớp 12C2",
                                 "authorAvatar": "assets/images/avatars/02-tap-4-avatar-cute_3.webp",
-                                "text": "Mình đứt streak hôm 25/10 tiếc hùi hụi 😭",
-                                "content": "Mình đứt streak hôm 25/10 tiếc hùi hụi 😭",
+                                "text": "Mình đứt streak hôm 25/10 tiếc hùi hụi",
+                                "content": "Mình đứt streak hôm 25/10 tiếc hùi hụi",
                                 "createdAt": "2026-10-30T09:08:43+07:00"
                         }
                 ]
@@ -3933,8 +3933,8 @@
                 "authorAvatar": "T",
                 "authorBg": "#2563eb",
                 "authorRole": "Thành viên Lớp 12A1 · 3098 pts",
-                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
-                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
+                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
+                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-10-29T19:25:44+07:00",
@@ -4023,8 +4023,8 @@
                 "authorAvatar": "P",
                 "authorBg": "#0d9488",
                 "authorRole": "Thành viên Lớp 12C1 · 4499 pts",
-                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện ⚡",
-                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện ⚡",
+                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện",
+                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-10-29T11:17:04+07:00",
@@ -4063,8 +4063,8 @@
                 "authorAvatar": "V",
                 "authorBg": "#4f46e5",
                 "authorRole": "Thành viên Lớp 12A2 · 1039 pts",
-                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
-                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
+                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
+                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
                 "imageUrl": "assets/images/bai8/b8_img15.jpg",
                 "image": "assets/images/bai8/b8_img15.jpg",
                 "createdAt": "2026-10-29T08:48:33+07:00",
@@ -4103,8 +4103,8 @@
                 "authorAvatar": "P",
                 "authorBg": "#65a30d",
                 "authorRole": "Thành viên Lớp 12C1 · 870 pts",
-                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A3 bắn đáp án nhanh như điện ⚡",
-                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A3 bắn đáp án nhanh như điện ⚡",
+                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A3 bắn đáp án nhanh như điện",
+                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A3 bắn đáp án nhanh như điện",
                 "imageUrl": "assets/images/bai7/tram1.jpg",
                 "image": "assets/images/bai7/tram1.jpg",
                 "createdAt": "2026-10-28T21:47:14+07:00",
@@ -4137,8 +4137,8 @@
                                 "authorName": "Má Thị Dua",
                                 "authorClass": "Lớp 12A2",
                                 "authorAvatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_4.webp",
-                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
-                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
+                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
+                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
                                 "createdAt": "2026-10-28T23:03:14+07:00"
                         }
                 ]
@@ -4153,8 +4153,8 @@
                 "authorAvatar": "L",
                 "authorBg": "#7c3aed",
                 "authorRole": "Thành viên Lớp 12A3 · 1574 pts",
-                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12C1 bắn đáp án nhanh như điện ⚡",
-                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12C1 bắn đáp án nhanh như điện ⚡",
+                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12C1 bắn đáp án nhanh như điện",
+                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12C1 bắn đáp án nhanh như điện",
                 "imageUrl": "assets/images/bai8/b8_img01.jpeg",
                 "image": "assets/images/bai8/b8_img01.jpeg",
                 "createdAt": "2026-10-28T21:15:09+07:00",
@@ -4187,8 +4187,8 @@
                                 "authorName": "Lùng Thị Ngọc Linh",
                                 "authorClass": "Lớp 12A1",
                                 "authorAvatar": "assets/images/avatars/02-tap-4-avatar-cute_2.webp",
-                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
-                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
+                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
+                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
                                 "createdAt": "2026-10-28T21:53:09+07:00"
                         }
                 ]
@@ -4267,8 +4267,8 @@
                                 "authorName": "Phà Giá Sơ",
                                 "authorClass": "Lớp 12C1",
                                 "authorAvatar": "assets/images/avatars/04-hai-ba-trung.webp",
-                                "text": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ 😅",
-                                "content": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ 😅",
+                                "text": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ",
+                                "content": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ",
                                 "createdAt": "2026-10-28T14:13:50+07:00"
                         }
                 ]
@@ -4383,8 +4383,8 @@
                 "authorAvatar": "M",
                 "authorBg": "#7c3aed",
                 "authorRole": "Thành viên Lớp 12A1 · 1140 pts",
-                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12C1 bắn đáp án nhanh như điện ⚡",
-                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12C1 bắn đáp án nhanh như điện ⚡",
+                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12C1 bắn đáp án nhanh như điện",
+                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12C1 bắn đáp án nhanh như điện",
                 "imageUrl": "assets/images/bai6_chuan/b6_t3_quoc_dan_dai_hoi.png",
                 "image": "assets/images/bai6_chuan/b6_t3_quoc_dan_dai_hoi.png",
                 "createdAt": "2026-10-27T13:09:50+07:00",
@@ -4423,8 +4423,8 @@
                 "authorAvatar": "T",
                 "authorBg": "#4f46e5",
                 "authorRole": "Thành viên Lớp 12C2 · 1131 pts",
-                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
-                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
+                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
+                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
                 "imageUrl": "assets/images/bai8/b8_img15.jpg",
                 "image": "assets/images/bai8/b8_img15.jpg",
                 "createdAt": "2026-10-27T12:05:05+07:00",
@@ -4473,8 +4473,8 @@
                 "authorAvatar": "L",
                 "authorBg": "#0284c7",
                 "authorRole": "Thành viên Lớp 12C1 · 4306 pts",
-                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện ⚡",
-                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện ⚡",
+                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện",
+                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-10-26T21:29:35+07:00",
@@ -4507,8 +4507,8 @@
                                 "authorName": "Lùng Thị Ngọc Linh",
                                 "authorClass": "Lớp 12A1",
                                 "authorAvatar": "assets/images/avatars/02-tap-4-avatar-cute_2.webp",
-                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
-                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
+                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
+                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
                                 "createdAt": "2026-10-26T22:26:35+07:00"
                         }
                 ]
@@ -4547,8 +4547,8 @@
                                 "authorName": "Sùng A Phông",
                                 "authorClass": "Lớp 12C2",
                                 "authorAvatar": "assets/images/avatars/05-vua-ly.webp",
-                                "text": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ 😅",
-                                "content": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ 😅",
+                                "text": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ",
+                                "content": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ",
                                 "createdAt": "2026-10-26T21:01:48+07:00"
                         }
                 ]
@@ -4603,8 +4603,8 @@
                 "authorAvatar": "Q",
                 "authorBg": "#7c3aed",
                 "authorRole": "Thành viên Lớp 12C1 · 2984 pts",
-                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
-                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
+                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
+                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
                 "imageUrl": "assets/images/bai8/b8_img01.jpeg",
                 "image": "assets/images/bai8/b8_img01.jpeg",
                 "createdAt": "2026-10-26T11:47:35+07:00",
@@ -4653,8 +4653,8 @@
                 "authorAvatar": "L",
                 "authorBg": "#0284c7",
                 "authorRole": "Thành viên Lớp 12A2 · 3549 pts",
-                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
-                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
+                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
+                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
                 "imageUrl": "assets/images/bai6_chuan/b6_t5_mit_tinh_nha_hat_lon.png",
                 "image": "assets/images/bai6_chuan/b6_t5_mit_tinh_nha_hat_lon.png",
                 "createdAt": "2026-10-25T20:03:20+07:00",
@@ -4687,8 +4687,8 @@
                                 "authorName": "Hoàng Minh Lộc",
                                 "authorClass": "Lớp 12A3",
                                 "authorAvatar": "assets/images/avatars/04-hai-ba-trung.webp",
-                                "text": "Xin vía 10 điểm Sử của bạn nha ✨",
-                                "content": "Xin vía 10 điểm Sử của bạn nha ✨",
+                                "text": "Xin vía 10 điểm Sử của bạn nha",
+                                "content": "Xin vía 10 điểm Sử của bạn nha",
                                 "createdAt": "2026-10-25T20:49:20+07:00"
                         }
                 ]
@@ -4727,8 +4727,8 @@
                                 "authorName": "Tẩn Tả Mẩy",
                                 "authorClass": "Lớp 12A2",
                                 "authorAvatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_3.webp",
-                                "text": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ 😅",
-                                "content": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ 😅",
+                                "text": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ",
+                                "content": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ",
                                 "createdAt": "2026-10-25T20:14:07+07:00"
                         },
                         {
@@ -4753,8 +4753,8 @@
                 "authorAvatar": "T",
                 "authorBg": "#7c3aed",
                 "authorRole": "Thành viên Lớp 12A2 · 1682 pts",
-                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
-                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
+                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
+                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
                 "imageUrl": "assets/images/bai7/tram3.jpg",
                 "image": "assets/images/bai7/tram3.jpg",
                 "createdAt": "2026-10-25T13:41:33+07:00",
@@ -4787,8 +4787,8 @@
                                 "authorName": "Lê Anh Tuấn",
                                 "authorClass": "Lớp 12A1",
                                 "authorAvatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_3.webp",
-                                "text": "Xin vía 10 điểm Sử của bạn nha ✨",
-                                "content": "Xin vía 10 điểm Sử của bạn nha ✨",
+                                "text": "Xin vía 10 điểm Sử của bạn nha",
+                                "content": "Xin vía 10 điểm Sử của bạn nha",
                                 "createdAt": "2026-10-25T14:45:33+07:00"
                         }
                 ]
@@ -4853,8 +4853,8 @@
                 "authorAvatar": "P",
                 "authorBg": "#0d9488",
                 "authorRole": "Thành viên Lớp 12C2 · 3333 pts",
-                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
-                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
+                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
+                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
                 "imageUrl": "assets/images/bai6_chuan/b6_t5_mit_tinh_nha_hat_lon.png",
                 "image": "assets/images/bai6_chuan/b6_t5_mit_tinh_nha_hat_lon.png",
                 "createdAt": "2026-10-24T22:42:36+07:00",
@@ -4887,8 +4887,8 @@
                                 "authorName": "Tẩn Phương Linh",
                                 "authorClass": "Lớp 12C2",
                                 "authorAvatar": "assets/images/avatars/02-tap-4-avatar-cute_3.webp",
-                                "text": "Xin vía 10 điểm Sử của bạn nha ✨",
-                                "content": "Xin vía 10 điểm Sử của bạn nha ✨",
+                                "text": "Xin vía 10 điểm Sử của bạn nha",
+                                "content": "Xin vía 10 điểm Sử của bạn nha",
                                 "createdAt": "2026-10-24T23:41:36+07:00"
                         }
                 ]
@@ -4903,8 +4903,8 @@
                 "authorAvatar": "U",
                 "authorBg": "#0891b2",
                 "authorRole": "Thành viên Lớp 12A1 · 2073 pts",
-                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
-                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
+                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
+                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-10-24T22:10:53+07:00",
@@ -4937,8 +4937,8 @@
                                 "authorName": "Đặng Thị Mai",
                                 "authorClass": "Lớp 12C1",
                                 "authorAvatar": "assets/images/avatars/07-le-hoi-dan-gian.webp",
-                                "text": "Xin vía 10 điểm Sử của bạn nha ✨",
-                                "content": "Xin vía 10 điểm Sử của bạn nha ✨",
+                                "text": "Xin vía 10 điểm Sử của bạn nha",
+                                "content": "Xin vía 10 điểm Sử của bạn nha",
                                 "createdAt": "2026-10-24T22:57:53+07:00"
                         }
                 ]
@@ -4993,8 +4993,8 @@
                 "authorAvatar": "D",
                 "authorBg": "#7c3aed",
                 "authorRole": "Thành viên Lớp 12A1 · 2363 pts",
-                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện ⚡",
-                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện ⚡",
+                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện",
+                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện",
                 "imageUrl": "assets/images/bai7/tram9.jpg",
                 "image": "assets/images/bai7/tram9.jpg",
                 "createdAt": "2026-10-24T11:31:28+07:00",
@@ -5027,8 +5027,8 @@
                                 "authorName": "Vi Thị Diệp",
                                 "authorClass": "Lớp 12A3",
                                 "authorAvatar": "assets/images/avatars/06-bach-dang.webp",
-                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
-                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
+                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
+                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
                                 "createdAt": "2026-10-24T12:58:28+07:00"
                         }
                 ]
@@ -5067,8 +5067,8 @@
                                 "authorName": "Má Thị Dua",
                                 "authorClass": "Lớp 12A2",
                                 "authorAvatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_4.webp",
-                                "text": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ 😅",
-                                "content": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ 😅",
+                                "text": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ",
+                                "content": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ",
                                 "createdAt": "2026-10-23T22:48:20+07:00"
                         },
                         {
@@ -5093,8 +5093,8 @@
                 "authorAvatar": "T",
                 "authorBg": "#7c3aed",
                 "authorRole": "Thành viên Lớp 12C2 · 3263 pts",
-                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
-                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
+                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
+                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
                 "imageUrl": "assets/images/bai8/b8_img05.jpeg",
                 "image": "assets/images/bai8/b8_img05.jpeg",
                 "createdAt": "2026-10-23T20:11:37+07:00",
@@ -5143,8 +5143,8 @@
                 "authorAvatar": "N",
                 "authorBg": "#db2777",
                 "authorRole": "Thành viên Lớp 12A3 · 754 pts",
-                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
-                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
+                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
+                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
                 "imageUrl": "assets/images/bai6_chuan/b6_t3_dinh_tan_trao.png",
                 "image": "assets/images/bai6_chuan/b6_t3_dinh_tan_trao.png",
                 "createdAt": "2026-10-22T20:27:18+07:00",
@@ -5177,8 +5177,8 @@
                                 "authorName": "Chảo Láo Tả",
                                 "authorClass": "Lớp 12C2",
                                 "authorAvatar": "assets/images/avatars/02-tap-4-avatar-cute_4.webp",
-                                "text": "Xin vía 10 điểm Sử của bạn nha ✨",
-                                "content": "Xin vía 10 điểm Sử của bạn nha ✨",
+                                "text": "Xin vía 10 điểm Sử của bạn nha",
+                                "content": "Xin vía 10 điểm Sử của bạn nha",
                                 "createdAt": "2026-10-22T22:12:18+07:00"
                         }
                 ]
@@ -5193,8 +5193,8 @@
                 "authorAvatar": "H",
                 "authorBg": "#0891b2",
                 "authorRole": "Thành viên Lớp 12A1 · 1945 pts",
-                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện ⚡",
-                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện ⚡",
+                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện",
+                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện",
                 "imageUrl": "assets/images/bai8/b8_img15.jpg",
                 "image": "assets/images/bai8/b8_img15.jpg",
                 "createdAt": "2026-10-22T13:25:30+07:00",
@@ -5227,8 +5227,8 @@
                                 "authorName": "Phà Giá Sơ",
                                 "authorClass": "Lớp 12C1",
                                 "authorAvatar": "assets/images/avatars/04-hai-ba-trung.webp",
-                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
-                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
+                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
+                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
                                 "createdAt": "2026-10-22T14:38:30+07:00"
                         }
                 ]
@@ -5243,8 +5243,8 @@
                 "authorAvatar": "T",
                 "authorBg": "#e11d48",
                 "authorRole": "Thành viên Lớp 12A1 · 986 pts",
-                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A3 bắn đáp án nhanh như điện ⚡",
-                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A3 bắn đáp án nhanh như điện ⚡",
+                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A3 bắn đáp án nhanh như điện",
+                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A3 bắn đáp án nhanh như điện",
                 "imageUrl": "assets/images/bai6_chuan/b6_t8_tuyen_ngon_doc_lap.png",
                 "image": "assets/images/bai6_chuan/b6_t8_tuyen_ngon_doc_lap.png",
                 "createdAt": "2026-10-22T12:51:19+07:00",
@@ -5277,8 +5277,8 @@
                                 "authorName": "Tráng Thị Di",
                                 "authorClass": "Lớp 12C1",
                                 "authorAvatar": "assets/images/avatar_thaolinh.jpg",
-                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
-                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
+                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
+                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
                                 "createdAt": "2026-10-22T13:47:19+07:00"
                         }
                 ]
@@ -5317,8 +5317,8 @@
                                 "authorName": "Vi Thị Diệp",
                                 "authorClass": "Lớp 12A3",
                                 "authorAvatar": "assets/images/avatars/06-bach-dang.webp",
-                                "text": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ 😅",
-                                "content": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ 😅",
+                                "text": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ",
+                                "content": "Mình mới được chuỗi 8 là trượt câu Hiệp định Giơ-ne-vơ",
                                 "createdAt": "2026-10-21T22:44:36+07:00"
                         },
                         {
@@ -5393,8 +5393,8 @@
                 "authorAvatar": "T",
                 "authorBg": "#db2777",
                 "authorRole": "Thành viên Lớp 12C2 · 1920 pts",
-                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
-                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
+                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
+                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-10-21T19:04:52+07:00",
@@ -5483,8 +5483,8 @@
                 "authorAvatar": "T",
                 "authorBg": "#7c3aed",
                 "authorRole": "Thành viên Lớp 12A3 · 1173 pts",
-                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
-                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
+                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
+                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
                 "imageUrl": "assets/images/bai8/b8_img15.jpg",
                 "image": "assets/images/bai8/b8_img15.jpg",
                 "createdAt": "2026-10-20T22:35:10+07:00",
@@ -5573,8 +5573,8 @@
                 "authorAvatar": "T",
                 "authorBg": "#65a30d",
                 "authorRole": "Thành viên Lớp 12A1 · 990 pts",
-                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
-                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
+                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
+                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-10-19T22:40:57+07:00",
@@ -5613,8 +5613,8 @@
                 "authorAvatar": "T",
                 "authorBg": "#e11d48",
                 "authorRole": "Thành viên Lớp 12A2 · 3315 pts",
-                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
-                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
+                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
+                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
                 "imageUrl": "assets/images/bai7/tram3.jpg",
                 "image": "assets/images/bai7/tram3.jpg",
                 "createdAt": "2026-10-19T19:14:34+07:00",
@@ -5653,8 +5653,8 @@
                 "authorAvatar": "N",
                 "authorBg": "#4f46e5",
                 "authorRole": "Thành viên Lớp 12A1 · 1598 pts",
-                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12C1 bắn đáp án nhanh như điện ⚡",
-                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12C1 bắn đáp án nhanh như điện ⚡",
+                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12C1 bắn đáp án nhanh như điện",
+                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12C1 bắn đáp án nhanh như điện",
                 "imageUrl": "assets/images/bai7/tram3.jpg",
                 "image": "assets/images/bai7/tram3.jpg",
                 "createdAt": "2026-10-19T19:06:30+07:00",
@@ -5783,8 +5783,8 @@
                 "authorAvatar": "S",
                 "authorBg": "#d97706",
                 "authorRole": "Thành viên Lớp 12C1 · 2586 pts",
-                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện ⚡",
-                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện ⚡",
+                "content": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện",
+                "text": "Ai solo Đấu trường Loci 1v1 không ạ? Đang kẹt ở mốc 1,350 ELO mà toàn gặp cao thủ 12A2 bắn đáp án nhanh như điện",
                 "imageUrl": "assets/images/bai6_chuan/b6_t3_dinh_tan_trao.png",
                 "image": "assets/images/bai6_chuan/b6_t3_dinh_tan_trao.png",
                 "createdAt": "2026-10-18T11:53:01+07:00",
@@ -5817,8 +5817,8 @@
                                 "authorName": "Chảo Láo Tả",
                                 "authorClass": "Lớp 12C2",
                                 "authorAvatar": "assets/images/avatars/02-tap-4-avatar-cute_4.webp",
-                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
-                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy 😂",
+                                "text": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
+                                "content": "Gặp mấy bạn top đầu 12A1 đúng là thở oxy",
                                 "createdAt": "2026-10-18T12:19:01+07:00"
                         }
                 ]
@@ -5833,8 +5833,8 @@
                 "authorAvatar": "N",
                 "authorBg": "#0891b2",
                 "authorRole": "Thành viên Lớp 12A2 · 2673 pts",
-                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
-                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch 👍",
+                "content": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
+                "text": "Đêm rồi vẫn còn cày Bài 7: Kháng chiến chống Pháp 1945-1954. Nhờ gắn mốc Chiến thắng Biên giới 1950 với Điện Biên Phủ 1954 vào không gian 360° mà làm đề thử không bị sai câu nào về thứ tự chiến dịch",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-10-18T11:27:46+07:00",
@@ -5873,8 +5873,8 @@
                 "authorAvatar": "M",
                 "authorBg": "#d97706",
                 "authorRole": "Thành viên Lớp 12C1 · 1858 pts",
-                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
-                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
+                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
+                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
                 "imageUrl": "assets/images/bai7/tram5.jpg",
                 "image": "assets/images/bai7/tram5.jpg",
                 "createdAt": "2026-10-17T19:59:51+07:00",
@@ -6003,8 +6003,8 @@
                 "authorAvatar": "T",
                 "authorBg": "#e11d48",
                 "authorRole": "Thành viên Lớp 12C2 · 1221 pts",
-                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
-                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) 🎉",
+                "content": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
+                "text": "Sáng nay thầy kiểm tra miệng bài Cách mạng tháng Tám 1945, may tối qua mới đi một vòng Cung điện Ký ức 3D nên đọc vanh vách 4 tỉnh giành chính quyền sớm nhất (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-10-17T06:46:40+07:00",
@@ -6043,8 +6043,8 @@
                 "authorAvatar": "K",
                 "authorBg": "#ea580c",
                 "authorRole": "Thành viên Lớp 12A2 · 1344 pts",
-                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Lùng Thị Ngọc Linh kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
-                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Lùng Thị Ngọc Linh kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
+                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Lùng Thị Ngọc Linh kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
+                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Lùng Thị Ngọc Linh kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-10-16T22:14:17+07:00",
@@ -6083,8 +6083,8 @@
                 "authorAvatar": "G",
                 "authorBg": "#0d9488",
                 "authorRole": "Thành viên Lớp 12C2 · 2727 pts",
-                "content": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn 😅",
-                "text": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn 😅",
+                "content": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn",
+                "text": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn",
                 "imageUrl": "assets/images/bai7/tram3.jpg",
                 "image": "assets/images/bai7/tram3.jpg",
                 "createdAt": "2026-10-16T20:33:02+07:00",
@@ -6123,8 +6123,8 @@
                 "authorAvatar": "Á",
                 "authorBg": "#0284c7",
                 "authorRole": "Thành viên Lớp 12A2 · 2922 pts",
-                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Vù A Dếch kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
-                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Vù A Dếch kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
+                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Vù A Dếch kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
+                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Vù A Dếch kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
                 "imageUrl": "assets/images/bai7/tram1.jpg",
                 "image": "assets/images/bai7/tram1.jpg",
                 "createdAt": "2026-10-16T19:34:16+07:00",
@@ -6157,8 +6157,8 @@
                                 "authorName": "Sùng A Phông",
                                 "authorClass": "Lớp 12C2",
                                 "authorAvatar": "assets/images/avatars/05-vua-ly.webp",
-                                "text": "Cố lên, cày thêm chuỗi streak là vượt liền 🔥",
-                                "content": "Cố lên, cày thêm chuỗi streak là vượt liền 🔥",
+                                "text": "Cố lên, cày thêm chuỗi streak là vượt liền",
+                                "content": "Cố lên, cày thêm chuỗi streak là vượt liền",
                                 "createdAt": "2026-10-16T20:33:16+07:00"
                         }
                 ]
@@ -6173,8 +6173,8 @@
                 "authorAvatar": "D",
                 "authorBg": "#7c3aed",
                 "authorRole": "Thành viên Lớp 12A2 · 1870 pts",
-                "content": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn 😅",
-                "text": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn 😅",
+                "content": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn",
+                "text": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-10-16T19:02:04+07:00",
@@ -6227,8 +6227,8 @@
                                 "authorName": "Tráng Thị Di",
                                 "authorClass": "Lớp 12C1",
                                 "authorAvatar": "assets/images/avatar_thaolinh.jpg",
-                                "text": "Tui cũng hay bị lộn 2 mốc này với nhau 😭",
-                                "content": "Tui cũng hay bị lộn 2 mốc này với nhau 😭",
+                                "text": "Tui cũng hay bị lộn 2 mốc này với nhau",
+                                "content": "Tui cũng hay bị lộn 2 mốc này với nhau",
                                 "createdAt": "2026-10-15T22:09:30+07:00"
                         },
                         {
@@ -6267,8 +6267,8 @@
                                 "authorName": "Hoàng Minh Lộc",
                                 "authorClass": "Lớp 12A3",
                                 "authorAvatar": "assets/images/avatars/04-hai-ba-trung.webp",
-                                "text": "Tui cũng hay bị lộn 2 mốc này với nhau 😭",
-                                "content": "Tui cũng hay bị lộn 2 mốc này với nhau 😭",
+                                "text": "Tui cũng hay bị lộn 2 mốc này với nhau",
+                                "content": "Tui cũng hay bị lộn 2 mốc này với nhau",
                                 "createdAt": "2026-10-15T21:44:05+07:00"
                         },
                         {
@@ -6317,8 +6317,8 @@
                                 "authorName": "Vi Thị Diệp",
                                 "authorClass": "Lớp 12A3",
                                 "authorAvatar": "assets/images/avatars/06-bach-dang.webp",
-                                "text": "Nhóm mình tuần này quyết giữ top 3 💪",
-                                "content": "Nhóm mình tuần này quyết giữ top 3 💪",
+                                "text": "Nhóm mình tuần này quyết giữ top 3",
+                                "content": "Nhóm mình tuần này quyết giữ top 3",
                                 "createdAt": "2026-10-14T22:34:03+07:00"
                         }
                 ]
@@ -6333,8 +6333,8 @@
                 "authorAvatar": "C",
                 "authorBg": "#ea580c",
                 "authorRole": "Thành viên Lớp 12C2 · 1844 pts",
-                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Má Thị Dua kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
-                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Má Thị Dua kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
+                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Má Thị Dua kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
+                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Má Thị Dua kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
                 "imageUrl": "assets/images/bai6_chuan/b6_t4_bon_tinh_som_nhat.png",
                 "image": "assets/images/bai6_chuan/b6_t4_bon_tinh_som_nhat.png",
                 "createdAt": "2026-10-14T19:23:03+07:00",
@@ -6367,8 +6367,8 @@
                                 "authorName": "Tẩn Tả Mẩy",
                                 "authorClass": "Lớp 12A2",
                                 "authorAvatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_3.webp",
-                                "text": "Cố lên, cày thêm chuỗi streak là vượt liền 🔥",
-                                "content": "Cố lên, cày thêm chuỗi streak là vượt liền 🔥",
+                                "text": "Cố lên, cày thêm chuỗi streak là vượt liền",
+                                "content": "Cố lên, cày thêm chuỗi streak là vượt liền",
                                 "createdAt": "2026-10-14T20:49:03+07:00"
                         }
                 ]
@@ -6407,8 +6407,8 @@
                                 "authorName": "Lê Anh Tuấn",
                                 "authorClass": "Lớp 12A1",
                                 "authorAvatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_3.webp",
-                                "text": "Nhóm mình tuần này quyết giữ top 3 💪",
-                                "content": "Nhóm mình tuần này quyết giữ top 3 💪",
+                                "text": "Nhóm mình tuần này quyết giữ top 3",
+                                "content": "Nhóm mình tuần này quyết giữ top 3",
                                 "createdAt": "2026-10-13T20:46:35+07:00"
                         }
                 ]
@@ -6423,8 +6423,8 @@
                 "authorAvatar": "D",
                 "authorBg": "#2563eb",
                 "authorRole": "Thành viên Lớp 12A1 · 2128 pts",
-                "content": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn 😅",
-                "text": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn 😅",
+                "content": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn",
+                "text": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn",
                 "imageUrl": "assets/images/bai6_chuan/b6_t8_tuyen_ngon_doc_lap.png",
                 "image": "assets/images/bai6_chuan/b6_t8_tuyen_ngon_doc_lap.png",
                 "createdAt": "2026-10-13T19:55:05+07:00",
@@ -6457,8 +6457,8 @@
                                 "authorName": "Lùng Thị Ngọc Linh",
                                 "authorClass": "Lớp 12A1",
                                 "authorAvatar": "assets/images/avatars/02-tap-4-avatar-cute_2.webp",
-                                "text": "Cho xin mã không gian tham khảo với bạn ơi 🙌",
-                                "content": "Cho xin mã không gian tham khảo với bạn ơi 🙌",
+                                "text": "Cho xin mã không gian tham khảo với bạn ơi",
+                                "content": "Cho xin mã không gian tham khảo với bạn ơi",
                                 "createdAt": "2026-10-13T21:10:05+07:00"
                         }
                 ]
@@ -6473,8 +6473,8 @@
                 "authorAvatar": "P",
                 "authorBg": "#ea580c",
                 "authorRole": "Thành viên Lớp 12A2 · 3129 pts",
-                "content": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn 😅",
-                "text": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn 😅",
+                "content": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn",
+                "text": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn",
                 "imageUrl": "assets/images/bai6_chuan/b6_t5_mit_tinh_nha_hat_lon.png",
                 "image": "assets/images/bai6_chuan/b6_t5_mit_tinh_nha_hat_lon.png",
                 "createdAt": "2026-10-13T15:21:09+07:00",
@@ -6507,8 +6507,8 @@
                                 "authorName": "Sùng A Phông",
                                 "authorClass": "Lớp 12C2",
                                 "authorAvatar": "assets/images/avatars/05-vua-ly.webp",
-                                "text": "Cho xin mã không gian tham khảo với bạn ơi 🙌",
-                                "content": "Cho xin mã không gian tham khảo với bạn ơi 🙌",
+                                "text": "Cho xin mã không gian tham khảo với bạn ơi",
+                                "content": "Cho xin mã không gian tham khảo với bạn ơi",
                                 "createdAt": "2026-10-13T16:40:09+07:00"
                         }
                 ]
@@ -6537,8 +6537,8 @@
                                 "authorName": "Đào Vy Huyền",
                                 "authorClass": "Lớp 12C1",
                                 "authorAvatar": "assets/images/avatars/06-bach-dang.webp",
-                                "text": "Tui cũng hay bị lộn 2 mốc này với nhau 😭",
-                                "content": "Tui cũng hay bị lộn 2 mốc này với nhau 😭",
+                                "text": "Tui cũng hay bị lộn 2 mốc này với nhau",
+                                "content": "Tui cũng hay bị lộn 2 mốc này với nhau",
                                 "createdAt": "2026-10-13T11:47:22+07:00"
                         },
                         {
@@ -6573,8 +6573,8 @@
                 "authorAvatar": "C",
                 "authorBg": "#65a30d",
                 "authorRole": "Thành viên Lớp 12C1 · 1334 pts",
-                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Hoàng Minh Lộc kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
-                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Hoàng Minh Lộc kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
+                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Hoàng Minh Lộc kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
+                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Hoàng Minh Lộc kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-10-12T22:30:34+07:00",
@@ -6607,8 +6607,8 @@
                                 "authorName": "Nông Phượng Vĩ",
                                 "authorClass": "Lớp 12A3",
                                 "authorAvatar": "assets/images/avatar_hamy.jpg",
-                                "text": "Cố lên, cày thêm chuỗi streak là vượt liền 🔥",
-                                "content": "Cố lên, cày thêm chuỗi streak là vượt liền 🔥",
+                                "text": "Cố lên, cày thêm chuỗi streak là vượt liền",
+                                "content": "Cố lên, cày thêm chuỗi streak là vượt liền",
                                 "createdAt": "2026-10-12T23:33:34+07:00"
                         }
                 ]
@@ -6647,8 +6647,8 @@
                                 "authorName": "Vi Thị Diệp",
                                 "authorClass": "Lớp 12A3",
                                 "authorAvatar": "assets/images/avatars/06-bach-dang.webp",
-                                "text": "Nhóm mình tuần này quyết giữ top 3 💪",
-                                "content": "Nhóm mình tuần này quyết giữ top 3 💪",
+                                "text": "Nhóm mình tuần này quyết giữ top 3",
+                                "content": "Nhóm mình tuần này quyết giữ top 3",
                                 "createdAt": "2026-10-12T23:19:13+07:00"
                         },
                         {
@@ -6673,8 +6673,8 @@
                 "authorAvatar": "Q",
                 "authorBg": "#0284c7",
                 "authorRole": "Thành viên Lớp 12A2 · 3517 pts",
-                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Má Thị Dua kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
-                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Má Thị Dua kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
+                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Má Thị Dua kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
+                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Má Thị Dua kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
                 "imageUrl": "assets/images/bai6_chuan/b6_t3_dinh_tan_trao.png",
                 "image": "assets/images/bai6_chuan/b6_t3_dinh_tan_trao.png",
                 "createdAt": "2026-10-12T21:16:37+07:00",
@@ -6707,8 +6707,8 @@
                                 "authorName": "Tẩn Tả Mẩy",
                                 "authorClass": "Lớp 12A2",
                                 "authorAvatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_3.webp",
-                                "text": "Cố lên, cày thêm chuỗi streak là vượt liền 🔥",
-                                "content": "Cố lên, cày thêm chuỗi streak là vượt liền 🔥",
+                                "text": "Cố lên, cày thêm chuỗi streak là vượt liền",
+                                "content": "Cố lên, cày thêm chuỗi streak là vượt liền",
                                 "createdAt": "2026-10-12T22:12:37+07:00"
                         }
                 ]
@@ -6747,8 +6747,8 @@
                                 "authorName": "Hoàng Thu Thảo",
                                 "authorClass": "Lớp 12A1",
                                 "authorAvatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_2.webp",
-                                "text": "Nhóm mình tuần này quyết giữ top 3 💪",
-                                "content": "Nhóm mình tuần này quyết giữ top 3 💪",
+                                "text": "Nhóm mình tuần này quyết giữ top 3",
+                                "content": "Nhóm mình tuần này quyết giữ top 3",
                                 "createdAt": "2026-10-12T20:05:09+07:00"
                         },
                         {
@@ -6773,8 +6773,8 @@
                 "authorAvatar": "H",
                 "authorBg": "#db2777",
                 "authorRole": "Thành viên Lớp 12C1 · 1802 pts",
-                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Chảo Láo Tả kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
-                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Chảo Láo Tả kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
+                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Chảo Láo Tả kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
+                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Chảo Láo Tả kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
                 "imageUrl": "assets/images/bai7/tram1.jpg",
                 "image": "assets/images/bai7/tram1.jpg",
                 "createdAt": "2026-10-11T13:54:12+07:00",
@@ -6807,8 +6807,8 @@
                                 "authorName": "Giàng Thị Dùa",
                                 "authorClass": "Lớp 12A1",
                                 "authorAvatar": "assets/images/avatars/02-tap-4-avatar-cute_1.webp",
-                                "text": "Cố lên, cày thêm chuỗi streak là vượt liền 🔥",
-                                "content": "Cố lên, cày thêm chuỗi streak là vượt liền 🔥",
+                                "text": "Cố lên, cày thêm chuỗi streak là vượt liền",
+                                "content": "Cố lên, cày thêm chuỗi streak là vượt liền",
                                 "createdAt": "2026-10-11T15:10:12+07:00"
                         }
                 ]
@@ -6823,8 +6823,8 @@
                 "authorAvatar": "M",
                 "authorBg": "#059669",
                 "authorRole": "Thành viên Lớp 12A3 · 3890 pts",
-                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Vù A Dếch kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
-                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Vù A Dếch kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
+                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Vù A Dếch kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
+                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Vù A Dếch kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
                 "imageUrl": "assets/images/bai8/b8_img05.jpeg",
                 "image": "assets/images/bai8/b8_img05.jpeg",
                 "createdAt": "2026-10-11T13:11:21+07:00",
@@ -6857,8 +6857,8 @@
                                 "authorName": "Sùng A Phông",
                                 "authorClass": "Lớp 12C2",
                                 "authorAvatar": "assets/images/avatars/05-vua-ly.webp",
-                                "text": "Cố lên, cày thêm chuỗi streak là vượt liền 🔥",
-                                "content": "Cố lên, cày thêm chuỗi streak là vượt liền 🔥",
+                                "text": "Cố lên, cày thêm chuỗi streak là vượt liền",
+                                "content": "Cố lên, cày thêm chuỗi streak là vượt liền",
                                 "createdAt": "2026-10-11T14:41:21+07:00"
                         }
                 ]
@@ -6887,8 +6887,8 @@
                                 "authorName": "Lù Thị Như",
                                 "authorClass": "Lớp 12C1",
                                 "authorAvatar": "assets/images/avatars/avatar_chibi_redstar.jpg",
-                                "text": "Tui cũng hay bị lộn 2 mốc này với nhau 😭",
-                                "content": "Tui cũng hay bị lộn 2 mốc này với nhau 😭",
+                                "text": "Tui cũng hay bị lộn 2 mốc này với nhau",
+                                "content": "Tui cũng hay bị lộn 2 mốc này với nhau",
                                 "createdAt": "2026-10-11T11:55:08+07:00"
                         },
                         {
@@ -6913,8 +6913,8 @@
                 "authorAvatar": "T",
                 "authorBg": "#0d9488",
                 "authorRole": "Thành viên Lớp 12A2 · 2940 pts",
-                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Nông Phượng Vĩ kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
-                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Nông Phượng Vĩ kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
+                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Nông Phượng Vĩ kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
+                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Nông Phượng Vĩ kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-10-11T08:36:42+07:00",
@@ -6947,8 +6947,8 @@
                                 "authorName": "Đào Vy Huyền",
                                 "authorClass": "Lớp 12C1",
                                 "authorAvatar": "assets/images/avatars/06-bach-dang.webp",
-                                "text": "Cố lên, cày thêm chuỗi streak là vượt liền 🔥",
-                                "content": "Cố lên, cày thêm chuỗi streak là vượt liền 🔥",
+                                "text": "Cố lên, cày thêm chuỗi streak là vượt liền",
+                                "content": "Cố lên, cày thêm chuỗi streak là vượt liền",
                                 "createdAt": "2026-10-11T10:01:42+07:00"
                         }
                 ]
@@ -6963,8 +6963,8 @@
                 "authorAvatar": "A",
                 "authorBg": "#65a30d",
                 "authorRole": "Thành viên Lớp 12A2 · 1742 pts",
-                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Thào Hòa kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
-                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Thào Hòa kéo điểm căng đét, thua sát nút 1 câu cuối 🥲 Tối nay phục thù nha!",
+                "content": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Thào Hòa kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
+                "text": "Vừa đăng ký tài khoản xong vào test thử chế độ Đường lên đỉnh Loci, gặp ngay Thào Hòa kéo điểm căng đét, thua sát nút 1 câu cuối Tối nay phục thù nha!",
                 "imageUrl": null,
                 "image": null,
                 "createdAt": "2026-10-10T20:44:57+07:00",
@@ -6997,8 +6997,8 @@
                                 "authorName": "Sùng A Sáng",
                                 "authorClass": "Lớp 12A3",
                                 "authorAvatar": "assets/images/avatar_thaolinh.jpg",
-                                "text": "Cố lên, cày thêm chuỗi streak là vượt liền 🔥",
-                                "content": "Cố lên, cày thêm chuỗi streak là vượt liền 🔥",
+                                "text": "Cố lên, cày thêm chuỗi streak là vượt liền",
+                                "content": "Cố lên, cày thêm chuỗi streak là vượt liền",
                                 "createdAt": "2026-10-10T21:39:57+07:00"
                         }
                 ]
@@ -7037,8 +7037,8 @@
                                 "authorName": "Vi Thị Diệp",
                                 "authorClass": "Lớp 12A3",
                                 "authorAvatar": "assets/images/avatars/06-bach-dang.webp",
-                                "text": "Nhóm mình tuần này quyết giữ top 3 💪",
-                                "content": "Nhóm mình tuần này quyết giữ top 3 💪",
+                                "text": "Nhóm mình tuần này quyết giữ top 3",
+                                "content": "Nhóm mình tuần này quyết giữ top 3",
                                 "createdAt": "2026-10-10T21:25:53+07:00"
                         }
                 ]
@@ -7053,8 +7053,8 @@
                 "authorAvatar": "H",
                 "authorBg": "#0891b2",
                 "authorRole": "Thành viên Lớp 12A3 · 1095 pts",
-                "content": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn 😅",
-                "text": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn 😅",
+                "content": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn",
+                "text": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn",
                 "imageUrl": "assets/images/bai6_chuan/b6_t8_tuyen_ngon_doc_lap.png",
                 "image": "assets/images/bai6_chuan/b6_t8_tuyen_ngon_doc_lap.png",
                 "createdAt": "2026-10-10T19:28:00+07:00",
@@ -7087,8 +7087,8 @@
                                 "authorName": "Tẩn Tả Mẩy",
                                 "authorClass": "Lớp 12A2",
                                 "authorAvatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_3.webp",
-                                "text": "Cho xin mã không gian tham khảo với bạn ơi 🙌",
-                                "content": "Cho xin mã không gian tham khảo với bạn ơi 🙌",
+                                "text": "Cho xin mã không gian tham khảo với bạn ơi",
+                                "content": "Cho xin mã không gian tham khảo với bạn ơi",
                                 "createdAt": "2026-10-10T20:33:00+07:00"
                         }
                 ]
@@ -7103,8 +7103,8 @@
                 "authorAvatar": "L",
                 "authorBg": "#7c3aed",
                 "authorRole": "Thành viên Lớp 12A2 · 2298 pts",
-                "content": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn 😅",
-                "text": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn 😅",
+                "content": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn",
+                "text": "Mọi người ơi, mới vào web tạo xong Cung điện Ký ức đầu tiên cho Bài 6 rồi nè! Gắn Lán Nà Nưa với Đình Tân Trào ngay góc bàn học 3D, tự dưng nhớ rành mạch thứ tự ngày tháng luôn",
                 "imageUrl": "assets/images/bai6_chuan/b6_t3_dinh_tan_trao.png",
                 "image": "assets/images/bai6_chuan/b6_t3_dinh_tan_trao.png",
                 "createdAt": "2026-10-10T07:59:42+07:00",
@@ -7137,8 +7137,8 @@
                                 "authorName": "Hoàng Thu Thảo",
                                 "authorClass": "Lớp 12A1",
                                 "authorAvatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_2.webp",
-                                "text": "Cho xin mã không gian tham khảo với bạn ơi 🙌",
-                                "content": "Cho xin mã không gian tham khảo với bạn ơi 🙌",
+                                "text": "Cho xin mã không gian tham khảo với bạn ơi",
+                                "content": "Cho xin mã không gian tham khảo với bạn ơi",
                                 "createdAt": "2026-10-10T08:45:42+07:00"
                         }
                 ]
@@ -7220,7 +7220,7 @@
                 warnEl.style.cssText = 'background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 12px 16px; border-radius: 12px; font-size: 13px; line-height: 1.5; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 2px 8px rgba(245,158,11,0.08);';
                 warnEl.innerHTML = `
                     <div>
-                        <strong>⚠️ Cơ sở dữ liệu Cloud Firestore chưa được tạo trên Firebase Console:</strong>
+                        <strong>Cơ sở dữ liệu Cloud Firestore chưa được tạo trên Firebase Console:</strong>
                         <div style="font-size: 12px; color: #b45309; margin-top: 2px;">
                             Bài viết & ảnh đang được lưu an toàn (F5 không mất) và ảnh lưu trên ImgBB. Để mọi người cùng thấy bài của nhau trên mạng, bạn cần bấm nút <b>"Create database"</b> trong Firebase Console một lần duy nhất.
                         </div>
@@ -7481,16 +7481,16 @@
             }
             
             btnPost.disabled = true;
-            btnPost.innerHTML = '<span>⏳</span> Đang đăng...';
+            btnPost.innerHTML = '<span></span> Đang đăng...';
             
             try {
                 let finalImageUrl = null;
                 if (selectedImageBase64) {
-                    btnPost.innerHTML = '<span>⏳</span> Tải ảnh...';
+                    btnPost.innerHTML = '<span></span> Tải ảnh...';
                     finalImageUrl = await LociFirebase.uploadImageToImgBB(selectedImageBase64);
                 }
 
-                btnPost.innerHTML = '<span>⏳</span> Đang lưu...';
+                btnPost.innerHTML = '<span></span> Đang lưu...';
 
                 const postData = {
                     id: 'post_' + Date.now(),
@@ -11439,12 +11439,12 @@
                             ${isFriend ? `
                                 <button type="button" class="btn" style="background: #0284c7; color: #ffffff; padding: 6px 14px; font-size: 12px; font-weight: 800; border-radius: 99px; border: none; cursor: pointer; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);"
                                     onclick="window.startDirectChat('${safeName}', '${avatarUrl}')">
-                                    💬 Trò chuyện
+                                    Trò chuyện
                                 </button>
                             ` : `
                                 <button type="button" class="btn" id="btn-add-${s.id}" style="background: #10b981; color: #ffffff; padding: 6px 14px; font-size: 12px; font-weight: 800; border-radius: 99px; border: none; cursor: pointer; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);"
                                     onclick="window.sendFriendRequest('${s.id}', '${safeName}', '${avatarUrl}', '${safeCls}')">
-                                    ➕ Kết bạn
+                                    Kết bạn
                                 </button>
                             `}
                         </div>
@@ -11746,14 +11746,14 @@
         <div style="background: #ffffff; border-radius: 20px; width: 100%; max-width: 460px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); overflow: hidden; border: 1px solid #e2e8f0;">
             <div style="padding: 16px 20px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; background: #f8fafc;">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-size: 18px;">👥</span>
+                    <span style="font-size: 18px;"></span>
                     <h3 style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0;">Lập Nhóm Học Tập Mới</h3>
                 </div>
                 <button type="button" onclick="window.closeCreateGroupModal()" style="background: transparent; border: none; font-size: 18px; color: #64748b; cursor: pointer;">✕</button>
             </div>
             <div style="padding: 20px; display: flex; flex-direction: column; gap: 14px;">
                 <div style="font-size: 12.5px; color: #64748b; line-height: 1.45; background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 12px; border-radius: 10px;">
-                    💡 <strong>Quy định:</strong> Nhóm có tối đa <strong>7 thành viên</strong>. Mỗi thành viên cần online học tập ≥ 15 phút để điểm số được đóng góp vào bảng xếp hạng tuần/tháng/năm.
+                    <strong>Quy định:</strong> Nhóm có tối đa <strong>7 thành viên</strong>. Mỗi thành viên cần online học tập ≥ 15 phút để điểm số được đóng góp vào bảng xếp hạng tuần/tháng/năm.
                 </div>
                 <div>
                     <label style="display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 4px;">Tên nhóm học tập:</label>
@@ -11780,7 +11780,7 @@
         <div style="background: #ffffff; border-radius: 20px; width: 100%; max-width: 420px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); overflow: hidden; border: 1px solid #e2e8f0;">
             <div style="padding: 16px 20px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; background: #f8fafc;">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-size: 18px;">🔗</span>
+                    <span style="font-size: 18px;"></span>
                     <h3 style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0;">Tham Gia Bằng Mã Nhóm</h3>
                 </div>
                 <button type="button" onclick="window.closeJoinGroupModal()" style="background: transparent; border: none; font-size: 18px; color: #64748b; cursor: pointer;">✕</button>
@@ -12338,9 +12338,9 @@
                 let rankClass = rank === 1 ? 'rank-1' : (rank === 2 ? 'rank-2' : (rank === 3 ? 'rank-3' : 'rank-other'));
                 let cardClass = rank === 1 ? 'top-1' : (rank === 2 ? 'top-2' : (rank === 3 ? 'top-3' : ''));
                 let rewardTag = '';
-                if (rank === 1) rewardTag = '<span class="group-reward-tag group-reward-gold">🏆 Cúp Vàng Loci + Khung Rồng</span>';
-                else if (rank === 2) rewardTag = '<span class="group-reward-tag group-reward-silver">🥈 Cúp Bạc Loci</span>';
-                else if (rank === 3) rewardTag = '<span class="group-reward-tag group-reward-bronze">🥉 Cúp Đồng Loci</span>';
+                if (rank === 1) rewardTag = '<span class="group-reward-tag group-reward-gold">Cúp Vàng Loci + Khung Rồng</span>';
+                else if (rank === 2) rewardTag = '<span class="group-reward-tag group-reward-silver">Cúp Bạc Loci</span>';
+                else if (rank === 3) rewardTag = '<span class="group-reward-tag group-reward-bronze">Cúp Đồng Loci</span>';
 
                 // Đếm số thành viên đủ 15 phút
                 const activeMems = (g.members || []).filter(m => (m.onlineMinutes || 0) >= 15).length;
@@ -12351,7 +12351,7 @@
                         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
                             <div style="display: flex; align-items: center; gap: 10px;">
                                 <div class="group-rank-badge ${rankClass}">
-                                    ${rank === 1 ? '👑' : rank}
+                                    ${rank === 1 ? '' : rank}
                                 </div>
                                 <div>
                                     <div style="font-size: 14px; font-weight: 800; color: #0f172a; line-height: 1.2;">${g.name}</div>
@@ -12487,7 +12487,7 @@
 
             window.closeCreateGroupModal();
             window.renderGroupLeaderboard();
-            alert(`🎉 Chúc mừng! Bạn đã thành lập nhóm "${name}" thành công!\nMã mời nhóm của bạn: ${newGroupId}\n(Chia sẻ mã này cho tối đa 6 người bạn nữa).`);
+            alert(`Chúc mừng! Bạn đã thành lập nhóm "${name}" thành công!\nMã mời nhóm của bạn: ${newGroupId}\n(Chia sẻ mã này cho tối đa 6 người bạn nữa).`);
         };
 
         // Modal Tham Gia Nhóm
@@ -12535,7 +12535,7 @@
             saveGroupsStore(groups);
             window.closeJoinGroupModal();
             window.renderGroupLeaderboard();
-            alert(`🎉 Bạn đã gia nhập nhóm "${g.name}" thành công!`);
+            alert(`Bạn đã gia nhập nhóm "${g.name}" thành công!`);
         };
     })();
 

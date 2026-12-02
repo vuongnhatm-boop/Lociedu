@@ -1455,7 +1455,7 @@
             <div class="loci-surprise-badge-group">
               <span class="loci-surprise-pill-title" style="background:rgba(245,158,11,0.2); border-color:#f59e0b; color:#fbbf24;">
                 <span class="pulse-dot" style="background:#fbbf24; box-shadow:0 0 8px #fbbf24;"></span>
-                <span>🚨 Thử thách 3D Bất chợt</span>
+                <span>Thử thách 3D Bất chợt</span>
               </span>
               <span class="loci-surprise-status-badge vague" style="background:rgba(56,189,248,0.18); color:#38bdf8; border-color:rgba(56,189,248,0.35);">
                 Active Recall Type-in
@@ -1465,7 +1465,7 @@
           </div>
 
           <div class="loci-surprise-meta-sub" style="color:#d97706; font-weight:700; margin-bottom:8px;">
-            <span>🏛️ ${lessonName}</span> • <span style="color:#0284c7;">Mô hình: ${item.modelName}</span>
+            <span>${lessonName}</span> • <span style="color:#0284c7;">Mô hình: ${item.modelName}</span>
           </div>
 
           <div class="loci-surprise-3d-body">
@@ -1491,7 +1491,7 @@
                 </div>
               </model-viewer>
               <div style="position:absolute; bottom:5px; left:6px; right:6px; display:flex; justify-content:space-between; align-items:center; font-size:9.5px; color:#cbd5e1; pointer-events:none;">
-                <span style="background:rgba(0,0,0,0.65); padding:2px 6px; border-radius:6px; border:1px solid rgba(255,255,255,0.15);">🔄 Xoay 360°</span>
+                <span style="background:rgba(0,0,0,0.65); padding:2px 6px; border-radius:6px; border:1px solid rgba(255,255,255,0.15);">Xoay 360°</span>
                 <span style="background:rgba(56,189,248,0.25); color:#38bdf8; padding:2px 6px; border-radius:6px; border:1px solid rgba(56,189,248,0.4); font-weight:700;">3D GLB</span>
               </div>
             </div>
@@ -1525,7 +1525,7 @@
                     justify-content:center;
                     gap:4px;
                   " title="Xem gợi ý nếu gặp khó khăn">
-                    <span>💡 Gợi ý</span>
+                    <span>Gợi ý</span>
                   </button>
                 </div>
                 <div id="loci-hint-text" style="display:none; font-size:12px; color:#92400e; background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); padding:7px 10px; border-radius:10px; margin-top:4px;">

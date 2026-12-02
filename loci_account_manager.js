@@ -1260,7 +1260,7 @@
           this._persistAll(u);
           this._notify(u);
           if (typeof global.showToast === 'function') {
-            global.showToast('🎉 Vinh danh: Bạn đã hoàn thành tất cả bài học và mở khóa toàn bộ thành tích vàng!', 'success', 6000);
+            global.showToast('Vinh danh: Bạn đã hoàn thành tất cả bài học và mở khóa toàn bộ thành tích vàng!', 'success', 6000);
           }
         }
         return true;
