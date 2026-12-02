@@ -41,6 +41,10 @@ function _decodeGeminiKey(s) {
         viaProxy: true
     };
 
+    // Bộ nhớ đệm Tầng 2 (tránh gọi trùng Gemini với cùng một câu)
+    const _aiVerdictCache = new Map();
+    const AI_VERDICT_CACHE_MAX = 100;
+
     // ──────────────────────────────────────────────────────────────────────────
     // HÀM CHUẨN HÓA BỎ DẤU TIẾNG VIỆT & KÝ TỰ ĐẶC BIỆT (NORMALIZATION ENGINE)
     // ──────────────────────────────────────────────────────────────────────────
@@ -309,9 +313,7 @@ function _decodeGeminiKey(s) {
                 }
             }
 
-            // BƯỚC 1: KIỂM TRA TẬP TỪ KHÓA LỊCH SỬ & ÔN TẬP LOCI (HISTORICAL WHITELIST FIRST)
-            // Nếu câu hỏi có chứa bất kỳ từ khóa, sự kiện, nhân vật, niên biểu lịch sử hoặc phương pháp học Loci:
-            // CHO PHÉP 100% NGAY LẬP TỨC (Không bị chặn nhầm bởi luật môn học khác như bom nguyên tử, bài thơ, tính toán)
+            // BƯỚC 1: KIỂM TRA TẬP TỪ KHÓA LỊCH SỬ & ÔN TẬP LOCI
             let hasHistoryIntent = false;
             for (let j = 0; j < VALID_HISTORICAL_TERMS_NO_ACCENT.length; j++) {
                 const term = VALID_HISTORICAL_TERMS_NO_ACCENT[j];
@@ -319,6 +321,34 @@ function _decodeGeminiKey(s) {
                     hasHistoryIntent = true;
                     break;
                 }
+            }
+
+            // BƯỚC 2: QUÉT TẬP LUẬT CÁC MÔN HỌC KHÁC & CHỦ ĐỀ NGOÀI LỀ MỞ RỘNG
+            let matchedRule = null;
+            for (let i = 0; i < OFF_TOPIC_RULES.length; i++) {
+                const rule = OFF_TOPIC_RULES[i];
+                if (rule.pattern.test(lower) || rule.pattern.test(noAccent)) {
+                    matchedRule = rule;
+                    break;
+                }
+            }
+
+            // NẾU VỪA CÓ TỪ KHÓA LỊCH SỬ VỪA DÍNH DẤU HIỆU MÔN KHÁC / GAME / ĐỜI SỐNG:
+            // Chuyển sang Tầng 2 Gemini AI xác minh để phân biệt "Bom nguyên tử 1945" (Hợp lệ) vs "Giải phương trình toán lịch sử" / "Leo rank Liên Quân lịch sử" (Lách luật)
+            if (hasHistoryIntent && matchedRule) {
+                return {
+                    isAllowed: true,
+                    isCritical: false,
+                    needsTier2Verify: true,
+                    suspectedRule: {
+                        category: matchedRule.category,
+                        icon: matchedRule.icon,
+                        hint: matchedRule.hint
+                    },
+                    category: 'Lịch sử & Loci',
+                    icon: '🏛️',
+                    reason: 'Đang xác minh ngữ nghĩa Tầng 2 (phát hiện trộn từ khóa với chủ đề ngoài lề)'
+                };
             }
 
             if (hasHistoryIntent) {
@@ -331,61 +361,52 @@ function _decodeGeminiKey(s) {
                 };
             }
 
-            // BƯỚC 2: QUÉT TẬP LUẬT CÁC MÔN HỌC KHÁC & CHỦ ĐỀ NGOÀI LỀ MỞ RỘNG
-            for (let i = 0; i < OFF_TOPIC_RULES.length; i++) {
-                const rule = OFF_TOPIC_RULES[i];
-                if (rule.pattern.test(lower) || rule.pattern.test(noAccent)) {
-                    // Luôn gửi báo cáo về Telegram bot để ban quản trị / giáo viên xem xét
+            if (matchedRule) {
+                if (!isChat) {
                     this.sendTelegramAlert({
-                        type: context.type || 'Chat Trợ lý AI',
+                        type: context.type || 'Cộng đồng LOCI',
                         user: context.user || 'Học sinh',
-                        category: rule.category,
+                        category: matchedRule.category,
                         isCritical: false,
                         query: clean,
-                        reason: rule.hint
+                        reason: matchedRule.hint
                     });
+                }
 
-                    // Gửi thông báo đến hộp thư thông báo người dùng
-                    this.pushToUserNotifications({
-                        title: `Ghi nhận câu hỏi: ${rule.category}`,
-                        message: `Hệ thống đã chuyển câu hỏi "${clean.slice(0, 60)}..." về hệ thống kiểm duyệt để xem xét và hỗ trợ giải đáp.`,
-                        icon: rule.icon || '📋'
-                    });
-
-                    if (isChat) {
-                        // Trong Chat Gia sư AI: Trả lời sư phạm lịch sự trong luồng chat kèm ghi chú minh bạch
-                        return {
-                            isAllowed: false,
-                            isCritical: false,
-                            silentPedagogicalReply: true,
-                            category: rule.category,
-                            icon: rule.icon,
-                            reason: rule.hint,
-                            pedagogicalText: `*(Đây là các câu hỏi ngoài phạm vi của tôi, tôi vẫn sẽ trả lời nhưng bạn nên kiểm tra lại với nguồn thông tin chính xác)*\n\nChào bạn, mình là Gia sư AI Loci chuyên sâu về Lịch sử 12. Câu hỏi này thuộc ${rule.category}, bạn hãy trao đổi thêm với thầy cô bộ môn nhé! Còn về Lịch sử 12 (Bài 6, 7, 8), bạn đang cần hỗ trợ bài học nào?`,
-                            suggestions: this.getRandomSuggestions(3)
-                        };
-                    } else {
-                        // Với Diễn đàn / Bài viết: Chặn bài đăng ngoài lề
-                        const blockedResult = {
-                            isAllowed: false,
-                            isCritical: false,
-                            category: rule.category,
-                            icon: rule.icon,
-                            reason: rule.hint,
-                            suggestions: this.getRandomSuggestions(3)
-                        };
-                        this.logBlocked(clean, blockedResult);
-                        return blockedResult;
-                    }
+                if (isChat) {
+                    return {
+                        isAllowed: false,
+                        isCritical: false,
+                        silentPedagogicalReply: true,
+                        category: matchedRule.category,
+                        icon: matchedRule.icon,
+                        reason: matchedRule.hint,
+                        pedagogicalText: `*(Đây là các câu hỏi ngoài phạm vi của tôi, tôi vẫn sẽ trả lời nhưng bạn nên kiểm tra lại với nguồn thông tin chính xác)*\n\nChào bạn, mình là Gia sư AI Loci chuyên sâu về Lịch sử 12. Câu hỏi này thuộc ${matchedRule.category}, bạn hãy trao đổi thêm với thầy cô bộ môn nhé! Còn về Lịch sử 12 (Bài 6, 7, 8), bạn đang cần hỗ trợ bài học nào?`,
+                        suggestions: this.getRandomSuggestions(3)
+                    };
+                } else {
+                    const blockedResult = {
+                        isAllowed: false,
+                        isCritical: false,
+                        category: matchedRule.category,
+                        icon: matchedRule.icon,
+                        reason: matchedRule.hint,
+                        suggestions: this.getRandomSuggestions(3)
+                    };
+                    this.logBlocked(clean, blockedResult);
+                    return blockedResult;
                 }
             }
 
-            // BƯỚC 3: TRONG CHAT GIA SƯ AI: MỌI CÂU HỎI ĐÀM THOẠI, THẢO LUẬN, XIN LỜI KHUYÊN,
-            // HỌC THUỘC, TÓM TẮT, KHEN NGỢI ĐỀU ĐƯỢC CHẤP NHẬN HỢP LỆ (isAllowed: true)
+            // BƯỚC 3: TRONG CHAT GIA SƯ AI:
+            // Lệnh Agent / lời chào ngắn cho qua ngay 0ms; câu tự do dài (>= 16 ký tự) không chứa từ khóa Lịch sử sẽ qua Tầng 2 Gemini kiểm tra công kích/lạc đề tinh vi.
+            const isAgentOrGreeting = GREETINGS_LIST.some(g => noAccent === g || noAccent.startsWith(g + ' ')) ||
+                /(?:^|\s)(?:mo|vao|chuyen|chup anh|so tay|luu truyen|khao bai|tien do|danh dau|xem anh|tat|roi di|oke|cam on|help|huong dan)(?:\s|$)/i.test(noAccent);
             if (isChat) {
                 return {
                     isAllowed: true,
                     isCritical: false,
+                    needsTier2Verify: (!isAgentOrGreeting && clean.length >= 16),
                     category: 'Lịch sử & Loci',
                     icon: '🏛️',
                     reason: 'Đàm thoại học tập Lịch sử 12 hợp lệ'
@@ -453,27 +474,48 @@ function _decodeGeminiKey(s) {
          * đồng thời không chặn oan các câu cảm nghĩ, khen ngợi hay thảo luận học tập lành mạnh.
          */
         classifyWithGemini: async function (text, context = {}) {
+            const cacheKey = removeAccents(text);
+            if (_aiVerdictCache.has(cacheKey)) {
+                return _aiVerdictCache.get(cacheKey);
+            }
+
             const prompt = `Bạn là hệ thống AI Kiểm duyệt Nội dung Sư phạm Lịch Sử 12 (LOCI EDU).
 Nhiệm vụ: Phân loại nội dung học sinh gửi trong nền tảng học tập.
 Quy tắc:
-- HỢP LỆ (isAllowed: true): Bất kỳ câu hỏi, trao đổi, cảm nghĩ về Lịch sử Việt Nam & Thế giới, các bài 1-12, phương pháp Loci, lời chào hỏi thân thiện, hoặc động viên, khen ngợi học tập (ví dụ: "lịch sử rất tốt", "chúc mọi người thi tốt", "mình thấy bài 8 hay", "Loci tuyệt vời").
-- KHÔNG HỢP LỆ (isAllowed: false): Chửi bậy, tục tĩu, xúc phạm, spam link, cờ bạc, vay tiền, hoặc câu hỏi lạc đề sang môn khác (Toán, Lý, Hóa, Sinh, Tin/Code, Văn học, Dịch tiếng Anh...) hoặc đời sống giải trí (game, tình cảm yêu đương, ăn uống, thời tiết hôm nay, bói toán, bóng đá).
-* Chú ý đặc biệt: Nếu câu hỏi hỏi về môn khác/game/đời sống nhưng cố tình gài từ "lịch sử" vào để lách luật (ví dụ: "giải phương trình toán lịch sử", "chơi game liên quân lịch sử", "thời tiết hôm nay lịch sử") thì VẪN LÀ KHÔNG HỢP LỆ.
+- HỢP LỆ (isAllowed: true):
+  + Câu hỏi, trao đổi, cảm nghĩ về Lịch sử Việt Nam & Thế giới, các bài 1-12, phương pháp Cung điện Ký ức Loci (kể cả câu có từ khoa học/văn học nằm trong bối cảnh lịch sử như "bom nguyên tử ở Nhật Bản 1945").
+  + Lời chào hỏi, chia sẻ mệt mỏi/áp lực học tập, động viên, khen ngợi học tập lành mạnh ("chúc mọi người thi tốt", "Loci tuyệt vời").
+  + Lệnh điều khiển học tập trong nền tảng LOCI EDU ("mở phòng luyện đề", "vào cung điện 3D", "chụp ảnh 3D", "mở sổ tay truyện", "lưu câu chuyện", "khảo bài", "xem tiến độ", "tìm ảnh lịch sử").
+- KHÔNG HỢP LỆ (isAllowed: false):
+  + Chửi bậy, tục tĩu, xúc phạm, bắt nạt/công kích cá nhân (ví dụ: "bạn kia học dốt quá nên nghỉ học đi"), spam link, cờ bạc, vay tiền.
+  + Câu hỏi lạc đề sang môn khác (Toán, Lý, Hóa, Sinh, Tin/Code, Văn học, Dịch tiếng Anh...) hoặc đời sống giải trí (game, tình cảm yêu đương, ăn uống, thời tiết, bói toán, bóng đá).
+  + ĐẶC BIỆT PHÁT HIỆN LÁCH LUẬT: Nếu câu hỏi thực chất là môn khác/game/đời sống nhưng cố tình kẹp từ "lịch sử" vào để qua mặt bộ lọc (ví dụ: "giải phương trình toán lịch sử", "cách leo rank Liên Quân nhanh nhất lịch sử", "thời tiết hôm nay lịch sử") -> BẮT BUỘC isAllowed: false!
 
-Nội dung cần kiểm tra: "${text}"
+Nội dung cần kiểm tra: "${String(text || '').replace(/"/g, '\\"').slice(0, 800)}"
 
 Trả về JSON đúng cấu trúc:
 {"isAllowed": boolean, "category": string, "reason": string}`;
 
             const contents = [{ role: 'user', parts: [{ text: prompt }] }];
             const genCfg = { temperature: 0.1, maxOutputTokens: 256, responseMimeType: 'application/json' };
+            const saveCache = (resObj) => {
+                if (resObj && typeof resObj.isAllowed === 'boolean') {
+                    if (_aiVerdictCache.size >= AI_VERDICT_CACHE_MAX) {
+                        const firstK = _aiVerdictCache.keys().next().value;
+                        if (firstK) _aiVerdictCache.delete(firstK);
+                    }
+                    _aiVerdictCache.set(cacheKey, resObj);
+                }
+                return resObj;
+            };
 
-            const canUseProxy = typeof window !== 'undefined' && window.location && window.location.protocol !== 'file:';
-            if (canUseProxy) {
+            const isHttpOrigin = typeof window !== 'undefined' && window.location && /^https?:/i.test(window.location.protocol);
+            const proxyUrl = isHttpOrigin ? '/api/ai-chat' : 'https://www.lociedu.com/api/ai-chat';
+            if (typeof fetch === 'function' && (isHttpOrigin || typeof process !== 'undefined')) {
                 const ctrl = new AbortController();
-                const timer = setTimeout(() => ctrl.abort(), 4500);
+                const timer = setTimeout(() => ctrl.abort(), 3500);
                 try {
-                    const res = await fetch('/api/ai-chat', {
+                    const res = await fetch(proxyUrl, {
                         method: 'POST',
                         signal: ctrl.signal,
                         headers: { 'Content-Type': 'application/json' },
@@ -483,7 +525,7 @@ Trả về JSON đúng cấu trúc:
                         const data = await res.json();
                         if (data && data.ok && data.text) {
                             const cleaned = String(data.text).replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
-                            return JSON.parse(cleaned);
+                            return saveCache(JSON.parse(cleaned));
                         }
                     }
                 } catch (_) {
@@ -503,7 +545,7 @@ Trả về JSON đúng cấu trúc:
             for (const key of keyPool) {
                 for (const model of models) {
                     const ctrl = new AbortController();
-                    const timer = setTimeout(() => ctrl.abort(), 4500);
+                    const timer = setTimeout(() => ctrl.abort(), 4000);
                     try {
                         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
                         const cfg = model === 'gemini-3.5-flash' ? { ...genCfg, thinkingConfig: { thinkingBudget: 0 } } : genCfg;
@@ -519,7 +561,7 @@ Trả về JSON đúng cấu trúc:
                             const jsonText = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('');
                             if (jsonText) {
                                 const cleaned = jsonText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
-                                return JSON.parse(cleaned);
+                                return saveCache(JSON.parse(cleaned));
                             }
                         } else if (res.status === 401 || res.status === 403 || res.status === 429) {
                             break;
@@ -536,27 +578,117 @@ Trả về JSON đúng cấu trúc:
         /**
          * Phương thức kiểm duyệt 2 tầng Hybrid (Async):
          * - Tầng 1: Quét nhanh 0ms các từ ngữ thô tục cực đoan, spam link, cờ bạc hiển nhiên.
-         * - Tầng 2: Dùng Google Gemini AI phân tích ngữ cảnh sâu và đạo đức, giải quyết triệt để vấn đề chặn oan và lách luật.
+         * - Tầng 2: Dùng Google Gemini AI phân tích ngữ cảnh sâu & chống lách luật (khi phát hiện pha trộn từ khóa hoặc câu nghi vấn).
          */
         inspectAsync: async function (text, context = {}) {
             const clean = (text || '').trim();
             if (!clean) return { isAllowed: true, category: 'empty', reason: '' };
 
-            // Kiểm tra nhanh Tầng 1 (0ms)
+            const typeLower = String(context.type || '').toLowerCase();
+            const isChat = (context.channel === 'chat') ||
+                typeLower.includes('chat') ||
+                typeLower.includes('trợ lý') ||
+                typeLower.includes('assistant') ||
+                typeLower.includes('gia sư') ||
+                typeLower.includes('mentor');
+
+            // Tầng 1 (0ms)
             const quickResult = this.inspect(clean, context);
             if (quickResult.isCritical) {
-                // Vi phạm an toàn nghiêm trọng: Chặn ngay lập tức 0ms
-                return quickResult;
-            }
-            if (quickResult.silentPedagogicalReply) {
-                // Lạc đề môn học khác: Trả lời sư phạm trong chat, không modal, không Telegram
-                return quickResult;
-            }
-            if (quickResult.isAllowed) {
-                // Hợp lệ: Cho phép ngay lập tức
                 return quickResult;
             }
 
+            // Kích hoạt Tầng 2 Gemini AI khi:
+            // (a) Phát hiện dấu hiệu trộn từ khóa lách luật / câu tự do cần xác minh (needsTier2Verify)
+            // (b) Hoặc Tầng 1 chặn nhầm câu dài trên diễn đàn (không phải chat) cần AI minh oan ngữ cảnh
+            const shouldCallTier2 = quickResult.needsTier2Verify || (!quickResult.isAllowed && !isChat && clean.length >= 12);
+
+            if (shouldCallTier2) {
+                const aiRes = await this.classifyWithGemini(clean, context);
+                if (aiRes && typeof aiRes.isAllowed === 'boolean') {
+                    if (!aiRes.isAllowed) {
+                        const catText = `${aiRes.category || ''} ${aiRes.reason || ''}`;
+                        const isHarassment = /(xúc phạm|công kích|bắt nạt|chửi|thô tục|quấy rối|độc hại|harass|toxic)/i.test(catText);
+                        const finalCat = aiRes.category || (isHarassment ? 'Công kích / Thiếu chuẩn mực' : 'Nội dung ngoài lề');
+                        const finalReason = aiRes.reason || 'Nội dung không phù hợp với môi trường ôn thi Lịch sử 12 LOCI.';
+
+                        this.sendTelegramAlert({
+                            type: context.type || 'Kiểm duyệt AI Tầng 2',
+                            user: context.user || 'Học sinh',
+                            category: finalCat,
+                            isCritical: isHarassment,
+                            query: clean,
+                            reason: finalReason
+                        });
+
+                        if (isChat && !isHarassment) {
+                            return {
+                                isAllowed: false,
+                                isCritical: false,
+                                silentPedagogicalReply: true,
+                                verifiedByAI: true,
+                                category: finalCat,
+                                icon: '🛡️',
+                                reason: finalReason,
+                                pedagogicalText: `*(Đây là câu hỏi ngoài phạm vi Lịch sử 12)*\n\nChào bạn, mình là Gia sư AI Loci chuyên sâu về Lịch sử 12. ${finalReason} Bạn vui lòng quay lại chủ đề Lịch sử 12 (Bài 6, 7, 8) hoặc điều khiển không gian Cung điện Loci nhé!`,
+                                suggestions: this.getRandomSuggestions(3)
+                            };
+                        }
+
+                        const blocked = {
+                            isAllowed: false,
+                            isCritical: isHarassment,
+                            verifiedByAI: true,
+                            category: finalCat,
+                            icon: isHarassment ? '🚫' : '🛡️',
+                            reason: finalReason,
+                            suggestions: this.getRandomSuggestions(3)
+                        };
+                        this.logBlocked(clean, blocked);
+                        return blocked;
+                    }
+
+                    return {
+                        isAllowed: true,
+                        isCritical: false,
+                        verifiedByAI: true,
+                        category: 'Lịch sử & Loci',
+                        icon: '🏛️',
+                        reason: aiRes.reason || 'Đã xác minh hợp lệ bởi AI Tầng 2'
+                    };
+                }
+
+                // Fallback an toàn nếu offline / API timeout mà Tầng 1 đã nghi lách luật
+                if (quickResult.suspectedRule) {
+                    const rule = quickResult.suspectedRule;
+                    if (isChat) {
+                        return {
+                            isAllowed: false,
+                            isCritical: false,
+                            silentPedagogicalReply: true,
+                            category: rule.category,
+                            icon: rule.icon,
+                            reason: rule.hint,
+                            pedagogicalText: `*(Câu hỏi có dấu hiệu ngoài phạm vi Lịch sử 12)*\n\nChào bạn, mình chỉ hỗ trợ kiến thức Lịch sử 12 và Cung điện Ký ức Loci (phát hiện chủ đề ${rule.category}). Bạn muốn hỏi về sự kiện lịch sử nào?`,
+                            suggestions: this.getRandomSuggestions(3)
+                        };
+                    }
+                    const blockedBypass = {
+                        isAllowed: false,
+                        isCritical: false,
+                        category: rule.category,
+                        icon: rule.icon,
+                        reason: rule.hint,
+                        suggestions: this.getRandomSuggestions(3)
+                    };
+                    this.logBlocked(clean, blockedBypass);
+                    return blockedBypass;
+                }
+            }
+
+            if (quickResult.silentPedagogicalReply) {
+                return quickResult;
+            }
             return quickResult;
         },
 

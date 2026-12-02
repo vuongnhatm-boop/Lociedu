@@ -3349,8 +3349,22 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
       }
     };
 
+    function showToast(msg) {
+      let el = document.getElementById('loci-chat-toast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'loci-chat-toast';
+        el.style.cssText = 'position:fixed;bottom:92px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(15,23,42,0.95);color:#f8fafc;border:1px solid rgba(56,189,248,0.55);padding:10px 18px;border-radius:99px;font-size:13px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,0.45);pointer-events:none;transition:opacity 0.25s;';
+        document.body.appendChild(el);
+      }
+      el.textContent = String(msg || '');
+      el.style.opacity = '1';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.opacity = '0'; }, 3200);
+    }
+
     window.openLociStoriesModal = () => {
-      if (isPointerLocked) document.exitPointerLock();
+      if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (_) {} }
       const modal = document.getElementById('loci-stories-modal');
       if (!modal) return;
       renderStoriesModalList();
@@ -4233,6 +4247,23 @@ Nếu học sinh than mệt mỏi hay áp lực thi cử, hãy ân cần lắng 
 Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:tên_mốc], [ACTION:QUIZ_START], [ACTION:PROGRESS_OPEN].`;
             }
 
+            extractTagsAndExecute(reply) {
+                if (!reply) return;
+                const navMatch = reply.match(/\[ACTION:NAVIGATE:([a-zA-Z0-9_\-\.\/\?\=\&]+)\]/i);
+                if (navMatch) this.onAction({ type: 'navigate', url: navMatch[1] });
+                const tpMatch = reply.match(/\[ACTION:TELEPORT:([a-zA-Z0-9_\u00C0-\u1EF9\-\s]+)\]/i);
+                if (tpMatch) this.onAction({ type: 'teleport', targetId: tpMatch[1].trim() });
+                if (/\[ACTION:QUIZ_START\]/i.test(reply)) this.onAction({ type: 'quiz_start' });
+                if (/\[ACTION:PROGRESS_OPEN\]/i.test(reply)) this.onAction({ type: 'progress_open' });
+                if (/\[ACTION:SNAPSHOT\]/i.test(reply)) this.onAction({ type: 'snapshot' });
+                if (/\[ACTION:OPEN_STORIES\]/i.test(reply)) this.onAction({ type: 'open_stories' });
+                if (/\[ACTION:SAVE_STORY\]/i.test(reply)) {
+                    this.onAction({ type: 'save_story', text: reply.replace(/\[ACTION:[^\]]+\]/g, '').trim() });
+                }
+                const imgMatch = reply.match(/\[ACTION:SHOW_IMAGE:([^\]]+)\]/i);
+                if (imgMatch) this.onAction({ type: 'show_image', query: imgMatch[1].trim() });
+            }
+
             async processUserInput(text, context = {}) {
                 const customKey = localStorage.getItem('loci_gemini_api_key') || '';
                 const model = localStorage.getItem('loci_gemini_model') || DEFAULT_MODEL;
@@ -4326,6 +4357,7 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
                                     const reply = streamed.trim();
                                     this.chatHistory.push({ role: 'user', text });
                                     this.chatHistory.push({ role: 'assistant', text: reply });
+                                    this.extractTagsAndExecute(reply);
                                     this.onMessage({ role: 'assistant', text: reply });
                                     updateEngineBadge(true, usedModel);
                                     return;
@@ -4336,6 +4368,7 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
                                     const reply = String(data.text).trim();
                                     this.chatHistory.push({ role: 'user', text });
                                     this.chatHistory.push({ role: 'assistant', text: reply });
+                                    this.extractTagsAndExecute(reply);
                                     this.onMessage({ role: 'assistant', text: reply });
                                     updateEngineBadge(true, data.model || model);
                                     return;
@@ -4440,6 +4473,7 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
                 const offlineReply = generateOfflineHistoryResponse(text, context);
                 this.chatHistory.push({ role: 'user', text });
                 this.chatHistory.push({ role: 'assistant', text: offlineReply });
+                this.extractTagsAndExecute(offlineReply);
                 this.onMessage({ role: 'assistant', text: offlineReply });
             }
         }
@@ -4488,6 +4522,65 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
             }
         }
 
+        function executeAgentAction(action) {
+            if (!action || !action.type) return;
+            const goUrl = (url, delayMs = 750) => {
+                if (!url) return;
+                showToast(`🤖 AI Agent đang tự động chuyển tới ${url}...`);
+                setTimeout(() => {
+                    try {
+                        if (window.top !== window.self) window.top.location.href = url;
+                        else window.location.href = url;
+                    } catch (_) { window.location.href = url; }
+                }, delayMs);
+            };
+
+            if (action.type === 'navigate' && action.url) {
+                goUrl(action.url, 750);
+            } else if (action.type === 'open_stories') {
+                if (typeof window.openLociStoriesModal === 'function') {
+                    window.openLociStoriesModal();
+                    showToast('📖 AI Agent đã mở Sổ tay Câu chuyện Ký ức!');
+                }
+            } else if (action.type === 'save_story') {
+                let storyText = (action.text || '').trim();
+                if (storyText.length < 60) {
+                    const sess = sessions.find(s => s.id === activeSessionId);
+                    const prevAi = sess && [...sess.messages].reverse().find(m => m.role === 'assistant' && (m.text || '').length >= 60);
+                    if (prevAi) storyText = prevAi.text;
+                }
+                if (storyText && window.LociStoryManager) {
+                    window.LociStoryManager.saveStory({ text: storyText });
+                    showToast('⭐ AI Agent đã tự động lưu câu chuyện vào Sổ tay Ký ức!');
+                }
+            } else if (action.type === 'quiz_start') {
+                goUrl('de_thi.html', 850);
+            } else if (action.type === 'progress_open') {
+                goUrl('portal_v2.html', 850);
+            } else if (action.type === 'teleport') {
+                const t = String(action.targetId || (action.locus && (action.locus.id || action.locus.name)) || '').toLowerCase();
+                let targetUrl = 'cung_dien_ky_uc.html?lesson=bai_6';
+                if (/bai_7|dien_bien|gio_ne_vo|geneve|phap|viet_bac|bien_gioi/.test(t)) targetUrl = 'cung_dien_ky_uc.html?lesson=bai_7';
+                else if (/bai_8|ho_chi_minh|dong_khoi|pari|my|1975/.test(t)) targetUrl = 'cung_dien_ky_uc.html?lesson=bai_8';
+                goUrl(targetUrl, 850);
+            } else if (action.type === 'show_image' && action.query && typeof window.getAccurateHistoricalImages === 'function') {
+                window.getAccurateHistoricalImages(action.query).then(images => {
+                    if (images && images.length > 0) {
+                        const card = document.createElement('div');
+                        card.className = 'msg ai';
+                        const imgsHtml = images.slice(0, 3).map(img =>
+                            `<div style="margin-top:8px;"><img src="${esc(img.url)}" style="max-width:100%;max-height:220px;border-radius:10px;border:1px solid rgba(56,189,248,0.35);" onerror="this.parentElement.style.display='none'"><div style="font-size:11px;color:#94a3b8;margin-top:3px;">📸 ${esc(img.caption || action.query)}</div></div>`
+                        ).join('');
+                        card.innerHTML = `<div class="av" aria-hidden="true"><img src="assets/images/loci_avatar.jpg" style="width:100%;height:100%;border-radius:50%;object-fit:cover;"></div><div class="bubble"><b>🖼️ Tư liệu lịch sử: ${esc(action.query)}</b>${imgsHtml}</div>`;
+                        thread.appendChild(card);
+                        scroll.scrollTop = scroll.scrollHeight;
+                    }
+                }).catch(() => {});
+            } else if (action.type === 'snapshot') {
+                showToast('📸 Để chụp ảnh 3D, AI Agent khuyên bạn mở Cung điện 3D!');
+            }
+        }
+
         // Khởi tạo instance của AI (Ưu tiên module ai_assistant.js, tự động fallback DirectGeminiTutor khi chạy file://)
         try {
             let mod;
@@ -4500,18 +4593,7 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
                 getContext: buildContext,
                 onStreamDelta: handleStreamDelta,
                 onMessage: handleAssistantMessage,
-                onAction: action => {
-                    if (action && action.type === 'navigate' && action.url) {
-                        console.log('🤖 [AI Agent] Đang thực thi chuyển hướng đến:', action.url);
-                        setTimeout(() => {
-                            if (window.top !== window.self) {
-                                window.top.location.href = action.url;
-                            } else {
-                                window.location.href = action.url;
-                            }
-                        }, 1200);
-                    }
-                }
+                onAction: executeAgentAction
             });
             ai.speak = () => {};
             ai.stopWakeWordListening?.();
@@ -4523,18 +4605,7 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
                 getContext: buildContext,
                 onStreamDelta: handleStreamDelta,
                 onMessage: handleAssistantMessage,
-                onAction: action => {
-                    if (action && action.type === 'navigate' && action.url) {
-                        console.log('🤖 [AI Agent] Đang thực thi chuyển hướng đến:', action.url);
-                        setTimeout(() => {
-                            if (window.top !== window.self) {
-                                window.top.location.href = action.url;
-                            } else {
-                                window.location.href = action.url;
-                            }
-                        }, 1200);
-                    }
-                }
+                onAction: executeAgentAction
             });
             updateEngineBadge(true);
         }

@@ -1004,14 +1004,28 @@ ${spatialDirective}
 
 ${summaryDirective}
 
-=== CÁC TAG LỆNH ĐIỀU KHIỂN 3D (CHÈN TỰ NHIÊN KHI CẦN) ===
-- [ACTION:TELEPORT:<id_mốc>] : Bay camera tới mốc
-- [ACTION:QUIZ_START] : Bật giao diện khảo thí không gian 3D
-- [ACTION:PROGRESS_OPEN] : Mở bảng báo cáo tiến trình học tập
+=== CÁC TAG LỆNH AI AGENT TỰ ĐỘNG THỰC THI (CHÈN NGAY KHI HỌC SINH RA LỆNH — HỆ THỐNG TỰ CHẠY KHÔNG CẦN BẤM NÚT) ===
+- [ACTION:NAVIGATE:de_thi.html] : Tự động mở Phòng Luyện Đề & Thi thử THPT Quốc gia
+- [ACTION:NAVIGATE:review.html] : Tự động mở Thẻ Ghi Nhớ Ôn Tập Ngắt Quãng SM-2
+- [ACTION:NAVIGATE:cung_dien_ky_uc.html?lesson=bai_6] : Tự động mở Cung điện 3D Bài 6 (Cách mạng Tháng Tám 1945)
+- [ACTION:NAVIGATE:cung_dien_ky_uc.html?lesson=bai_7] : Tự động mở Cung điện 3D Bài 7 (Điện Biên Phủ 1945-1954)
+- [ACTION:NAVIGATE:cung_dien_ky_uc.html?lesson=bai_8] : Tự động mở Cung điện 3D Bài 8 (Đại thắng Xuân 1975)
+- [ACTION:NAVIGATE:khong_gian_360.html] : Tự động mở Không gian 360° Thực tế ảo
+- [ACTION:NAVIGATE:game_duong_len_dinh_loci.html] : Tự động mở Đấu trường Đường Lên Đỉnh Loci
+- [ACTION:NAVIGATE:arena_duel.html] : Tự động mở Đấu trường Đối kháng 1v1 PvP
+- [ACTION:NAVIGATE:ket_noi.html] : Tự động mở Cộng đồng & Bảng xếp hạng Loci
+- [ACTION:NAVIGATE:portal_v2.html] : Tự động về Trang chủ / Cổng Portal (đổi Avatar, Linh thú, Tiến độ)
+- [ACTION:TELEPORT:<id_hoặc_tên_mốc>] : Tự động bay camera 3D tới mốc cụ thể
+- [ACTION:QUIZ_START] : Tự động bật bài khảo thí không gian 3D
+- [ACTION:PROGRESS_OPEN] : Tự động mở bảng báo cáo tiến trình học tập
+- [ACTION:SNAPSHOT] : Tự động chụp ảnh không gian 3D và tải về máy
+- [ACTION:OPEN_STORIES] : Tự động mở Sổ tay Câu chuyện Ký ức Loci
+- [ACTION:SAVE_STORY] : Tự động lưu câu chuyện vừa kể vào Sổ tay Ký ức
+- [ACTION:STATUS:<id_mốc>:mastered] : Tự động đánh dấu mốc đã thuộc sâu
+- [ACTION:STATUS:<id_mốc>:reviewing] : Tự động đánh dấu mốc cần ôn lại
+- [ACTION:SHOW_IMAGE:<từ_khóa>] : Tự động tìm và hiển thị ảnh tư liệu lịch sử xác thực
 - [ACTION:DISMISS] : Tự động trượt đóng trợ lý khi học sinh chào tạm biệt / nhờ tắt
-- [ACTION:STATUS:<id_mốc>:mastered] : Đánh dấu mốc đã thuộc sâu
-- [ACTION:STATUS:<id_mốc>:reviewing] : Đánh dấu mốc cần ôn lại
-- [ACTION:SHOW_IMAGE:<từ_khóa>] : BẮT BUỘC chèn tag này nếu người dùng yêu cầu xem ảnh, tìm ảnh (ví dụ: "cho xem ảnh Bác Hồ"). AI sẽ tự động kích hoạt engine tìm ảnh và hiện lên VR.
+🚨 QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay, lưu truyện, khảo bài, đánh dấu mốc hoặc bay tới mốc, BẮT BUỘC chèn đúng tag [ACTION:...] ở cuối câu để AI Agent TỰ ĐỘNG THỰC THI NGAY lập tức!
 `;
   }
 
@@ -1118,6 +1132,186 @@ ${summaryDirective}
     this.progressManager.resetProgress();
   }
 
+  /* --- NHẬN DIỆN LỆNH AI AGENT TỰ NHIÊN KHÔNG CẦN ẤN NÚT (ZERO-CLICK AGENT) --- */
+  _stripAccents(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+  }
+
+  _findBestLocusMatch(targetStr, lociList = []) {
+    if (!targetStr || !Array.isArray(lociList) || !lociList.length) return null;
+    const raw = String(targetStr).trim();
+    const norm = this._stripAccents(raw);
+    let hit = lociList.find(l => l.id && l.id.toLowerCase() === raw.toLowerCase());
+    if (hit) return hit;
+    hit = lociList.find(l => l.id && this._stripAccents(l.id).includes(norm));
+    if (hit) return hit;
+    const numMatch = norm.match(/(?:tram|moc|station)?\s*(\d+)/);
+    if (numMatch) {
+      const ord = Number(numMatch[1]);
+      hit = lociList.find(l => Number(l.order) === ord);
+      if (hit) return hit;
+    }
+    hit = lociList.find(l => {
+      const n = this._stripAccents(l.name || l.title || '');
+      return n.includes(norm) || (norm.length >= 4 && n.split(/\s+/).some(w => norm.includes(w) && w.length >= 3));
+    });
+    return hit || null;
+  }
+
+  detectNaturalAgentCommand(userInput, context = {}) {
+    const raw = String(userInput || '').trim();
+    const q = raw.toLowerCase();
+    const nq = this._stripAccents(raw);
+    const lociList = context.lociList || this.getContext().lociList || [];
+    const in3D = Boolean(context.in3DSpace || lociList.length > 0);
+
+    // Nếu câu quá dài có chứa dấu hiệu vừa hỏi kiến thức sâu vừa ra lệnh (compound), để Gemini LLM trả lời + chèn [ACTION:...]
+    const isCompoundExplain = /(?:giai thich|phan tich|tom tat|ke cho|trinh bay|so sanh|nguyen nhan|dien bien|y nghia).*(?:roi|va|xong|sau do)/i.test(nq) ||
+      (/(?:la gi|tai sao|nhu the nao|vi sao)/i.test(nq) && !/(?:mo|vao|dua|chuyen|chup|luu|bat dau|khao bai|xem tien do|danh dau)/i.test(nq));
+    if (isCompoundExplain) return null;
+
+    const hasNavVerb = /\b(?:mo|vao|den|toi|chuyen|quay ve|ve|cho toi xem|dua toi|dan toi|bat)\b/i.test(nq);
+
+    // 1. Chụp ảnh 3D
+    if (/\b(?:chup anh|chup hinh|chup man hinh|snapshot)\b/i.test(nq)) {
+      return {
+        reply: '📸 AI Agent đã tự động chụp lại ảnh không gian 3D và lưu về máy cho bạn!',
+        action: { type: 'snapshot' }
+      };
+    }
+
+    // 2. Mở Sổ tay Câu chuyện Ký ức
+    if (/(?:mo|xem|bat)\s+(?:lai\s+)?(?:so tay|truyen da luu|cau chuyen ky uc)/i.test(nq) || nq === 'so tay' || nq === 'so tay truyen') {
+      return {
+        reply: '📖 AI Agent đang tự động mở **Sổ tay Câu chuyện Ký ức Loci** cho bạn ngay đây!',
+        action: { type: 'open_stories' }
+      };
+    }
+
+    // 3. Lưu câu chuyện gần nhất vào Sổ tay
+    if (/(?:luu|cat|ghi)\s+(?:lai\s+)?(?:cau chuyen|truyen|mau chuyen|bai nay).*(?:so tay|lai|luon|giup|ho)?/i.test(nq) || /^luu truyen$/i.test(nq)) {
+      let lastStory = '';
+      for (let i = this.chatHistory.length - 1; i >= 0; i--) {
+        if (this.chatHistory[i].role === 'model') {
+          lastStory = this.chatHistory[i].parts?.[0]?.text || '';
+          if (lastStory.length > 40) break;
+        }
+      }
+      return {
+        reply: '⭐ AI Agent đã tự động lưu câu chuyện vừa rồi vào **Sổ tay Ký ức Loci** của bạn!',
+        action: { type: 'save_story', text: lastStory }
+      };
+    }
+
+    // 4. Đánh dấu trạng thái mốc ký ức
+    const markMastered = /(?:danh dau|xac nhan|cap nhat).*(?:da thuoc|thuoc roi|thuoc sau|mastered|hoan thanh)/i.test(nq);
+    const markReview = /(?:danh dau|cap nhat).*(?:can on|on lai|chua thuoc|reviewing)/i.test(nq);
+    if (markMastered || markReview) {
+      const targetLoc = this._findBestLocusMatch(raw, lociList);
+      if (targetLoc) {
+        const st = markMastered ? 'mastered' : 'reviewing';
+        const stLabel = markMastered ? 'Đã thuộc sâu' : 'Cần ôn lại';
+        return {
+          reply: `✅ AI Agent đã tự động đánh dấu mốc **"${targetLoc.name}"** sang trạng thái **${stLabel}**!`,
+          action: { type: 'update_status', locusId: targetLoc.id, status: st }
+        };
+      }
+    }
+
+    // 5. Xem ảnh tư liệu lịch sử
+    const imgMatch = raw.match(/(?:cho\s+(?:tôi|mình|em)\s+)?(?:xem|tìm|hiện)\s+(?:hình\s+|bức\s+)?ảnh\s+(?:về\s+|lịch sử\s+)?(.+)/i);
+    if (imgMatch && !nq.includes('chup anh') && !nq.includes('3d') && !nq.includes('khong gian')) {
+      const imgQuery = imgMatch[1].replace(/[?!.]+$/, '').trim();
+      if (imgQuery.length >= 2) {
+        return {
+          reply: `🖼️ AI Agent đang tự động tìm và hiển thị ảnh tư liệu về **"${imgQuery}"** cho bạn!`,
+          action: { type: 'show_image', query: imgQuery }
+        };
+      }
+    }
+
+    // 6. Khảo bài / Quiz
+    if (/(?:bat dau|mo|vao|lam|hay)\s*(?:bai\s*)?(?:khao bai|kiem tra|do vui|quiz)/i.test(nq) || /^(?:khao bai|khao bai toi di|kiem tra toi di)$/i.test(nq)) {
+      return {
+        reply: '🎯 AI Agent đang tự động kích hoạt **Bài Khảo Thí & Luyện Tập** cho bạn ngay bây giờ!',
+        action: { type: 'quiz_start' }
+      };
+    }
+
+    // 7. Xem tiến độ học tập
+    if (/(?:mo|xem|hien|check|kiem tra)\s+(?:bang\s+)?(?:tien do|tien trinh|ket qua hoc|thong ke)/i.test(nq)) {
+      return {
+        reply: '📈 AI Agent đang tự động mở **Bảng Tiến Trình & Thống Kê Học Tập** của bạn!',
+        action: { type: 'progress_open' }
+      };
+    }
+
+    // 8. Bay camera tới mốc 3D (khi đang trong phòng 3D hoặc ra lệnh bay tới mốc)
+    const isTeleportVerb = /(?:bay toi|bay den|di chuyen toi|di chuyen den|dua.*toi moc|dua.*den moc|toi tram|den tram|xem moc)/i.test(nq);
+    if (in3D && (isTeleportVerb || hasNavVerb)) {
+      const targetLoc = this._findBestLocusMatch(raw, lociList);
+      if (targetLoc) {
+        return {
+          reply: `📍 AI Agent đang tự động đưa bạn bay tới **"${targetLoc.name}"** ngay đây!`,
+          action: { type: 'teleport', locus: targetLoc }
+        };
+      }
+    }
+
+    // 9. Điều hướng trang web (Zero-Click Navigation)
+    if (hasNavVerb || /^(?:phong luyen de|de thi thu|cung dien 3d|khong gian 360|so tay truyen|cong dong|bang xep hang|trang chu|portal)$/i.test(nq)) {
+      let url = null, name = '';
+      if (/(?:360|phong 360|khong gian 360)/i.test(nq)) {
+        url = nq.includes('bai 6') ? 'khong_gian_360.html?lesson=bai_6'
+            : nq.includes('bai 7') ? 'khong_gian_360.html?lesson=bai_7'
+            : nq.includes('bai 8') ? 'khong_gian_360.html?lesson=bai_8'
+            : 'khong_gian_360.html';
+        name = 'Không gian 360° Thực tế ảo';
+      } else if (/(?:luyen de|phong thi|de thi|thi thu|lam de)/i.test(nq)) {
+        url = 'de_thi.html';
+        name = 'Phòng Luyện Đề THPT Quốc Gia';
+      } else if (/(?:the ghi nho|flashcard|sm-2|sm2|lat the)/i.test(nq)) {
+        url = 'review.html';
+        name = 'Thẻ Ghi Nhớ Loci (SM-2)';
+      } else if (/(?:duong len dinh|olympia|leo dinh|cup loci)/i.test(nq)) {
+        url = 'game_duong_len_dinh_loci.html';
+        name = 'Đấu trường Đường Lên Đỉnh Loci';
+      } else if (/(?:dau truong|1v1|pvp|doi khang)/i.test(nq)) {
+        url = 'arena_duel.html';
+        name = 'Đấu trường Đối kháng 1v1';
+      } else if (/(?:cong dong|bang xep hang|bxh|ket noi|dien dan)/i.test(nq)) {
+        url = 'ket_noi.html';
+        name = 'Cộng đồng Sử Loci & BXH';
+      } else if (/(?:trang chu|portal|cong loci|doi avatar|linh thu|doi pet)/i.test(nq)) {
+        url = 'portal_v2.html';
+        name = 'Trang chủ Cổng Portal Loci';
+      } else if (/(?:cung dien|3d|bai 6|bai 7|bai 8|dien bien phu|cach mang thang tam|ho chi minh)/i.test(nq)) {
+        if (nq.includes('bai 7') || nq.includes('dien bien phu') || nq.includes('chong phap')) {
+          url = 'cung_dien_ky_uc.html?lesson=bai_7';
+          name = 'Cung điện 3D Bài 7 (Điện Biên Phủ 1954)';
+        } else if (nq.includes('bai 8') || nq.includes('ho chi minh') || nq.includes('chong my') || nq.includes('1975') || nq.includes('dong khoi')) {
+          url = 'cung_dien_ky_uc.html?lesson=bai_8';
+          name = 'Cung điện 3D Bài 8 (Chiến dịch Hồ Chí Minh 1975)';
+        } else if (nq.includes('bai 6') || nq.includes('cach mang thang tam') || nq.includes('cmt8')) {
+          url = 'cung_dien_ky_uc.html?lesson=bai_6';
+          name = 'Cung điện 3D Bài 6 (Cách mạng Tháng Tám 1945)';
+        } else if (nq.includes('cung dien') || nq.includes('3d')) {
+          url = 'cung_dien_ky_uc.html';
+          name = 'Cung điện Ký ức 3D';
+        }
+      }
+
+      if (url) {
+        return {
+          reply: `🚀 AI Agent đang tự động mở **${name}** ngay cho bạn!`,
+          action: { type: 'navigate', url }
+        };
+      }
+    }
+
+    return null;
+  }
+
   /* --- XỬ LÝ ĐẦU VÀO TỪ NGƯỜI DÙNG --- */
   async askAI(userInput, context = null) {
     return this.processUserInput(userInput, context);
@@ -1178,6 +1372,18 @@ ${summaryDirective}
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       this.onAction({ type: 'dismiss' });
+      return;
+    }
+
+    // 0.5. ZERO-CLICK AI AGENT: Tự động thực thi ngay khi người dùng gõ lệnh tự nhiên (không cần bấm nút)
+    const directAgentCmd = this.detectNaturalAgentCommand(userInput, context);
+    if (directAgentCmd) {
+      this.setState('idle');
+      this.chatHistory.push({ role: 'user', parts: [{ text: userInput }] });
+      this.chatHistory.push({ role: 'model', parts: [{ text: directAgentCmd.reply }] });
+      this.onMessage({ role: 'assistant', text: directAgentCmd.reply });
+      this.speak(directAgentCmd.reply);
+      try { this.onAction(directAgentCmd.action); } catch (actErr) { console.warn('onAction error:', actErr); }
       return;
     }
 
@@ -1434,13 +1640,15 @@ ${summaryDirective}
   extractAndExecuteAction(aiReply, context) {
     const lociList = context.lociList || this.getContext().lociList || [];
 
-    // 1. Bay đến mốc 3D
-    const teleportMatch = aiReply.match(/\[ACTION:TELEPORT:([a-zA-Z0-9_-]+)\]/i);
+    // 1. Bay đến mốc 3D (khớp thông minh theo ID, số trạm, hoặc tên mốc không dấu)
+    const teleportMatch = aiReply.match(/\[ACTION:TELEPORT:([a-zA-Z0-9_\u00C0-\u1EF9\-\s]+)\]/i);
     if (teleportMatch) {
-      const targetId = teleportMatch[1].toLowerCase();
-      const targetLocus = lociList.find(l => l.id.toLowerCase() === targetId);
+      const rawTarget = teleportMatch[1].trim();
+      const targetLocus = this._findBestLocusMatch(rawTarget, lociList);
       if (targetLocus) {
-        this.onAction({ type: 'teleport', locus: targetLocus });
+        this.onAction({ type: 'teleport', locus: targetLocus, targetId: rawTarget });
+      } else {
+        this.onAction({ type: 'teleport', locus: null, targetId: rawTarget });
       }
     }
 
@@ -1479,8 +1687,8 @@ ${summaryDirective}
       this.onAction({ type: 'snapshot' });
     }
 
-    // 8. Chuyển hướng trang web
-    const navMatch = aiReply.match(/\[ACTION:NAVIGATE:([a-zA-Z0-9_\-\.\/]+)\]/i);
+    // 8. Chuyển hướng trang web (hỗ trợ đầy đủ query string ?lesson=...)
+    const navMatch = aiReply.match(/\[ACTION:NAVIGATE:([a-zA-Z0-9_\-\.\/\?\=\&]+)\]/i);
     if (navMatch) {
       this.onAction({ type: 'navigate', url: navMatch[1] });
     }
@@ -1492,7 +1700,16 @@ ${summaryDirective}
 
     // 10. Lưu câu chuyện vào Sổ tay Ký ức
     if (/\[ACTION:SAVE_STORY\]/i.test(aiReply)) {
-      this.onAction({ type: 'save_story', text: aiReply.replace(/\[ACTION:[^\]]+\]/g, '').trim() });
+      let cleanText = aiReply.replace(/\[ACTION:[^\]]+\]/g, '').trim();
+      if (cleanText.length < 80) {
+        for (let i = this.chatHistory.length - 1; i >= 0; i--) {
+          if (this.chatHistory[i].role === 'model') {
+            const prev = (this.chatHistory[i].parts?.[0]?.text || '').replace(/\[ACTION:[^\]]+\]/g, '').trim();
+            if (prev.length >= 80) { cleanText = prev; break; }
+          }
+        }
+      }
+      this.onAction({ type: 'save_story', text: cleanText });
     }
   }
 

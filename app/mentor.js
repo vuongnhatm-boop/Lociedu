@@ -974,7 +974,46 @@ function _decodeGeminiKey(s) {
     chatMessages.push({ role: 'user', text: userText });
     renderPanel('chat');
 
+    // 0. KIỂM DUYỆT BẰNG SENTINEL 2 TẦNG (CHẶN LÁCH LUẬT / LẠC ĐỀ / CÔNG KÍCH)
+    const sentinel = window.LociHistorySentinel;
+    if (sentinel) {
+      const inspection = (typeof sentinel.inspectAsync === 'function')
+        ? await sentinel.inspectAsync(userText, { type: 'Gia sư AI Loci', channel: 'chat' })
+        : sentinel.inspect(userText, { type: 'Gia sư AI Loci', channel: 'chat' });
+      if (inspection && !inspection.isAllowed) {
+        const blockReply = inspection.pedagogicalText || (typeof sentinel.formatInterceptResponse === 'function' ? sentinel.formatInterceptResponse(inspection, userText) : `Mình chỉ hỗ trợ kiến thức Lịch sử 12 và Cung điện Loci (${inspection.category || 'Ngoài lề'}).`);
+        chatMessages.push({ role: 'ai', text: blockReply });
+        renderPanel('chat');
+        if (state.settings.voice) speak(blockReply);
+        return;
+      }
+    }
+
     const q = (userText || '').toLowerCase().trim();
+    const nq = q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+
+    // 0.2. ZERO-CLICK AI AGENT NAVIGATION (Tự động chuyển trang ngay khi người dùng yêu cầu)
+    if (/\b(?:mo|vao|den|toi|chuyen|quay ve|ve|dua toi|dan toi)\b/i.test(nq) && !/(?:la gi|tai sao|nhu the nao|vi sao)/i.test(nq)) {
+      let targetUrl = null, targetName = '';
+      if (/(?:luyen de|phong thi|de thi|thi thu)/i.test(nq)) { targetUrl = 'de_thi.html'; targetName = 'Phòng Luyện Đề THPT'; }
+      else if (/(?:flashcard|the ghi nho|sm-2|sm2)/i.test(nq)) { targetUrl = 'review.html'; targetName = 'Thẻ Ghi Nhớ SM-2'; }
+      else if (/(?:360|phong 360|khong gian 360)/i.test(nq)) { targetUrl = 'khong_gian_360.html'; targetName = 'Không gian 360°'; }
+      else if (/(?:cong dong|bang xep hang|ket noi)/i.test(nq)) { targetUrl = 'ket_noi.html'; targetName = 'Cộng đồng Sử Loci'; }
+      else if (/(?:trang chu|portal|cong loci)/i.test(nq)) { targetUrl = 'portal_v2.html'; targetName = 'Cổng Portal Loci'; }
+      else if (/(?:cung dien|3d)/i.test(nq)) {
+        targetUrl = nq.includes('bai 7') ? 'cung_dien_ky_uc.html?lesson=bai_7' : (nq.includes('bai 8') ? 'cung_dien_ky_uc.html?lesson=bai_8' : 'cung_dien_ky_uc.html?lesson=bai_6');
+        targetName = 'Cung điện Ký ức 3D';
+      }
+      if (targetUrl) {
+        const navReply = `🚀 AI Agent đang tự động chuyển bạn sang **${targetName}** ngay bây giờ!`;
+        chatMessages.push({ role: 'ai', text: navReply });
+        renderPanel('chat');
+        const inApp = window.location.pathname.includes('/app/');
+        const dest = (inApp && !targetUrl.startsWith('/') && !targetUrl.startsWith('../')) ? '../' + targetUrl : targetUrl;
+        setTimeout(() => { window.location.href = dest; }, 800);
+        return;
+      }
+    }
 
     // 0. TRẢ LỜI NGAY LẬP TỨC CHO CÁC CÂU HỎI VỊ TRÍ, ĐIỀU KHIỂN & HỎI ĐƯỜNG (KHÔNG ĐỂ USER CHỜ TREO)
     if (q.includes('ở đâu') || q.includes('đang ở đâu') || q.includes('đây là đâu') || q.includes('chỗ nào')) {

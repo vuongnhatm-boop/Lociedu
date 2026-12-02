@@ -23982,7 +23982,7 @@
 
     /* --- INITIALIZE AI ASSISTANT --- */
     ai = new LociAIAssistant({
-      getContext: () => ({ lociList }),
+      getContext: () => ({ lociList, in3DSpace: true }),
       onWakeWord: () => {
         showPlasmaWidget('listening');
         if (plasmaLiveTranscript) plasmaLiveTranscript.textContent = 'Đang nghe bạn... (Nói: "Đưa tôi đến Điện Biên Phủ" hoặc "Rời đi")';
@@ -24083,6 +24083,52 @@
           // Sơ đồ tư duy đã được render dưới dạng mermaid code block trong chat message.
           // Ở đây ta chỉ cần hiện thông báo xác nhận.
           showToast(` Sơ đồ tư duy "${action.topic}" đã được vẽ trong khung chat!`, 'info');
+        } else if (action.type === 'navigate' && action.url) {
+          if (typeof isPointerLocked !== 'undefined' && isPointerLocked) {
+            try { document.exitPointerLock(); } catch (_) {}
+          }
+          const inApp = window.location.pathname.includes('/app/');
+          const rawUrl = String(action.url);
+          const dest = (inApp && !rawUrl.startsWith('/') && !rawUrl.startsWith('http') && !rawUrl.startsWith('../')) ? ('../' + rawUrl) : rawUrl;
+          showToast(`🚀 AI Agent đang tự động chuyển sang ${rawUrl}...`, 'info');
+          setTimeout(() => { window.location.href = dest; }, 750);
+        } else if (action.type === 'snapshot') {
+          try {
+            if (typeof renderer !== 'undefined' && typeof scene !== 'undefined' && typeof camera !== 'undefined') {
+              renderer.render(scene, camera);
+              const dataUrl = renderer.domElement.toDataURL('image/jpeg', 0.92);
+              const a = document.createElement('a');
+              a.download = `Loci_3D_Snapshot_${Date.now()}.jpg`;
+              a.href = dataUrl;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              showToast('📸 AI Agent đã tự động chụp và tải ảnh 3D về máy!', 'success');
+            }
+          } catch (snapErr) {
+            console.warn('Lỗi snapshot 3D:', snapErr);
+          }
+        } else if (action.type === 'open_stories') {
+          const inApp = window.location.pathname.includes('/app/');
+          const dest = inApp ? '../chat.html' : 'chat.html';
+          showToast('📖 AI Agent đang mở Sổ tay Câu chuyện Ký ức...', 'info');
+          setTimeout(() => { window.location.href = dest; }, 750);
+        } else if (action.type === 'save_story' && action.text) {
+          try {
+            const list = JSON.parse(localStorage.getItem('loci_saved_stories') || '[]');
+            const clean = String(action.text).replace(/\[ACTION:[^\]]+\]/g, '').trim();
+            if (clean) {
+              list.unshift({
+                id: 'story_' + Date.now(),
+                title: clean.split('\n')[0].replace(/^[#*\-\s]+/, '').slice(0, 50) || 'Mẩu chuyện Lịch sử Loci',
+                date: new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+                lesson: typeof EFFECTIVE_LESSON_KEY !== 'undefined' ? EFFECTIVE_LESSON_KEY : 'Lịch sử 12',
+                text: clean
+              });
+              localStorage.setItem('loci_saved_stories', JSON.stringify(list.slice(0, 50)));
+              showToast('⭐ AI Agent đã tự động lưu câu chuyện vào Sổ tay Ký ức!', 'success');
+            }
+          } catch (_) {}
         }
       },
       onStateChange: (state) => {
