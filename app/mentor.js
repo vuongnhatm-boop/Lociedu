@@ -1001,7 +1001,11 @@ function _decodeGeminiKey(s) {
       else if (/(?:cong dong|bang xep hang|ket noi)/i.test(nq)) { targetUrl = 'ket_noi.html'; targetName = 'Cộng đồng Sử Loci'; }
       else if (/(?:trang chu|portal|cong loci)/i.test(nq)) { targetUrl = 'portal_v2.html'; targetName = 'Cổng Portal Loci'; }
       else if (/(?:cung dien|3d)/i.test(nq)) {
-        targetUrl = nq.includes('bai 7') ? 'cung_dien_ky_uc.html?lesson=bai_7' : (nq.includes('bai 8') ? 'cung_dien_ky_uc.html?lesson=bai_8' : 'cung_dien_ky_uc.html?lesson=bai_6');
+        targetUrl = nq.includes('bai 7')
+          ? '/app/index.html?lesson=bai_7&skip_start=1&direct=1'
+          : (nq.includes('bai 8')
+            ? '/app/index.html?lesson=bai_8&skip_start=1&direct=1'
+            : '/app/index.html?lesson=bai_6&skip_start=1&direct=1');
         targetName = 'Cung điện Ký ức 3D';
       }
       if (targetUrl) {

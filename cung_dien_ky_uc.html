@@ -2,6 +2,25 @@
 <html lang="vi">
 
 <head>
+    <script id="loci-legacy-palace-redirect">
+        (function() {
+            try {
+                var sp = new URLSearchParams(window.location.search || '');
+                if (sp.get('sandbox') === '1' || sp.get('loft') === '1') return;
+                if (!sp.get('lesson') && !sp.get('bai')) {
+                    sp.set('lesson', 'bai_6');
+                } else if (!sp.get('lesson') && sp.get('bai')) {
+                    sp.set('lesson', sp.get('bai'));
+                }
+                if (!sp.get('skip_start')) sp.set('skip_start', '1');
+                if (!sp.get('direct')) sp.set('direct', '1');
+                var isHttp = /^https?:/i.test(window.location.protocol || '');
+                var inApp = (window.location.pathname || '').indexOf('/app/') !== -1;
+                var targetBase = isHttp ? '/app/index.html' : (inApp ? './index.html' : './app/index.html');
+                window.location.replace(targetBase + '?' + sp.toString());
+            } catch (_) {}
+        })();
+    </script>
         <!-- BẢO VỆ KHÔNG GIAN 3D & KIỂM TRA PHIÊN HỌC TẬP (CHỐNG BỊ ĐẨY RA / REDIRECT LOOP) -->
     <script id="loci-space-auth-guard">
         (function() {

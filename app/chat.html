@@ -3090,11 +3090,11 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
                     let href = target || 'portal_v2.html';
                     let label = '🚀 Đi đến trang';
                     const tLower = target.toLowerCase();
-                    if (tLower.includes('cung_dien_ky_uc') || tLower === '3d') {
-                        if (tLower.includes('bai_6')) { href = 'cung_dien_ky_uc.html?lesson=bai_6'; label = '🏛️ Cung điện 3D Bài 6 (CMT8 1945)'; }
-                        else if (tLower.includes('bai_7')) { href = 'cung_dien_ky_uc.html?lesson=bai_7'; label = '🏛️ Cung điện 3D Bài 7 (Điện Biên Phủ)'; }
-                        else if (tLower.includes('bai_8')) { href = 'cung_dien_ky_uc.html?lesson=bai_8'; label = '🏛️ Cung điện 3D Bài 8 (Chiến dịch HCM)'; }
-                        else { href = 'cung_dien_ky_uc.html'; label = '🏛️ Khám phá Cung điện Ký ức 3D'; }
+                    if (tLower.includes('cung_dien_ky_uc') || tLower.includes('app/index') || tLower === '3d' || tLower.startsWith('/3d')) {
+                        if (tLower.includes('bai_6')) { href = '/app/index.html?lesson=bai_6&skip_start=1&direct=1'; label = '🏛️ Cung điện 3D Bài 6 (CMT8 1945)'; }
+                        else if (tLower.includes('bai_7')) { href = '/app/index.html?lesson=bai_7&skip_start=1&direct=1'; label = '🏛️ Cung điện 3D Bài 7 (Điện Biên Phủ)'; }
+                        else if (tLower.includes('bai_8')) { href = '/app/index.html?lesson=bai_8&skip_start=1&direct=1'; label = '🏛️ Cung điện 3D Bài 8 (Chiến dịch HCM)'; }
+                        else { href = '/app/index.html?lesson=bai_6&skip_start=1&direct=1'; label = '🏛️ Khám phá Cung điện Ký ức 3D'; }
                     } else if (tLower.includes('360')) {
                         if (tLower.includes('bai_6')) { href = 'khong_gian_360.html?lesson=bai_6'; label = '🌐 Không gian 360° Bài 6'; }
                         else if (tLower.includes('bai_7')) { href = 'khong_gian_360.html?lesson=bai_7'; label = '🌐 Không gian 360° Bài 7'; }
@@ -3937,11 +3937,11 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
             const visionCtx = context?.spatialVisionContext || null;
             // Nhận diện lệnh AI Agent điều hướng và giải đáp vị trí chức năng trong LOCI EDU
             if (q.includes('cung điện') || q.includes('cung dien') || (q.includes('bài 6') && (q.includes('vào') || q.includes('mở') || q.includes('xem'))) || (q.includes('bài 7') && (q.includes('vào') || q.includes('mở') || q.includes('xem'))) || (q.includes('bài 8') && (q.includes('vào') || q.includes('mở') || q.includes('xem')))) {
-                let target = 'cung_dien_ky_uc.html';
+                let target = '/app/index.html?lesson=bai_6&skip_start=1&direct=1';
                 let name = 'Cung điện Ký ức 3D';
-                if (q.includes('bài 6') || q.includes('bai 6')) { target = 'cung_dien_ky_uc.html?lesson=bai_6'; name = 'Cung điện 3D Bài 6 (Cách mạng Tháng Tám 1945)'; }
-                else if (q.includes('bài 7') || q.includes('bai 7')) { target = 'cung_dien_ky_uc.html?lesson=bai_7'; name = 'Cung điện 3D Bài 7 (Chiến dịch Điện Biên Phủ 1954)'; }
-                else if (q.includes('bài 8') || q.includes('bai 8')) { target = 'cung_dien_ky_uc.html?lesson=bai_8'; name = 'Cung điện 3D Bài 8 (Chiến dịch Hồ Chí Minh 1975)'; }
+                if (q.includes('bài 6') || q.includes('bai 6')) { target = '/app/index.html?lesson=bai_6&skip_start=1&direct=1'; name = 'Cung điện 3D Bài 6 (Cách mạng Tháng Tám 1945)'; }
+                else if (q.includes('bài 7') || q.includes('bai 7')) { target = '/app/index.html?lesson=bai_7&skip_start=1&direct=1'; name = 'Cung điện 3D Bài 7 (Chiến dịch Điện Biên Phủ 1954)'; }
+                else if (q.includes('bài 8') || q.includes('bai 8')) { target = '/app/index.html?lesson=bai_8&skip_start=1&direct=1'; name = 'Cung điện 3D Bài 8 (Chiến dịch Hồ Chí Minh 1975)'; }
                 return `Dạ được chứ! Mình đang kích hoạt AI Agent đưa bạn đến **${name}** ngay đây! [ACTION:NAVIGATE:${target}]`;
             }
 
@@ -3983,7 +3983,7 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
 
             if (q.includes('ở phần nào') || q.includes('ở đâu') || q.includes('tìm ở đâu')) {
                 return `Hệ thống LOCI EDU gồm các khu vực chính:
-• **Cung điện 3D (Bài 6, 7, 8):** Xem sa bàn đa vật thể và đi bộ trong không gian mô phỏng (cung_dien_ky_uc.html).
+• **Cung điện 3D (Bài 6, 7, 8):** Xem sa bàn đa vật thể và đi bộ trong không gian mô phỏng (/app/index.html?lesson=bai_6).
 • **Không gian 360°:** Gắn các mốc diorama vào căn phòng thật (khong_gian_360.html).
 • **Luyện Đề THPT:** Thi thử và chấm điểm 28 câu chuẩn Bộ (de_thi.html).
 • **Thẻ Flashcard SM-2:** Ôn tập ngắt quãng trí nhớ dài hạn (review.html).

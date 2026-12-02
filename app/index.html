@@ -24079,7 +24079,15 @@
             try { document.exitPointerLock(); } catch (_) {}
           }
           const inApp = window.location.pathname.includes('/app/');
-          const rawUrl = String(action.url);
+          let rawUrl = String(action.url);
+          if (/cung_dien_ky_uc/i.test(rawUrl)) {
+            const qIdx = rawUrl.indexOf('?');
+            const sp = new URLSearchParams(qIdx !== -1 ? rawUrl.slice(qIdx + 1) : '');
+            if (!sp.get('lesson') && !sp.get('bai')) sp.set('lesson', 'bai_6');
+            if (!sp.get('skip_start')) sp.set('skip_start', '1');
+            if (!sp.get('direct')) sp.set('direct', '1');
+            rawUrl = '/app/index.html?' + sp.toString();
+          }
           const dest = (inApp && !rawUrl.startsWith('/') && !rawUrl.startsWith('http') && !rawUrl.startsWith('../')) ? ('../' + rawUrl) : rawUrl;
           showToast(`🚀 AI Agent đang tự động chuyển sang ${rawUrl}...`, 'info');
           setTimeout(() => { window.location.href = dest; }, 750);

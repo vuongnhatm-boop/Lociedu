@@ -800,10 +800,10 @@ export class LociAIAssistant {
    A. BẢN ĐỒ CÁC TRANG & CHỨC NĂNG (SITEMAP):
       • Cổng Tổng quan Portal: "portal_v2.html" (Chọn bài học, đổi linh thú Companion Pet, đồng bộ Cloud, đổi Nickname, bảng tiến độ).
       • Cung điện Ký ức 3D (Không gian 3D đi bộ sa bàn diorama):
-        - Tổng quan 3D: "cung_dien_ky_uc.html"
-        - Cung điện Bài 6 (Cách mạng Tháng Tám 1945): "cung_dien_ky_uc.html?lesson=bai_6"
-        - Cung điện Bài 7 (Điện Biên Phủ 1954): "cung_dien_ky_uc.html?lesson=bai_7"
-        - Cung điện Bài 8 (Đại thắng Mùa Xuân 1975): "cung_dien_ky_uc.html?lesson=bai_8"
+        - Tổng quan 3D: "/app/index.html?lesson=bai_6&skip_start=1&direct=1"
+        - Cung điện Bài 6 (Cách mạng Tháng Tám 1945): "/app/index.html?lesson=bai_6&skip_start=1&direct=1"
+        - Cung điện Bài 7 (Điện Biên Phủ 1954): "/app/index.html?lesson=bai_7&skip_start=1&direct=1"
+        - Cung điện Bài 8 (Đại thắng Mùa Xuân 1975): "/app/index.html?lesson=bai_8&skip_start=1&direct=1"
       • Không gian 360° Thực tế ảo (Gắn sa bàn 3D vào ảnh căn phòng thực tế):
         - Không gian 360 tổng quan: "khong_gian_360.html"
         - Không gian 360 Bài 6: "khong_gian_360.html?lesson=bai_6"
@@ -824,7 +824,7 @@ export class LociAIAssistant {
    C. KHI NGƯỜI DÙNG RA LỆNH ĐIỀU HƯỚNG ("Đưa tôi vào đây", "Đưa tôi đến...", "Mở...", "Cho tôi xem...", "Chuyển sang bài 6/7/8..."):
       - Lập tức xác nhận và chuyển hướng người dùng: "Dạ được chứ! Mình đang đưa bạn đến [Tên mục] ngay đây!"
       - BẮT BUỘC chèn thẻ hành động tương ứng:
-        * Vào Cung điện 3D Bài 6/7/8: [ACTION:NAVIGATE:cung_dien_ky_uc.html?lesson=bai_6] (hoặc bai_7, bai_8, cung_dien_ky_uc.html)
+        * Vào Cung điện 3D Bài 6/7/8: [ACTION:NAVIGATE:/app/index.html?lesson=bai_6&skip_start=1&direct=1] (hoặc bai_7, bai_8)
         * Vào Không gian 360°: [ACTION:NAVIGATE:khong_gian_360.html]
         * Vào Phòng Đề thi THPT: [ACTION:NAVIGATE:de_thi.html]
         * Vào Thẻ học Flashcard: [ACTION:NAVIGATE:review.html]
@@ -1007,9 +1007,9 @@ ${summaryDirective}
 === CÁC TAG LỆNH AI AGENT TỰ ĐỘNG THỰC THI (CHÈN NGAY KHI HỌC SINH RA LỆNH — HỆ THỐNG TỰ CHẠY KHÔNG CẦN BẤM NÚT) ===
 - [ACTION:NAVIGATE:de_thi.html] : Tự động mở Phòng Luyện Đề & Thi thử THPT Quốc gia
 - [ACTION:NAVIGATE:review.html] : Tự động mở Thẻ Ghi Nhớ Ôn Tập Ngắt Quãng SM-2
-- [ACTION:NAVIGATE:cung_dien_ky_uc.html?lesson=bai_6] : Tự động mở Cung điện 3D Bài 6 (Cách mạng Tháng Tám 1945)
-- [ACTION:NAVIGATE:cung_dien_ky_uc.html?lesson=bai_7] : Tự động mở Cung điện 3D Bài 7 (Điện Biên Phủ 1945-1954)
-- [ACTION:NAVIGATE:cung_dien_ky_uc.html?lesson=bai_8] : Tự động mở Cung điện 3D Bài 8 (Đại thắng Xuân 1975)
+- [ACTION:NAVIGATE:/app/index.html?lesson=bai_6&skip_start=1&direct=1] : Tự động mở Cung điện 3D Bài 6 (Cách mạng Tháng Tám 1945)
+- [ACTION:NAVIGATE:/app/index.html?lesson=bai_7&skip_start=1&direct=1] : Tự động mở Cung điện 3D Bài 7 (Điện Biên Phủ 1945-1954)
+- [ACTION:NAVIGATE:/app/index.html?lesson=bai_8&skip_start=1&direct=1] : Tự động mở Cung điện 3D Bài 8 (Đại thắng Xuân 1975)
 - [ACTION:NAVIGATE:khong_gian_360.html] : Tự động mở Không gian 360° Thực tế ảo
 - [ACTION:NAVIGATE:game_duong_len_dinh_loci.html] : Tự động mở Đấu trường Đường Lên Đỉnh Loci
 - [ACTION:NAVIGATE:arena_duel.html] : Tự động mở Đấu trường Đối kháng 1v1 PvP
@@ -1291,16 +1291,16 @@ ${summaryDirective}
         name = 'Trang chủ Cổng Portal Loci';
       } else if (/(?:cung dien|3d|bai 6|bai 7|bai 8|dien bien phu|cach mang thang tam|ho chi minh)/i.test(nq)) {
         if (nq.includes('bai 7') || nq.includes('dien bien phu') || nq.includes('chong phap')) {
-          url = 'cung_dien_ky_uc.html?lesson=bai_7';
+          url = '/app/index.html?lesson=bai_7&skip_start=1&direct=1';
           name = 'Cung điện 3D Bài 7 (Điện Biên Phủ 1954)';
         } else if (nq.includes('bai 8') || nq.includes('ho chi minh') || nq.includes('chong my') || nq.includes('1975') || nq.includes('dong khoi')) {
-          url = 'cung_dien_ky_uc.html?lesson=bai_8';
+          url = '/app/index.html?lesson=bai_8&skip_start=1&direct=1';
           name = 'Cung điện 3D Bài 8 (Chiến dịch Hồ Chí Minh 1975)';
         } else if (nq.includes('bai 6') || nq.includes('cach mang thang tam') || nq.includes('cmt8')) {
-          url = 'cung_dien_ky_uc.html?lesson=bai_6';
+          url = '/app/index.html?lesson=bai_6&skip_start=1&direct=1';
           name = 'Cung điện 3D Bài 6 (Cách mạng Tháng Tám 1945)';
         } else if (nq.includes('cung dien') || nq.includes('3d')) {
-          url = 'cung_dien_ky_uc.html';
+          url = '/app/index.html?lesson=bai_6&skip_start=1&direct=1';
           name = 'Cung điện Ký ức 3D';
         }
       }
@@ -1743,16 +1743,16 @@ ${summaryDirective}
 
     // 0.3 Lệnh điều hướng trang thông minh (AI Agent Autonomous Navigation)
     if (q.includes('cung điện') || q.includes('cung dien') || q.includes('3d') || q.includes('bài 6') || q.includes('bai 6') || q.includes('bài 7') || q.includes('bai 7') || q.includes('bài 8') || q.includes('bai 8')) {
-      let targetLesson = 'cung_dien_ky_uc.html';
+      let targetLesson = '/app/index.html?lesson=bai_6&skip_start=1&direct=1';
       let title = 'Cung điện Ký ức 3D';
       if (q.includes('bài 6') || q.includes('bai 6') || q.includes('tháng tám') || q.includes('cmt8')) {
-        targetLesson = 'cung_dien_ky_uc.html?lesson=bai_6';
+        targetLesson = '/app/index.html?lesson=bai_6&skip_start=1&direct=1';
         title = 'Cung điện 3D Bài 6: Cách mạng Tháng Tám 1945';
       } else if (q.includes('bài 7') || q.includes('bai 7') || q.includes('điện biên') || q.includes('pháp')) {
-        targetLesson = 'cung_dien_ky_uc.html?lesson=bai_7';
+        targetLesson = '/app/index.html?lesson=bai_7&skip_start=1&direct=1';
         title = 'Cung điện 3D Bài 7: Chiến dịch Điện Biên Phủ 1954';
       } else if (q.includes('bài 8') || q.includes('bai 8') || q.includes('hồ chí minh') || q.includes('mỹ') || q.includes('1975')) {
-        targetLesson = 'cung_dien_ky_uc.html?lesson=bai_8';
+        targetLesson = '/app/index.html?lesson=bai_8&skip_start=1&direct=1';
         title = 'Cung điện 3D Bài 8: Đại thắng Mùa Xuân 1975';
       }
       const reply = `Đang đưa bạn đến ${title}! [ACTION:NAVIGATE:${targetLesson}]`;
