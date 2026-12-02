@@ -44,7 +44,7 @@
       if (!document.querySelector('link[rel="apple-touch-icon"]')) {
         var ati = document.createElement('link');
         ati.rel = 'apple-touch-icon';
-        ati.href = (window.location && window.location.protocol === 'file:' && isInAppFolder) ? '../assets/images/pwa-icon-192.png' : '/assets/images/pwa-icon-192.png';
+        ati.href = (window.location && window.location.protocol === 'file:' && isInAppFolder) ? '../assets/images/pwa-icon-192.png?v=2' : '/assets/images/pwa-icon-192.png?v=2';
         head.appendChild(ati);
       }
 
@@ -521,8 +521,8 @@
       var title = '🎉 LOCI EDU đã bật thông báo!';
       var opts = {
         body: 'Hệ thống sẽ nhắc bạn ôn tập Lịch sử 12 theo chu kỳ vàng 1-3-7.',
-        icon: '/assets/images/pwa-icon-192.png',
-        badge: '/assets/images/pwa-icon-192.png',
+        icon: '/assets/images/pwa-icon-192.png?v=2',
+        badge: '/assets/images/pwa-icon-192.png?v=2',
         tag: 'loci-edu-welcome'
       };
       try {
@@ -572,10 +572,14 @@
       var notiDone = (noti === 'granted');
       var remaining = (installed ? 0 : 1) + (notiDone ? 0 : 1);
 
+      var logoSrc = '/assets/images/logo_loci_edu.png';
+      var logoImgHtml = '<img src="' + logoSrc + '" alt="LOCI EDU" style="width:22px;height:22px;border-radius:6px;background:#fff;object-fit:contain;padding:2px;flex-shrink:0;">';
+
       if (pwaDockCollapsed) {
         dock.innerHTML =
           '<button type="button" class="lpwa-pill">' +
-          '  <span>📲 Bật thông báo & Thêm MH chính</span>' +
+          logoImgHtml +
+          '  <span>Bật thông báo & Thêm MH chính</span>' +
           '  <span class="lpwa-badge">Còn ' + remaining + '/2</span>' +
           '</button>';
         var pillBtn = dock.querySelector('.lpwa-pill');
@@ -614,7 +618,7 @@
       dock.innerHTML =
         '<div class="lpwa-card">' +
         '  <div class="lpwa-head">' +
-        '    <div class="lpwa-title">🚀 Cài đặt LOCI EDU <span class="lpwa-badge">Còn ' + remaining + '/2 bước</span></div>' +
+        '    <div class="lpwa-title">' + logoImgHtml + '<span>Cài đặt LOCI EDU</span> <span class="lpwa-badge">Còn ' + remaining + '/2 bước</span></div>' +
         '    <button type="button" class="lpwa-min" data-act="collapse">Thu gọn</button>' +
         '  </div>' +
         '  <div class="lpwa-sub">Hoàn tất cả 2 bước bên dưới để mở nhanh như app và nhận thông báo ôn thi tự động:</div>' +
