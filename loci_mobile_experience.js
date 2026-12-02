@@ -13,9 +13,11 @@
   var ua = navigator.userAgent || '';
   var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
   var isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
-  var minScreenDim = Math.min(window.screen ? (window.screen.width || 9999) : 9999, window.screen ? (window.screen.height || 9999) : 9999);
-  var maxScreenDim = Math.max(window.screen ? (window.screen.width || 9999) : 9999, window.screen ? (window.screen.height || 9999) : 9999);
-  var isMobile = isMobileUA || (isTouch && minScreenDim <= 640 && maxScreenDim <= 960);
+  var vpW = window.innerWidth || (window.screen ? window.screen.width : 1280);
+  var vpH = window.innerHeight || (window.screen ? window.screen.height : 800);
+  var minScreenDim = Math.min(vpW || 9999, vpH || 9999);
+  var maxScreenDim = Math.max(vpW || 0, vpH || 0);
+  var isMobile = isMobileUA || (isTouch && minScreenDim <= 540 && maxScreenDim <= 960);
   var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isEmbedQuery = /[?&]embed=1(?:&|$)/i.test(window.location ? (window.location.search || '') : '');
   var isInIframe = (window.self !== window.top) || isEmbedQuery;
@@ -260,7 +262,7 @@
           '}' +
           'html.loci-mobile-device .vtop .icon-btn-label { display: inline !important; font-size: 11px !important; }' +
           'html.loci-mobile-device .vtop .icon-btn { width: auto !important; min-width: 32px !important; height: 32px !important; padding: 0 9px !important; font-size: 12px !important; display: inline-flex !important; align-items: center !important; gap: 4px !important; white-space: nowrap !important; flex-shrink: 0 !important; }' +
-          'html.loci-mobile-device .vtop .desktop-loci-tools { position: static !important; transform: none !important; display: inline-flex !important; flex-shrink: 0 !important; padding: 2px 6px !important; gap: 4px !important; }' +
+          'html.loci-mobile-device .vtop .desktop-loci-tools { order: 6 !important; position: static !important; transform: none !important; display: inline-flex !important; flex-shrink: 0 !important; padding: 2px 6px !important; gap: 4px !important; }' +
           'html.loci-mobile-landscape .panel {' +
           '  left: auto !important; right: calc(10px + env(safe-area-inset-right, 0px)) !important;' +
           '  top: calc(48px + env(safe-area-inset-top, 0px)) !important;' +

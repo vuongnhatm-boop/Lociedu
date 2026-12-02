@@ -123,7 +123,7 @@
 
             stage.innerHTML = `
                 <div style="text-align: center; max-width: 620px; margin: 30px auto; padding: 36px 24px; background: rgba(239, 68, 68, 0.12); border: 2px solid #ef4444; border-radius: 24px; box-shadow: 0 0 40px rgba(239, 68, 68, 0.3);">
-                    <div style="font-size: 64px; margin-bottom: 12px;">🚫</div>
+                    <div style="font-size: 64px; margin-bottom: 12px;"></div>
                     <h2 style="font-size: 26px; font-weight: 900; color: #ef4444; margin: 0 0 10px;">VI PHẠM QUY CHẾ PHÒNG THI</h2>
                     <p style="font-size: 15px; font-weight: 700; color: #fca5a5; margin: 0 0 8px;">BẠN ĐÃ BỊ XỬ THUA TRONG CUỘC THI CÚP LOCI!</p>
                     <p style="font-size: 13.5px; color: #cbd5e1; line-height: 1.5; margin: 0 0 24px;">
@@ -520,7 +520,7 @@
 
             stage.innerHTML = `
                 <div style="text-align: center; max-width: 620px; margin: 30px auto; padding: 36px 24px; background: rgba(239, 68, 68, 0.12); border: 2px solid #ef4444; border-radius: 24px; box-shadow: 0 0 40px rgba(239, 68, 68, 0.3);">
-                    <div style="font-size: 64px; margin-bottom: 12px;">🚫</div>
+                    <div style="font-size: 64px; margin-bottom: 12px;"></div>
                     <h2 style="font-size: 26px; font-weight: 900; color: #ef4444; margin: 0 0 10px;">VI PHẠM QUY CHẾ PHÒNG THI</h2>
                     <p style="font-size: 15px; font-weight: 700; color: #fca5a5; margin: 0 0 8px;">BẠN ĐÃ BỊ XỬ THUA TRONG CUỘC THI CÚP LOCI!</p>
                     <p style="font-size: 13.5px; color: #cbd5e1; line-height: 1.5; margin: 0 0 24px;">
@@ -1052,7 +1052,7 @@
                     <!-- TOPBAR SÂN KHẤU -->
                     <div class="olympia-topbar">
                         <div class="olympia-brand">
-                            <div class="olympia-logo-badge">🌿</div>
+                            <div class="olympia-logo-badge"></div>
                             <div>
                                 <div class="olympia-title">CÚP LOCI</div>
                                 <div style="font-size: 11px; color: #bae6fd; font-weight: 600;">Đấu Trường Lịch Sử 4 Thí Sinh · Chuẩn Format Olympia</div>
@@ -1084,7 +1084,7 @@
                     <div class="podium-avatar-wrap">
                         <img src="${p.avatar}" alt="${p.name}" class="podium-avatar-img" onerror="this.src='assets/images/loci_avatar.jpg'">
                     </div>
-                    <div class="podium-pname" title="${p.name}">${p.isUser ? '⭐ ' : ''}${p.name}</div>
+                    <div class="podium-pname" title="${p.name}">${p.isUser ? '' : ''}${p.name}</div>
                     <div class="podium-pschool" title="Đồng Sử Loci">Đồng Sử Loci</div>
                     <div class="podium-pscore-box" id="podium-score-${p.id}">${p.score}</div>
                 </div>
@@ -1117,7 +1117,7 @@
 
             stage.innerHTML = `
                 <div style="text-align: center; max-width: 700px; margin: 10px auto;">
-                    <div style="font-size: 54px; margin-bottom: 12px; animation: starGlow 2s infinite alternate;">🏛️</div>
+                    <div style="font-size: 54px; margin-bottom: 12px; animation: starGlow 2s infinite alternate;"></div>
                     <h2 style="font-size: 26px; font-weight: 900; color: #fde047; margin: 0 0 8px 0; text-shadow: 0 0 20px rgba(253, 224, 71, 0.5);">
                         CHÀO MỪNG ĐẾN VỚI CÚP LOCI!
                     </h2>
@@ -1176,7 +1176,7 @@
 
             stage.innerHTML = `
                 <div style="text-align: center; max-width: 650px; margin: 20px auto; padding: 24px; background: rgba(15, 23, 42, 0.7); border-radius: 20px; border: 1.5px solid rgba(56, 189, 248, 0.35); backdrop-filter: blur(16px);">
-                    <div style="font-size: 42px; margin-bottom: 12px; animation: starGlow 1.5s infinite alternate;">📡</div>
+                    <div style="font-size: 42px; margin-bottom: 12px; animation: starGlow 1.5s infinite alternate;"></div>
                     <h3 style="font-size: 22px; font-weight: 900; color: #fde047; margin: 0 0 8px 0; text-shadow: 0 0 16px rgba(253, 224, 71, 0.4);">
                         Đang Tìm Kiếm 3 Đồng Sử Tranh Cúp Loci...
                     </h3>
@@ -1189,21 +1189,21 @@
                             <div style="font-size: 11px; color: #38bdf8; font-weight: 700;">(Bạn - Sẵn sàng)</div>
                         </div>
                         <div id="match-slot-1" style="background: rgba(255, 255, 255, 0.05); border: 1.5px dashed rgba(255, 255, 255, 0.25); border-radius: 16px; padding: 14px 6px; text-align: center;">
-                            <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.1); display: grid; place-items: center; margin: 0 auto 8px; font-size: 20px;">⏳</div>
+                            <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.1); display: grid; place-items: center; margin: 0 auto 8px; font-size: 20px;"></div>
                             <div style="font-size: 12px; color: #94a3b8;">Đang tìm...</div>
                         </div>
                         <div id="match-slot-2" style="background: rgba(255, 255, 255, 0.05); border: 1.5px dashed rgba(255, 255, 255, 0.25); border-radius: 16px; padding: 14px 6px; text-align: center;">
-                            <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.1); display: grid; place-items: center; margin: 0 auto 8px; font-size: 20px;">⏳</div>
+                            <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.1); display: grid; place-items: center; margin: 0 auto 8px; font-size: 20px;"></div>
                             <div style="font-size: 12px; color: #94a3b8;">Đang tìm...</div>
                         </div>
                         <div id="match-slot-3" style="background: rgba(255, 255, 255, 0.05); border: 1.5px dashed rgba(255, 255, 255, 0.25); border-radius: 16px; padding: 14px 6px; text-align: center;">
-                            <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.1); display: grid; place-items: center; margin: 0 auto 8px; font-size: 20px;">⏳</div>
+                            <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.1); display: grid; place-items: center; margin: 0 auto 8px; font-size: 20px;"></div>
                             <div style="font-size: 12px; color: #94a3b8;">Đang tìm...</div>
                         </div>
                     </div>
 
                     <div id="match-status-msg" style="font-size: 14px; font-weight: 700; color: #38bdf8; margin-bottom: 18px;">
-                        ⏳ Đang tìm kiếm đối thủ xứng tầm trong mạng lưới...
+                        Đang tìm kiếm đối thủ xứng tầm trong mạng lưới...
                     </div>
 
                     <button type="button" onclick="window.OlympiaLociEngine.renderLobby()"
@@ -1256,7 +1256,7 @@
                         <div style="font-size: 11px; color: #10b981; font-weight: 700;">✓ Đã vào phòng</div>
                     `;
                     this.renderPodium();
-                    if (msg) msg.innerHTML = '🎉 <b style="color:#10b981;">ĐÃ ĐỦ 4 ĐỒNG SỬ! VÀO VÒNG 1: LÀM NÓNG SAU 1.5 GIÂY...</b>';
+                    if (msg) msg.innerHTML = '<b style="color:#10b981;">ĐÃ ĐỦ 4 ĐỒNG SỬ! VÀO VÒNG 1: LÀM NÓNG SAU 1.5 GIÂY...</b>';
                     setTimeout(() => {
                         this.startRound1Warmup();
                     }, 1500);
@@ -1293,7 +1293,7 @@
             this.isExamLockActive = true;
             this.bindAntiCheatLock();
             if (typeof showToast === 'function') {
-                showToast('🔒 Phòng thi đã được khóa màn hình! Không thoát tab cho đến khi kết thúc.', 'warning', 4500);
+                showToast('Phòng thi đã được khóa màn hình! Không thoát tab cho đến khi kết thúc.', 'warning', 4500);
             }
             this.currentRoundIndex = 1;
             this.state.warmupQuestionIdx = 0;
@@ -1392,7 +1392,7 @@
             if (!stage) return;
             stage.innerHTML = `
                 <div style="text-align: center; padding: 20px 0;">
-                    <div style="font-size: 48px; margin-bottom: 8px;">🔔 HẾT THỜI GIAN LÀM NÓNG!</div>
+                    <div style="font-size: 48px; margin-bottom: 8px;">HẾT THỜI GIAN LÀM NÓNG!</div>
                     <h3 style="font-size: 22px; font-weight: 800; color: #fde047; margin: 0 0 10px;">KẾT THÚC VÒNG 1: LÀM NÓNG</h3>
                     <p style="font-size: 15px; color: #cbd5e1; margin: 0 0 24px;">Bạn đã trả lời đúng <b>${this.state.warmupCorrect}</b> câu và đạt <b>${this.players[0].score} điểm</b>!</p>
 
@@ -1457,7 +1457,7 @@
 
                         <!-- CHUÔNG BẤM GIÀNH QUYỀN ĐOÁN CNV -->
                         <button type="button" class="olympia-buzzer-btn" onclick="window.OlympiaLociEngine.promptGuessCNV()" ${this.state.obstacleBuzzerLocked ? 'disabled style="opacity:0.5; filter:grayscale(1);"' : ''}>
-                            <span style="font-size: 20px;">🔔</span>
+                            <span style="font-size: 20px;"></span>
                             <span>BẤM CHUÔNG ĐOÁN CHƯỚNG NGẠI VẬT</span>
                         </button>
                     </div>
@@ -1523,7 +1523,7 @@ Nhập câu trả lời của bạn:`);
                 setTimeout(() => {
                     const aiIdx = Math.floor(Math.random() * 3 + 1);
                     OlympiaAudio.bell();
-                    alert(`🔔 THÍ SINH ${this.players[aiIdx].name} (${this.players[aiIdx].school}) ĐÃ BẤM CHUÔNG XIN TRẢ LỜI CHƯỚNG NGẠI VẬT!`);
+                    alert(`THÍ SINH ${this.players[aiIdx].name} (${this.players[aiIdx].school}) ĐÃ BẤM CHUÔNG XIN TRẢ LỜI CHƯỚNG NGẠI VẬT!`);
                     alert(`Đồng Sử ${this.players[aiIdx].name} đưa ra đáp án: "${obs.keyword}" và CHÍNH XÁC TUYỆT ĐỐI!`);
                     this.players[aiIdx].score += 60;
                     this.finishRound2(this.players[aiIdx].name);
@@ -1563,7 +1563,7 @@ Bạn nhận được +${bonus} điểm!`);
 
             stage.innerHTML = `
                 <div style="text-align: center; padding: 20px 0;">
-                    <div style="font-size: 48px; margin-bottom: 8px;">🏆 CHƯỚNG NGẠI VẬT ĐÃ ĐƯỢC GIẢI MÃ!</div>
+                    <div style="font-size: 48px; margin-bottom: 8px;">CHƯỚNG NGẠI VẬT ĐÃ ĐƯỢC GIẢI MÃ!</div>
                     <h3 style="font-size: 24px; font-weight: 800; color: #fde047; margin: 0 0 6px;">TỪ KHÓA: ${obs.keyword}</h3>
                     <p style="font-size: 14px; color: #94a3b8; margin: 0 0 20px;">${obs.imageCaption}</p>
 
@@ -1681,7 +1681,7 @@ Bạn nhận được +${bonus} điểm!`);
 
             stage.innerHTML = `
                 <div class="olympia-q-card" style="text-align: center;">
-                    <div style="font-size: 36px; margin-bottom: 6px;">${isUserCorrect ? '🎯 CHÍNH XÁC!' : '❌ CHƯA CHÍNH XÁC!'}</div>
+                    <div style="font-size: 36px; margin-bottom: 6px;">${isUserCorrect ? 'CHÍNH XÁC!' : 'CHƯA CHÍNH XÁC!'}</div>
                     <div style="font-size: 16px; color: #fde047; font-weight: 800; margin-bottom: 12px;">Đáp án đúng: ${q.correct}</div>
                     <p style="font-size: 13.5px; color: #cbd5e1; margin-bottom: 20px;">${q.explain}</p>
 
@@ -1750,10 +1750,10 @@ Bạn nhận được +${bonus} điểm!`);
                         </div>
                         ${!p.hopeStarUsed && p.isUser ? `
                             <button type="button" class="hope-star-btn" onclick="window.OlympiaLociEngine.toggleHopeStar(this)" id="btn-hope-star">
-                                <span>⭐</span>
+                                <span></span>
                                 <span>ĐẶT NGÔI SAO HY VỌNG (x2 ĐIỂM)</span>
                             </button>
-                        ` : (this.state.hopeStarActive ? '<span style="color:#fde047; font-weight:900;">⭐ ĐANG BẬT NGÔI SAO HY VỌNG!</span>' : '')}
+                        ` : (this.state.hopeStarActive ? '<span style="color:#fde047; font-weight:900;">ĐANG BẬT NGÔI SAO HY VỌNG!</span>' : '')}
                     </div>
 
                     <div class="olympia-q-text">${q.q}</div>
@@ -1782,7 +1782,7 @@ Bạn nhận được +${bonus} điểm!`);
             this.players[0].hopeStarUsed = true;
             btn.style.background = '#15803d';
             btn.style.borderColor = '#4ade80';
-            btn.innerHTML = '<span>⭐ ĐÃ ĐẶT NGÔI SAO HY VỌNG (x2)!</span>';
+            btn.innerHTML = '<span>ĐÃ ĐẶT NGÔI SAO HY VỌNG (x2)!</span>';
         },
 
         answerRound4(chosen, correct, pts) {
@@ -1794,7 +1794,7 @@ Bạn nhận được +${bonus} điểm!`);
                 OlympiaAudio.correct();
                 const gained = star ? pts * 2 : pts;
                 p.score += gained;
-                alert(`CHÍNH XÁC! ${p.name} nhận được +${gained} điểm ${star ? '(Đã nhân đôi Ngôi sao hy vọng ⭐)' : ''}!`);
+                alert(`CHÍNH XÁC! ${p.name} nhận được +${gained} điểm ${star ? '(Đã nhân đôi Ngôi sao hy vọng)' : ''}!`);
             } else {
                 OlympiaAudio.wrong();
                 const lost = star ? pts : 0;
@@ -1804,7 +1804,7 @@ Bạn nhận được +${bonus} điểm!`);
                 if (!this.partyMode) {
                     const stealerIdx = Math.floor(Math.random() * 3 + 1);
                     OlympiaAudio.bell();
-                    alert(`🔔 Đồng Sử ${this.players[stealerIdx].name} bấm chuông giành quyền trả lời!`);
+                    alert(`Đồng Sử ${this.players[stealerIdx].name} bấm chuông giành quyền trả lời!`);
                     if (Math.random() < 0.6) {
                         OlympiaAudio.correct();
                         this.players[stealerIdx].score += pts;
@@ -1859,7 +1859,7 @@ Bạn nhận được +${bonus} điểm!`);
 
             stage.innerHTML = `
                 <div style="text-align: center; padding: 20px 0;">
-                    <div style="font-size: 64px; margin-bottom: 8px; animation: starGlow 1.5s infinite alternate;">🌿</div>
+                    <div style="font-size: 64px; margin-bottom: 8px; animation: starGlow 1.5s infinite alternate;"></div>
                     <h2 style="font-size: 32px; font-weight: 900; color: #fde047; margin: 0 0 6px; text-shadow: 0 0 30px rgba(253, 224, 71, 0.7);">
                         ${isMeChamp ? 'CHÚC MỪNG QUÁN QUÂN CÚP LOCI!' : `QUÁN QUÂN: ${champ.name.toUpperCase()}!`}
                     </h2>
@@ -1871,7 +1871,7 @@ Bạn nhận được +${bonus} điểm!`);
                     <div style="display: flex; justify-content: center; align-items: flex-end; gap: 14px; max-width: 650px; margin: 0 auto 30px; padding: 0 10px;">
                         <!-- HẠNG 2 -->
                         <div style="flex: 1; text-align: center;">
-                            <div style="font-size: 18px; margin-bottom: 4px;">🥈</div>
+                            <div style="font-size: 18px; margin-bottom: 4px;"></div>
                             <div style="font-size: 13px; font-weight: 800; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${ranking[1].name}</div>
                             <div style="font-size: 16px; font-weight: 900; color: #cbd5e1; margin-bottom: 8px;">${ranking[1].score}đ</div>
                             <div style="background: linear-gradient(180deg, #94a3b8, #475569); height: 90px; border-radius: 12px 12px 0 0; display: grid; place-items: center; font-size: 20px; font-weight: 900; color: #fff;">2</div>
@@ -1879,7 +1879,7 @@ Bạn nhận được +${bonus} điểm!`);
 
                         <!-- HẠNG 1 (QUÁN QUÂN) -->
                         <div style="flex: 1.25; text-align: center;">
-                            <div style="font-size: 32px; margin-bottom: 4px; animation: starGlow 1s infinite alternate;">👑</div>
+                            <div style="font-size: 32px; margin-bottom: 4px; animation: starGlow 1s infinite alternate;"></div>
                             <div style="font-size: 15px; font-weight: 900; color: #fde047; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${ranking[0].name}</div>
                             <div style="font-size: 22px; font-weight: 900; color: #facc15; margin-bottom: 8px;">${ranking[0].score}đ</div>
                             <div style="background: linear-gradient(180deg, #eab308, #ca8a04); height: 135px; border-radius: 16px 16px 0 0; display: grid; place-items: center; font-size: 28px; font-weight: 900; color: #fff; box-shadow: 0 0 30px rgba(234, 179, 8, 0.5);">1</div>
@@ -1887,7 +1887,7 @@ Bạn nhận được +${bonus} điểm!`);
 
                         <!-- HẠNG 3 -->
                         <div style="flex: 1; text-align: center;">
-                            <div style="font-size: 18px; margin-bottom: 4px;">🥉</div>
+                            <div style="font-size: 18px; margin-bottom: 4px;"></div>
                             <div style="font-size: 13px; font-weight: 800; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${ranking[2].name}</div>
                             <div style="font-size: 16px; font-weight: 900; color: #cbd5e1; margin-bottom: 8px;">${ranking[2].score}đ</div>
                             <div style="background: linear-gradient(180deg, #b45309, #78350f); height: 70px; border-radius: 12px 12px 0 0; display: grid; place-items: center; font-size: 18px; font-weight: 900; color: #fff;">3</div>

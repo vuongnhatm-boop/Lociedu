@@ -97,11 +97,11 @@
 
         // Danh sách Huy Hiệu Trí Nhớ (Memory Badges) theo số trận thắng
         BADGE_TIERS: [
-            { id: 'badge_novice', winsRequired: 1, name: 'Tân Binh Đấu Trường', icon: '🥉', color: '#cd7f32', bg: 'linear-gradient(135deg, #fef3c7, #fde68a)', desc: 'Chiến thắng trận đối kháng đầu tiên tại Cung Điện Loci' },
-            { id: 'badge_warrior', winsRequired: 3, name: 'Chiến Binh Ký Ức', icon: '🥈', color: '#94a3b8', bg: 'linear-gradient(135deg, #f1f5f9, #e2e8f0)', desc: 'Thắng 3 trận, làm chủ kỹ năng phản xạ không gian' },
-            { id: 'badge_champion', winsRequired: 5, name: 'Quán Quân Cung Điện', icon: '🥇', color: '#f59e0b', bg: 'linear-gradient(135deg, #fef3c7, #fbbf24)', desc: 'Thắng 5 trận, phong thái xuất chúng trước mọi đối thủ' },
-            { id: 'badge_grandmaster', winsRequired: 10, name: 'Đại Kiện Tướng Loci', icon: '💎', color: '#0284c7', bg: 'linear-gradient(135deg, #e0f2fe, #38bdf8)', desc: 'Thắng 10 trận, ghi nhớ siêu tốc và chính xác tuyệt đối' },
-            { id: 'badge_legend', winsRequired: 20, name: 'Huyền Thoại Sử Học', icon: '👑', color: '#7c3aed', bg: 'linear-gradient(135deg, #ede9fe, #a855f7)', desc: 'Thắng 20+ trận, đỉnh cao kiến thức Lịch sử THPT' }
+            { id: 'badge_novice', winsRequired: 1, name: 'Tân Binh Đấu Trường', icon: '', color: '#cd7f32', bg: 'linear-gradient(135deg, #fef3c7, #fde68a)', desc: 'Chiến thắng trận đối kháng đầu tiên tại Cung Điện Loci' },
+            { id: 'badge_warrior', winsRequired: 3, name: 'Chiến Binh Ký Ức', icon: '', color: '#94a3b8', bg: 'linear-gradient(135deg, #f1f5f9, #e2e8f0)', desc: 'Thắng 3 trận, làm chủ kỹ năng phản xạ không gian' },
+            { id: 'badge_champion', winsRequired: 5, name: 'Quán Quân Cung Điện', icon: '', color: '#f59e0b', bg: 'linear-gradient(135deg, #fef3c7, #fbbf24)', desc: 'Thắng 5 trận, phong thái xuất chúng trước mọi đối thủ' },
+            { id: 'badge_grandmaster', winsRequired: 10, name: 'Đại Kiện Tướng Loci', icon: '', color: '#0284c7', bg: 'linear-gradient(135deg, #e0f2fe, #38bdf8)', desc: 'Thắng 10 trận, ghi nhớ siêu tốc và chính xác tuyệt đối' },
+            { id: 'badge_legend', winsRequired: 20, name: 'Huyền Thoại Sử Học', icon: '', color: '#7c3aed', bg: 'linear-gradient(135deg, #ede9fe, #a855f7)', desc: 'Thắng 20+ trận, đỉnh cao kiến thức Lịch sử THPT' }
         ],
 
         // Danh sách đối thủ thông minh mô phỏng học sinh trường chuyên (khi không có người thật ghép cùng giây)
@@ -750,7 +750,7 @@
                 <div class="arena-card">
                     <div class="arena-header">
                         <div class="arena-header-left">
-                            <span style="font-size: 26px;">⚔️</span>
+                            <span style="font-size: 26px;"></span>
                             <div>
                                 <div class="arena-header-title">Đấu Trường Tri Thức · 1v1 Online</div>
                                 <div class="arena-header-badge">Real-time History Battle</div>
@@ -835,18 +835,18 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 28px;">
                     <button type="button" onclick="window.ArenaDuelEngine.startMatchmaking()" 
                         style="padding: 16px; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; border: none; border-radius: 16px; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 8px 24px rgba(2, 132, 199, 0.35);">
-                        <span>⚡</span> Ghép Trận Ngẫu Nhiên ➔
+                        <span></span> Ghép Trận Ngẫu Nhiên ➔
                     </button>
                     <button type="button" onclick="window.ArenaDuelEngine.renderLeaderboardView()"
                         style="padding: 16px; background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; border-radius: 16px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                        <span>🏆</span> Bảng Xếp Hạng Đấu Trường
+                        <span></span> Bảng Xếp Hạng Đấu Trường
                     </button>
                 </div>
 
                 <!-- SHOWCASE CÁC HUY HIỆU TRÍ NHỚ ĐẠT ĐƯỢC -->
                 <div>
                     <div style="font-size: 13.5px; font-weight: 800; color: #0f172a; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
-                        <span>🎖️</span> Hệ Thống Huy Hiệu Trí Nhớ Loci (Memory Badges):
+                        <span></span> Hệ Thống Huy Hiệu Trí Nhớ Loci (Memory Badges):
                     </div>
                     <div class="arena-badge-showcase">
                         ${this.BADGE_TIERS.map(b => {
@@ -884,7 +884,7 @@
                         <div class="arena-radar-ring"></div>
                         <div class="arena-radar-ring"></div>
                         <div class="arena-radar-ring"></div>
-                        <div class="arena-radar-center">⚔️</div>
+                        <div class="arena-radar-center"></div>
                     </div>
                     <h3 style="font-size: 20px; font-weight: 800; color: #0f172a; margin: 0 0 8px 0;">Đang Tìm Kiếm Đối Thủ Xứng Tầm...</h3>
                     <p style="font-size: 13.5px; color: #64748b; max-width: 440px; margin: 0 0 20px 0;">Hệ thống đang quét phòng thi đấu trực tuyến trên toàn mạng lưới học sinh Loci.Edu...</p>
@@ -1067,15 +1067,15 @@
                     starBtn.style.color = '#ffffff';
                     starBtn.style.border = 'none';
                     starBtn.style.boxShadow = '0 0 16px rgba(245, 158, 11, 0.6)';
-                    starBtn.textContent = '⭐ ĐANG BẬT X2 ĐIỂM';
+                    starBtn.textContent = 'ĐANG BẬT X2 ĐIỂM';
                     if (starBadge) starBadge.style.display = 'inline-flex';
-                    if (typeof showToast === 'function') showToast('⭐ Đã kích hoạt Ngôi Sao May Mắn: Đúng được 20 điểm!', 'success', 2500);
+                    if (typeof showToast === 'function') showToast('Đã kích hoạt Ngôi Sao May Mắn: Đúng được 20 điểm!', 'success', 2500);
                 } else {
                     starBtn.style.background = '#ffffff';
                     starBtn.style.color = '#d97706';
                     starBtn.style.border = '1.5px solid #f59e0b';
                     starBtn.style.boxShadow = 'none';
-                    starBtn.textContent = '⭐ Ngôi sao may mắn (x2 điểm)';
+                    starBtn.textContent = 'Ngôi sao may mắn (x2 điểm)';
                     if (starBadge) starBadge.style.display = 'none';
                 }
             }
@@ -1151,7 +1151,7 @@
                     ${q.model3d ? `
                         <div style="position: relative; margin-bottom: 16px; border-radius: 18px; overflow: hidden; border: 2px solid #38bdf8; box-shadow: 0 8px 24px rgba(2, 132, 199, 0.15);">
                             <div style="position: absolute; top: 10px; left: 12px; z-index: 2; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(8px); color: #38bdf8; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 99px; border: 1px solid rgba(56, 189, 248, 0.4); display: flex; align-items: center; gap: 5px;">
-                                <span>🏛️ Hiện vật 3D tương tác (Xoay 360°)</span>
+                                <span>Hiện vật 3D tương tác (Xoay 360°)</span>
                             </div>
                             <model-viewer class="arena-model-viewer" src="${q.model3d}" auto-rotate camera-controls shadow-intensity="1" touch-action="pan-y" 
                                 style="width: 100%; height: 230px; background: radial-gradient(circle at center, #ffffff 0%, #f0f9ff 100%); display: block;" 
@@ -1171,13 +1171,13 @@
                     <!-- KHU VỰC NGÔI SAO MAY MẮN (X2 ĐIỂM) -->
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap;">
                         <div style="display: flex; align-items: center; gap: 8px;">
-                            <span id="p1-star-active-badge" style="display: ${this.gameState.p1HopeStarActive ? 'inline-flex' : 'none'}; align-items: center; gap: 4px; background: #fef3c7; border: 1.5px solid #f59e0b; color: #b45309; padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 800;">⭐ Đang bật Ngôi sao x2 (Đúng +20đ)</span>
-                            ${this.gameState.p2HopeStarActive ? '<span style="display: inline-flex; align-items: center; gap: 4px; background: #fee2e2; border: 1.5px solid #ef4444; color: #b91c1c; padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 800;">⭐ Đối thủ bật Ngôi sao x2!</span>' : ''}
+                            <span id="p1-star-active-badge" style="display: ${this.gameState.p1HopeStarActive ? 'inline-flex' : 'none'}; align-items: center; gap: 4px; background: #fef3c7; border: 1.5px solid #f59e0b; color: #b45309; padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 800;">Đang bật Ngôi sao x2 (Đúng +20đ)</span>
+                            ${this.gameState.p2HopeStarActive ? '<span style="display: inline-flex; align-items: center; gap: 4px; background: #fee2e2; border: 1.5px solid #ef4444; color: #b91c1c; padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 800;">Đối thủ bật Ngôi sao x2!</span>' : ''}
                         </div>
                         <button type="button" id="arena-hope-star-btn" onclick="window.ArenaDuelEngine.toggleP1HopeStar()"
                             style="padding: 7px 16px; border-radius: 99px; font-size: 12.5px; font-weight: 800; cursor: pointer; transition: all 0.2s; ${this.gameState.p1HopeStarUsed ? 'background: #f1f5f9; color: #94a3b8; border: 1px solid #e2e8f0; cursor: not-allowed;' : (this.gameState.p1HopeStarActive ? 'background: #f59e0b; color: #ffffff; border: none; box-shadow: 0 0 16px rgba(245, 158, 11, 0.6);' : 'background: #ffffff; color: #d97706; border: 1.5px solid #f59e0b;')}"
                             ${this.gameState.p1HopeStarUsed ? 'disabled title="Bạn đã dùng ngôi sao may mắn của trận này rồi"' : 'title="Kích hoạt 1 lần duy nhất trong trận để x2 điểm nếu trả lời đúng"'}>
-                            ${this.gameState.p1HopeStarUsed ? 'Đã dùng Ngôi sao ⭐' : (this.gameState.p1HopeStarActive ? '⭐ ĐANG BẬT X2 ĐIỂM' : '⭐ Ngôi sao may mắn (x2 điểm)')}
+                            ${this.gameState.p1HopeStarUsed ? 'Đã dùng Ngôi sao' : (this.gameState.p1HopeStarActive ? 'ĐANG BẬT X2 ĐIỂM' : 'Ngôi sao may mắn (x2 điểm)')}
                         </button>
                     </div>
 
@@ -1219,7 +1219,7 @@
             const p1Status = document.getElementById('p1-status');
             if (p1Status) {
                 p1Status.className = 'player-status-badge status-ready';
-                p1Status.textContent = 'Đã chọn ⚡';
+                p1Status.textContent = 'Đã chọn';
             }
 
             // KIỂM TRA ĐIỀU KIỆN: NẾU CẢ 2 BẠN CÙNG CHỌN RỒI THÌ KẾT THÚC VÒNG VÀ TÍNH ĐIỂM NGAY
@@ -1245,7 +1245,7 @@
             const p2Status = document.getElementById('p2-status');
             if (p2Status) {
                 p2Status.className = 'player-status-badge status-ready';
-                p2Status.textContent = 'Đã chọn ⚡';
+                p2Status.textContent = 'Đã chọn';
             }
 
             // KIỂM TRA ĐIỀU KIỆN: NẾU CẢ 2 BẠN CÙNG CHỌN RỒI THÌ KẾT THÚC VÒNG VÀ TÍNH ĐIỂM NGAY
@@ -1341,7 +1341,7 @@
             body.innerHTML = `
                 <div class="arena-victory-card">
                     <div style="font-size: 56px; margin-bottom: 12px;">
-                        ${isWin ? '🏆' : (isDraw ? '🤝' : '⚔️')}
+                        ${isWin ? '' : (isDraw ? '' : '')}
                     </div>
                     <h2 style="font-size: 28px; font-weight: 800; color: ${isWin ? '#10b981' : (isDraw ? '#f59e0b' : '#ef4444')}; margin: 0 0 8px 0;">
                         ${isWin ? 'CHIẾN THẮNG ÁP ĐẢO!' : (isDraw ? 'TRẬN ĐẤU BẤT PHÂN THẮNG BẠI!' : 'NỖ LỰC ĐÁNG KHEN!')}
@@ -1381,7 +1381,7 @@
                         </button>
                         <button type="button" onclick="window.ArenaDuelEngine.renderLeaderboardView()"
                             style="padding: 14px 22px; background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; border-radius: 14px; font-size: 14.5px; font-weight: 700; cursor: pointer;">
-                            Xem Bảng Xếp Hạng 🏆
+                            Xem Bảng Xếp Hạng
                         </button>
                         <button type="button" onclick="window.ArenaDuelEngine.renderLobby()"
                             style="padding: 14px 22px; background: #f1f5f9; color: #475569; border: none; border-radius: 14px; font-size: 14.5px; font-weight: 700; cursor: pointer;">
@@ -1428,7 +1428,7 @@
                             ${board.map((u, i) => `
                                 <tr class="${u.isMe ? 'highlight' : ''}">
                                     <td style="font-size: 16px; font-weight: 800; color: ${i === 0 ? '#f59e0b' : (i === 1 ? '#94a3b8' : (i === 2 ? '#cd7f32' : '#64748b'))};">
-                                        ${i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : '#' + (i + 1)))}
+                                        ${i === 0 ? '' : (i === 1 ? '' : (i === 2 ? '' : '#' + (i + 1)))}
                                     </td>
                                     <td>
                                         <div style="display: flex; align-items: center; gap: 10px;">
@@ -1670,7 +1670,7 @@
                                 "wins": 31,
                                 "points": 4663,
                                 "avatar": "assets/images/avatars/avatar_toilavietnam.jpg",
-                                "badgeIcon": "👑",
+                                "badgeIcon": "",
                                 "badgeName": "Quán Quân Top 1"
                 },
                 {
@@ -1679,7 +1679,7 @@
                                 "wins": 28,
                                 "points": 4588,
                                 "avatar": "assets/images/avatars/avatar_vietnam_doclap.jpg",
-                                "badgeIcon": "👑",
+                                "badgeIcon": "",
                                 "badgeName": "Á Quân Top 2"
                 },
                 {
@@ -1688,7 +1688,7 @@
                                 "wins": 28,
                                 "points": 4582,
                                 "avatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_2.webp",
-                                "badgeIcon": "💎",
+                                "badgeIcon": "",
                                 "badgeName": "Quý Quân Top 3"
                 },
                 {
@@ -1697,7 +1697,7 @@
                                 "wins": 26,
                                 "points": 4499,
                                 "avatar": "assets/images/avatars/student_5.jpg",
-                                "badgeIcon": "💎",
+                                "badgeIcon": "",
                                 "badgeName": "Chiến Binh Loci"
                 },
                 {
@@ -1706,7 +1706,7 @@
                                 "wins": 26,
                                 "points": 4306,
                                 "avatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_4.webp",
-                                "badgeIcon": "🥇",
+                                "badgeIcon": "",
                                 "badgeName": "Học Thần Loci"
                 },
                 {
@@ -1715,7 +1715,7 @@
                                 "wins": 25,
                                 "points": 4410,
                                 "avatar": "assets/images/avatars/08-le-loi-ho-guom.webp",
-                                "badgeIcon": "🥇",
+                                "badgeIcon": "",
                                 "badgeName": "Chuyên Cần Loci"
                 },
                 {
@@ -1724,7 +1724,7 @@
                                 "wins": 25,
                                 "points": 4375,
                                 "avatar": "assets/images/avatars/03-tap-4-avatar-cute-khong-ten_3.webp",
-                                "badgeIcon": "🥇",
+                                "badgeIcon": "",
                                 "badgeName": "Kỷ Lục Gia 3D"
                 }
 ];
@@ -1745,7 +1745,7 @@
                             wins: s.wins || 0,
                             points: s.score || s.elo || 1200,
                             avatar: s.avatar || 'assets/images/avatars/student_1.jpg',
-                            badgeIcon: idx === 0 ? '👑' : (idx === 1 ? '👑' : (idx === 2 ? '💎' : badge.icon)),
+                            badgeIcon: idx === 0 ? '' : (idx === 1 ? '' : (idx === 2 ? '' : badge.icon)),
                             badgeName: idx === 0 ? 'Quán Quân Top 1' : (idx === 1 ? 'Á Quân Top 2' : (idx === 2 ? 'Quý Quân Top 3' : badge.name))
                         };
                     })

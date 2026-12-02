@@ -204,7 +204,7 @@ async function getAccurateHistoricalImages(query) {
     }
   }
 
-  console.log(`🔍 Tìm ảnh với query tối ưu: "${optimizedQuery}" (gốc: "${query}")`);
+  console.log(`Tìm ảnh với query tối ưu: "${optimizedQuery}" (gốc: "${query}")`);
 
   // Song song tìm từ Wikipedia (chính xác nhất) và Wikimedia Commons
   const [wikiResults, commonsResults] = await Promise.all([
@@ -289,13 +289,13 @@ async function renderImageFinderResults(query) {
   if (images.length === 0) {
     resultsBox.innerHTML = `
       <div style="text-align: center; padding: 30px; color: #94a3b8;">
-        <div style="font-size: 36px; margin-bottom: 8px;">🔍</div>
+        <div style="font-size: 36px; margin-bottom: 8px;"></div>
         <h4>Không tìm thấy ảnh tự động cho từ khóa này</h4>
         <p style="font-size: 0.84rem; max-width: 440px; margin: 6px auto 14px auto;">
           Bạn có thể nhấn nút <b>"Tìm trên Google Images"</b> phía trên, sau đó sao chép địa chỉ hình ảnh và dán vào thanh dán link để chèn vào bản đồ.
         </p>
         <button class="finder-btn-google" style="margin: 0 auto;" onclick="window.searchOnGoogleImages()">
-          🔎 Mở Google Images để tìm ảnh này ↗
+          Mở Google Images để tìm ảnh này ↗
         </button>
       </div>
     `;
@@ -312,10 +312,10 @@ async function renderImageFinderResults(query) {
       <div class="finder-item" id="finder-item-${idx}">
         <img class="finder-item-thumb" src="${img.url}" alt="${img.caption}" loading="lazy" onerror="this.closest('.finder-item').style.display='none';" />
         <div class="finder-item-body">
-          <div class="finder-item-caption">📸 ${img.caption}</div>
-          <div class="finder-item-source">🏛️ ${img.source || 'Kho lưu trữ lịch sử'}</div>
+          <div class="finder-item-caption">${img.caption}</div>
+          <div class="finder-item-source">${img.source || 'Kho lưu trữ lịch sử'}</div>
           <button class="finder-item-btn" onclick="window.insertHistoricalImageToCurrentSummary('${safeUrl}', '${safeCaption}', '${safeSource}')">
-            ➕ Chèn vào Bản đồ
+            Chèn vào Bản đồ
           </button>
         </div>
       </div>
@@ -330,7 +330,7 @@ async function renderImageFinderResults(query) {
 window.insertHistoricalImageToCurrentSummary = function(url, caption, source) {
   if (!url) return;
 
-  const imageMarkdown = `\n\n## 🖼️ Tư liệu hình ảnh lịch sử (Xác thực)\n![${caption}](${url})\n> 📌 *Nguồn tư liệu: ${source || 'Tư liệu lịch sử xác thực'}*\n`;
+  const imageMarkdown = `\n\n## Tư liệu hình ảnh lịch sử (Xác thực)\n![${caption}](${url})\n> *Nguồn tư liệu: ${source || 'Tư liệu lịch sử xác thực'}*\n`;
 
   const outputEl = document.getElementById('notebook-output');
   const resultActions = document.getElementById('result-actions');
@@ -378,7 +378,7 @@ window.previewHistoricalImage = function(url, caption) {
 
   if (lightbox && imgEl) {
     imgEl.src = url;
-    if (capEl) capEl.textContent = '📸 ' + (caption || 'Tư liệu lịch sử xác thực');
+    if (capEl) capEl.textContent = '' + (caption || 'Tư liệu lịch sử xác thực');
     lightbox.style.display = 'flex';
   }
 };
@@ -408,7 +408,7 @@ window.autoAttachHistoricalImagesToSummary = async function(sourceText, currentS
     const topPhotos = photos.slice(0, 2);
     let imagesBlock = `\n\n## 13. Hình ảnh tư liệu lịch sử (Xác thực)\n`;
     topPhotos.forEach(p => {
-      imagesBlock += `![${p.caption}](${p.url})\n> 📌 *Nguồn: ${p.source}*\n\n`;
+      imagesBlock += `![${p.caption}](${p.url})\n> *Nguồn: ${p.source}*\n\n`;
     });
     return currentSummaryMd + imagesBlock;
   }

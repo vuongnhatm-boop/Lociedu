@@ -21,7 +21,7 @@
             lessonName: 'Bài 6: Cách mạng Tháng Tám (1945)',
             order: 1,
             badge: 'BÀI 6 · TRẠM 1',
-            icon: '💣',
+            icon: '',
             title: 'Quả bom nguyên tử Little Boy & Thời cơ ngàn năm có một',
             url: 'assets/models/tram1/little_boy_atomic_bomb.glb',
             scale: 0.35,
@@ -51,7 +51,7 @@
             lessonName: 'Bài 6: Cách mạng Tháng Tám (1945)',
             order: 2,
             badge: 'BÀI 6 · TRẠM 2',
-            icon: '🏡',
+            icon: '',
             title: 'Lán Nà Nưa lịch sử & Quân lệnh số 1 Khởi nghĩa',
             url: 'assets/models/tram2/lan_na_nua_opt.glb',
             scale: 0.85,
@@ -80,7 +80,7 @@
             lessonName: 'Bài 6: Cách mạng Tháng Tám (1945)',
             order: 3,
             badge: 'BÀI 6 · TRẠM 3',
-            icon: '🏛️',
+            icon: '',
             title: 'Hội trường Đình Tân Trào & Quốc dân Đại hội',
             url: 'assets/models/tram3/uy_ban.glb',
             scale: 0.75,
@@ -110,7 +110,7 @@
             lessonName: 'Bài 6: Cách mạng Tháng Tám (1945)',
             order: 4,
             badge: 'BÀI 6 · TRẠM 4',
-            icon: '🚩',
+            icon: '',
             title: 'Đoàn quân giải phóng Thái Nguyên & Bốn tỉnh sớm nhất',
             url: 'assets/models/tram4/nguoi_dan_khoi_nghia.glb',
             scale: 0.85,
@@ -139,7 +139,7 @@
             lessonName: 'Bài 6: Cách mạng Tháng Tám (1945)',
             order: 5,
             badge: 'BÀI 6 · TRẠM 5',
-            icon: '🎭',
+            icon: '',
             title: 'Mít tinh khởi nghĩa Nhà hát Lớn Hà Nội (19/8/1945)',
             url: 'assets/models/tram5/mit_tinh_nha_hat_lon.glb',
             scale: 0.90,
@@ -169,7 +169,7 @@
             lessonName: 'Bài 6: Cách mạng Tháng Tám (1945)',
             order: 6,
             badge: 'BÀI 6 · TRẠM 6',
-            icon: '✊',
+            icon: '',
             title: 'Khởi nghĩa giành chính quyền ở Huế & Sài Gòn',
             url: 'assets/models/bai7/tram2/nhan_dan_nambo_chien_dau.glb',
             scale: 0.85,
@@ -198,7 +198,7 @@
             lessonName: 'Bài 6: Cách mạng Tháng Tám (1945)',
             order: 7,
             badge: 'BÀI 6 · TRẠM 7',
-            icon: '👑',
+            icon: '',
             title: 'Vua Bảo Đại thoái vị — Chấm dứt chế độ phong kiến ngàn năm',
             url: 'assets/models/tram7/vua_bao_dai_thoai_vi.glb',
             scale: 0.85,
@@ -227,7 +227,7 @@
             lessonName: 'Bài 6: Cách mạng Tháng Tám (1945)',
             order: 8,
             badge: 'BÀI 6 · TRẠM 8',
-            icon: '📜',
+            icon: '',
             title: 'Bác Hồ đọc Tuyên ngôn Độc lập — Quảng trường Ba Đình (2/9/1945)',
             url: 'assets/models/tram8/bac_ho_tuyen_ngon.glb',
             scale: 0.85,
@@ -257,7 +257,7 @@
             lessonName: 'Bài 6: Cách mạng Tháng Tám (1945)',
             order: 9,
             badge: 'BÀI 6 · TRẠM 9',
-            icon: '⭐',
+            icon: '',
             title: 'Đài Thắng Lợi & Nguyên nhân, Ý nghĩa lịch sử CMT8',
             url: 'assets/models/bai7/tram8/chien_thang_dien_bien_phu.glb',
             scale: 0.80,
@@ -289,7 +289,7 @@
             lessonName: 'Bài 7: Kháng chiến chống Pháp (1945 - 1954)',
             order: 1,
             badge: 'BÀI 7 · TRẠM 1',
-            icon: '⚖️',
+            icon: '',
             title: 'Tình thế hiểm nghèo: Ngàn cân treo sợi tóc & Thù trong giặc ngoài',
             url: 'assets/models/bai7/tram1/3ooong.glb',
             scale: 0.85,
@@ -319,7 +319,7 @@
             lessonName: 'Bài 7: Kháng chiến chống Pháp (1945 - 1954)',
             order: 2,
             badge: 'BÀI 7 · TRẠM 2',
-            icon: '🔥',
+            icon: '',
             title: 'Nhân dân Nam Bộ anh dũng kháng chiến (23/9/1945)',
             url: 'assets/models/bai7/tram2/mit_tinh_saigon_phap_danh.glb',
             scale: 0.85,
@@ -348,7 +348,7 @@
             lessonName: 'Bài 7: Kháng chiến chống Pháp (1945 - 1954)',
             order: 3,
             badge: 'BÀI 7 · TRẠM 3',
-            icon: '✍️',
+            icon: '',
             title: 'Sách lược hòa hoãn: Hiệp định Sơ bộ (6/3) & Tạm ước (14/9/1946)',
             url: 'assets/models/bai7/tram3/bac_ho_ki_cam_ket.glb',
             scale: 0.85,
@@ -377,7 +377,7 @@
             lessonName: 'Bài 7: Kháng chiến chống Pháp (1945 - 1954)',
             order: 4,
             badge: 'BÀI 7 · TRẠM 4',
-            icon: '🛡️',
+            icon: '',
             title: 'Toàn quốc kháng chiến (19/12/1946) & 60 ngày đêm giam chân địch',
             url: 'assets/models/bai7/tram4/chien_si_chien_dau.glb',
             scale: 0.85,
@@ -406,7 +406,7 @@
             lessonName: 'Bài 7: Kháng chiến chống Pháp (1945 - 1954)',
             order: 5,
             badge: 'BÀI 7 · TRẠM 5',
-            icon: '🌲',
+            icon: '',
             title: 'Chiến dịch Việt Bắc Thu - Đông 1947 — Bẻ gãy gọng kìm giặc',
             url: 'assets/models/bai7/tram5/tap_luyen_chien_dich_vbtd.glb',
             scale: 0.85,
@@ -436,7 +436,7 @@
             lessonName: 'Bài 7: Kháng chiến chống Pháp (1945 - 1954)',
             order: 6,
             badge: 'BÀI 7 · TRẠM 6',
-            icon: '🔭',
+            icon: '',
             title: 'Chiến dịch Biên giới Thu - Đông 1950 — Giành thế chủ động',
             url: 'assets/models/bai7/tram6/bac_ho_chi_dao_bien_gioi.glb',
             scale: 0.85,
@@ -466,7 +466,7 @@
             lessonName: 'Bài 7: Kháng chiến chống Pháp (1945 - 1954)',
             order: 7,
             badge: 'BÀI 7 · TRẠM 7',
-            icon: '🚲',
+            icon: '',
             title: 'Đoàn xe đạp thồ tiếp tế & Sức mạnh hậu phương',
             url: 'assets/models/bai7/tram7/xe_dap_tho.glb',
             scale: 0.85,
@@ -495,7 +495,7 @@
             lessonName: 'Bài 7: Kháng chiến chống Pháp (1945 - 1954)',
             order: 8,
             badge: 'BÀI 7 · TRẠM 8',
-            icon: '🎖️',
+            icon: '',
             title: 'Tướng Đờ Cát & Kế hoạch Nava: "Pháo đài bất khả xâm phạm"',
             url: 'assets/models/bai7/tram8/tuong_do_cat.glb',
             scale: 0.85,
@@ -525,7 +525,7 @@
             lessonName: 'Bài 7: Kháng chiến chống Pháp (1945 - 1954)',
             order: 9,
             badge: 'BÀI 7 · TRẠM 9',
-            icon: '🏆',
+            icon: '',
             title: 'Bắt sống Tướng Đờ Cát & Toàn thắng Điện Biên Phủ (7/5/1954)',
             url: 'assets/models/bai7/tram9/do_cat_bi_bat.glb',
             scale: 0.85,
@@ -557,7 +557,7 @@
             lessonName: 'Bài 8: Kháng chiến chống Mỹ (1954 - 1975)',
             order: 1,
             badge: 'BÀI 8 · TRẠM 1',
-            icon: '🏗️',
+            icon: '',
             title: 'Xây dựng CNXH ở miền Bắc & Đấu tranh chính trị miền Nam',
             url: 'assets/models/bai8/tram1/xay_dung_xa_hoi_chu_nghia.glb',
             scale: 0.85,
@@ -587,7 +587,7 @@
             lessonName: 'Bài 8: Kháng chiến chống Mỹ (1954 - 1975)',
             order: 2,
             badge: 'BÀI 8 · TRẠM 2',
-            icon: '🌴',
+            icon: '',
             title: 'Phong trào Đồng Khởi (1959 - 1960) & Đội quân tóc dài Bến Tre',
             url: 'assets/models/bai8/tram2/doi_quan_toc_dai_ben_tre.glb',
             scale: 0.85,
@@ -617,7 +617,7 @@
             lessonName: 'Bài 8: Kháng chiến chống Mỹ (1954 - 1975)',
             order: 3,
             badge: 'BÀI 8 · TRẠM 3',
-            icon: '🚁',
+            icon: '',
             title: 'Đánh bại Chiến tranh đặc biệt & Trực thăng vận của Mỹ (1961 - 1965)',
             url: 'assets/models/bai8/tram3/my_dung_truc_thang_van.glb',
             scale: 0.85,
@@ -647,7 +647,7 @@
             lessonName: 'Bài 8: Kháng chiến chống Mỹ (1954 - 1975)',
             order: 4,
             badge: 'BÀI 8 · TRẠM 4',
-            icon: '🎯',
+            icon: '',
             title: 'Chiến thắng Vạn Tường & Đánh bại hai mùa khô (Chiến tranh cục bộ)',
             url: 'assets/models/bai8/tram4/chien_thang_ap_bac.glb',
             scale: 0.85,
@@ -676,7 +676,7 @@
             lessonName: 'Bài 8: Kháng chiến chống Mỹ (1954 - 1975)',
             order: 5,
             badge: 'BÀI 8 · TRẠM 5',
-            icon: '💥',
+            icon: '',
             title: 'Tổng tiến công & nổi dậy Xuân Mậu Thân 1968 — Đòn sấm sét',
             url: 'assets/models/bai8/tram5/tong_tien_cong_mau_than.glb',
             scale: 0.85,
@@ -705,7 +705,7 @@
             lessonName: 'Bài 8: Kháng chiến chống Mỹ (1954 - 1975)',
             order: 6,
             badge: 'BÀI 8 · TRẠM 6',
-            icon: '🏰',
+            icon: '',
             title: 'Đánh bại Việt Nam hóa chiến tranh & Mặt trận Thành cổ Quảng Trị (1972)',
             url: 'assets/models/bai8/tram6/mat_tran_quang_tri.glb',
             scale: 0.85,
@@ -734,7 +734,7 @@
             lessonName: 'Bài 8: Kháng chiến chống Mỹ (1954 - 1975)',
             order: 7,
             badge: 'BÀI 8 · TRẠM 7',
-            icon: '✈️',
+            icon: '',
             title: 'Hà Nội - Điện Biên Phủ trên không (1972) & Hiệp định Paris 1973',
             url: 'assets/models/bai8/tram7/ban_pha_phao_dai_bay_b52.glb',
             scale: 0.85,
@@ -764,7 +764,7 @@
             lessonName: 'Bài 8: Kháng chiến chống Mỹ (1954 - 1975)',
             order: 8,
             badge: 'BÀI 8 · TRẠM 8',
-            icon: '🗺️',
+            icon: '',
             title: 'Hội nghị 21 & Chiến thắng Phước Long (1/1975) — Trinh sát chiến lược',
             url: 'assets/models/bai8/tram8/chien_thang_phuoc_long.glb',
             scale: 0.85,
@@ -794,7 +794,7 @@
             lessonName: 'Bài 8: Kháng chiến chống Mỹ (1954 - 1975)',
             order: 9,
             badge: 'BÀI 8 · TRẠM 9',
-            icon: '🎖️',
+            icon: '',
             title: 'Xe tăng 390 Húc đổ cổng Dinh Độc Lập — Toàn thắng mùa Xuân 1975 (30/4)',
             url: 'assets/models/bai8/tram9/xe_tang_giai_phong_390.glb',
             scale: 0.85,
@@ -1552,7 +1552,7 @@
         <div id="loci-3d-dock" class="loci-3d-dock" role="region" aria-label="Kho Mô hình 3D Lịch Sử">
             <div class="dock-header">
                 <div class="dock-title-group">
-                    <span class="dock-title-icon">🏛️</span>
+                    <span class="dock-title-icon"></span>
                     <div>
                         <h3 class="dock-title">Kho Mô Hình 3D Lịch Sử</h3>
                         <p class="dock-subtitle">Chọn mô hình để quan sát chi tiết 360°, phóng to hiện vật và học kiến thức SGK ngay trong không gian này</p>
@@ -1561,7 +1561,7 @@
                 <button class="dock-close-btn" id="dock-close-btn" aria-label="Đóng bảng chọn mô hình">✕</button>
             </div>
             <div class="dock-tabs" id="dock-tabs">
-                <button class="dock-tab-btn active" data-filter="suggested">✨ Gợi ý theo phòng này</button>
+                <button class="dock-tab-btn active" data-filter="suggested">Gợi ý theo phòng này</button>
                 <button class="dock-tab-btn" data-filter="all">Tất cả (27)</button>
                 <button class="dock-tab-btn" data-filter="bai_6">Bài 6: CMT8 1945 (9)</button>
                 <button class="dock-tab-btn" data-filter="bai_7">Bài 7: Chống Pháp (9)</button>
@@ -1581,11 +1581,11 @@
                     </div>
                     <div class="inspector-actions">
                         <button class="insp-btn insp-btn-ar" id="insp-btn-ar" title="Đặt vào không gian thật bằng camera AR">
-                            <span>📱</span>
+                            <span></span>
                             <span>Xem AR</span>
                         </button>
                         <button class="insp-btn insp-btn-pin" id="insp-btn-pin" title="Ghim mô hình này vào phòng 360 hiện tại">
-                            <span>📌</span>
+                            <span></span>
                             <span>Ghim vào 360°</span>
                         </button>
                         <button class="insp-btn-close" id="insp-btn-close" aria-label="Đóng khung 3D">✕</button>
@@ -1618,9 +1618,9 @@
                         </div>
                         <!-- 3D Controls Bar -->
                         <div class="insp-3d-controls">
-                            <button class="insp-ctrl-btn" id="insp-btn-autorotate" title="Bật/Tắt xoay tự động">🔄 Tự xoay: Bật</button>
-                            <button class="insp-ctrl-btn" id="insp-btn-resetview" title="Đặt lại góc nhìn">📐 Góc chuẩn</button>
-                            <button class="insp-ctrl-btn" id="insp-btn-fullscreen" title="Phóng to toàn màn hình">⛶ Toàn màn hình</button>
+                            <button class="insp-ctrl-btn" id="insp-btn-autorotate" title="Bật/Tắt xoay tự động">Tự xoay: Bật</button>
+                            <button class="insp-ctrl-btn" id="insp-btn-resetview" title="Đặt lại góc nhìn">Góc chuẩn</button>
+                            <button class="insp-ctrl-btn" id="insp-btn-fullscreen" title="Phóng to toàn màn hình">Toàn màn hình</button>
                         </div>
                     </div>
 
@@ -1628,8 +1628,8 @@
                     <div class="inspector-info-pane">
                         <!-- Info Tabs -->
                         <div class="insp-info-tabs">
-                            <button class="insp-info-tab active" data-tab="knowledge">💡 Kiến thức cốt lõi</button>
-                            <button class="insp-info-tab" data-tab="quiz">🧠 Ôn tập nhanh (Quiz)</button>
+                            <button class="insp-info-tab active" data-tab="knowledge">Kiến thức cốt lõi</button>
+                            <button class="insp-info-tab" data-tab="quiz">Ôn tập nhanh (Quiz)</button>
                         </div>
 
                         <!-- Tab Content: Knowledge -->
@@ -1645,7 +1645,7 @@
                             </div>
 
                             <div class="insp-mnemonic-card" id="insp-mnemonic-wrap">
-                                <div class="insp-section-label">⚡ CÔNG THỨC GHI NHỚ LOCI</div>
+                                <div class="insp-section-label">CÔNG THỨC GHI NHỚ LOCI</div>
                                 <p id="insp-mnemonic-text" class="insp-mnemonic-text"></p>
                             </div>
                         </div>
@@ -1659,9 +1659,9 @@
 
                 <!-- Footer / Navigation -->
                 <div class="inspector-footer">
-                    <button class="insp-nav-btn" id="insp-btn-prev">◀ Mô hình trước</button>
+                    <button class="insp-nav-btn" id="insp-btn-prev">Mô hình trước</button>
                     <span class="insp-counter" id="insp-counter">1 / 27</span>
-                    <button class="insp-nav-btn" id="insp-btn-next">Mô hình sau ▶</button>
+                    <button class="insp-nav-btn" id="insp-btn-next">Mô hình sau</button>
                 </div>
             </div>
         </div>
@@ -1787,7 +1787,7 @@
             isAutoRotating = true;
             mv.autoRotate = true;
             const autoBtn = document.getElementById('insp-btn-autorotate');
-            if (autoBtn) autoBtn.textContent = '🔄 Tự xoay: Bật';
+            if (autoBtn) autoBtn.textContent = 'Tự xoay: Bật';
 
             mv.addEventListener('load', () => {
                 if (loading) loading.classList.add('hide');
@@ -1795,7 +1795,7 @@
 
             mv.addEventListener('error', () => {
                 if (loading) {
-                    loading.innerHTML = '<span style="color:#f87171">⚠️ Không thể tải file mô hình 3D</span>';
+                    loading.innerHTML = '<span style="color:#f87171">Không thể tải file mô hình 3D</span>';
                 }
             }, { once: true });
         }
@@ -1833,7 +1833,7 @@
                 window.LociMentor.track('model_inspect', { id: m.id, title: m.title });
             }
             if (typeof window.LociMentor.say === 'function') {
-                window.LociMentor.say(`✨ Đang cùng bạn quan sát mô hình: <b>${m.title}</b>. Bấm vào mình để nghe phân tích lịch sử và mẹo ghi nhớ nhé!`, { mood: 'hint' });
+                window.LociMentor.say(`Đang cùng bạn quan sát mô hình: <b>${m.title}</b>. Bấm vào mình để nghe phân tích lịch sử và mẹo ghi nhớ nhé!`, { mood: 'hint' });
             }
         }
     }
@@ -1864,7 +1864,7 @@
         if (!m.quiz || !m.quiz.question || !Array.isArray(m.quiz.options)) {
             box.innerHTML = `
                 <div style="text-align:center; padding: 24px; color:#94a3b8;">
-                    <div style="font-size:28px; margin-bottom:8px;">🌱</div>
+                    <div style="font-size:28px; margin-bottom:8px;"></div>
                     <div>Chưa có câu hỏi trắc nghiệm cho mô hình này.</div>
                 </div>
             `;
@@ -1873,7 +1873,7 @@
 
         const q = m.quiz;
         box.innerHTML = `
-            <div class="insp-quiz-q">❓ ${q.question}</div>
+            <div class="insp-quiz-q">${q.question}</div>
             <div class="insp-quiz-opts">
                 ${q.options.map((opt, i) => `
                     <button class="insp-quiz-opt" data-opt="${i}">
@@ -1901,13 +1901,13 @@
 
                 if (isCorrect) {
                     feedback.className = 'insp-quiz-feedback show-correct';
-                    feedback.innerHTML = `<b>🎉 CHÍNH XÁC!</b> ${q.explanation}`;
+                    feedback.innerHTML = `<b>CHÍNH XÁC!</b> ${q.explanation}`;
                     if (window.LociMentor && typeof window.LociMentor.say === 'function') {
                         window.LociMentor.say('Tuyệt vời! Bạn đã trả lời đúng câu hỏi trắc nghiệm của mốc này.');
                     }
                 } else {
                     feedback.className = 'insp-quiz-feedback show-wrong';
-                    feedback.innerHTML = `<b>⚠️ CHƯA CHÍNH XÁC.</b> Đáp án đúng là <b>${String.fromCharCode(65 + q.answer)}</b>. ${q.explanation}`;
+                    feedback.innerHTML = `<b>CHƯA CHÍNH XÁC.</b> Đáp án đúng là <b>${String.fromCharCode(65 + q.answer)}</b>. ${q.explanation}`;
                     if (window.LociMentor && typeof window.LociMentor.say === 'function') {
                         window.LociMentor.say('Chưa đúng rồi! Đọc lại giải thích để ghi nhớ sâu hơn nhé.');
                     }
@@ -1937,7 +1937,7 @@
             closeInspector();
             toggleDock(false);
             if (typeof window.toast === 'function') {
-                window.toast(`📍 Hãy bấm vào mặt sàn hoặc góc phòng 360° để đặt mô hình: "${m.title}"`);
+                window.toast(`Hãy bấm vào mặt sàn hoặc góc phòng 360° để đặt mô hình: "${m.title}"`);
             }
             return;
         }
@@ -2030,7 +2030,7 @@
             autoRotateBtn.addEventListener('click', () => {
                 isAutoRotating = !isAutoRotating;
                 mv.autoRotate = isAutoRotating;
-                autoRotateBtn.textContent = isAutoRotating ? '🔄 Tự xoay: Bật' : '⏸️ Tự xoay: Tắt';
+                autoRotateBtn.textContent = isAutoRotating ? 'Tự xoay: Bật' : 'Tự xoay: Tắt';
             });
         }
 

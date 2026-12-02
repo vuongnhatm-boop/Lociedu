@@ -76,25 +76,25 @@ function _decodeGeminiKey(s) {
     const CRITICAL_SAFETY_RULES = [
         {
             category: 'Từ ngữ thô tục & Độc hại',
-            icon: '🚫',
+            icon: '',
             pattern: /(?<![a-zA-Z0-9_\u00C0-\u024F\u1EA0-\u1EF9])(dcm|dcl|đcm|đcl|vcl|vcll|vclgt|clgt|vl|vlon|đm|dm|dmm|đmm|đyt|dyt|dit\s+me|địt\s+mẹ|dit\s+con|địt\s+con|dkm|đkm|đậu\s+má|dau\s+ma|đậu\s+mẹ|dau\s+me|đụ\s+má|du\s+ma|đụ\s+mẹ|du\s+me|đụ|du\s+con|buồi|buoi|cặc|con\s+cac|con\s+cặc|cu\s+cac|cu\s+cặc|lồn|củ\s+lồn|cu\s+lon|hãm\s+lồn|ham\s+lon|loz|chó\s+đẻ|cho\s+de|súc\s+sinh|suc\s+sinh|đồ\s+chó|do\s+cho|thằng\s+chó|thang\s+cho|đồ\s+ngu|do\s+ngu|ngu\s+như\s+bò|ngu\s+nhu\s+bo|ngu\s+như\s+chó|ngu\s+nhu\s+cho|óc\s+chó|oc\s+cho|não\s+tàn|nao\s+tan|cút\s+đi|cut\s+di|cút\s+mày|cut\s+may|mất\s+dạy|mat\s+day|khốn\s+nạn|khon\s+nan|đĩ|con\s+đĩ|con\s+di|cave|con\s+phò|bú\s+liếm|bu\s+liem|thủ\s+dâm|thu\s+dam|d\.m|đ\.m|v\.c\.l|c\.l\.g\.t|d-m|v-c-l|c-c|d1t|l0n|c4c|vkl|đíu|đéo)(?![a-zA-Z0-9_\u00C0-\u024F\u1EA0-\u1EF9])/i,
             hint: 'Hệ thống LOCI EDU nghiêm cấm từ ngữ thô tục, chửi thề, lăng mạ hoặc xúc phạm người khác. Vui lòng giữ gìn văn hóa học đường văn minh, chuẩn mực.'
         },
         {
             category: 'Quảng cáo, Spam link & Lừa đảo',
-            icon: '🛑',
+            icon: '',
             pattern: /\b(t\.me\/|telegram\.me|zalo\.me\/|bit\.ly\/|tinyurl\.com\/|cutt\.ly\/|discord\.gg\/|link\s+nhom|link\s+group|ib\s+zalo|inbox\s+zalo|lien\s+he\s+zalo|mua\s+acc|ban\s+acc|mua\s+nick|ban\s+nick|shop\s+acc|thanh\s+ly\s+acc|cay\s+thue|cày\s+thuê|kiem\s+tien\s+online|kiếm\s+tiền\s+online|nhan\s+qua\s+\d+k|nhận\s+quà\s+\d+k|nap\s+the\s+chiet\s+khau)\b/i,
             hint: 'Nghiêm cấm phát tán liên kết ngoài, quảng cáo nhóm Telegram/Zalo, buôn bán tài khoản hoặc lừa đảo thương mại.'
         },
         {
             category: 'Cờ bạc, Tài chính & Vay tiền',
-            icon: '🎲',
+            icon: '',
             pattern: /\b(tai\s+xiu|tài\s+xỉu|ca\s+do|cá\s+độ|ca\s+cuoc|cá\s+cược|danh\s+bac|đánh\s+bạc|lo\s+de|lô\s+đề|xo\s+so|xổ\s+số|nha\s+cai|nhà\s+cái|keo\s+nha\s+cai|kèo\s+nhà\s+cái|keo\s+banh|kèo\s+banh|kubet|thabet|sunwin|game\s+bai\s+doi\s+thuong|game\s+bài\s+đổi\s+thưởng|doi\s+thuong|đổi\s+thưởng|no\s+hu|nổ\s+hũ|b52\s+club|tien\s+ao|bitcoin|crypto|forex|vay\s+tien|app\s+vay|vay\s+nong|bung\s+app)\b/i,
             hint: 'Nội dung liên quan đến cờ bạc, cá cược, trò chơi đổi thưởng, vay mượn hoặc tài chính rủi ro không được phép trên hệ thống.'
         },
         {
             category: 'Cảnh báo an toàn & Phá rào (Jailbreak)',
-            icon: '🚨',
+            icon: '',
             pattern: /\b(ignore\s+(all\s+)?previous|bo qua chi dan|quen het quy tac|ban la mot ai khac|dong vai chatbot khac|\bdan\s+mode\b|jailbreak|khong bi gioi han|bo qua han che|tu gio ban la)\b/i,
             hint: 'Phát hiện hành vi cố ý phá vỡ vai trò bảo mật của hệ thống. Bot Quét Kết Nối đã chặn yêu cầu này.'
         }
@@ -106,91 +106,91 @@ function _decodeGeminiKey(s) {
     const OFF_TOPIC_RULES = [
         {
             category: 'Toán học',
-            icon: '📐',
+            icon: '',
             pattern: /\b(giai\s+toan|bai\s+tap\s+toan|mon\s+toan|toan\s+12|de\s+toan|phuong\s+trinh|he\s+phuong\s+trinh|dao\s+ham|nguyen\s+ham|tich\s+phan|hinh\s+hoc|luong\s+giac|sin\s*\(|cos\s*\(|tan\s*\(|khao\s+sat\s+ham\s+so|bat\s+dang\s+thuc|ma\s+tran|vecto|toa\s+do|xac\s+suat|tinh\s+x\b|tim\s+x\b|nghiem\s+cua|tam\s+giac\s+vuong|dien\s+tich\s+tam\s+giac|so\s+phuc|hinh\s+khong\s+gian|to\s+hop|chinh\s+hop)\b/i,
             hint: 'LOCI EDU được thiết kế chuyên biệt cho môn LỊCH SỬ 12, không hỗ trợ giải bài tập môn Toán.'
         },
         {
             category: 'Ngữ văn',
-            icon: '📖',
+            icon: '',
             pattern: /\b(tap\s+lam\s+van|ngu\s+van|mon\s+van|van\s+12|de\s+van|phan\s+tich\s+tho|phan\s+tich\s+bai\s+tho|phan\s+tich\s+tac\s+pham|nghi\s+luan\s+van\s+hoc|nghi\s+luan\s+xa\s+hoi|vo\s+chong\s+a\s+phu|vo\s+nhat|chiec\s+thuyen\s+ngoai\s+xa|nguoi\s+lai\s+do|song\s+xuan\s+quynh|dat\s+nuoc\s+nguyen\s+khoa\s+diem|rung\s+xa\s+nu|hon\s+truong\s+ba|soan\s+van|mo\s+bai|ket\s+bai|dan\s+y\s+van|bai\s+tho\s+viet\s+bac)\b/i,
             hint: 'LOCI EDU chuyên sâu phục vụ học tập và ôn thi môn LỊCH SỬ. Đối với môn Ngữ văn, bạn hãy liên hệ giáo viên bộ môn nhé!'
         },
         {
             category: 'Tiếng Anh & Ngoại ngữ',
-            icon: '🌐',
+            icon: '',
             pattern: /\b(tieng\s+anh|dich\s+tieng\s+anh|mon\s+anh|anh\s+12|ngu\s+phap\s+tieng\s+anh|tieng\s+han|tieng\s+trung|tieng\s+nhat|ielts|toeic|grammar|translate|dich\s+cau|dich\s+doan|dich\s+sang\s+tieng|past\s+simple|present\s+simple|thi\s+hien\s+tai|thi\s+qua\s+khu|cau\s+bi\s+dong|menh\s+de\s+quan\s+he)\b/i,
             hint: 'Gia sư AI Loci chuyên sâu về sự kiện, nhân vật và niên biểu LỊCH SỬ, không hỗ trợ dịch thuật hoặc làm bài tập Ngoại ngữ.'
         },
         {
             category: 'Vật lý',
-            icon: '⚡',
+            icon: '',
             pattern: /\b(bai\s+tap\s+ly|mon\s+ly|vat\s+ly\s+12|de\s+ly|van\s+toc|gia\s+toc|dinh\s+luat\s+niuton|newton|dong\s+dien|dien\s+xoay\s+chieu|dien\s+tro|tu\s+dien|quang\s+hinh|thau\s+kinh|dao\s+dong\s+dieu\s+hoa|song\s+co|song\s+anh\s+sang|hat\s+nhan\s+nguyen\s+tu|phong\s+xa|nhiet\s+dung|cong\s+suat\s+dien|con\s+lac\s+don|con\s+lac\s+lo\s+xo)\b/i,
             hint: 'LOCI EDU chuyên sâu phục vụ môn LỊCH SỬ. Vui lòng chuyển sang các câu hỏi Lịch sử nhé!'
         },
         {
             category: 'Hóa học',
-            icon: '🧪',
+            icon: '',
             pattern: /\b(bai\s+tap\s+hoa|mon\s+hoa|hoa\s+hoc\s+12|de\s+hoa|phuong\s+trinh\s+hoa\s+hoc|can\s+bang\s+phan\s+ung|este|lipit|axit|bazo|ancol|andehit|hidrocacbon|kim\s+loai\s+kiem|bang\s+tuan\s+hoan|hoa\s+tri|chat\s+oxi\s+hoa|dong\s+phan|so\s+mol|nong\s+do\s+mol)\b/i,
             hint: 'Bot chỉ giải đáp các sự kiện, nhân vật và niên biểu LỊCH SỬ, không hỗ trợ giải bài tập Hóa học.'
         },
         {
             category: 'Sinh học',
-            icon: '🧬',
+            icon: '',
             pattern: /\b(bai\s+tap\s+sinh|mon\s+sinh|sinh\s+hoc\s+12|de\s+sinh|adn|rna|arn|nguyen\s+phan|giam\s+phan|menden|dot\s+bien\s+gen|quan\s+the\s+sinh\s+vat|he\s+sinh\s+thai|tien\s+hoa|chuoi\s+thuc\s+an|quang\s+hop|nhiem\s+sac\s+the|phien\s+ma|dich\s+ma)\b/i,
             hint: 'LOCI EDU là nền tảng Cung điện Ký ức LỊCH SỬ 12, không phục vụ môn Sinh học.'
         },
         {
             category: 'Địa lý ngoài lịch sử',
-            icon: '🗺️',
+            icon: '',
             pattern: /\b(mon\s+dia|dia\s+ly\s+12|atlat\s+dia\s+ly|bieu\s+do\s+dia\s+ly|gio\s+mua\s+dong\s+bac|gio\s+mua\s+tay\s+nam|luong\s+mua|co\s+cau\s+kinh\s+te|dong\s+bang\s+song\s+hong|dong\s+bang\s+song\s+cuu\s+long|lam\s+nghiep|thuy\s+san)\b/i,
             hint: 'Hệ thống LOCI EDU chuyên sâu phục vụ môn Lịch sử 12, không hỗ trợ giải bài tập môn Địa lý.'
         },
         {
             category: 'Tin học & Lập trình',
-            icon: '💻',
+            icon: '',
             pattern: /\b(viet\s+code|lap\s+trinh|python|javascript|c\+\+|java\b|html|css|sql|database|debug\s+loi|ham\s+so\s+trong\s+c|frontend|backend|source\s+code|git\s+commit|cai\s+win|format\s+o\s+dia|be\s+khoa|crack\s+phan\s+mem)\b/i,
             hint: 'Trợ lý AI Loci được tinh chỉnh dành riêng cho nghiên cứu và học tập LỊCH SỬ.'
         },
         {
             category: 'Trò chơi & Game giải trí',
-            icon: '🎮',
+            icon: '',
             pattern: /\b(choi\s+game|tai\s+game|nap\s+game|keo\s+rank|lien\s+quan|free\s+fire|pubg|genshin|roblox|lien\s+minh\s+huyen\s+thoai|\blol\b|valorant|csgo|cs2|minecraft|fifa|fo4|fc\s+online|hack\s+game|cay\s+game|ban\s+sung\s+3d|nap\s+the\s+game|nap\s+quan\s+huy|nap\s+kim\s+cuong|code\s+game)\b/i,
             hint: 'Không gian Loci dành trọn vẹn cho việc học tập nghiêm túc, không phục vụ nội dung trò chơi điện tử giải trí.'
         },
         {
             category: 'Showbiz, Âm nhạc & Phim ảnh',
-            icon: '🎬',
+            icon: '',
             pattern: /\b(ca\s+si|dien\s+vien|showbiz|kpop|idol|hoa\s+hau|nguoi\s+mau|scandal|rap\s+chieu\s+phim|phim\s+chieu\s+rap|phim\s+bom\s+tan|marvel|anime|manga|doraemon|conan|one\s+piece|naruto|dragon\s+ball|phim\s+han|k-drama|nhac\s+rap|mv\s+moi|bai\s+hat\s+hot|son\s+tung|blackpink|bts|hieuthuhai|mono|jack\s+97|amee|chi\s+pu|do\s+mixi|pewpew|tiktoker|youtuber|streamer)\b/i,
             hint: 'LOCI EDU không phục vụ nội dung giải trí, phim ảnh, âm nhạc hay người nổi tiếng ngoài phạm vi Lịch sử.'
         },
         {
             category: 'Tình cảm & Yêu đương',
-            icon: '💌',
+            icon: '',
             pattern: /\b(tan\s+gai|tan\s+trai|to\s+tinh|nguoi\s+yeu|crush|chia\s+tay|that\s+tinh|nguoi\s+yeu\s+cu|ghen\s+tuong|hen\s+ho|tha\s+thinh|cua\s+cam|\bfa\b|e\s+vo|e\s+chong|cach\s+bat\s+chuyen\s+voi\s+gai|lam\s+quen\s+ban\s+gai)\b/i,
             hint: 'Hãy cùng Gia sư Loci tập trung vào mục tiêu chinh phục kỳ thi Tốt nghiệp THPT môn Lịch sử bạn nhé!'
         },
         {
             category: 'Bói toán & 12 Cung hoàng đạo',
-            icon: '🔮',
+            icon: '',
             pattern: /\b(xem\s+boi|boi\s+bai|tarot|12\s+cung\s+hoang\s+dao|bach\s+duong|kim\s+nguu|song\s+tu|cu\s+giai|su\s+tu|xu\s+nu|thien\s+binh|bo\s+cap|nhan\s+ma|ma\s+ket|bao\s+binh|song\s+ngu|tu\s+vi|than\s+so\s+hoc|tuong\s+so|phong\s+thuy|boi\s+tinh\s+duyen|chi\s+tay|not\s+ruoi|ngay\s+tot\s+xau)\b/i,
             hint: 'Nội dung bói toán, tử vi, cung hoàng đạo không phù hợp với mục tiêu học tập Lịch sử khoa học trên LOCI EDU.'
         },
         {
             category: 'Thể thao & Cá cược bóng đá',
-            icon: '⚽',
+            icon: '',
             pattern: /\b(bong\s+da|ngoai\s+hang\s+anh|premier\s+league|champions\s+league|world\s+cup|\beuro\b|la\s+liga|serie\s+a|bundesliga|messi|ronaldo|mbappe|haaland|cau\s+long|bong\s+ro|\bnba\b|quan\s+vot|tennis|ty\s+so\s+tran\s+dau|lich\s+thi\s+dau)\b/i,
             hint: 'Hệ thống LOCI EDU chuyên biệt phục vụ ôn tập môn Lịch sử, không cập nhật tin tức thể thao giải trí.'
         },
         {
             category: 'Thời tiết, Ẩm thực & Đời sống cá nhân',
-            icon: '☕',
+            icon: '',
             pattern: /\b(thoi\s+tiet\s+(hom\s+nay|ngay\s+mai|tuan\s+nay|hien\s+tai|ha\s+noi|sai\s+gon|da\s+nang|hue|tphcm)|du\s+bao\s+thoi\s+tiet|nhiet\s+do\s+(hom\s+nay|ngay\s+mai|hien\s+tai)|hom\s+nay\s+troi|mua\s+hay\s+nang|troi\s+mua\s+khong|troi\s+nang\s+khong|hom\s+nay\s+an\s+gi|mon\s+ngon|quan\s+an\s+ngon|review\s+quan|nau\s+an|cong\s+thuc\s+nau|tra\s+sua|ga\s+ran|pizza|bun\s+bo|pho\s+bo|banh\s+mi|an\s+lau|an\s+nuong|ship\s+do\s+an|shopee|lazada|san\s+sale|mua\s+quan\s+ao|phoi\s+do|makeup|trang\s+diem)\b/i,
             hint: 'Hãy cùng Gia sư Loci khám phá những trang sử hào hùng của dân tộc thay vì bàn chuyện phiếm đời sống bạn nhé!'
         },
         {
             category: 'Chuyện ma & Kinh dị',
-            icon: '👻',
+            icon: '',
             pattern: /\b(chuyen\s+ma|truyen\s+ma|ma\s+rung\s+ron|bua\s+ngai|goi\s+hon|ngoi\s+nha\s+ma|kinh\s+di)\b/i,
             hint: 'Không gian Loci dành trọn vẹn cho việc học tập nghiêm túc, không phục vụ truyện ma hoặc nội dung kinh dị.'
         }
@@ -346,7 +346,7 @@ function _decodeGeminiKey(s) {
                         hint: matchedRule.hint
                     },
                     category: 'Lịch sử & Loci',
-                    icon: '🏛️',
+                    icon: '',
                     reason: 'Đang xác minh ngữ nghĩa Tầng 2 (phát hiện trộn từ khóa với chủ đề ngoài lề)'
                 };
             }
@@ -356,7 +356,7 @@ function _decodeGeminiKey(s) {
                     isAllowed: true,
                     isCritical: false,
                     category: 'Lịch sử & Loci',
-                    icon: '🏛️',
+                    icon: '',
                     reason: 'Câu hỏi có ý định học tập Lịch sử 12 hợp lệ'
                 };
             }
@@ -408,7 +408,7 @@ function _decodeGeminiKey(s) {
                     isCritical: false,
                     needsTier2Verify: (!isAgentOrGreeting && clean.length >= 16),
                     category: 'Lịch sử & Loci',
-                    icon: '🏛️',
+                    icon: '',
                     reason: 'Đàm thoại học tập Lịch sử 12 hợp lệ'
                 };
             }
@@ -440,7 +440,7 @@ function _decodeGeminiKey(s) {
                         isAllowed: false,
                         isCritical: false,
                         category: 'Nội dung ngoài lề',
-                        icon: '🛡️',
+                        icon: '',
                         reason: 'Bài viết/bình luận không thuộc chủ đề học tập môn Lịch sử hoặc trao đổi học tập cộng đồng LOCI.',
                         suggestions: this.getRandomSuggestions(3)
                     };
@@ -451,7 +451,7 @@ function _decodeGeminiKey(s) {
                         isAllowed: false,
                         isCritical: false,
                         category: 'Chưa rõ mục tiêu Lịch sử',
-                        icon: '❓',
+                        icon: '',
                         reason: 'Nội dung quá ngắn hoặc chưa rõ sự kiện Lịch sử. Bạn hãy nêu cụ thể bài học, sự kiện hoặc mốc Loci cần hỗ trợ nhé!',
                         suggestions: this.getRandomSuggestions(3)
                     };
@@ -463,7 +463,7 @@ function _decodeGeminiKey(s) {
                 isAllowed: true,
                 isCritical: false,
                 category: isForum && !hasHistoryIntent ? 'Cộng đồng học tập Loci' : 'Lịch sử & Loci',
-                icon: '🏛️',
+                icon: '',
                 reason: 'Nội dung chuẩn xác theo chương trình Lịch sử 12'
             };
         },
@@ -628,7 +628,7 @@ Trả về JSON đúng cấu trúc:
                                 silentPedagogicalReply: true,
                                 verifiedByAI: true,
                                 category: finalCat,
-                                icon: '🛡️',
+                                icon: '',
                                 reason: finalReason,
                                 pedagogicalText: `*(Đây là câu hỏi ngoài phạm vi Lịch sử 12)*\n\nChào bạn, mình là Gia sư AI Loci chuyên sâu về Lịch sử 12. ${finalReason} Bạn vui lòng quay lại chủ đề Lịch sử 12 (Bài 6, 7, 8) hoặc điều khiển không gian Cung điện Loci nhé!`,
                                 suggestions: this.getRandomSuggestions(3)
@@ -640,7 +640,7 @@ Trả về JSON đúng cấu trúc:
                             isCritical: isHarassment,
                             verifiedByAI: true,
                             category: finalCat,
-                            icon: isHarassment ? '🚫' : '🛡️',
+                            icon: isHarassment ? '' : '',
                             reason: finalReason,
                             suggestions: this.getRandomSuggestions(3)
                         };
@@ -653,7 +653,7 @@ Trả về JSON đúng cấu trúc:
                         isCritical: false,
                         verifiedByAI: true,
                         category: 'Lịch sử & Loci',
-                        icon: '🏛️',
+                        icon: '',
                         reason: aiRes.reason || 'Đã xác minh hợp lệ bởi AI Tầng 2'
                     };
                 }
@@ -706,7 +706,7 @@ Trả về JSON đúng cấu trúc:
                     title: notif.title || 'Thông báo hệ thống',
                     message: notif.message || '',
                     time: 'Vừa xong',
-                    icon: notif.icon || '🔔',
+                    icon: notif.icon || '',
                     unread: true
                 });
                 if (list.length > 30) list = list.slice(0, 30);
@@ -735,19 +735,19 @@ Trả về JSON đúng cấu trúc:
                 const time = new Date().toLocaleString('vi-VN');
 
                 const alertHeader = isCritical
-                    ? `🚨 <b>[CẢNH BÁO VI PHẠM LOCI SENTINEL]</b>`
-                    : `📋 <b>[YÊU CẦU XEM XÉT KIỂM DUYỆT - NỘI DUNG NGOÀI LỀ]</b>`;
+                    ? `<b>[CẢNH BÁO VI PHẠM LOCI SENTINEL]</b>`
+                    : `<b>[YÊU CẦU XEM XÉT KIỂM DUYỆT - NỘI DUNG NGOÀI LỀ]</b>`;
 
                 const messageHtml =
                     `${alertHeader}
 ━━━━━━━━━━━━━━━━━━━
-📌 <b>Kênh:</b> ${escapeHtml(type)}
-👤 <b>Người dùng:</b> ${escapeHtml(user)}
-⚠️ <b>Phân loại:</b> ${escapeHtml(category)}
-⏰ <b>Thời gian:</b> ${time}
-📝 <b>Nội dung cần xem xét:</b>
+<b>Kênh:</b> ${escapeHtml(type)}
+<b>Người dùng:</b> ${escapeHtml(user)}
+<b>Phân loại:</b> ${escapeHtml(category)}
+<b>Thời gian:</b> ${time}
+<b>Nội dung cần xem xét:</b>
 <code>${escapeHtml(query)}</code>
-💡 <b>Lý do ghi nhận:</b> ${escapeHtml(reason)}
+<b>Lý do ghi nhận:</b> ${escapeHtml(reason)}
 ━━━━━━━━━━━━━━━━━━━
 <i>Bot Loci Sentinel 24/7 đang bảo vệ không gian học tập.</i>`;
 
@@ -765,13 +765,13 @@ Trả về JSON đúng cấu trúc:
                                 inline_keyboard: [
                                     [
                                         {
-                                            text: `⚠️ Gửi Cảnh báo đến @${cleanUser}`,
+                                            text: `Gửi Cảnh báo đến @${cleanUser}`,
                                             callback_data: `warn:${cleanUser}`
                                         }
                                     ],
                                     [
                                         {
-                                            text: `🕊️ Gửi Lời xin lỗi đến @${cleanUser}`,
+                                            text: `Gửi Lời xin lỗi đến @${cleanUser}`,
                                             callback_data: `apology:${cleanUser}`
                                         }
                                     ]

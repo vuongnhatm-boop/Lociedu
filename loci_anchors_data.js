@@ -12,7 +12,7 @@ window.LOCI_ANCHORS = {
         "order": 1,
         "title": "Trạm 1: Bão lửa Thế giới — Thời cơ ngàn năm có một",
         "img": "assets/images/bai6_chuan/b6_t1_bom_nguyen_tu.png",
-        "icon": "💣",
+        "icon": "",
         "color": "#ef4444",
         "summary": "Tháng 8/1945, Chiến tranh thế giới II bước vào giai đoạn kết thúc. Phát xít Nhật đầu hàng Đồng minh không điều kiện sau 2 quả bom nguyên tử và đòn tấn công của Liên Xô. Thời cơ khách quan 'ngàn năm có một' xuất hiện.",
         "keyPoints": [
@@ -20,8 +20,8 @@ window.LOCI_ANCHORS = {
           "Ngày 9/8/1945: Quân đội Xô viết mở cuộc tiến công đè bẹp đạo quân Quan Đông gồm 1 triệu quân tinh nhuệ của Nhật ở Mãn Châu (Đông Bắc Trung Quốc).",
           "Ngày 15/8/1945: Nhật tuyên bố đầu hàng Đồng minh không điều kiện. Quân Nhật ở Đông Dương và chính phủ Trần Trọng Kim hoang mang, rệu rã → Điều kiện khách quan có lợi cho Tổng khởi nghĩa đã đến."
         ],
-        "detailContent": "<h3>💣 Bão lửa thế giới & Thời cơ vàng ngàn năm có một</h3><p>Đầu tháng 8/1945, cục diện Thế chiến thứ hai biến chuyển với tốc độ tên lửa. Sau khi phát xít Đức bị tiêu diệt ở châu Âu, quân phiệt Nhật tại châu Á rơi vào đường cùng. Ngày 6/8 và 9/8/1945, hai quả bom nguyên tử ném xuống Hi-rô-si-ma và Na-ga-xa-ki, cùng đòn sấm sét của Hồng quân Liên Xô tại Mãn Châu đã bẻ gãy ý chí kháng cự của Nhật.</p><p>Trưa ngày <strong>15/8/1945</strong>, Nhật Hoàng phát đi tuyên bố đầu hàng Đồng minh không điều kiện. Kẻ thù chính đã ngã gục, chính quyền bù nhìn Trần Trọng Kim hoang mang cực độ. Thời cơ khách quan ngàn năm có một đã mở toang cánh cửa để dân tộc Việt Nam vùng lên giành độc lập trước khi các đạo quân Đồng minh kéo vào giải giáp quân Nhật.</p>",
-        "mnemonic": "💡 Mẹo nhớ Loci: Tưởng tượng ngay Cổng Cung điện có 2 quả cầu lửa bom nguyên tử phát sáng đỏ rực trên 2 trụ cổng (6/8 & 9/8). Cánh cổng dán tờ 'TUYÊN BỐ ĐẦU HÀNG 15/8' to như tấm phản, phía dưới là lính Nhật buông súng quỳ gối!",
+        "detailContent": "<h3>Bão lửa thế giới & Thời cơ vàng ngàn năm có một</h3><p>Đầu tháng 8/1945, cục diện Thế chiến thứ hai biến chuyển với tốc độ tên lửa. Sau khi phát xít Đức bị tiêu diệt ở châu Âu, quân phiệt Nhật tại châu Á rơi vào đường cùng. Ngày 6/8 và 9/8/1945, hai quả bom nguyên tử ném xuống Hi-rô-si-ma và Na-ga-xa-ki, cùng đòn sấm sét của Hồng quân Liên Xô tại Mãn Châu đã bẻ gãy ý chí kháng cự của Nhật.</p><p>Trưa ngày <strong>15/8/1945</strong>, Nhật Hoàng phát đi tuyên bố đầu hàng Đồng minh không điều kiện. Kẻ thù chính đã ngã gục, chính quyền bù nhìn Trần Trọng Kim hoang mang cực độ. Thời cơ khách quan ngàn năm có một đã mở toang cánh cửa để dân tộc Việt Nam vùng lên giành độc lập trước khi các đạo quân Đồng minh kéo vào giải giáp quân Nhật.</p>",
+        "mnemonic": "Mẹo nhớ Loci: Tưởng tượng ngay Cổng Cung điện có 2 quả cầu lửa bom nguyên tử phát sáng đỏ rực trên 2 trụ cổng (6/8 & 9/8). Cánh cổng dán tờ 'TUYÊN BỐ ĐẦU HÀNG 15/8' to như tấm phản, phía dưới là lính Nhật buông súng quỳ gối!",
         "photos": [
           {
             "title": "Cột khói bom nguyên tử Hi-rô-si-ma (6/8/1945)",
@@ -140,7 +140,7 @@ window.LOCI_ANCHORS = {
         "order": 2,
         "title": "Trạm 2: Lán Nà Nưa — Cao trào Kháng Nhật & Quân lệnh số 1",
         "img": "assets/images/bai6_chuan/b6_t2_luc_luong_chuan_bi.png",
-        "icon": "🌿",
+        "icon": "",
         "color": "#16a34a",
         "summary": "Cao trào kháng Nhật cứu nước (3-8/1945) chuẩn bị toàn diện lực lượng. Đêm 13/8/1945, Ủy ban Khởi nghĩa toàn quốc ban bố Quân lệnh số 1 phát động Tổng khởi nghĩa trên cả nước.",
         "keyPoints": [
@@ -148,8 +148,8 @@ window.LOCI_ANCHORS = {
           "Ngày 13/8/1945: Trung ương Đảng và Tổng bộ Việt Minh thành lập 'Ủy ban Khởi nghĩa Toàn quốc'. Ngay trong đêm 13/8, Ủy ban ban bố 'Quân lệnh số 1', chính thức phát động Tổng khởi nghĩa trên toàn quốc.",
           "Lời thề quyết tử của Chủ tịch Hồ Chí Minh tại Lán Nà Nưa (Tân Trào, Tuyên Quang): 'Lúc này thời cơ đã đến, dù hy sinh tới đâu, dù phải đốt cháy cả dãy Trường Sơn cũng phải kiên quyết giành cho được độc lập!'"
         ],
-        "detailContent": "<h3>🌿 Lán Nà Nưa — Trái tim phát lệnh Tổng khởi nghĩa</h3><p>Sau khi Nhật đảo chính Pháp (9/3/1945), Đảng ta kịp thời phát động <em>Cao trào kháng Nhật cứu nước</em>. Suốt 5 tháng ròng (từ tháng 3 đến tháng 8/1945), các chiến khu giải phóng được mở rộng, quần chúng nhân dân được tập dượt qua các cuộc đấu tranh vũ trang và biểu tình phá kho thóc Nhật cứu đói.</p><p>Tại Lán Nà Nưa (Tân Trào, Tuyên Quang), dù đang cơn sốt rét rừng hiểm nghèo, Chủ tịch Hồ Chí Minh đã căn dặn đồng chí Võ Nguyên Giáp câu nói bất hủ: <i>'Lúc này thời cơ đã đến, dù hy sinh tới đâu, dù phải đốt cháy cả dãy Trường Sơn cũng phải kiên quyết giành cho được độc lập!'</i>. Đêm <strong>13/8/1945</strong>, Ủy ban Khởi nghĩa toàn quốc ra đời và ban bố <strong>Quân lệnh số 1</strong>, thổi bùng ngọn lửa Tổng khởi nghĩa trên toàn dải đất hình chữ S.</p>",
-        "mnemonic": "💡 Mẹo nhớ Loci: Bước vào Lán Nà Nưa đơn sơ giữa đại ngàn Tân Trào. Trên chiếc bàn nứa của Bác Hồ đặt tờ 'QUÂN LỆNH SỐ 1' đỏ chói ngày 13/8. Ngoài lán, đoàn dân quân giơ 5 ngón tay luyện tập (tượng trưng 5 tháng Cao trào kháng Nhật 3-8/1945)!",
+        "detailContent": "<h3>Lán Nà Nưa — Trái tim phát lệnh Tổng khởi nghĩa</h3><p>Sau khi Nhật đảo chính Pháp (9/3/1945), Đảng ta kịp thời phát động <em>Cao trào kháng Nhật cứu nước</em>. Suốt 5 tháng ròng (từ tháng 3 đến tháng 8/1945), các chiến khu giải phóng được mở rộng, quần chúng nhân dân được tập dượt qua các cuộc đấu tranh vũ trang và biểu tình phá kho thóc Nhật cứu đói.</p><p>Tại Lán Nà Nưa (Tân Trào, Tuyên Quang), dù đang cơn sốt rét rừng hiểm nghèo, Chủ tịch Hồ Chí Minh đã căn dặn đồng chí Võ Nguyên Giáp câu nói bất hủ: <i>'Lúc này thời cơ đã đến, dù hy sinh tới đâu, dù phải đốt cháy cả dãy Trường Sơn cũng phải kiên quyết giành cho được độc lập!'</i>. Đêm <strong>13/8/1945</strong>, Ủy ban Khởi nghĩa toàn quốc ra đời và ban bố <strong>Quân lệnh số 1</strong>, thổi bùng ngọn lửa Tổng khởi nghĩa trên toàn dải đất hình chữ S.</p>",
+        "mnemonic": "Mẹo nhớ Loci: Bước vào Lán Nà Nưa đơn sơ giữa đại ngàn Tân Trào. Trên chiếc bàn nứa của Bác Hồ đặt tờ 'QUÂN LỆNH SỐ 1' đỏ chói ngày 13/8. Ngoài lán, đoàn dân quân giơ 5 ngón tay luyện tập (tượng trưng 5 tháng Cao trào kháng Nhật 3-8/1945)!",
         "photos": [
           {
             "title": "Đội du kích Ba Tơ tuyên thệ tại căn cứ địa (tháng 3/1945)",
@@ -266,7 +266,7 @@ window.LOCI_ANCHORS = {
         "order": 3,
         "title": "Trạm 3: Đình Tân Trào — Quyết định lịch sử & Đại hội Quốc dân",
         "img": "assets/images/bai6_chuan/b6_t3_dinh_tan_trao.png",
-        "icon": "🏛️",
+        "icon": "",
         "color": "#d97706",
         "summary": "Hội nghị toàn quốc của Đảng (14-15/8) và Đại hội Quốc dân (16-17/8/1945) tại Đình Tân Trào quyết định kế hoạch Tổng khởi nghĩa, chuẩn y 10 chính sách Việt Minh, cử Bác Hồ làm Chủ tịch.",
         "keyPoints": [
@@ -274,8 +274,8 @@ window.LOCI_ANCHORS = {
           "Từ 16 – 17/8/1945: Đại hội Quốc dân họp tại Đình Tân Trào:\n• Nhiệt liệt tán thành chủ trương Tổng khởi nghĩa của Đảng.\n• Thông qua 10 chính sách lớn của Mặt trận Việt Minh.",
           "Đại hội Quốc dân cử ra Ủy ban Dân tộc giải phóng Việt Nam do đồng chí HỒ CHÍ MINH làm Chủ tịch:\n• Đây là tiền thân của Chính phủ lâm thời.\n• Phát động toàn thể đồng bào đứng lên tự giải phóng."
         ],
-        "detailContent": "<h3>🏛️ Đình Tân Trào — Nơi định đoạt vận mệnh non sông</h3><p>Trong những ngày sục sôi tháng 8/1945, Đình Tân Trào (Sơn Dương, Tuyên Quang) trở thành trung tâm đầu não của cách mạng Việt Nam. Tại đây, hai hội nghị lịch sử liên tiếp diễn ra:</p><ul><li><strong>Hội nghị toàn quốc của Đảng (14-15/8/1945):</strong> Kịp thời nhận định thời cơ đã đến, Đảng quyết định phát động toàn dân Tổng khởi nghĩa, vạch rõ phương châm đánh chiếm các vị trí xung yếu và định hướng sách lược đối nội, đối ngoại hòa bình.</li><li><strong>Đại hội Quốc dân Tân Trào (16-17/8/1945):</strong> Với sự tham dự của hơn 60 đại biểu ba miền Bắc - Trung - Nam, các đảng phái và tôn giáo, Đại hội nhiệt liệt tán thành chủ trương Tổng khởi nghĩa, chuẩn y <strong>10 chính sách của Việt Minh</strong>, quy định Quốc kỳ (cờ đỏ sao vàng), Quốc ca (bài Tiến quân ca) và cử ra <strong>Ủy ban Dân tộc giải phóng Việt Nam</strong> do lãnh tụ Hồ Chí Minh làm Chủ tịch.</li></ul>",
-        "mnemonic": "💡 Mẹo nhớ Loci: Đứng trong Đình Tân Trào linh thiêng, trước bàn hội nghị trải dài tờ '10 CHÍNH SÁCH VIỆT MINH'. Nhớ chuỗi ngày liên tiếp: 13/8 (Quân lệnh 1) -> 14-15/8 (Hội nghị toàn quốc Đảng) -> 16-17/8 (Đại hội Quốc dân bầu Bác Hồ Chủ tịch)!",
+        "detailContent": "<h3>Đình Tân Trào — Nơi định đoạt vận mệnh non sông</h3><p>Trong những ngày sục sôi tháng 8/1945, Đình Tân Trào (Sơn Dương, Tuyên Quang) trở thành trung tâm đầu não của cách mạng Việt Nam. Tại đây, hai hội nghị lịch sử liên tiếp diễn ra:</p><ul><li><strong>Hội nghị toàn quốc của Đảng (14-15/8/1945):</strong> Kịp thời nhận định thời cơ đã đến, Đảng quyết định phát động toàn dân Tổng khởi nghĩa, vạch rõ phương châm đánh chiếm các vị trí xung yếu và định hướng sách lược đối nội, đối ngoại hòa bình.</li><li><strong>Đại hội Quốc dân Tân Trào (16-17/8/1945):</strong> Với sự tham dự của hơn 60 đại biểu ba miền Bắc - Trung - Nam, các đảng phái và tôn giáo, Đại hội nhiệt liệt tán thành chủ trương Tổng khởi nghĩa, chuẩn y <strong>10 chính sách của Việt Minh</strong>, quy định Quốc kỳ (cờ đỏ sao vàng), Quốc ca (bài Tiến quân ca) và cử ra <strong>Ủy ban Dân tộc giải phóng Việt Nam</strong> do lãnh tụ Hồ Chí Minh làm Chủ tịch.</li></ul>",
+        "mnemonic": "Mẹo nhớ Loci: Đứng trong Đình Tân Trào linh thiêng, trước bàn hội nghị trải dài tờ '10 CHÍNH SÁCH VIỆT MINH'. Nhớ chuỗi ngày liên tiếp: 13/8 (Quân lệnh 1) -> 14-15/8 (Hội nghị toàn quốc Đảng) -> 16-17/8 (Đại hội Quốc dân bầu Bác Hồ Chủ tịch)!",
         "photos": [
           {
             "title": "Lễ xuất quân của Quân Giải phóng dưới bóng cây đa Tân Trào (chiều 16/8/1945)",
@@ -387,7 +387,7 @@ window.LOCI_ANCHORS = {
         "order": 4,
         "title": "Trạm 4: Đường Thái Nguyên — Giải phóng quân tiến quân & 4 tỉnh tiên phong",
         "img": "assets/images/bai6_chuan/b6_t4_giai_phong_thai_nguyen.png",
-        "icon": "⚔️",
+        "icon": "",
         "color": "#b45309",
         "summary": "Chiều 16/8, Võ Nguyên Giáp chỉ huy Giải phóng quân tiến về giải phóng thị xã Thái Nguyên. Ngày 18/8, 4 tỉnh đầu tiên giành chính quyền: Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam.",
         "keyPoints": [
@@ -395,8 +395,8 @@ window.LOCI_ANCHORS = {
           "Ngày 18/8/1945: Bốn tỉnh giành chính quyền ở tỉnh lị SỚM NHẤT trong cả nước:\n• Bắc Giang\n• Hải Dương\n• Hà Tĩnh\n• Quảng Nam",
           "Tính chủ động sáng tạo: Từ 14/8/1945, nhiều cấp bộ Đảng và Việt Minh căn cứ tình hình địa phương đã chủ động phát động nhân dân đứng lên khởi nghĩa chớp thời cơ."
         ],
-        "detailContent": "<h3>⚔️ Bão táp khởi nghĩa — Phát pháo hiệu Thái Nguyên & 4 ngọn đuốc tiên phong</h3><p>Chiều ngày <strong>16/8/1945</strong>, lễ xuất quân trang nghiêm của Việt Nam Giải phóng quân diễn ra dưới bóng cây đa Tân Trào. Đồng chí Võ Nguyên Giáp đọc bản quân lệnh số 1 rồi trực tiếp chỉ huy đội quân cách mạng vượt đèo tiến về bao vây, tiêu diệt phát xít Nhật, giải phóng thị xã Thái Nguyên, tạo bàn đạp vững chắc tiến về giải phóng Thủ đô Hà Nội.</p><p>Đặc biệt, không thụ động chờ mệnh lệnh cấp trên, ngay từ ngày 14/8 nhiều tổ chức Đảng cơ sở đã chủ động chớp lấy thời cơ. Ngày <strong>18/8/1945</strong>, tin vui chiến thắng vang dội từ 4 tỉnh trải dài từ Bắc chí Nam: <strong>Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam</strong> đã đồng loạt đánh chiếm dinh tỉnh trưởng, trở thành 4 tỉnh giành chính quyền ở tỉnh lị sớm nhất cả nước!</p>",
-        "mnemonic": "💡 Mẹo nhớ Loci: Tưởng tượng con đường hành quân từ Tân Trào xuống Thái Nguyên. Đại tướng Võ Nguyên Giáp đi đầu phất cao cờ đỏ sao vàng. Ven đường dựng 4 cột mốc đỏ rực ghi câu thần chú nhịp 2+2: 'BẮC - HẢI - HÀ - QUẢNG' (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)!",
+        "detailContent": "<h3>Bão táp khởi nghĩa — Phát pháo hiệu Thái Nguyên & 4 ngọn đuốc tiên phong</h3><p>Chiều ngày <strong>16/8/1945</strong>, lễ xuất quân trang nghiêm của Việt Nam Giải phóng quân diễn ra dưới bóng cây đa Tân Trào. Đồng chí Võ Nguyên Giáp đọc bản quân lệnh số 1 rồi trực tiếp chỉ huy đội quân cách mạng vượt đèo tiến về bao vây, tiêu diệt phát xít Nhật, giải phóng thị xã Thái Nguyên, tạo bàn đạp vững chắc tiến về giải phóng Thủ đô Hà Nội.</p><p>Đặc biệt, không thụ động chờ mệnh lệnh cấp trên, ngay từ ngày 14/8 nhiều tổ chức Đảng cơ sở đã chủ động chớp lấy thời cơ. Ngày <strong>18/8/1945</strong>, tin vui chiến thắng vang dội từ 4 tỉnh trải dài từ Bắc chí Nam: <strong>Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam</strong> đã đồng loạt đánh chiếm dinh tỉnh trưởng, trở thành 4 tỉnh giành chính quyền ở tỉnh lị sớm nhất cả nước!</p>",
+        "mnemonic": "Mẹo nhớ Loci: Tưởng tượng con đường hành quân từ Tân Trào xuống Thái Nguyên. Đại tướng Võ Nguyên Giáp đi đầu phất cao cờ đỏ sao vàng. Ven đường dựng 4 cột mốc đỏ rực ghi câu thần chú nhịp 2+2: 'BẮC - HẢI - HÀ - QUẢNG' (Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam)!",
         "photos": [
           {
             "title": "Giải phóng quân sau khi giải phóng thị xã Thái Nguyên (chiều 16/8/1945)",
@@ -506,7 +506,7 @@ window.LOCI_ANCHORS = {
         "order": 5,
         "title": "Trạm 5: Nhà hát Lớn Hà Nội — Thủ đô bùng cháy khởi nghĩa",
         "img": "assets/images/bai6_chuan/b6_t5_mit_tinh_nha_hat_lon.png",
-        "icon": "🎭",
+        "icon": "",
         "color": "#dc2626",
         "summary": "19/8/1945, hàng vạn người mít tinh tại Nhà hát Lớn chuyển thành khởi nghĩa vũ trang, chiếm Bắc Bộ Phủ, Sở Mật thám, giành thắng lợi quyết định tại Hà Nội.",
         "keyPoints": [
@@ -514,8 +514,8 @@ window.LOCI_ANCHORS = {
           "Đánh chiếm các cơ quan đầu não:\n• Bắc Bộ Phủ (Phủ Khâm sai)\n• Sở Mật thám & Trại lính bảo an\n• Kho bạc & Nhà bưu điện thành phố",
           "Đến tối 19/8/1945: Khởi nghĩa thắng lợi rực rỡ tại Hà Nội, giáng đòn quyết định làm tê liệt toàn bộ hệ thống tay sai địch, cổ vũ mạnh mẽ phong trào cả nước."
         ],
-        "detailContent": "<h3>🎭 19 tháng Tám — Ánh sao vàng rực sáng Thủ đô</h3><p>Sáng ngày <strong>19/8/1945</strong>, Hà Nội ngập tràn trong biển cờ đỏ sao vàng. Hàng chục vạn đồng bào từ nội thành và ngoại thành rầm rộ kéo về Quảng trường Nhà hát Lớn mít tinh. Sau khi bài hát <i>Tiến quân ca</i> hùng tráng cất lên và đại diện Việt Minh đọc lời hiệu triệu, cuộc mít tinh đã biến thành cuộc biểu tình thị uy vũ trang dâng trào như bão táp.</p><p>Dưới sự chỉ đạo của Thành ủy Hà Nội, các đoàn tự vệ chiến đấu và quần chúng nhanh chóng chia thành nhiều mũi giáp công đánh chiếm các cơ quan đầu não của chính quyền bù nhìn: <strong>Bắc Bộ Phủ</strong>, <strong>Sở Mật thám</strong>, Trại Bảo an binh, Sở Bưu điện, Kho bạc... Binh lính Nhật tại Hà Nội hoàn toàn tê liệt, không dám can thiệp. Đến tối 19/8, chính quyền hoàn toàn về tay nhân dân. Thắng lợi ở Hà Nội mang ý nghĩa quyết định, tạo phản ứng dây chuyền thúc đẩy Tổng khởi nghĩa cả nước thắng lợi!</p>",
-        "mnemonic": "💡 Mẹo nhớ Loci: Đứng trước mặt tiền Nhà hát Lớn Hà Nội rực đỏ cờ sao. Hàng vạn người ào ạt xông vào đánh chiếm cặp cơ quan đầu não then chốt: 'BẮC - MẬT' (Bắc Bộ Phủ + Sở Mật thám) vào ngày lịch sử 19/8!",
+        "detailContent": "<h3>19 tháng Tám — Ánh sao vàng rực sáng Thủ đô</h3><p>Sáng ngày <strong>19/8/1945</strong>, Hà Nội ngập tràn trong biển cờ đỏ sao vàng. Hàng chục vạn đồng bào từ nội thành và ngoại thành rầm rộ kéo về Quảng trường Nhà hát Lớn mít tinh. Sau khi bài hát <i>Tiến quân ca</i> hùng tráng cất lên và đại diện Việt Minh đọc lời hiệu triệu, cuộc mít tinh đã biến thành cuộc biểu tình thị uy vũ trang dâng trào như bão táp.</p><p>Dưới sự chỉ đạo của Thành ủy Hà Nội, các đoàn tự vệ chiến đấu và quần chúng nhanh chóng chia thành nhiều mũi giáp công đánh chiếm các cơ quan đầu não của chính quyền bù nhìn: <strong>Bắc Bộ Phủ</strong>, <strong>Sở Mật thám</strong>, Trại Bảo an binh, Sở Bưu điện, Kho bạc... Binh lính Nhật tại Hà Nội hoàn toàn tê liệt, không dám can thiệp. Đến tối 19/8, chính quyền hoàn toàn về tay nhân dân. Thắng lợi ở Hà Nội mang ý nghĩa quyết định, tạo phản ứng dây chuyền thúc đẩy Tổng khởi nghĩa cả nước thắng lợi!</p>",
+        "mnemonic": "Mẹo nhớ Loci: Đứng trước mặt tiền Nhà hát Lớn Hà Nội rực đỏ cờ sao. Hàng vạn người ào ạt xông vào đánh chiếm cặp cơ quan đầu não then chốt: 'BẮC - MẬT' (Bắc Bộ Phủ + Sở Mật thám) vào ngày lịch sử 19/8!",
         "photos": [
           {
             "title": "Cuộc mít tinh tại Quảng trường Nhà hát Lớn Hà Nội (19/8/1945)",
@@ -627,7 +627,7 @@ window.LOCI_ANCHORS = {
         "order": 6,
         "title": "Trạm 6: Ngọ Môn Huế & Sài Gòn — Thắng lợi lan tỏa về Nam",
         "img": "assets/images/bai6_chuan/b6_t6_khoi_nghia_hue.png",
-        "icon": "🏯",
+        "icon": "",
         "color": "#7c3aed",
         "summary": "Khởi nghĩa thắng lợi ở Huế (23/8) và Sài Gòn (25/8). Ngày 28/8/1945, Đồng Nai Thượng và Hà Tiên là 2 tỉnh cuối cùng giành chính quyền, hoàn thành thắng lợi toàn quốc.",
         "keyPoints": [
@@ -635,8 +635,8 @@ window.LOCI_ANCHORS = {
           "Ngày 25/8/1945: Khởi nghĩa thắng lợi vẻ vang ở SÀI GÒN — trung tâm kinh tế, chính trị Nam Bộ với hơn 1 triệu người xuống đường biểu tình vũ trang.",
           "Ngày 28/8/1945: ĐỒNG NAI THƯỢNG và HÀ TIÊN là 2 tỉnh giành chính quyền MUỘN NHẤT. Tổng khởi nghĩa thắng lợi rực rỡ trên cả nước chỉ trong 15 ngày thần tốc."
         ],
-        "detailContent": "<h3>🏯 Cố đô rực lửa & Nam Bộ quật khởi — Bản đồ Tổ quốc sạch bóng thù</h3><p>Tiếp nối thắng lợi vang dội của Thủ đô Hà Nội, phong trào khởi nghĩa cuộn trào như thác lũ tràn vào miền Trung và miền Nam:</p><ul><li><strong>Ngày 23/8/1945 tại Huế:</strong> Dưới sự chỉ đạo của Tỉnh ủy Thừa Thiên, quần chúng cách mạng đồng loạt đánh chiếm các công sở, làm chủ hoàn toàn kinh đô cuối cùng của chế độ quân chủ.</li><li><strong>Ngày 25/8/1945 tại Sài Gòn:</strong> Hơn 1 triệu đồng bào Sài Gòn - Chợ Lớn và các tỉnh lân cận rầm rộ xuống đường biểu tình thị uy vũ trang, chiếm đóng Dinh Khâm sai, Tòa Đốc lý, Ty Cảnh sát, hoàn thành xuất sắc giành chính quyền tại trung tâm đầu não Nam Bộ.</li><li><strong>Ngày 28/8/1945:</strong> Hai địa phương cuối cùng xa xôi ở cực Nam Tổ quốc là <strong>Đồng Nai Thượng</strong> và <strong>Hà Tiên</strong> giành chính quyền. Cuộc Tổng khởi nghĩa đã thành công vang dội trên toàn quốc chỉ trong vẻn vẹn 15 ngày!</li></ul>",
-        "mnemonic": "💡 Mẹo nhớ Loci: Tưởng tượng Cổng Ngọ Môn Huế mở toang (23/8) nối thẳng con đường xuyên Việt vào bến Bạch Đằng Sài Gòn rực lửa (25/8). Bước nhảy thời gian then chốt: 18 (4 tỉnh) -> 19 (Hà Nội: +1) -> 23 (Huế: +4) -> 25 (Sài Gòn: +2) -> 28 (Đồng Nai Thượng & Hà Tiên: +3)!",
+        "detailContent": "<h3>Cố đô rực lửa & Nam Bộ quật khởi — Bản đồ Tổ quốc sạch bóng thù</h3><p>Tiếp nối thắng lợi vang dội của Thủ đô Hà Nội, phong trào khởi nghĩa cuộn trào như thác lũ tràn vào miền Trung và miền Nam:</p><ul><li><strong>Ngày 23/8/1945 tại Huế:</strong> Dưới sự chỉ đạo của Tỉnh ủy Thừa Thiên, quần chúng cách mạng đồng loạt đánh chiếm các công sở, làm chủ hoàn toàn kinh đô cuối cùng của chế độ quân chủ.</li><li><strong>Ngày 25/8/1945 tại Sài Gòn:</strong> Hơn 1 triệu đồng bào Sài Gòn - Chợ Lớn và các tỉnh lân cận rầm rộ xuống đường biểu tình thị uy vũ trang, chiếm đóng Dinh Khâm sai, Tòa Đốc lý, Ty Cảnh sát, hoàn thành xuất sắc giành chính quyền tại trung tâm đầu não Nam Bộ.</li><li><strong>Ngày 28/8/1945:</strong> Hai địa phương cuối cùng xa xôi ở cực Nam Tổ quốc là <strong>Đồng Nai Thượng</strong> và <strong>Hà Tiên</strong> giành chính quyền. Cuộc Tổng khởi nghĩa đã thành công vang dội trên toàn quốc chỉ trong vẻn vẹn 15 ngày!</li></ul>",
+        "mnemonic": "Mẹo nhớ Loci: Tưởng tượng Cổng Ngọ Môn Huế mở toang (23/8) nối thẳng con đường xuyên Việt vào bến Bạch Đằng Sài Gòn rực lửa (25/8). Bước nhảy thời gian then chốt: 18 (4 tỉnh) -> 19 (Hà Nội: +1) -> 23 (Huế: +4) -> 25 (Sài Gòn: +2) -> 28 (Đồng Nai Thượng & Hà Tiên: +3)!",
         "photos": [
           {
             "title": "Quần chúng nhân dân Cố đô Huế giành chính quyền (23/8/1945)",
@@ -747,7 +747,7 @@ window.LOCI_ANCHORS = {
         "order": 7,
         "title": "Trạm 7: Chiều 30/8 tại Huế — Hoàng triều cáo chung",
         "img": "assets/images/bai6_chuan/b6_t7_bao_dai_thoai_vi.png",
-        "icon": "👑",
+        "icon": "",
         "color": "#92400e",
         "summary": "Chiều 30/8/1945, vua Bảo Đại tuyên bố thoái vị trước Ngọ Môn Huế, trao Quốc ấn và Bảo kiếm cho phái đoàn Chính phủ lâm thời. Chế độ phong kiến nghìn năm sụp đổ.",
         "keyPoints": [
@@ -755,8 +755,8 @@ window.LOCI_ANCHORS = {
           "Vua Bảo Đại đọc Chiếu thoái vị, chính thức trao Quốc ấn bằng vàng và Bảo kiếm ngọc cho đại diện Chính phủ lâm thời (Trần Huy Liệu, Cù Huy Cận), tuyên bố: 'Thà làm DÂN một nước độc lập hơn làm VUA một nước nô lệ!'",
           "Lá cờ đỏ sao vàng kiêu hãnh bay lên đỉnh Kỳ đài Huế. Chế độ quân chủ phong kiến tồn tại hơn 1.000 năm trong lịch sử dân tộc chính thức sụp đổ hoàn toàn."
         ],
-        "detailContent": "<h3>👑 Chiều Ba Mươi tháng Tám — Hồi chuông cáo chung của chế độ phong kiến</h3><p>Chiều ngày <strong>30/8/1945</strong>, tại Quảng trường trước Ngọ Môn (Cố đô Huế), một sự kiện có một không hai trong lịch sử dân tộc diễn ra trước sự chứng kiến của hơn 5 vạn đồng bào. Vua Bảo Đại – vị hoàng đế thứ 13 và cũng là cuối cùng của triều Nguyễn – mặc hoàng bào vàng trang nghiêm đọc bản <em>Chiếu thoái vị</em>.</p><p>Vua Bảo Đại tự tay trao chiếc <strong>Quốc ấn bằng vàng</strong> nặng gần 10 kg và thanh <strong>Bảo kiếm nạm ngọc</strong> cho đồng chí Trần Huy Liệu và Cù Huy Cận – đại diện Chính phủ lâm thời nước Việt Nam Dân chủ Cộng hòa. Vị cựu hoàng xúc động cất lên câu nói lưu truyền sử sách: <i>'Trẫm muốn làm dân một nước tự do, hơn làm vua một nước nô lệ'</i>. Lá cờ vàng ba que của triều đình bị hạ xuống, lá cờ đỏ sao vàng kiêu hãnh bay lên đỉnh Kỳ đài trong tiếng reo hò sấm dậy của muôn người. Hơn 1.000 năm chế độ quân chủ phong kiến Việt Nam chính thức cáo chung!</p>",
-        "mnemonic": "💡 Mẹo nhớ Loci: Hình dung lễ đài trước Ngọ Môn Huế chiều 30/8. Vua Bảo Đại hoàng bào vàng cúi đầu trao ẤN VÀNG và KIẾM BÁU cho 2 đại diện chính phủ: LIỆU - CẬN (Trần Huy Liệu & Cù Huy Cận). Cùng lúc đó, bức tường thành phong kiến 1.000 NĂM sụp đổ đánh ẦMMM!",
+        "detailContent": "<h3>Chiều Ba Mươi tháng Tám — Hồi chuông cáo chung của chế độ phong kiến</h3><p>Chiều ngày <strong>30/8/1945</strong>, tại Quảng trường trước Ngọ Môn (Cố đô Huế), một sự kiện có một không hai trong lịch sử dân tộc diễn ra trước sự chứng kiến của hơn 5 vạn đồng bào. Vua Bảo Đại – vị hoàng đế thứ 13 và cũng là cuối cùng của triều Nguyễn – mặc hoàng bào vàng trang nghiêm đọc bản <em>Chiếu thoái vị</em>.</p><p>Vua Bảo Đại tự tay trao chiếc <strong>Quốc ấn bằng vàng</strong> nặng gần 10 kg và thanh <strong>Bảo kiếm nạm ngọc</strong> cho đồng chí Trần Huy Liệu và Cù Huy Cận – đại diện Chính phủ lâm thời nước Việt Nam Dân chủ Cộng hòa. Vị cựu hoàng xúc động cất lên câu nói lưu truyền sử sách: <i>'Trẫm muốn làm dân một nước tự do, hơn làm vua một nước nô lệ'</i>. Lá cờ vàng ba que của triều đình bị hạ xuống, lá cờ đỏ sao vàng kiêu hãnh bay lên đỉnh Kỳ đài trong tiếng reo hò sấm dậy của muôn người. Hơn 1.000 năm chế độ quân chủ phong kiến Việt Nam chính thức cáo chung!</p>",
+        "mnemonic": "Mẹo nhớ Loci: Hình dung lễ đài trước Ngọ Môn Huế chiều 30/8. Vua Bảo Đại hoàng bào vàng cúi đầu trao ẤN VÀNG và KIẾM BÁU cho 2 đại diện chính phủ: LIỆU - CẬN (Trần Huy Liệu & Cù Huy Cận). Cùng lúc đó, bức tường thành phong kiến 1.000 NĂM sụp đổ đánh ẦMMM!",
         "photos": [
           {
             "title": "Vua Bảo Đại đọc Tuyên bố thoái vị tại Cửa Ngọ Môn Huế (chiều 30/8/1945)",
@@ -869,7 +869,7 @@ window.LOCI_ANCHORS = {
           "Bản Tuyên ngôn kế thừa tinh hoa nhân loại (Tuyên ngôn Mỹ 1776, Pháp 1789) nâng lên thành quyền tự quyết thiêng liêng của mọi dân tộc, và khẳng định quyết tâm sắt đá giữ vững nền độc lập tự do ấy."
         ],
         "detailContent": "<h3>🇻🇳 Ngày Hai tháng Chín — Khai sinh nước Việt Nam mới</h3><p>Ngày <strong>2/9/1945</strong> đã đi vào lịch sử dân tộc như một mốc son chói lọi nhất. Tại Quảng trường Ba Đình lộng gió, giữa rừng cờ hoa rực rỡ và ánh mắt hân hoan của hơn 50 vạn quần chúng, Chủ tịch Hồ Chí Minh trong bộ quần áo kaki bạc màu đã thay mặt Chính phủ lâm thời đọc bản <strong>Tuyên ngôn Độc lập</strong> lịch sử.</p><p>Mở đầu bản Tuyên ngôn, Người trích dẫn những chân lý bất hủ về nhân quyền trong <em>Tuyên ngôn Độc lập năm 1776 của nước Mỹ</em> và <em>Tuyên ngôn Nhân quyền và Dân quyền năm 1789 của Cách mạng Pháp</em>. Từ quyền tự do, bình đẳng của từng con người cá nhân, Bác đã nâng tầm và suy rộng ra thành <strong>quyền bình đẳng và độc lập tự do của tất cả các dân tộc trên trái đất</strong>.</p><p>Bản Tuyên ngôn dõng dạc kết luận: <i>'Nước Việt Nam có quyền hưởng tự do và độc lập, và sự thật đã thành một nước tự do độc lập. Toàn thể dân tộc Việt Nam quyết đem tất cả tinh thần và lực lượng, tính mạng và của cải để giữ vững quyền tự do, độc lập ấy!'</i>. Nước Việt Nam Dân chủ Cộng hòa ra đời – mở ra kỷ nguyên độc lập, tự do và chủ nghĩa xã hội!</p>",
-        "mnemonic": "💡 Mẹo nhớ Loci: Đứng giữa Quảng trường Ba Đình lịch sử ngập tràn nắng thu. Nhìn lên lễ đài thấy Bác Hồ đọc Tuyên ngôn Độc lập (2/9/1945). Khắc ghi mô hình 'TAM GIÁC TUYÊN NGÔN': MỸ 1776 + PHÁP 1789 hội tụ và nâng tầm thành TUYÊN NGÔN ĐỘC LẬP VIỆT NAM 2/9/1945!",
+        "mnemonic": "Mẹo nhớ Loci: Đứng giữa Quảng trường Ba Đình lịch sử ngập tràn nắng thu. Nhìn lên lễ đài thấy Bác Hồ đọc Tuyên ngôn Độc lập (2/9/1945). Khắc ghi mô hình 'TAM GIÁC TUYÊN NGÔN': MỸ 1776 + PHÁP 1789 hội tụ và nâng tầm thành TUYÊN NGÔN ĐỘC LẬP VIỆT NAM 2/9/1945!",
         "photos": [
           {
             "title": "Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập tại Quảng trường Ba Đình (02/9/1945)",
@@ -975,7 +975,7 @@ window.LOCI_ANCHORS = {
         "order": 9,
         "title": "Trạm 9: Phòng Vàng Son — Nguyên nhân, Tầm vóc lịch sử & 3 Bài học",
         "img": "assets/images/bai6_chuan/b6_t9_nguyen_nhan_thang_loi.png",
-        "icon": "🏆",
+        "icon": "",
         "color": "#6d28d9",
         "summary": "Tổng kết Bài 6: Phân tích 3 nguyên nhân chủ quan & 1 khách quan; Ý nghĩa xóa bỏ 80 năm ách Pháp, 5 năm Nhật, 1000 năm phong kiến; Đúc kết 3 bài học kinh nghiệm.",
         "keyPoints": [
@@ -983,8 +983,8 @@ window.LOCI_ANCHORS = {
           "Ý nghĩa lịch sử vĩ đại:\n• Đập tan 3 tầng xiềng xích: Pháp hơn 80 năm, Nhật gần 5 năm, phong kiến hơn 1.000 năm.\n• Khai sinh nước VNDCCH, đưa nhân dân từ nô lệ lên làm chủ đất nước.",
           "Ba bài học kinh nghiệm muôn đời:\n• Sự lãnh đạo đúng đắn của Đảng là nhân tố quyết định nhất.\n• Xây dựng và phát huy sức mạnh khối đại đoàn kết toàn dân tộc.\n• Nghệ thuật dự báo đúng tình hình và chớp thời cơ mau lẹ."
         ],
-        "detailContent": "<h3>🏆 Phòng Vàng Son — Tầm vóc thời đại & Bài học lịch sử muôn đời</h3><p>Cách mạng tháng Tám năm 1945 là một cuộc địa chấn chính trị vĩ đại, làm rung chuyển cả hệ thống thuộc địa thế giới. Chỉ trong vòng 15 ngày, nhân dân Việt Nam dưới sự dẫn dắt tài tình của Đảng Cộng sản Đông Dương đã lập nên kỳ tích vô tiền khoáng hậu:</p><ul><li><strong>Xóa sạch 3 tầng xiềng xích:</strong> Quét sạch ách đô hộ của thực dân Pháp kéo dài <strong>hơn 80 năm</strong> (1858 - 1945); lật nhào sự chiếm đóng của phát xít Nhật trong <strong>gần 5 năm</strong> (1940 - 1945); và chôn vùi vĩnh viễn ngai vàng phong kiến ngự trị <strong>hơn 1.000 năm</strong>.</li><li><strong>Đổi đời dân tộc:</strong> Đưa nhân dân ta từ thân phận nô lệ lầm than một bước bước lên vũ đài chính trị làm chủ vận mệnh non sông đất nước; đưa Đảng ta từ một tổ chức hoạt động bí mật trở thành Đảng lãnh đạo chính quyền.</li><li><strong>3 Bài học kinh nghiệm trường tồn:</strong><ol><li><em>Bài học về vai trò lãnh đạo của Đảng:</em> Giữ vững ngọn cờ lãnh đạo với đường lối độc lập tự chủ, vận dụng sáng tạo chủ nghĩa Mác - Lênin.</li><li><em>Bài học về khối đại đoàn kết toàn dân:</em> Tập hợp mọi giai tầng trong Mặt trận Việt Minh, lấy liên minh công nông làm gốc rễ.</li><li><em>Bài học về nghệ thuật chớp thời cơ:</em> Dự báo chính xác, chủ động tạo thời cơ và ra đòn quyết định mau lẹ khi thời cơ xuất hiện.</li></ol></li></ul>",
-        "mnemonic": "💡 Mẹo nhớ Loci: Bước vào Phòng Trưng Bày Vàng Son lộng lẫy cuối hành trình Cung điện. Nhìn lên 3 bức tường mạ vàng: Tường 1 (ĐẢNG CẦM ĐUỐC) - Tường 2 (TAY NẮM CHẶT ĐOÀN KẾT) - Tường 3 (ĐỒNG HỒ THỜI CƠ BẤM GIÂY). Dưới sàn khắc bộ 3 con số vàng: '80 NĂM PHÁP - 5 NĂM NHẬT - 1.000 NĂM PHONG KIẾN'!",
+        "detailContent": "<h3>Phòng Vàng Son — Tầm vóc thời đại & Bài học lịch sử muôn đời</h3><p>Cách mạng tháng Tám năm 1945 là một cuộc địa chấn chính trị vĩ đại, làm rung chuyển cả hệ thống thuộc địa thế giới. Chỉ trong vòng 15 ngày, nhân dân Việt Nam dưới sự dẫn dắt tài tình của Đảng Cộng sản Đông Dương đã lập nên kỳ tích vô tiền khoáng hậu:</p><ul><li><strong>Xóa sạch 3 tầng xiềng xích:</strong> Quét sạch ách đô hộ của thực dân Pháp kéo dài <strong>hơn 80 năm</strong> (1858 - 1945); lật nhào sự chiếm đóng của phát xít Nhật trong <strong>gần 5 năm</strong> (1940 - 1945); và chôn vùi vĩnh viễn ngai vàng phong kiến ngự trị <strong>hơn 1.000 năm</strong>.</li><li><strong>Đổi đời dân tộc:</strong> Đưa nhân dân ta từ thân phận nô lệ lầm than một bước bước lên vũ đài chính trị làm chủ vận mệnh non sông đất nước; đưa Đảng ta từ một tổ chức hoạt động bí mật trở thành Đảng lãnh đạo chính quyền.</li><li><strong>3 Bài học kinh nghiệm trường tồn:</strong><ol><li><em>Bài học về vai trò lãnh đạo của Đảng:</em> Giữ vững ngọn cờ lãnh đạo với đường lối độc lập tự chủ, vận dụng sáng tạo chủ nghĩa Mác - Lênin.</li><li><em>Bài học về khối đại đoàn kết toàn dân:</em> Tập hợp mọi giai tầng trong Mặt trận Việt Minh, lấy liên minh công nông làm gốc rễ.</li><li><em>Bài học về nghệ thuật chớp thời cơ:</em> Dự báo chính xác, chủ động tạo thời cơ và ra đòn quyết định mau lẹ khi thời cơ xuất hiện.</li></ol></li></ul>",
+        "mnemonic": "Mẹo nhớ Loci: Bước vào Phòng Trưng Bày Vàng Son lộng lẫy cuối hành trình Cung điện. Nhìn lên 3 bức tường mạ vàng: Tường 1 (ĐẢNG CẦM ĐUỐC) - Tường 2 (TAY NẮM CHẶT ĐOÀN KẾT) - Tường 3 (ĐỒNG HỒ THỜI CƠ BẤM GIÂY). Dưới sàn khắc bộ 3 con số vàng: '80 NĂM PHÁP - 5 NĂM NHẬT - 1.000 NĂM PHONG KIẾN'!",
         "photos": [
           {
             "title": "Hồng quân Liên Xô cắm cờ chiến thắng trên nóc Quốc hội Berlin (1945)",
@@ -1097,7 +1097,7 @@ window.LOCI_ANCHORS = {
     "id": "bai_7",
     "title": "Bài 7: Cuộc kháng chiến chống thực dân Pháp (1945 – 1954)",
     "chuDe": "Chủ đề 3: Cách mạng tháng Tám 1945, Chiến tranh giải phóng dân tộc và bảo vệ Tổ quốc",
-    "icon": "⚔️",
+    "icon": "",
     "color": "#e67e22",
     "totalAnchors": 9,
     "anchors": [
@@ -2305,7 +2305,7 @@ window.LOCI_ANCHORS = {
     "id": "bai_8",
     "title": "Bài 8: Cuộc kháng chiến chống Mỹ, cứu nước (1954 – 1975)",
     "chuDe": "Chủ đề 3: Cách mạng tháng Tám 1945, Chiến tranh giải phóng dân tộc và bảo vệ Tổ quốc",
-    "icon": "🚀",
+    "icon": "",
     "color": "#0284c7",
     "totalAnchors": 9,
     "anchors": [
@@ -3484,7 +3484,7 @@ window.LOCI_ANCHORS = {
     "id": "bai_9",
     "title": "Bài 9: Đấu tranh bảo vệ Tổ quốc từ sau 4/1975 & Bài học lịch sử",
     "chuDe": "Chủ đề 3: Cách mạng tháng Tám, chiến tranh giải phóng và bảo vệ Tổ quốc (1945 - nay)",
-    "icon": "🛡️",
+    "icon": "",
     "color": "#3b82f6",
     "totalAnchors": 4,
     "anchors": [
@@ -3492,7 +3492,7 @@ window.LOCI_ANCHORS = {
         "id": "b9_m1_bien_gioi_tay_nam",
         "order": 1,
         "title": "Chiến tranh bảo vệ biên giới Tây Nam (1975 – 1979)",
-        "icon": "🌾",
+        "icon": "",
         "color": "#ea580c",
         "summary": "Pôn Pốt xâm phạm biên giới Tây Nam. Ta kiên quyết phản công tự vệ chính đáng và phối hợp giải phóng Phnôm Pênh (7/1/1979), cứu dân tộc Campuchia khỏi họa diệt chủng.",
         "keyPoints": [
@@ -3501,8 +3501,8 @@ window.LOCI_ANCHORS = {
           "Giúp đỡ quốc tế trong sáng: Đáp lời kêu gọi của Mặt trận Đoàn kết dân tộc cứu nước Cam-pu-chia, quân tình nguyện Việt Nam cùng quân dân Campuchia tiến công lật đổ chế độ diệt chủng Pôn Pốt",
           "Ngày 7/1/1979: Thủ đô Phnôm Pênh được hoàn toàn giải phóng, cứu nhân dân Campuchia thoát khỏi thảm họa diệt chủng"
         ],
-        "detailContent": "<h3>🌾 Nghĩa tình quốc tế trong sáng và quyền tự vệ thiêng liêng</h3><p>Tập đoàn diệt chủng Pôn Pốt - Iêng Xari đã gây ra những tội ác man rợ dọc biên giới Tây Nam. Quân đội nhân dân Việt Nam đã giáng trả đích đáng, đồng thời sát cánh cùng nhân dân Campuchia hồi sinh đất nước Chùa Tháp khỏi địa ngục trần gian diệt chủng.</p>",
-        "mnemonic": "💡 Mẹo nhớ Loci: Tượng đài tình đoàn kết Việt Nam - Campuchia sừng sững tại Thủ đô Phnôm Pênh ngày giải phóng 7/1/1979!",
+        "detailContent": "<h3>Nghĩa tình quốc tế trong sáng và quyền tự vệ thiêng liêng</h3><p>Tập đoàn diệt chủng Pôn Pốt - Iêng Xari đã gây ra những tội ác man rợ dọc biên giới Tây Nam. Quân đội nhân dân Việt Nam đã giáng trả đích đáng, đồng thời sát cánh cùng nhân dân Campuchia hồi sinh đất nước Chùa Tháp khỏi địa ngục trần gian diệt chủng.</p>",
+        "mnemonic": "Mẹo nhớ Loci: Tượng đài tình đoàn kết Việt Nam - Campuchia sừng sững tại Thủ đô Phnôm Pênh ngày giải phóng 7/1/1979!",
         "typeins": [
           {
             "prompt": "Thủ đô Phnôm Pênh (Campuchia) được quân tình nguyện Việt Nam và lực lượng cách mạng Campuchia giải phóng vào ngày tháng năm nào?",
@@ -3557,7 +3557,7 @@ window.LOCI_ANCHORS = {
         "id": "b9_m2_bien_gioi_phia_bac",
         "order": 2,
         "title": "Chiến đấu bảo vệ biên giới phía Bắc (1979 – 1989) & Vị Xuyên",
-        "icon": "⛰️",
+        "icon": "",
         "color": "#c2410c",
         "summary": "17/2/1979, Trung Quốc tấn công biên giới phía Bắc. Quân dân ta kiên cường chiến đấu bảo vệ toàn vẹn lãnh thổ. Mặt trận Vị Xuyên căng thẳng kéo dài đến 1989.",
         "keyPoints": [
@@ -3567,8 +3567,8 @@ window.LOCI_ANCHORS = {
           "Mặt trận Vị Xuyên (Hà Tuyên - nay là Hà Giang): Chiến đấu vô cùng quyết liệt ('lò vôi thế kỉ'), kéo dài dai dẳng suốt 10 năm đến cuối năm 1989",
           "Ý nghĩa: Bảo vệ vững chắc chủ quyền lãnh thổ thiêng liêng phía Bắc của Tổ quốc"
         ],
-        "detailContent": "<h3>⛰️ 'Sống bám đá đánh giặc, chết hóa đá bất tử'</h3><p>Sáng ngày 17/2/1979, tiếng súng nổ vang dọc chiều dài biên giới phía Bắc. Các chiến sĩ đã kiên cường giữ từng tấc đất thiêng liêng của Tổ quốc. Tại mặt trận Vị Xuyên, lời thề khắc trên báng súng của liệt sĩ Nguyễn Viết Ninh: <i>'Sống bám đá đánh giặc, chết hóa đá bất tử'</i> đã trở thành biểu tượng ngời sáng của lòng quả cảm Việt Nam.</p>",
-        "mnemonic": "💡 Mẹo nhớ Loci: Tưởng tượng cột mốc biên giới phía Bắc sừng sững trên đỉnh núi Vị Xuyên ghi dòng chữ bất tử ngày 17/2/1979!",
+        "detailContent": "<h3>'Sống bám đá đánh giặc, chết hóa đá bất tử'</h3><p>Sáng ngày 17/2/1979, tiếng súng nổ vang dọc chiều dài biên giới phía Bắc. Các chiến sĩ đã kiên cường giữ từng tấc đất thiêng liêng của Tổ quốc. Tại mặt trận Vị Xuyên, lời thề khắc trên báng súng của liệt sĩ Nguyễn Viết Ninh: <i>'Sống bám đá đánh giặc, chết hóa đá bất tử'</i> đã trở thành biểu tượng ngời sáng của lòng quả cảm Việt Nam.</p>",
+        "mnemonic": "Mẹo nhớ Loci: Tưởng tượng cột mốc biên giới phía Bắc sừng sững trên đỉnh núi Vị Xuyên ghi dòng chữ bất tử ngày 17/2/1979!",
         "typeins": [
           {
             "prompt": "Cuộc chiến đấu bảo vệ biên giới phía Bắc của nhân dân Việt Nam bùng nổ vào ngày tháng năm nào?",
@@ -3632,7 +3632,7 @@ window.LOCI_ANCHORS = {
         "id": "b9_m3_chu_quyen_bien_dong",
         "order": 3,
         "title": "Cuộc đấu tranh bảo vệ chủ quyền quốc gia trên Biển Đông",
-        "icon": "🌊",
+        "icon": "",
         "color": "#0891b2",
         "summary": "Xác lập chủ quyền Hoàng Sa & Trường Sa từ 1975. Phê chuẩn UNCLOS 1982 (1994). Khúc bi tráng Gạc Ma 3/1988. Luật Biển Việt Nam 2012 và thực hiện DOC.",
         "keyPoints": [
@@ -3644,8 +3644,8 @@ window.LOCI_ANCHORS = {
           "Năm 2012: Quốc hội thông qua Luật Biển Việt Nam - cơ sở pháp lý vững chắc bảo vệ biển đảo và phát triển kinh tế biển",
           "Hiện nay: Kiên định giải quyết tranh chấp bằng biện pháp hòa bình trên cơ sở luật pháp quốc tế, thúc đẩy thực hiện DOC và xây dựng COC"
         ],
-        "detailContent": "<h3>🌊 'Vòng tròn bất tử' Gạc Ma và chủ quyền thiêng liêng trên Biển Đông</h3><p>Ngày 14/3/1988 tại bãi đá Gạc Ma (Trường Sa), 64 chiến sĩ Hải quân nhân dân Việt Nam đã nắm chặt tay nhau kết thành 'Vòng tròn bất tử', kiên cường bảo vệ lá cờ đỏ sao vàng giữa biển khơi. Chủ quyền Hoàng Sa và Trường Sa luôn là một phần máu thịt thiêng liêng không thể tách rời của Tổ quốc Việt Nam.</p>",
-        "mnemonic": "💡 Mẹo nhớ Loci: Hình ảnh Vòng tròn bất tử của 64 chiến sĩ Hải quân giữ cờ Tổ quốc trên rạn san hô Gạc Ma tháng 3/1988!",
+        "detailContent": "<h3>'Vòng tròn bất tử' Gạc Ma và chủ quyền thiêng liêng trên Biển Đông</h3><p>Ngày 14/3/1988 tại bãi đá Gạc Ma (Trường Sa), 64 chiến sĩ Hải quân nhân dân Việt Nam đã nắm chặt tay nhau kết thành 'Vòng tròn bất tử', kiên cường bảo vệ lá cờ đỏ sao vàng giữa biển khơi. Chủ quyền Hoàng Sa và Trường Sa luôn là một phần máu thịt thiêng liêng không thể tách rời của Tổ quốc Việt Nam.</p>",
+        "mnemonic": "Mẹo nhớ Loci: Hình ảnh Vòng tròn bất tử của 64 chiến sĩ Hải quân giữ cờ Tổ quốc trên rạn san hô Gạc Ma tháng 3/1988!",
         "typeins": [
           {
             "prompt": "Sự kiện 64 chiến sĩ Hải quân Việt Nam dũng cảm hy sinh bảo vệ cờ Tổ quốc tại bãi đá Gạc Ma (Trường Sa) diễn ra vào tháng năm nào?",
@@ -3708,7 +3708,7 @@ window.LOCI_ANCHORS = {
         "id": "b9_m4_y_nghia_bai_hoc_lich_su",
         "order": 4,
         "title": "Ý nghĩa lịch sử & 4 Bài học bảo vệ Tổ quốc từ 1945 đến nay",
-        "icon": "🎖️",
+        "icon": "",
         "color": "#4f46e5",
         "summary": "Bảo vệ vững chắc độc lập, chủ quyền, toàn vẹn lãnh thổ. 4 bài học lịch sử lớn: lòng yêu nước, khối đại đoàn kết, sức mạnh thời đại và nghệ thuật chiến tranh nhân dân.",
         "keyPoints": [
@@ -3719,8 +3719,8 @@ window.LOCI_ANCHORS = {
           "  3. Kết hợp sức mạnh dân tộc và sức mạnh thời đại; kết hợp chặt chẽ hai nhiệm vụ chiến lược xây dựng và bảo vệ Tổ quốc",
           "  4. Phát triển sáng tạo nghệ thuật chiến tranh nhân dân, xây dựng nền quốc phòng toàn dân vững mạnh"
         ],
-        "detailContent": "<h3>🎖️ Bốn bài học lịch sử khắc cốt ghi tâm</h3><p>Trải qua hơn nửa thế kỷ chiến đấu kiên cường từ mùa thu 1945 đến nay, dân tộc Việt Nam đã viết nên những trang sử chói lọi. Bài học về lòng yêu nước, đại đoàn kết toàn dân, kết hợp sức mạnh dân tộc với thời đại và nghệ thuật chiến tranh nhân dân chính là cội nguồn sức mạnh bảo vệ vững chắc non sông ngàn đời.</p>",
-        "mnemonic": "💡 Mẹo nhớ Loci: Tượng đài 4 Trụ Cột: YÊU NƯỚC - ĐOÀN KẾT - THỜI ĐẠI - CHIẾN TRANH NHÂN DÂN vững chãi bảo vệ Tổ quốc!",
+        "detailContent": "<h3>Bốn bài học lịch sử khắc cốt ghi tâm</h3><p>Trải qua hơn nửa thế kỷ chiến đấu kiên cường từ mùa thu 1945 đến nay, dân tộc Việt Nam đã viết nên những trang sử chói lọi. Bài học về lòng yêu nước, đại đoàn kết toàn dân, kết hợp sức mạnh dân tộc với thời đại và nghệ thuật chiến tranh nhân dân chính là cội nguồn sức mạnh bảo vệ vững chắc non sông ngàn đời.</p>",
+        "mnemonic": "Mẹo nhớ Loci: Tượng đài 4 Trụ Cột: YÊU NƯỚC - ĐOÀN KẾT - THỜI ĐẠI - CHIẾN TRANH NHÂN DÂN vững chãi bảo vệ Tổ quốc!",
         "typeins": [
           {
             "prompt": "Một trong 4 bài học lịch sử lớn từ năm 1945 đến nay là phát triển sáng tạo nghệ thuật gì?",

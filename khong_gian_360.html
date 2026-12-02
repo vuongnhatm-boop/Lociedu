@@ -95,16 +95,9 @@ function _decodeGeminiKey(s) {
                 const finalPhoto = localPhoto || user.photoURL;
 
                 if (btn) {
-                    if (finalPhoto) {
-                        btn.style.backgroundImage = `url('${finalPhoto}')`;
-                        btn.style.backgroundSize = 'cover';
-                        btn.style.border = '2px solid #a7f3d0';
-                        btn.innerHTML = '';
-                    } else {
-                        btn.style.backgroundImage = '';
-                        btn.style.border = '1px solid #e2e8f0';
-                        btn.innerHTML = V_HOME_SVG;
-                    }
+                    btn.style.backgroundImage = '';
+                    btn.style.border = '1px solid rgba(226, 232, 240, 0.85)';
+                    btn.innerHTML = V_HOME_SVG;
                     btn.title = `Trang chủ · ${user.displayName || user.email}`;
                 }
 
@@ -4186,7 +4179,7 @@ function _decodeGeminiKey(s) {
             if (!sBanner) {
                 sBanner = document.createElement('div');
                 sBanner.id = 'shared-space-banner';
-                sBanner.style.cssText = 'position:absolute; top:calc(var(--safe-top) + 60px); left:50%; transform:translateX(-50%); z-index:25; background:rgba(15,23,42,0.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1.5px solid rgba(56,189,248,0.5); border-radius:99px; padding:6px 14px 6px 16px; display:flex; align-items:center; gap:12px; box-shadow:0 12px 28px rgba(0,0,0,0.4); color:#fff; font-size:12.5px; white-space:nowrap; max-width:92vw;';
+                sBanner.style.cssText = 'position:absolute; top:calc(var(--safe-top) + 56px); left:50%; transform:translateX(-50%); z-index:25; background:rgba(15,23,42,0.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1.5px solid rgba(56,189,248,0.5); border-radius:20px; padding:6px 12px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 10px; box-shadow:0 12px 28px rgba(0,0,0,0.4); color:#fff; font-size:12px; max-width:calc(100vw - 24px); text-align:center;';
                 sBanner.innerHTML = `
                     <span style="display:flex; align-items:center; gap:6px;">
                         <span></span>
@@ -10114,7 +10107,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         if (!sBanner) {
                             sBanner = document.createElement('div');
                             sBanner.id = 'shared-space-banner';
-                            sBanner.style.cssText = 'position:absolute; top:calc(var(--safe-top) + 60px); left:50%; transform:translateX(-50%); z-index:25; background:rgba(15,23,42,0.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1.5px solid rgba(56,189,248,0.5); border-radius:99px; padding:6px 14px 6px 16px; display:flex; align-items:center; gap:12px; box-shadow:0 12px 28px rgba(0,0,0,0.4); color:#fff; font-size:12.5px; white-space:nowrap; max-width:92vw;';
+                            sBanner.style.cssText = 'position:absolute; top:calc(var(--safe-top) + 56px); left:50%; transform:translateX(-50%); z-index:25; background:rgba(15,23,42,0.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1.5px solid rgba(56,189,248,0.5); border-radius:20px; padding:6px 12px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 10px; box-shadow:0 12px 28px rgba(0,0,0,0.4); color:#fff; font-size:12px; max-width:calc(100vw - 24px); text-align:center;';
                             sBanner.innerHTML = `
                         <span style="display:flex; align-items:center; gap:6px;">
                             <span></span>
