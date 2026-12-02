@@ -1193,8 +1193,11 @@ ${summaryDirective}
       let lastStory = '';
       for (let i = this.chatHistory.length - 1; i >= 0; i--) {
         if (this.chatHistory[i].role === 'model') {
-          lastStory = this.chatHistory[i].parts?.[0]?.text || '';
-          if (lastStory.length > 40) break;
+          const cand = (this.chatHistory[i].parts?.[0]?.text || '').trim();
+          if (cand.length >= 110 && !/^(?:🚀|📖|📸|⭐|📍|🎯|📈|✅)/.test(cand)) {
+            lastStory = cand;
+            break;
+          }
         }
       }
       return {
@@ -1246,9 +1249,10 @@ ${summaryDirective}
       };
     }
 
-    // 8. Bay camera tới mốc 3D (khi đang trong phòng 3D hoặc ra lệnh bay tới mốc)
+    // 8. Bay camera tới mốc 3D (chỉ ưu tiên khi người dùng lệnh "bay tới mốc / trạm" và KHÔNG phải lệnh chuyển sang trang cung điện/360 khác)
+    const explicitPageSwitch = /(?:cung dien|360|phong luyen de|de thi|flashcard|the ghi nho|duong len dinh|dau truong|cong dong|trang chu|portal)/i.test(nq);
     const isTeleportVerb = /(?:bay toi|bay den|di chuyen toi|di chuyen den|dua.*toi moc|dua.*den moc|toi tram|den tram|xem moc)/i.test(nq);
-    if (in3D && (isTeleportVerb || hasNavVerb)) {
+    if (in3D && !explicitPageSwitch && (isTeleportVerb || hasNavVerb)) {
       const targetLoc = this._findBestLocusMatch(raw, lociList);
       if (targetLoc) {
         return {
