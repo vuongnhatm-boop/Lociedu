@@ -144,7 +144,14 @@ export function createLociGltfLoaders() {
   const sceneCache = new Map();
   const inflightMap = new Map();
   const bufferInflightMap = new Map();
-  const GLB_CACHE_NAME = 'loci-glb-bin-v4';
+  const GLB_CACHE_NAME = 'loci-glb-bin-v5';
+
+  // Purge legacy v3/v4 GLB caches so returning users immediately receive the newly compressed v5 models
+  if (typeof window !== 'undefined' && window.caches && typeof window.caches.delete === 'function') {
+    ['loci-glb-bin-v3', 'loci-glb-bin-v4'].forEach((oldCache) => {
+      window.caches.delete(oldCache).catch(() => {});
+    });
+  }
 
   function loadWithSingleLoader(loader, url, onProgress) {
     return new Promise((resolve, reject) => {

@@ -15696,7 +15696,7 @@
                         <span class="space-enter-btn">Vào phòng ➔</span>
                     </div>`;
 
-            return `<a class="space" href="${href}" onclick="event.preventDefault(); window.enterSpatialRoom('${href}', '${s.name}', '${s.lesson}')">
+            return `<a class="space" href="${href}" data-lesson="${s.lesson || 'bai_6'}" onclick="event.preventDefault(); window.enterSpatialRoom('${href}', '${s.name}', '${s.lesson}')">
                 <div class="space-thumb" style="${thumbStyle}">
                     <span class="space-pill-top">${badge}</span>
                     <span class="space-pill-bottom">KHÔNG GIAN 3D</span>
@@ -15708,6 +15708,39 @@
                 </div>
             </a>`;
         }).join('');
+
+        // Prefetch thông minh file phòng 3D vào Cache API khi rê chuột hoặc rảnh rỗi (tôn trọng Save-Data)
+        (function initPortalRoomPrefetch() {
+            if (typeof window === 'undefined' || !window.caches) return;
+            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            if (conn && (conn.saveData || conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g')) return;
+            const ROOM_BY_LESSON = {
+                bai_6: '/trien_lam_nau.glb?v=9.0',
+                bai_7: '/big_square_commercial_building_opt.glb?v=9.0',
+                bai_8: '/abandoned_city_street_opt.glb?v=9.0'
+            };
+            const warmed = new Set();
+            async function warmRoomGlb(url) {
+                if (!url || warmed.has(url)) return;
+                warmed.add(url);
+                try {
+                    const cache = await window.caches.open('loci-glb-bin-v5');
+                    const hit = await cache.match(url);
+                    if (hit && hit.ok) return;
+                    const resp = await fetch(url, { mode: 'cors', credentials: 'same-origin' });
+                    if (resp && resp.ok) await cache.put(url, resp);
+                } catch (_) {}
+            }
+            grid.querySelectorAll('a.space[data-lesson]').forEach((card) => {
+                const url = ROOM_BY_LESSON[card.getAttribute('data-lesson')];
+                if (!url) return;
+                const trigger = () => warmRoomGlb(url);
+                card.addEventListener('pointerenter', trigger, { passive: true, once: true });
+                card.addEventListener('touchstart', trigger, { passive: true, once: true });
+            });
+            const scheduleIdle = window.requestIdleCallback || ((fn) => setTimeout(fn, 3000));
+            setTimeout(() => scheduleIdle(() => warmRoomGlb(ROOM_BY_LESSON.bai_6)), 3000);
+        })();
 
         // Tải các không gian tự chụp từ localStorage & Cloud
         async function renderMySpaces() {

@@ -142,11 +142,11 @@
         var sp = new URLSearchParams(window.location.search || '');
         var lesson = (sp.get('lesson') || sp.get('bai') || '').toLowerCase();
         var customM = (sp.get('model') || '').trim();
-        var roomFile = 'trien_lam_nau.glb?v=8.7';
+        var roomFile = 'trien_lam_nau.glb?v=9.0';
         if (lesson === 'bai_7' || lesson === '7' || (customM && /commercial|building|backrooms/i.test(customM))) {
-          roomFile = 'big_square_commercial_building_opt.glb?v=8.7';
+          roomFile = 'big_square_commercial_building_opt.glb?v=9.0';
         } else if (lesson === 'bai_8' || lesson === '8' || (customM && /city|abandoned/i.test(customM))) {
-          roomFile = 'abandoned_city_street_opt.glb?v=8.7';
+          roomFile = 'abandoned_city_street_opt.glb?v=9.0';
         }
         var addPreload = function (href, asType, isCors) {
           var l = document.createElement('link');
@@ -157,6 +157,7 @@
           document.head.appendChild(l);
         };
         addPreload('/' + roomFile, 'fetch', false);
+        addPreload('/libs/meshopt/meshopt_decoder.module.js', 'script', false);
         addPreload('/libs/draco/draco_wasm_wrapper.js', 'script', false);
         addPreload('/libs/draco/draco_decoder.wasm', 'fetch', false);
       } catch (_) {}
@@ -13429,7 +13430,7 @@
 
     // Xây dựng danh sách ưu tiên nạp mô hình từ same-origin Vercel Edge CDN trước (có failover CDN backup)
     let MODEL_PATHS = [];
-    const cb = '?v=8.7';
+    const cb = '?v=9.0';
     const CDN_3D_BASE = 'https://loci-3d-assets.pages.dev';
     const isOnlineHttp = typeof window !== 'undefined' && window.location && /^https?:/i.test(window.location.protocol || '');
 

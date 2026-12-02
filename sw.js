@@ -1,16 +1,46 @@
-// LOCI EDU Service Worker — Enables PWA Installability ("Add to Home Screen") & Push Notifications
+// LOCI EDU Service Worker — Enables PWA Installability ("Add to Home Screen"), Push Notifications & 3D Asset Cache
+const ASSETS_CACHE = 'loci-3d-assets-v9';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys().then((keys) => Promise.all(
+      keys
+        .filter((k) => (/^loci-(3d-assets|glb-bin)-v/i.test(k) && k !== ASSETS_CACHE && k !== 'loci-glb-bin-v5'))
+        .map((k) => caches.delete(k))
+    )).then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener('fetch', (event) => {
-  // Pass-through: never intercept /api/* or external requests, keeps everything fast & fresh
   if (event.request.method !== 'GET') return;
+  let url;
+  try {
+    url = new URL(event.request.url);
+  } catch (_) {
+    return;
+  }
+  if (url.origin !== self.location.origin) return;
+  const is3DAsset = /\.glb$/i.test(url.pathname) || /^\/libs\/(draco|meshopt)\//i.test(url.pathname);
+  if (!is3DAsset) return;
+
+  // Cache-First for immutable .glb models & WASM/JS decoders
+  event.respondWith(
+    caches.open(ASSETS_CACHE).then((cache) =>
+      cache.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((resp) => {
+          if (resp && resp.ok && resp.status === 200) {
+            cache.put(event.request, resp.clone()).catch(() => {});
+          }
+          return resp;
+        });
+      })
+    )
+  );
 });
 
 self.addEventListener('push', (event) => {
