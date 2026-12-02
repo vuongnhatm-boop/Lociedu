@@ -34,8 +34,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: '/assets/images/pwa-icon-192.png?v=2',
-      badge: '/assets/images/pwa-icon-192.png?v=2',
+      icon: '/assets/images/pwa-icon-192.png?v=3',
+      badge: '/assets/images/pwa-icon-192.png?v=3',
       tag: 'loci-edu-reminder',
       data: { url: payload.url || '/' }
     })

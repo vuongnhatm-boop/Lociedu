@@ -44,7 +44,7 @@
       if (!document.querySelector('link[rel="apple-touch-icon"]')) {
         var ati = document.createElement('link');
         ati.rel = 'apple-touch-icon';
-        ati.href = (window.location && window.location.protocol === 'file:' && isInAppFolder) ? '../assets/images/pwa-icon-192.png?v=2' : '/assets/images/pwa-icon-192.png?v=2';
+        ati.href = (window.location && window.location.protocol === 'file:' && isInAppFolder) ? '../assets/images/pwa-icon-192.png?v=3' : '/assets/images/pwa-icon-192.png?v=3';
         head.appendChild(ati);
       }
 
@@ -433,12 +433,14 @@
     var triggered = false;
     var onFirstGesture = function (ev) {
       if (triggered) return;
-      if (ev && ev.target && ev.target.closest && ev.target.closest('#loci-mobile-fs-pill .fs-x')) return;
+      if (ev && ev.target && ev.target.closest && ev.target.closest('#loci-mobile-fs-pill .fs-x, #loci-pwa-setup-dock')) return;
       triggered = true;
+      window.removeEventListener('pointerdown', onFirstGesture, true);
+      window.removeEventListener('touchstart', onFirstGesture, true);
       requestFullscreenAndLandscape();
     };
-    window.addEventListener('pointerdown', onFirstGesture, { capture: true, once: true, passive: true });
-    window.addEventListener('touchstart', onFirstGesture, { capture: true, once: true, passive: true });
+    window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
+    window.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true });
     document.addEventListener('fullscreenchange', function () {
       if (isFullscreenActive()) {
         tryLockLandscape();
@@ -506,7 +508,7 @@
         '  background: rgba(15, 23, 42, 0.62); border-color: rgba(125, 211, 252, 0.6); transform: translateY(-1px);' +
         '}' +
         '#loci-pwa-setup-dock .lpwa-glass-bar:active { transform: scale(0.985); }' +
-        '#loci-pwa-setup-dock .lpwa-logo { width: 28px; height: 28px; border-radius: 9px; background: rgba(255,255,255,0.95); object-fit: contain; padding: 3px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.22); }' +
+        '#loci-pwa-setup-dock .lpwa-logo { width: 32px; height: 32px; border-radius: 50%; border: 2px solid rgba(56, 189, 248, 0.9); box-shadow: 0 0 0 2px rgba(255,255,255,0.22), 0 4px 12px rgba(2,132,199,0.35); background: #fff; object-fit: contain; padding: 3px; flex-shrink: 0; }' +
         '#loci-pwa-setup-dock .lpwa-text { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 700; color: rgba(248, 250, 252, 0.96); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }' +
         '#loci-pwa-setup-dock .lpwa-cta {' +
         '  flex-shrink: 0; padding: 6px 12px; border-radius: 999px;' +
@@ -537,8 +539,8 @@
       var title = '🎉 LOCI EDU đã bật thông báo!';
       var opts = {
         body: 'Hệ thống sẽ nhắc bạn ôn tập Lịch sử 12 theo chu kỳ vàng 1-3-7.',
-        icon: '/assets/images/pwa-icon-192.png?v=2',
-        badge: '/assets/images/pwa-icon-192.png?v=2',
+        icon: '/assets/images/pwa-icon-192.png?v=3',
+        badge: '/assets/images/pwa-icon-192.png?v=3',
         tag: 'loci-edu-welcome'
       };
       try {
@@ -565,23 +567,35 @@
       var installed = isAppInstalled();
       var noti = getNotiState();
 
-      // 1. Tự động xin quyền thông báo ngay trong cùng lần bấm (nếu chưa bật)
+      // Ưu tiên 1: Nếu chưa xin quyền thông báo -> gọi DUY NHẤT Notification.requestPermission() ngay trong tick click
+      // để trình duyệt/hệ điều hành BẮT BUỘC bật pop-up hỏi quyền ngay lập tức (không bị xung đột với prompt khác)
       if (noti === 'default' && typeof Notification !== 'undefined') {
         try {
-          var p = Notification.requestPermission(function (perm) {
+          var handlePerm = function (perm) {
             if (perm === 'granted') sendWelcomeNotification();
             refreshPwaOnboardingUI();
-          });
+            if (!isAppInstalled() && deferredInstallPrompt) {
+              try {
+                deferredInstallPrompt.prompt();
+                deferredInstallPrompt.userChoice.then(function (choice) {
+                  if (choice && choice.outcome === 'accepted') {
+                    try { localStorage.setItem('loci_pwa_installed', '1'); } catch (_) {}
+                  }
+                  deferredInstallPrompt = null;
+                  refreshPwaOnboardingUI();
+                }).catch(function () {});
+              } catch (_) {}
+            }
+          };
+          var p = Notification.requestPermission(handlePerm);
           if (p && typeof p.then === 'function') {
-            p.then(function (perm) {
-              if (perm === 'granted') sendWelcomeNotification();
-              refreshPwaOnboardingUI();
-            }).catch(function () { refreshPwaOnboardingUI(); });
+            p.then(handlePerm).catch(function () { refreshPwaOnboardingUI(); });
           }
+          return;
         } catch (_) {}
       }
 
-      // 2. Tự động bật hộp thoại Thêm vào màn hình chính ngay (nếu trình duyệt hỗ trợ beforeinstallprompt)
+      // Ưu tiên 2: Khi đã cấp/xử lý xong quyền thông báo -> bật hộp thoại Thêm vào màn hình chính
       if (!installed && deferredInstallPrompt) {
         try {
           deferredInstallPrompt.prompt();
@@ -600,7 +614,7 @@
         } catch (_) {}
       }
 
-      // 3. Nếu trình duyệt (ví dụ Safari iPhone) chưa hỗ trợ cài 1 chạm -> hiện hướng dẫn 1 dòng ngắn gọn
+      // Ưu tiên 3: Safari iPhone / thông báo đã bị chặn -> hiện 1 dòng hướng dẫn gọn
       if (!installed || noti === 'denied' || noti === 'unsupported') {
         pwaShowManualGuide = !pwaShowManualGuide;
         refreshPwaOnboardingUI();
