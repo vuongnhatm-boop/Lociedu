@@ -23771,11 +23771,10 @@
                 5: '5/5 sao — Xuất sắc, quá đỉnh! 🤩'
             };
 
-            // CẤU HÌNH BOT TELEGRAM TIẾP NHẬN PHẢN HỒI:
-            // Bạn chỉ cần điền botToken và chatId khi sẵn sàng bot, tin nhắn sẽ bắn thẳng vào Telegram:
+            // CẤU HÌNH BOT TELEGRAM TIẾP NHẬN PHẢN HỒI (qua Proxy /api/telegram bảo mật token):
             window.LOCI_TELEGRAM_BOT_CONFIG = {
-                botToken: '9277234029:AAHU26x9TDRJZAXYKqru29sUgnom-HC1EY0',
-                chatId: '8739437317',
+                endpoint: '/api/telegram',
+                channel: 'feedback',
                 enabled: true
             };
 
@@ -23975,37 +23974,26 @@
                     `📝 <b>Nội dung góp ý:</b>\n<i>${escHtml(feedbackData.content)}</i>`;
 
                 const cfg = window.LOCI_TELEGRAM_BOT_CONFIG;
-                if (cfg && cfg.botToken && cfg.chatId) {
+                if (cfg && cfg.enabled && window.location && window.location.protocol !== 'file:') {
                     try {
-                        const resp = await fetch(`https://api.telegram.org/bot${cfg.botToken}/sendMessage`, {
+                        const plainMsg = `📬 GÓP Ý & ĐÁNH GIÁ MỚI - LOCI EDU\n` +
+                            `⭐ Đánh giá: ${feedbackData.ratingText}\n` +
+                            `🏷️ Chủ đề: ${feedbackData.topics}\n` +
+                            `👤 Tài khoản: ${feedbackData.user} (ID: ${feedbackData.userId})\n` +
+                            `🕒 Thời gian: ${feedbackData.time}\n` +
+                            `💻 Thiết bị: ${feedbackData.device}\n` +
+                            `━━━━━━━━━━━━━━━━━━━━\n` +
+                            `📝 Nội dung:\n${feedbackData.content}`;
+                        await fetch(cfg.endpoint || '/api/telegram', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
-                                chat_id: cfg.chatId,
+                                channel: cfg.channel || 'feedback',
                                 text: teleHtml,
+                                plainFallbackText: plainMsg,
                                 parse_mode: 'HTML'
                             })
                         });
-                        const resData = await resp.json().catch(() => null);
-                        if (!resData || !resData.ok) {
-                            // Dự phòng gửi dạng Plain Text nếu API Telegram từ chối định dạng HTML
-                            const plainMsg = `📬 GÓP Ý & ĐÁNH GIÁ MỚI - LOCI EDU\n` +
-                                `⭐ Đánh giá: ${feedbackData.ratingText}\n` +
-                                `🏷️ Chủ đề: ${feedbackData.topics}\n` +
-                                `👤 Tài khoản: ${feedbackData.user} (ID: ${feedbackData.userId})\n` +
-                                `🕒 Thời gian: ${feedbackData.time}\n` +
-                                `💻 Thiết bị: ${feedbackData.device}\n` +
-                                `━━━━━━━━━━━━━━━━━━━━\n` +
-                                `📝 Nội dung:\n${feedbackData.content}`;
-                            await fetch(`https://api.telegram.org/bot${cfg.botToken}/sendMessage`, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({
-                                    chat_id: cfg.chatId,
-                                    text: plainMsg
-                                })
-                            }).catch(() => { });
-                        }
                     } catch (teleErr) {
                         console.warn('[Telegram Dispatch] Gửi tele thất bại:', teleErr);
                     }

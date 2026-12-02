@@ -3905,20 +3905,26 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
             _decodeGeminiKey('=cmMVpWdCVmetZWOmVTeiJ2QrxkRSFkNtF1N4FUcElTMDZmd0JDSEhXViJDT24kU4IWQuEVQ')  // Khóa 3 (Dự phòng 2)
         ];
         const DEFAULT_API_KEY = DEFAULT_GEMINI_KEYS[0];
-        const DEFAULT_MODEL = 'gemini-1.5-flash';
+        const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
         let activeKey = localStorage.getItem('loci_gemini_api_key');
         const knownExpired = [
             _decodeGeminiKey('==wNiVmYilTO1QmYwYDNhFmZzEzM5MTZxczM1QzNyImZmVmZ3MWZxYmN3kTY4QDMiJTYhFTO0gjM2gDZyQ2MwYjMtEjdtI3bts2c'),
             _decodeGeminiKey('=EEU0kDTW12dDVDetNHMih1YBZXNtgVNrVTbr1kWB9EZJB3VTB1RLJmTh5ET24kU4IWQuEVQ')
         ];
-        if (!activeKey || knownExpired.includes(activeKey)) {
+        if (!activeKey || knownExpired.includes(activeKey) || activeKey.startsWith('sk-or-v1')) {
+            if (activeKey && (knownExpired.includes(activeKey) || activeKey.startsWith('sk-or-v1'))) {
+                try { localStorage.removeItem('loci_gemini_api_key'); } catch (_) {}
+            }
             activeKey = DEFAULT_API_KEY;
-            localStorage.setItem('loci_gemini_api_key', activeKey);
         }
         let activeModel = localStorage.getItem('loci_gemini_model') || DEFAULT_MODEL;
-        const deprecatedModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro', '1.5'];
-        if (!activeModel || deprecatedModels.includes(activeModel)) {
+        const deprecatedModels = [
+            'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash',
+            'gemini-1.5-flash', 'gemini-1.5-flash-8b', 'gemini-1.5-pro', '1.5',
+            'gemini-3.7-flash', 'gemini-3.8-flash', 'gemini-flash-latest'
+        ];
+        if (!activeModel || deprecatedModels.includes(activeModel) || activeModel.includes('1.5') || activeModel.includes('2.0')) {
             activeModel = DEFAULT_MODEL;
             try { localStorage.setItem('loci_gemini_model', DEFAULT_MODEL); } catch (_) {}
         }
@@ -4117,9 +4123,10 @@ Bạn có thể hỏi mình:
             constructor(opts = {}) {
                 this.getContext = opts.getContext || (() => ({}));
                 this.onMessage = opts.onMessage || (() => {});
+                this.onStreamDelta = opts.onStreamDelta || null;
                 this.onAction = opts.onAction || (() => {});
                 this.chatHistory = [];
-                this.apiKey = localStorage.getItem('loci_gemini_api_key') || DEFAULT_API_KEY;
+                this.apiKey = localStorage.getItem('loci_gemini_api_key') || '';
                 this.modelName = localStorage.getItem('loci_gemini_model') || DEFAULT_MODEL;
                 this.answerDepth = localStorage.getItem('loci_gemini_depth') || 'detailed';
             }
@@ -4227,34 +4234,143 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
             }
 
             async processUserInput(text, context = {}) {
-                const key = localStorage.getItem('loci_gemini_api_key') || DEFAULT_API_KEY;
+                const customKey = localStorage.getItem('loci_gemini_api_key') || '';
                 const model = localStorage.getItem('loci_gemini_model') || DEFAULT_MODEL;
                 const depth = this.answerDepth || localStorage.getItem('loci_gemini_depth') || 'detailed';
                 const visionCtx = context.spatialVisionContext || null;
                 const spatialImg = context.spatialImage || (visionCtx ? visionCtx.screenImage : null);
 
-                if (key) {
-                    try {
-                        const systemPrompt = this.buildSystemPrompt(depth, text, visionCtx);
+                try {
+                    const systemPrompt = this.buildSystemPrompt(depth, text, visionCtx);
 
-                        let endpoint, headers, body;
-                        if (key.startsWith('sk-')) {
-                            endpoint = 'https://openrouter.ai/api/v1/chat/completions';
-                            headers = {
-                                'Content-Type': 'application/json',
-                                'Authorization': `Bearer ${key}`,
-                                'HTTP-Referer': typeof window !== 'undefined' ? window.location.origin : 'https://localhost'
-                            };
-                            body = JSON.stringify({
-                                model: model.includes('/') ? model : 'google/gemini-2.5-flash',
-                                max_tokens: 4000,
-                                messages: [
-                                    { role: 'system', content: systemPrompt },
-                                    ...this.chatHistory.slice(-4).map(h => ({ role: h.role === 'assistant' ? 'assistant' : 'user', content: h.text })),
-                                    { role: 'user', content: text }
-                                ]
+                    const cleanHistory = [];
+                    let expectedRole = 'user';
+                    for (const item of this.chatHistory.slice(-6)) {
+                        const r = (item.role === 'model' || item.role === 'assistant') ? 'model' : 'user';
+                        const t = item.parts?.[0]?.text || item.text || item.content || '';
+                        if (!t || !t.trim()) continue;
+                        if (r === expectedRole) {
+                            cleanHistory.push({ role: r, parts: [{ text: t }] });
+                            expectedRole = r === 'user' ? 'model' : 'user';
+                        }
+                    }
+                    if (cleanHistory.length > 0 && cleanHistory[cleanHistory.length - 1].role === 'user') {
+                        cleanHistory.pop();
+                    }
+
+                    const userParts = [{ text: text }];
+                    if (spatialImg) {
+                        const rawB64 = spatialImg.replace(/^data:image\/[a-z]+;base64,/, '');
+                        if (rawB64.length > 100) {
+                            userParts.push({
+                                inlineData: {
+                                    mimeType: 'image/jpeg',
+                                    data: rawB64
+                                }
                             });
-                            const res = await fetch(endpoint, { method: 'POST', headers, body });
+                        }
+                    }
+                    const proxyContents = [...cleanHistory, { role: 'user', parts: userParts }];
+                    const canUseProxy = window.location && window.location.protocol !== 'file:';
+
+                    // 1. Ưu tiên gọi Vercel AI Proxy (/api/ai-chat + SSE Streaming)
+                    if (canUseProxy) {
+                        const wantStream = typeof this.onStreamDelta === 'function';
+                        const ctrl = new AbortController();
+                        const timer = setTimeout(() => ctrl.abort(), 14000);
+                        try {
+                            const userKey = (customKey && !DEFAULT_GEMINI_KEYS.includes(customKey)) ? customKey : undefined;
+                            const res = await fetch('/api/ai-chat', {
+                                method: 'POST',
+                                signal: ctrl.signal,
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    contents: proxyContents,
+                                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                                    generationConfig: { temperature: 0.65, maxOutputTokens: 4000 },
+                                    model: model,
+                                    userKey,
+                                    stream: wantStream
+                                })
+                            });
+                            const ctype = res.headers.get('content-type') || '';
+                            if (res.ok && wantStream && ctype.includes('text/event-stream') && res.body) {
+                                const reader = res.body.getReader();
+                                const decoder = new TextDecoder();
+                                let buffer = '';
+                                let streamed = '';
+                                let usedModel = model;
+                                while (true) {
+                                    const { value, done } = await reader.read();
+                                    if (done) break;
+                                    buffer += decoder.decode(value, { stream: true });
+                                    const lines = buffer.split(/\r?\n/);
+                                    buffer = lines.pop() || '';
+                                    for (const line of lines) {
+                                        const trimmed = line.trim();
+                                        if (!trimmed.startsWith('data:')) continue;
+                                        const jsonStr = trimmed.slice(5).trim();
+                                        if (!jsonStr) continue;
+                                        try {
+                                            const evt = JSON.parse(jsonStr);
+                                            if (evt.delta) {
+                                                streamed += evt.delta;
+                                                this.onStreamDelta(streamed, evt.delta);
+                                            }
+                                            if (evt.model) usedModel = evt.model;
+                                            if (evt.done && evt.text && !streamed) streamed = evt.text;
+                                        } catch (_) {}
+                                    }
+                                }
+                                if (streamed.trim()) {
+                                    const reply = streamed.trim();
+                                    this.chatHistory.push({ role: 'user', text });
+                                    this.chatHistory.push({ role: 'assistant', text: reply });
+                                    this.onMessage({ role: 'assistant', text: reply });
+                                    updateEngineBadge(true, usedModel);
+                                    return;
+                                }
+                            } else if (res.ok) {
+                                const data = await res.json();
+                                if (data && data.ok && data.text) {
+                                    const reply = String(data.text).trim();
+                                    this.chatHistory.push({ role: 'user', text });
+                                    this.chatHistory.push({ role: 'assistant', text: reply });
+                                    this.onMessage({ role: 'assistant', text: reply });
+                                    updateEngineBadge(true, data.model || model);
+                                    return;
+                                }
+                            }
+                        } catch (proxyErr) {
+                            console.warn('[DirectGeminiTutor] Proxy fallback:', proxyErr?.message || proxyErr);
+                        } finally {
+                            clearTimeout(timer);
+                        }
+                    }
+
+                    // 2. Fallback (chế độ file:// hoặc OpenRouter tùy chỉnh)
+                    if (customKey && customKey.startsWith('sk-')) {
+                        const ctrl = new AbortController();
+                        const timer = setTimeout(() => ctrl.abort(), 12000);
+                        try {
+                            const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                                method: 'POST',
+                                signal: ctrl.signal,
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Authorization': `Bearer ${customKey}`,
+                                    'HTTP-Referer': typeof window !== 'undefined' ? window.location.origin : 'https://localhost'
+                                },
+                                body: JSON.stringify({
+                                    model: model.includes('/') ? model : 'google/gemini-2.5-flash',
+                                    max_tokens: 4000,
+                                    messages: [
+                                        { role: 'system', content: systemPrompt },
+                                        ...this.chatHistory.slice(-4).map(h => ({ role: h.role === 'assistant' ? 'assistant' : 'user', content: h.text })),
+                                        { role: 'user', content: text }
+                                    ]
+                                })
+                            });
                             if (res.ok) {
                                 const data = await res.json();
                                 const reply = data.choices?.[0]?.message?.content || '';
@@ -4266,87 +4382,57 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
                                     return;
                                 }
                             }
-                        } else {
-                            // Direct Google Gemini API (Key Pool Failover + Vision Multimodal)
-                            const keyPool = [
-                                key,
-                                ...DEFAULT_GEMINI_KEYS
-                            ].filter((v, i, a) => v && a.indexOf(v) === i);
+                        } finally {
+                            clearTimeout(timer);
+                        }
+                    } else {
+                        const keyPool = [customKey, ...DEFAULT_GEMINI_KEYS].filter((v, i, a) => v && !v.startsWith('sk-') && a.indexOf(v) === i);
+                        const liveModels = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
+                        const reqClean = model.replace('google/', '');
+                        const googleModels = liveModels.includes(reqClean) ? [reqClean, ...liveModels.filter(m => m !== reqClean)] : liveModels;
 
-                            const googleModels = [
-                                model.replace('google/', ''),
-                                'gemini-3.5-flash-lite',
-                                'gemini-3.5-flash',
-                                'gemini-3.8-flash',
-                                'gemini-flash-latest'
-                            ].filter((v, i, a) => a.indexOf(v) === i && v && !v.includes('3.5') && !v.includes('3.8'));
-
-                            const userParts = [{ text: text }];
-                            if (spatialImg) {
-                                const rawB64 = spatialImg.replace(/^data:image\/[a-z]+;base64,/, '');
-                                if (rawB64.length > 100) {
-                                    userParts.push({
-                                        inlineData: {
-                                            mimeType: 'image/jpeg',
-                                            data: rawB64
-                                        }
-                                    });
-                                }
-                            }
-
-                            keyLoop: for (const activeKey of keyPool) {
-                                for (const curModel of googleModels) {
-                                    try {
-                                        endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${curModel}:generateContent?key=${activeKey}`;
-                                        headers = { 'Content-Type': 'application/json' };
-                                        const cleanHistory = [];
-                                        let expectedRole = 'user';
-                                        for (const item of this.chatHistory.slice(-6)) {
-                                            const r = (item.role === 'model' || item.role === 'assistant') ? 'model' : 'user';
-                                            const t = item.parts?.[0]?.text || item.text || item.content || '';
-                                            if (!t || !t.trim()) continue;
-                                            if (r === expectedRole) {
-                                                cleanHistory.push({ role: r, parts: [{ text: t }] });
-                                                expectedRole = r === 'user' ? 'model' : 'user';
-                                            }
-                                        }
-                                        if (cleanHistory.length > 0 && cleanHistory[cleanHistory.length - 1].role === 'user') {
-                                            cleanHistory.pop();
-                                        }
-                                        body = JSON.stringify({
-                                            contents: [
-                                                ...cleanHistory,
-                                                { role: 'user', parts: userParts }
-                                            ],
+                        for (const activeKey of keyPool) {
+                            for (const curModel of googleModels) {
+                                const ctrl = new AbortController();
+                                const timer = setTimeout(() => ctrl.abort(), 10000);
+                                try {
+                                    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${curModel}:generateContent?key=${activeKey}`;
+                                    const generationConfig = { temperature: 0.65, maxOutputTokens: 4000 };
+                                    if (curModel === 'gemini-3.5-flash') generationConfig.thinkingConfig = { thinkingBudget: 0 };
+                                    const res = await fetch(endpoint, {
+                                        method: 'POST',
+                                        signal: ctrl.signal,
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({
+                                            contents: proxyContents,
                                             systemInstruction: { parts: [{ text: systemPrompt }] },
-                                            generationConfig: { temperature: 0.65, maxOutputTokens: 4000 }
-                                        });
-
-                                        const res = await fetch(endpoint, { method: 'POST', headers, body });
-                                        if (res.ok) {
-                                            const data = await res.json();
-                                            const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                                            if (reply && reply.trim()) {
-                                                this.chatHistory.push({ role: 'user', text });
-                                                this.chatHistory.push({ role: 'assistant', text: reply.trim() });
-                                                this.onMessage({ role: 'assistant', text: reply.trim() });
-                                                try { localStorage.setItem('loci_gemini_api_key', activeKey); } catch (_) {}
-                                                updateEngineBadge(true, curModel);
-                                                return;
-                                            }
-                                        } else if (res.status === 429 || res.status === 403 || res.status === 401) {
-                                            console.warn(`[DirectGeminiTutor] Khóa ${activeKey.slice(0, 15)}... trả về mã ${res.status}. Tự động đảo sang khóa dự phòng!`);
-                                            break; // Thử khóa tiếp theo trong keyPool
+                                            generationConfig
+                                        })
+                                    });
+                                    if (res.ok) {
+                                        const data = await res.json();
+                                        const parts = data.candidates?.[0]?.content?.parts || [];
+                                        const reply = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('');
+                                        if (reply && reply.trim()) {
+                                            this.chatHistory.push({ role: 'user', text });
+                                            this.chatHistory.push({ role: 'assistant', text: reply.trim() });
+                                            this.onMessage({ role: 'assistant', text: reply.trim() });
+                                            updateEngineBadge(true, curModel);
+                                            return;
                                         }
-                                    } catch (mErr) {
-                                        console.warn(`[DirectGeminiTutor] Lỗi kết nối model ${curModel}:`, mErr);
+                                    } else if (res.status === 429 || res.status === 403 || res.status === 401) {
+                                        break;
                                     }
+                                } catch (mErr) {
+                                    console.warn(`[DirectGeminiTutor] Lỗi model ${curModel}:`, mErr);
+                                } finally {
+                                    clearTimeout(timer);
                                 }
                             }
                         }
-                    } catch (netErr) {
-                        console.warn('[DirectGeminiTutor] Lỗi mạng khi gọi Gemini API:', netErr);
                     }
+                } catch (netErr) {
+                    console.warn('[DirectGeminiTutor] Lỗi mạng khi gọi Gemini API:', netErr);
                 }
 
                 // Chế độ ngoại tuyến Offline RAG
@@ -4355,6 +4441,50 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
                 this.chatHistory.push({ role: 'user', text });
                 this.chatHistory.push({ role: 'assistant', text: offlineReply });
                 this.onMessage({ role: 'assistant', text: offlineReply });
+            }
+        }
+
+        // Live SSE Streaming Bubble Helper (hiện chữ theo thời gian thực, không trùng bong bóng)
+        let activeStreamBubble = null;
+        function handleStreamDelta(partialText) {
+            if (!partialText) return;
+            if (typingEl) { typingEl.remove(); typingEl = null; }
+            if (!activeStreamBubble) {
+                $('welcome')?.remove();
+                const el = document.createElement('div');
+                el.className = 'msg ai';
+                el.innerHTML = `<div class="av" aria-hidden="true"><img src="assets/images/loci_avatar.jpg" style="width:100%;height:100%;border-radius:50%;object-fit:cover;"></div><div class="bubble"><span class="stream-text"></span><span class="stream-cursor" style="display:inline-block; width:4px; height:14px; background:#38bdf8; vertical-align:middle; margin-left:3px; animation:cursorBlink 0.7s infinite; border-radius:2px;"></span></div>`;
+                thread.appendChild(el);
+                activeStreamBubble = { el, textSpan: el.querySelector('.stream-text') };
+            }
+            const { clean } = parseActions(partialText);
+            if (activeStreamBubble.textSpan) {
+                activeStreamBubble.textSpan.innerHTML = md(clean);
+            }
+            scroll.scrollTop = scroll.scrollHeight;
+        }
+        function handleAssistantMessage(m) {
+            if (!m || m.role !== 'assistant') return;
+            if (activeStreamBubble) {
+                const { el } = activeStreamBubble;
+                activeStreamBubble = null;
+                const { clean, acts } = parseActions(m.text);
+                const actsHtml = acts.length ? `<div class="actions">${acts.map((a, i) => a.query ? `<button class="act act-relax" data-act-idx="${i}">${a.label}</button>` : `<a class="act" href="${a.href}">${a.label}</a>`).join('')}</div>` : '';
+                const bubble = el.querySelector('.bubble');
+                if (bubble) {
+                    bubble.innerHTML = `${md(clean)}${actsHtml}<div class="tools"><button class="tool" data-copy>Sao chép</button><button class="tool" data-save-story>⭐ Lưu truyện</button></div>`;
+                    bindAiBubbleEvents(el, clean, acts);
+                }
+                scroll.scrollTo({ top: scroll.scrollHeight, behavior: 'smooth' });
+            } else {
+                addMsg('assistant', m.text, true);
+            }
+            const sess = sessions.find(s => s.id === activeSessionId);
+            if (sess) {
+                sess.messages.push({ role: 'assistant', text: m.text });
+                sess.updatedAt = Date.now();
+                saveSessions();
+                renderHistory();
             }
         }
 
@@ -4368,18 +4498,8 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
             }
             ai = new mod.LociAIAssistant({
                 getContext: buildContext,
-                onMessage: m => { 
-                    if (m.role === 'assistant') {
-                        addMsg('assistant', m.text, true);
-                        const sess = sessions.find(s => s.id === activeSessionId);
-                        if (sess) {
-                            sess.messages.push({ role: 'assistant', text: m.text });
-                            sess.updatedAt = Date.now();
-                            saveSessions();
-                            renderHistory();
-                        }
-                    }
-                },
+                onStreamDelta: handleStreamDelta,
+                onMessage: handleAssistantMessage,
                 onAction: action => {
                     if (action && action.type === 'navigate' && action.url) {
                         console.log('🤖 [AI Agent] Đang thực thi chuyển hướng đến:', action.url);
@@ -4401,18 +4521,8 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
             console.warn('⚠️ Không thể import ES module (thường do mở trực tiếp bằng file://). Tự động kích hoạt DirectGeminiTutor:', e);
             ai = new DirectGeminiTutor({
                 getContext: buildContext,
-                onMessage: m => { 
-                    if (m.role === 'assistant') {
-                        addMsg('assistant', m.text, true);
-                        const sess = sessions.find(s => s.id === activeSessionId);
-                        if (sess) {
-                            sess.messages.push({ role: 'assistant', text: m.text });
-                            sess.updatedAt = Date.now();
-                            saveSessions();
-                            renderHistory();
-                        }
-                    }
-                },
+                onStreamDelta: handleStreamDelta,
+                onMessage: handleAssistantMessage,
                 onAction: action => {
                     if (action && action.type === 'navigate' && action.url) {
                         console.log('🤖 [AI Agent] Đang thực thi chuyển hướng đến:', action.url);
@@ -4464,9 +4574,9 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
         const openSettingsBtn = $('btn-open-settings');
         const compSettingsBtn = $('btn-composer-settings');
         const openSettingsAction = () => {
-            inputApiKey.value = localStorage.getItem('loci_gemini_api_key') || DEFAULT_API_KEY;
-            selectApiModel.value = localStorage.getItem('loci_gemini_model') || DEFAULT_MODEL;
-            testStatusBox.style.display = 'none';
+            if (inputApiKey) inputApiKey.value = localStorage.getItem('loci_gemini_api_key') || '';
+            if (selectApiModel) selectApiModel.value = localStorage.getItem('loci_gemini_model') || DEFAULT_MODEL;
+            if (testStatusBox) testStatusBox.style.display = 'none';
             modalEl.classList.add('open');
         };
         if (compSettingsBtn && modalEl) {
@@ -4481,12 +4591,7 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
         const testStatusBox = $('test-status-box');
 
         if (openSettingsBtn && modalEl) {
-            openSettingsBtn.onclick = openSettingsAction; const _oldOpen = () => {
-                inputApiKey.value = localStorage.getItem('loci_gemini_api_key') || DEFAULT_API_KEY;
-                selectApiModel.value = localStorage.getItem('loci_gemini_model') || DEFAULT_MODEL;
-                testStatusBox.style.display = 'none';
-                modalEl.classList.add('open');
-            };
+            openSettingsBtn.onclick = openSettingsAction;
         }
 
         if (closeSettingsBtn && modalEl) {
@@ -4496,9 +4601,10 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
 
         if (testKeyBtn) {
             testKeyBtn.onclick = async () => {
-                const k = inputApiKey.value.trim();
-                const m = selectApiModel.value.trim();
-                if (!k) {
+                const k = inputApiKey ? inputApiKey.value.trim() : '';
+                const m = (selectApiModel && selectApiModel.value ? selectApiModel.value.trim() : '') || DEFAULT_MODEL;
+                const canUseProxy = window.location && window.location.protocol !== 'file:';
+                if (!k && !canUseProxy) {
                     testStatusBox.className = 'test-status-box error';
                     testStatusBox.textContent = 'Vui lòng nhập API Key trước khi kiểm tra!';
                     return;
@@ -4507,15 +4613,38 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
                 testStatusBox.textContent = '⏳ Đang gửi thử một yêu cầu kiểm tra đến máy chủ AI...';
 
                 try {
+                    if (canUseProxy) {
+                        const res = await fetch('/api/ai-chat', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                prompt: 'Ping test — reply OK',
+                                model: m,
+                                userKey: k || undefined,
+                                generationConfig: { maxOutputTokens: 16 },
+                                stream: false
+                            })
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (res.ok && data.ok) {
+                            testStatusBox.className = 'test-status-box success';
+                            testStatusBox.textContent = `✅ Kết nối thành công! Model ${data.model || m} phản hồi trong ${data.latencyMs || '?'} ms.`;
+                        } else {
+                            testStatusBox.className = 'test-status-box error';
+                            testStatusBox.textContent = `❌ Máy chủ từ chối (Mã lỗi ${res.status}): ${data.error || 'Khóa không hợp lệ hoặc hết hạn ngạch.'}`;
+                        }
+                        return;
+                    }
+
                     let ep, hd, bd;
                     if (k.startsWith('sk-')) {
                         ep = 'https://openrouter.ai/api/v1/chat/completions';
                         hd = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${k}` };
-                        bd = JSON.stringify({ model: m, max_tokens: 5, messages: [{ role: 'user', content: 'Ping' }] });
+                        bd = JSON.stringify({ model: m, max_tokens: 16, messages: [{ role: 'user', content: 'Ping' }] });
                     } else {
                         ep = `https://generativelanguage.googleapis.com/v1beta/models/${m.replace('google/', '')}:generateContent?key=${k}`;
                         hd = { 'Content-Type': 'application/json' };
-                        bd = JSON.stringify({ contents: [{ parts: [{ text: 'Ping test' }] }], generationConfig: { maxOutputTokens: 5 } });
+                        bd = JSON.stringify({ contents: [{ parts: [{ text: 'Ping test' }] }], generationConfig: { maxOutputTokens: 16 } });
                     }
 
                     const res = await fetch(ep, { method: 'POST', headers: hd, body: bd });
@@ -4536,9 +4665,10 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
 
         if (saveKeyBtn) {
             saveKeyBtn.onclick = () => {
-                const k = inputApiKey.value.trim() || DEFAULT_API_KEY;
-                const m = selectApiModel.value.trim() || DEFAULT_MODEL;
-                localStorage.setItem('loci_gemini_api_key', k);
+                const k = inputApiKey ? inputApiKey.value.trim() : '';
+                const m = (selectApiModel && selectApiModel.value ? selectApiModel.value.trim() : '') || DEFAULT_MODEL;
+                if (k) localStorage.setItem('loci_gemini_api_key', k);
+                else localStorage.removeItem('loci_gemini_api_key');
                 localStorage.setItem('loci_gemini_model', m);
                 if (ai) {
                     if (typeof ai.setApiKey === 'function') ai.setApiKey(k);
@@ -4554,14 +4684,14 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
 
         if (resetKeyBtn) {
             resetKeyBtn.onclick = () => {
-                inputApiKey.value = DEFAULT_API_KEY;
-                selectApiModel.value = DEFAULT_MODEL;
-                localStorage.setItem('loci_gemini_api_key', DEFAULT_API_KEY);
+                if (inputApiKey) inputApiKey.value = '';
+                if (selectApiModel) selectApiModel.value = DEFAULT_MODEL;
+                localStorage.removeItem('loci_gemini_api_key');
                 localStorage.setItem('loci_gemini_model', DEFAULT_MODEL);
                 if (ai) {
-                    if (typeof ai.setApiKey === 'function') ai.setApiKey(DEFAULT_API_KEY);
+                    if (typeof ai.setApiKey === 'function') ai.setApiKey('');
                     if (typeof ai.setModel === 'function') ai.setModel(DEFAULT_MODEL);
-                    ai.apiKey = DEFAULT_API_KEY;
+                    ai.apiKey = '';
                     ai.modelName = DEFAULT_MODEL;
                 }
                 updateEngineBadge(true, DEFAULT_MODEL);

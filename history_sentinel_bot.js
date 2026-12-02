@@ -34,12 +34,11 @@ function _decodeGeminiKey(s) {
     'use strict';
 
     // ──────────────────────────────────────────────────────────────────────────
-    // CẤU HÌNH TELEGRAM BOT ALERT
+    // CẤU HÌNH TELEGRAM BOT ALERT (ĐI QUA PROXY /api/telegram ĐỂ BẢO MẬT TOKEN)
     // ──────────────────────────────────────────────────────────────────────────
     const TELEGRAM_CONFIG = {
-        botToken: '9246430380:AAFIVAO8A4PeJCSzo1NGXqfclyUiSFfC8Yo',
-        chatId: '8739437317',
-        enabled: true
+        enabled: true,
+        viaProxy: true
     };
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -454,13 +453,6 @@ function _decodeGeminiKey(s) {
          * đồng thời không chặn oan các câu cảm nghĩ, khen ngợi hay thảo luận học tập lành mạnh.
          */
         classifyWithGemini: async function (text, context = {}) {
-            const keyPool = [
-                (typeof localStorage !== 'undefined' ? localStorage.getItem('loci_gemini_api_key') : null),
-                _decodeGeminiKey('=EFaQ10RhN0RMJVN3kVQpZ3NykkeLFXUoFzYLVDT4h0budUM0JFbrpXe5R3S24kU4IWQuEVQ'),
-                _decodeGeminiKey('=cWYNRUYVhzVWJETZRzR2ZkdzVWToJ2VhlmVmRnNGZnbIhVO6R1RBFXVQNzS24kU4IWQuEVQ'),
-                _decodeGeminiKey('=cmMVpWdCVmetZWOmVTeiJ2QrxkRSFkNtF1N4FUcElTMDZmd0JDSEhXViJDT24kU4IWQuEVQ')
-            ].filter(Boolean);
-
             const prompt = `Bạn là hệ thống AI Kiểm duyệt Nội dung Sư phạm Lịch Sử 12 (LOCI EDU).
 Nhiệm vụ: Phân loại nội dung học sinh gửi trong nền tảng học tập.
 Quy tắc:
@@ -473,28 +465,69 @@ Nội dung cần kiểm tra: "${text}"
 Trả về JSON đúng cấu trúc:
 {"isAllowed": boolean, "category": string, "reason": string}`;
 
-            const models = ['gemini-1.5-flash', 'gemini-2.0-flash'];
+            const contents = [{ role: 'user', parts: [{ text: prompt }] }];
+            const genCfg = { temperature: 0.1, maxOutputTokens: 256, responseMimeType: 'application/json' };
+
+            const canUseProxy = typeof window !== 'undefined' && window.location && window.location.protocol !== 'file:';
+            if (canUseProxy) {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 4500);
+                try {
+                    const res = await fetch('/api/ai-chat', {
+                        method: 'POST',
+                        signal: ctrl.signal,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents, generationConfig: genCfg, model: 'gemini-3.5-flash-lite', stream: false })
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.ok && data.text) {
+                            const cleaned = String(data.text).replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+                            return JSON.parse(cleaned);
+                        }
+                    }
+                } catch (_) {
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
+
+            const keyPool = [
+                (typeof localStorage !== 'undefined' ? localStorage.getItem('loci_gemini_api_key') : null),
+                _decodeGeminiKey('=EFaQ10RhN0RMJVN3kVQpZ3NykkeLFXUoFzYLVDT4h0budUM0JFbrpXe5R3S24kU4IWQuEVQ'),
+                _decodeGeminiKey('=cWYNRUYVhzVWJETZRzR2ZkdzVWToJ2VhlmVmRnNGZnbIhVO6R1RBFXVQNzS24kU4IWQuEVQ'),
+                _decodeGeminiKey('=cmMVpWdCVmetZWOmVTeiJ2QrxkRSFkNtF1N4FUcElTMDZmd0JDSEhXViJDT24kU4IWQuEVQ')
+            ].filter((v, i, a) => v && !v.startsWith('sk-') && a.indexOf(v) === i);
+
+            const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
             for (const key of keyPool) {
                 for (const model of models) {
+                    const ctrl = new AbortController();
+                    const timer = setTimeout(() => ctrl.abort(), 4500);
                     try {
                         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+                        const cfg = model === 'gemini-3.5-flash' ? { ...genCfg, thinkingConfig: { thinkingBudget: 0 } } : genCfg;
                         const res = await fetch(endpoint, {
                             method: 'POST',
+                            signal: ctrl.signal,
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                                generationConfig: {
-                                    temperature: 0.1,
-                                    responseMimeType: 'application/json'
-                                }
-                            })
+                            body: JSON.stringify({ contents, generationConfig: cfg })
                         });
                         if (res.ok) {
                             const data = await res.json();
-                            const jsonText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-                            if (jsonText) return JSON.parse(jsonText);
+                            const parts = data.candidates?.[0]?.content?.parts || [];
+                            const jsonText = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('');
+                            if (jsonText) {
+                                const cleaned = jsonText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+                                return JSON.parse(cleaned);
+                            }
+                        } else if (res.status === 401 || res.status === 403 || res.status === 429) {
+                            break;
                         }
-                    } catch (_) {}
+                    } catch (_) {
+                    } finally {
+                        clearTimeout(timer);
+                    }
                 }
             }
             return null;
@@ -556,7 +589,8 @@ Trả về JSON đúng cấu trúc:
          * Gửi thông báo vi phạm / yêu cầu xem xét về Telegram bot theo thời gian thực
          */
         sendTelegramAlert: function (details = {}) {
-            if (!TELEGRAM_CONFIG.enabled || !TELEGRAM_CONFIG.botToken || !TELEGRAM_CONFIG.chatId) return;
+            if (!TELEGRAM_CONFIG.enabled) return;
+            if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') return;
 
             const category = String(details.category || '').toLowerCase();
             const isCritical = details.isCritical || ['thô tục', 'tục tĩu', 'spam', 'cờ bạc', 'jailbreak', 'phá rào'].some(k => category.includes(k));
@@ -588,11 +622,11 @@ Trả về JSON đúng cấu trúc:
                 const cleanUser = String(user).replace(/[^a-zA-Z0-9_\-\u00C0-\u024F\u1EA0-\u1EF9]/g, '_').slice(0, 30) || 'HocSinh';
 
                 if (typeof fetch === 'function') {
-                    fetch(`https://api.telegram.org/bot${TELEGRAM_CONFIG.botToken}/sendMessage`, {
+                    fetch('/api/telegram', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
-                            chat_id: TELEGRAM_CONFIG.chatId,
+                            channel: 'sentinel',
                             text: messageHtml,
                             parse_mode: 'HTML',
                             reply_markup: {

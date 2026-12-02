@@ -3422,65 +3422,106 @@ ${summaryEnhancement}
 - Khi người dùng muốn xem hoặc di chuyển đến sự kiện nào trong phòng 3D, hãy chèn mã lệnh điều khiển ở cuối câu: [ACTION:teleport:tên_mốc].
 `;
 
-            // Danh sách các mô hình ứng viên thử nghiệm tự động nếu model chính bị 429/503
-            const candidateModels = [
-                MODEL_NAME,
-                'gemini-3.5-flash',
-                'gemini-3.5-flash-lite',
-                'gemini-3.1-flash-lite-preview',
-                'gemini-2.5-flash'
-            ].filter((v, i, a) => a.indexOf(v) === i);
+            // Danh sách các mô hình live đã kiểm chứng tốc độ (qua /api/ai-chat trước, fallback trực tiếp sau)
+            const liveModels = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
+            const cleanReqModel = (MODEL_NAME || '').replace('google/', '');
+            const candidateModels = liveModels.includes(cleanReqModel)
+                ? [cleanReqModel, ...liveModels.filter(m => m !== cleanReqModel)]
+                : liveModels;
 
             let aiReply = null;
-            let usedModel = MODEL_NAME;
+            let usedModel = candidateModels[0];
             let lastErrorMsg = '';
+            const payloadContents = [
+                ...chatHistory.slice(-4),
+                { role: 'user', parts: [{ text: query }] }
+            ];
 
-            for (const model of candidateModels) {
+            const canUseProxy = window.location && window.location.protocol !== 'file:';
+            if (canUseProxy) {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 12000);
                 try {
-                    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${API_KEY}`;
-                    const res = await fetch(endpoint, {
+                    const res = await fetch('/api/ai-chat', {
                         method: 'POST',
+                        signal: ctrl.signal,
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
-                            contents: [
-                                ...chatHistory.slice(-4),
-                                { role: 'user', parts: [{ text: query }] }
-                            ],
-                            systemInstruction: {
-                                parts: [{ text: systemInstruction }]
-                            },
-                            generationConfig: {
-                                temperature: 0.6,
-                                maxOutputTokens: maxTokens
-                            }
+                            contents: payloadContents,
+                            systemInstruction: { parts: [{ text: systemInstruction }] },
+                            generationConfig: { temperature: 0.6, maxOutputTokens: maxTokens },
+                            model: candidateModels[0],
+                            userKey: API_KEY || undefined,
+                            stream: false
                         })
                     });
-
                     if (res.ok) {
                         const data = await res.json();
-                        let candidateText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-                        if (candidateText && candidateText.trim()) {
-                            // Lọc bỏ triệt để mọi đoạn nháp tiếng Anh nếu có
-                            candidateText = candidateText
+                        if (data && data.ok && data.text) {
+                            aiReply = String(data.text)
                                 .replace(/(?:^|\n)\*?\*?(?:Thinking Process|Analysis|Thought|Drafting content|Decoding|User Query):[\s\S]*?(?=\n\n|\n[#\*\d]|\n[A-ZÀ-Ỹ]|$)/gi, '')
                                 .replace(/^\s*\([A-Za-z\s0-9—\-,'"]+\)\s*\.?/gm, '')
                                 .trim();
-
-                            aiReply = candidateText;
-                            usedModel = model;
-                            stageModelBadge.textContent = model;
+                            usedModel = data.model || candidateModels[0];
+                            stageModelBadge.textContent = usedModel;
                             const latency = Math.round(performance.now() - tStart);
-                            headerLatencyText.textContent = `Ping: ${latency} ms (${model})`;
-                            break;
+                            headerLatencyText.textContent = `Ping: ${latency} ms (${usedModel})`;
                         }
-                    } else {
-                        const errJson = await res.json().catch(() => ({}));
-                        lastErrorMsg = errJson.error?.message || `Lỗi HTTP ${res.status}`;
-                        console.warn(`Model ${model} bị hạn chế (${res.status}), tự động chuyển model tiếp theo...`);
                     }
                 } catch (e) {
                     lastErrorMsg = e.message;
-                    console.warn(`Lỗi khi gọi model ${model}:`, e);
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
+
+            if (!aiReply) {
+                for (const model of candidateModels) {
+                    const ctrl = new AbortController();
+                    const timer = setTimeout(() => ctrl.abort(), 10000);
+                    try {
+                        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${API_KEY}`;
+                        const generationConfig = { temperature: 0.6, maxOutputTokens: maxTokens };
+                        if (model === 'gemini-3.5-flash') generationConfig.thinkingConfig = { thinkingBudget: 0 };
+                        const res = await fetch(endpoint, {
+                            method: 'POST',
+                            signal: ctrl.signal,
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: payloadContents,
+                                systemInstruction: { parts: [{ text: systemInstruction }] },
+                                generationConfig
+                            })
+                        });
+
+                        if (res.ok) {
+                            const data = await res.json();
+                            const parts = data.candidates?.[0]?.content?.parts || [];
+                            let candidateText = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('');
+                            if (candidateText && candidateText.trim()) {
+                                candidateText = candidateText
+                                    .replace(/(?:^|\n)\*?\*?(?:Thinking Process|Analysis|Thought|Drafting content|Decoding|User Query):[\s\S]*?(?=\n\n|\n[#\*\d]|\n[A-ZÀ-Ỹ]|$)/gi, '')
+                                    .replace(/^\s*\([A-Za-z\s0-9—\-,'"]+\)\s*\.?/gm, '')
+                                    .trim();
+
+                                aiReply = candidateText;
+                                usedModel = model;
+                                stageModelBadge.textContent = model;
+                                const latency = Math.round(performance.now() - tStart);
+                                headerLatencyText.textContent = `Ping: ${latency} ms (${model})`;
+                                break;
+                            }
+                        } else {
+                            const errJson = await res.json().catch(() => ({}));
+                            lastErrorMsg = errJson.error?.message || `Lỗi HTTP ${res.status}`;
+                            console.warn(`Model ${model} bị hạn chế (${res.status}), tự động chuyển model tiếp theo...`);
+                        }
+                    } catch (e) {
+                        lastErrorMsg = e.message;
+                        console.warn(`Lỗi khi gọi model ${model}:`, e);
+                    } finally {
+                        clearTimeout(timer);
+                    }
                 }
             }
 
@@ -4193,92 +4234,88 @@ Hỏi: ...
                 _decodeGeminiKey('=cWYNRUYVhzVWJETZRzR2ZkdzVWToJ2VhlmVmRnNGZnbIhVO6R1RBFXVQNzS24kU4IWQuEVQ'),
                 _decodeGeminiKey('=cmMVpWdCVmetZWOmVTeiJ2QrxkRSFkNtF1N4FUcElTMDZmd0JDSEhXViJDT24kU4IWQuEVQ')
             ];
-            const defaultGoogleKey = defaultGoogleKeys[0];
-            const defaultOpenRouterKey = _decodeGeminiKey('==wNiVmYilTO1QmYwYDNhFmZzEzM5MTZxczM1QzNyImZmVmZ3MWZxYmN3kTY4QDMiJTYhFTO0gjM2gDZyQ2MwYjMtEjdtI3bts2c');
-            const activeKey = API_KEY || localStorage.getItem('loci_gemini_api_key') || defaultOpenRouterKey;
+            const storedCustom = localStorage.getItem('loci_gemini_api_key');
+            const activeKey = (storedCustom && !storedCustom.startsWith('sk-or-v1')) ? storedCustom : (API_KEY || '');
 
             let summaryResult = null;
 
-            // HÀM GỌI OPENROUTER
-            async function tryOpenRouter(key) {
-                const models = ['google/gemini-3.5-flash-lite', 'google/gemini-2.5-flash', 'google/gemini-3.7-flash'];
-                for (const m of models) {
-                    try {
-                        const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Authorization': `Bearer ${key}`,
-                                'HTTP-Referer': typeof window !== 'undefined' ? window.location.origin : 'https://localhost',
-                                'X-Title': 'Loci Historical Knowledge Map'
-                            },
-                            body: JSON.stringify({
-                                model: m,
-                                temperature: 0.3,
-                                max_tokens: 4000,
-                                messages: [
-                                    { role: 'system', content: systemPrompt },
-                                    { role: 'user', content: userPrompt }
-                                ]
-                            })
-                        });
-                        if (res.ok) {
-                            const data = await res.json();
-                            const txt = data.choices?.[0]?.message?.content;
-                            if (txt && txt.trim()) return txt.trim();
+            async function tryVercelProxy() {
+                if (!(window.location && window.location.protocol !== 'file:')) return null;
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 15000);
+                try {
+                    const res = await fetch('/api/ai-chat', {
+                        method: 'POST',
+                        signal: ctrl.signal,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+                            systemInstruction: { parts: [{ text: systemPrompt }] },
+                            generationConfig: { temperature: 0.3, maxOutputTokens: 4000 },
+                            model: 'gemini-3.5-flash-lite',
+                            userKey: activeKey || undefined,
+                            stream: false
+                        })
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.ok && data.text) return String(data.text).trim();
+                    }
+                } catch (e) {
+                    console.warn('Vercel AI proxy fallback error:', e);
+                } finally {
+                    clearTimeout(timer);
+                }
+                return null;
+            }
+
+            // HÀM GỌI GOOGLE DIRECT API (Fallback offline / file://)
+            async function tryGoogleDirect() {
+                const keyPool = [activeKey, ...defaultGoogleKeys].filter((v, i, a) => v && !v.startsWith('sk-') && a.indexOf(v) === i);
+                const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
+
+                for (const key of keyPool) {
+                    for (const model of models) {
+                        const ctrl = new AbortController();
+                        const timer = setTimeout(() => ctrl.abort(), 12000);
+                        try {
+                            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+                            const generationConfig = { temperature: 0.3, maxOutputTokens: 4000 };
+                            if (model === 'gemini-3.5-flash') generationConfig.thinkingConfig = { thinkingBudget: 0 };
+                            const res = await fetch(endpoint, {
+                                method: 'POST',
+                                signal: ctrl.signal,
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    contents: [{
+                                        role: 'user',
+                                        parts: [{ text: userPrompt }]
+                                    }],
+                                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                                    generationConfig
+                                })
+                            });
+
+                            if (res.ok) {
+                                const data = await res.json();
+                                const parts = data.candidates?.[0]?.content?.parts || [];
+                                const candidateText = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('');
+                                if (candidateText && candidateText.trim()) return candidateText.trim();
+                            } else if (res.status === 401 || res.status === 403 || res.status === 429) {
+                                break;
+                            }
+                        } catch (e) {
+                            console.warn(`Google Direct model ${model} error:`, e);
+                        } finally {
+                            clearTimeout(timer);
                         }
-                    } catch(e) {
-                        console.warn(`OpenRouter model ${m} error:`, e);
                     }
                 }
                 return null;
             }
 
-            // HÀM GỌI GOOGLE DIRECT API
-            async function tryGoogleDirect(key) {
-                const models = [
-                    MODEL_NAME ? MODEL_NAME.replace('google/', '') : 'gemini-1.5-flash',
-                    'gemini-1.5-flash',
-                    'gemini-2.0-flash',
-                    'gemini-1.5-pro',
-                    'gemini-2.5-flash'
-                ].filter((v, i, a) => a.indexOf(v) === i && v);
-
-                for (const model of models) {
-                    try {
-                        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
-                        const res = await fetch(endpoint, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                contents: [{
-                                    role: 'user',
-                                    parts: [{ text: userPrompt }]
-                                }],
-                                systemInstruction: { parts: [{ text: systemPrompt }] },
-                                generationConfig: { temperature: 0.3, maxOutputTokens: 4000 }
-                            })
-                        });
-
-                        if (res.ok) {
-                            const data = await res.json();
-                            let candidateText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-                            if (candidateText && candidateText.trim()) return candidateText.trim();
-                        }
-                    } catch(e) {
-                        console.warn(`Google Direct model ${model} error:`, e);
-                    }
-                }
-                return null;
-            }
-
-            if (activeKey.startsWith('sk-')) {
-                summaryResult = await tryOpenRouter(activeKey);
-                if (!summaryResult) summaryResult = await tryGoogleDirect(defaultGoogleKey);
-            } else {
-                summaryResult = await tryGoogleDirect(activeKey);
-                if (!summaryResult) summaryResult = await tryOpenRouter(defaultOpenRouterKey);
-            }
+            summaryResult = await tryVercelProxy();
+            if (!summaryResult) summaryResult = await tryGoogleDirect();
 
             if (!summaryResult) {
                 summaryResult = generateOfflineNotebookSummary(sourceText, selectedFormat);

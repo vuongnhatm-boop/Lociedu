@@ -187,6 +187,7 @@ export class LociAIAssistant {
     this.onAction = options.onAction || (() => { });
     this.onStateChange = options.onStateChange || (() => { });
     this.onMessage = options.onMessage || (() => { });
+    this.onStreamDelta = options.onStreamDelta || null;
     this.onTranscript = options.onTranscript || (() => { });
     this.onWakeWord = options.onWakeWord || (() => { });
     this.getContext = options.getContext || (() => ({ lociList: [] }));
@@ -199,31 +200,34 @@ export class LociAIAssistant {
       _decodeGeminiKey('=cWYNRUYVhzVWJETZRzR2ZkdzVWToJ2VhlmVmRnNGZnbIhVO6R1RBFXVQNzS24kU4IWQuEVQ'), // Khóa 2 (Dự phòng 1)
       _decodeGeminiKey('=cmMVpWdCVmetZWOmVTeiJ2QrxkRSFkNtF1N4FUcElTMDZmd0JDSEhXViJDT24kU4IWQuEVQ')  // Khóa 3 (Dự phòng 2)
     ];
-    let storedKey = localStorage.getItem('loci_gemini_api_key');
+    const customUserKey = localStorage.getItem('loci_gemini_api_key');
     const knownExpiredKeys = [
       _decodeGeminiKey('==wNiVmYilTO1QmYwYDNhFmZzEzM5MTZxczM1QzNyImZmVmZ3MWZxYmN3kTY4QDMiJTYhFTO0gjM2gDZyQ2MwYjMtEjdtI3bts2c'),
       _decodeGeminiKey('=EEU0kDTW12dDVDetNHMih1YBZXNtgVNrVTbr1kWB9EZJB3VTB1RLJmTh5ET24kU4IWQuEVQ')
     ];
-    if (!storedKey || knownExpiredKeys.includes(storedKey) || storedKey.startsWith('sk-or-v1')) {
-      storedKey = _decodeGeminiKey('=EFaQ10RhN0RMJVN3kVQpZ3NykkeLFXUoFzYLVDT4h0budUM0JFbrpXe5R3S24kU4IWQuEVQ');
-      try { localStorage.setItem('loci_gemini_api_key', storedKey); } catch (_) { }
-    }
-    this.apiKey = storedKey;
+    this.customApiKey = (customUserKey && !knownExpiredKeys.includes(customUserKey) && !customUserKey.startsWith('sk-or-v1') && !DEFAULT_GEMINI_KEYS.includes(customUserKey))
+      ? customUserKey
+      : '';
+    this.apiKey = this.customApiKey || DEFAULT_GEMINI_KEYS[0];
 
-    // Model mặc định: gemini-3.5-flash-lite (Google Gemini Direct API - Siêu tốc, ổn định, tư duy chuẩn xác)
+    // Model mặc định: gemini-3.5-flash-lite (siêu tốc, ổn định, tối ưu phản hồi)
     let savedModel = localStorage.getItem('loci_gemini_model');
-    const resetModels = ['gemini-2.5-flash', 'gemini-1.5-pro', '1.5', 'gemini-2.0-flash'];
+    const resetModels = [
+      'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash',
+      'gemini-1.5-flash', 'gemini-1.5-pro', '1.5',
+      'gemini-3.7-flash', 'gemini-3.8-flash', 'gemini-flash-latest'
+    ];
     if (!savedModel || resetModels.includes(savedModel)) {
       savedModel = 'gemini-3.5-flash-lite';
       try { localStorage.setItem('loci_gemini_model', savedModel); } catch (_) { }
     }
     this.modelName = savedModel;
 
-    // Danh sách model Google hỗ trợ và hoạt động trực tiếp: 3.5 Flash Lite -> 3.5 Flash -> 3.8 Flash -> Flash Latest
+    // Danh sách model live đã kiểm chứng tốc độ: 3.5 Flash Lite -> 3.5 Flash -> 3.1 Flash Lite
     this.candidateModels = [
       'gemini-3.5-flash-lite',
       'gemini-3.5-flash',
-      'gemini-flash-latest'
+      'gemini-3.1-flash-lite'
     ];
 
     // State: 'idle' | 'listening' | 'thinking' | 'speaking'
@@ -1206,8 +1210,9 @@ ${summaryDirective}
     }
     const mergedContext = { ...context, spatialVisionContext: spatialCtx, spatialImage: spatialImage };
 
-    // 2. Nếu chưa có API Key, chạy chế độ Phản hồi Offline chuẩn xác
-    if (!this.apiKey) {
+    // 2. Nếu không có API Key và đang chạy offline file://, chạy chế độ Phản hồi Offline chuẩn xác
+    const isHttpEnv = typeof window !== 'undefined' && window.location && window.location.protocol !== 'file:';
+    if (!this.apiKey && !isHttpEnv) {
       setTimeout(() => {
         this.fallbackOfflineResponse(userInput, mergedContext, isExplicitTeleportCmd && !isQuestion ? matchedLocus : null);
       }, 300);
@@ -1218,157 +1223,185 @@ ${summaryDirective}
     let aiReply = null;
     let successfulModel = this.modelName;
 
-    // 3. Kết nối LLM linh hoạt (Hỗ trợ cả OpenRouter và Google Direct API)
-    const isOpenRouter = this.apiKey.startsWith('sk-');
+    // 3. Kết nối LLM qua Vercel AI Proxy (/api/ai-chat + SSE Streaming) -> Direct Gemini fallback
+    const cleanHistory = [];
+    let expectedRole = 'user';
+    for (const item of this.chatHistory.slice(-6)) {
+      const r = (item.role === 'model' || item.role === 'assistant') ? 'model' : 'user';
+      const t = item.parts?.[0]?.text || item.text || '';
+      if (!t.trim()) continue;
+      if (r === expectedRole) {
+        cleanHistory.push({ role: r, parts: [{ text: t }] });
+        expectedRole = r === 'user' ? 'model' : 'user';
+      }
+    }
+    if (cleanHistory.length > 0 && cleanHistory[cleanHistory.length - 1].role === 'user') {
+      cleanHistory.pop();
+    }
 
-    if (isOpenRouter) {
-      console.log('🌐 Gọi LLM qua OpenRouter với model 3 flash...');
-      const openRouterModels = [
-        this.modelName.includes('/') ? this.modelName : 'google/gemini-3.5-flash-lite',
-        'google/gemini-3.5-flash-lite',
-        'google/gemini-3.7-flash',
-        'google/gemini-3.8-flash',
-        'google/gemini-2.5-flash'
-      ].filter((v, i, a) => a.indexOf(v) === i);
+    const userParts = [{ text: userInput }];
+    if (spatialImage) {
+      const rawB64 = spatialImage.replace(/^data:image\/[a-z]+;base64,/, '');
+      if (rawB64.length > 100) {
+        userParts.push({
+          inlineData: {
+            mimeType: 'image/jpeg',
+            data: rawB64
+          }
+        });
+      }
+    }
 
-      const messages = [
-        { role: 'system', content: systemInstruction }
-      ];
-      this.chatHistory.slice(-4).forEach(h => {
-        const text = h.parts?.[0]?.text || '';
-        if (text) {
-          messages.push({
-            role: h.role === 'model' ? 'assistant' : 'user',
-            content: text
-          });
+    const proxyContents = [...cleanHistory, { role: 'user', parts: userParts }];
+    const canUseProxy = typeof window !== 'undefined' && window.location && window.location.protocol !== 'file:';
+
+    if (canUseProxy) {
+      const wantStream = typeof this.onStreamDelta === 'function';
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 14000);
+      try {
+        const storedCustom = localStorage.getItem('loci_gemini_api_key');
+        const userKey = (storedCustom && !GLOBAL_DEFAULT_GEMINI_KEYS.includes(storedCustom)) ? storedCustom : undefined;
+        const resp = await fetch('/api/ai-chat', {
+          method: 'POST',
+          signal: ctrl.signal,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: proxyContents,
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            generationConfig: { temperature: 0.65, maxOutputTokens: 4000 },
+            model: this.modelName,
+            userKey,
+            stream: wantStream
+          })
+        });
+
+        const ctype = resp.headers.get('content-type') || '';
+        if (resp.ok && wantStream && ctype.includes('text/event-stream') && resp.body) {
+          const reader = resp.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+          let streamed = '';
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split(/\r?\n/);
+            buffer = lines.pop() || '';
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith('data:')) continue;
+              const jsonStr = trimmed.slice(5).trim();
+              if (!jsonStr) continue;
+              try {
+                const evt = JSON.parse(jsonStr);
+                if (evt.delta) {
+                  streamed += evt.delta;
+                  this.onStreamDelta(streamed, evt.delta);
+                }
+                if (evt.model) successfulModel = evt.model;
+                if (evt.done && evt.text && !streamed) streamed = evt.text;
+              } catch (_) {}
+            }
+          }
+          if (streamed.trim()) aiReply = streamed.trim();
+        } else if (resp.ok) {
+          const data = await resp.json();
+          if (data && data.ok && data.text) {
+            aiReply = String(data.text).trim();
+            successfulModel = data.model || this.modelName;
+          }
         }
-      });
-      messages.push({ role: 'user', content: userInput });
+      } catch (proxyErr) {
+        console.warn('[LociAIAssistant] Proxy /api/ai-chat unavailable, falling back:', proxyErr?.message || proxyErr);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
 
-      for (const model of openRouterModels) {
+    if (!aiReply) {
+      const isOpenRouter = this.apiKey && this.apiKey.startsWith('sk-');
+      if (isOpenRouter) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 12000);
         try {
+          const messages = [
+            { role: 'system', content: systemInstruction },
+            ...cleanHistory.map(h => ({ role: h.role === 'model' ? 'assistant' : 'user', content: h.parts[0]?.text || '' })),
+            { role: 'user', content: userInput }
+          ];
+          const orModel = this.modelName.includes('/') ? this.modelName : 'google/gemini-2.5-flash';
           const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
             method: 'POST',
+            signal: ctrl.signal,
             headers: {
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${this.apiKey}`,
               'HTTP-Referer': typeof window !== 'undefined' ? window.location.origin : 'https://localhost',
               'X-Title': 'Loci History 12'
             },
-            body: JSON.stringify({
-              model: model,
-              max_tokens: 4000,
-              temperature: 0.65,
-              messages: messages
-            })
+            body: JSON.stringify({ model: orModel, max_tokens: 4000, temperature: 0.65, messages })
           });
-
           if (response.ok) {
             const data = await response.json();
             const text = data.choices?.[0]?.message?.content;
             if (text && text.trim()) {
               aiReply = text.trim();
-              successfulModel = model;
-              console.log('✅ OpenRouter phản hồi thành công từ model:', model);
-              break;
+              successfulModel = orModel;
             }
-          } else {
-            console.warn(`OpenRouter model ${model} trả về lỗi ${response.status}`);
           }
         } catch (e) {
-          console.warn(`Lỗi khi gọi OpenRouter model ${model}:`, e);
+          console.warn('OpenRouter fallback error:', e);
+        } finally {
+          clearTimeout(timer);
         }
-      }
-    } else {
-      // Direct Google Gemini API (Key Pool Failover + Multi-model Cascade + Multimodal Vision)
-      console.log('🌐 Gọi Google Gemini Direct API (Key Pool Failover & Vision Multimodal)...');
-      
-      const keyPool = [
-        this.apiKey,
-        ...(typeof GLOBAL_DEFAULT_GEMINI_KEYS !== 'undefined' ? GLOBAL_DEFAULT_GEMINI_KEYS : []),
-        _decodeGeminiKey('=EFaQ10RhN0RMJVN3kVQpZ3NykkeLFXUoFzYLVDT4h0budUM0JFbrpXe5R3S24kU4IWQuEVQ'),
-        _decodeGeminiKey('=cWYNRUYVhzVWJETZRzR2ZkdzVWToJ2VhlmVmRnNGZnbIhVO6R1RBFXVQNzS24kU4IWQuEVQ'),
-        _decodeGeminiKey('=cmMVpWdCVmetZWOmVTeiJ2QrxkRSFkNtF1N4FUcElTMDZmd0JDSEhXViJDT24kU4IWQuEVQ')
-      ].filter((v, i, a) => v && a.indexOf(v) === i);
+      } else {
+        const keyPool = [
+          this.apiKey,
+          ...(typeof GLOBAL_DEFAULT_GEMINI_KEYS !== 'undefined' ? GLOBAL_DEFAULT_GEMINI_KEYS : [])
+        ].filter((v, i, a) => v && !v.startsWith('sk-') && a.indexOf(v) === i);
 
-      const googleModels = [
-        this.modelName ? this.modelName.replace('google/', '') : 'gemini-3.5-flash-lite',
-        'gemini-3.5-flash-lite',
-        'gemini-3.5-flash',
-        'gemini-3.8-flash',
-        'gemini-flash-latest'
-      ].filter((v, i, a) => a.indexOf(v) === i && v && !v.includes('1.5') && !v.includes('2.0') && v !== 'gemini-2.5-flash');
+        const liveModels = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
+        const reqClean = (this.modelName || '').replace('google/', '');
+        const googleModels = liveModels.includes(reqClean)
+          ? [reqClean, ...liveModels.filter(m => m !== reqClean)]
+          : liveModels;
 
-      const userParts = [{ text: userInput }];
-      if (spatialImage) {
-        const rawB64 = spatialImage.replace(/^data:image\/[a-z]+;base64,/, '');
-        if (rawB64.length > 100) {
-          userParts.push({
-            inlineData: {
-              mimeType: 'image/jpeg',
-              data: rawB64
-            }
-          });
-        }
-      }
-
-      keyLoop: for (const activeKey of keyPool) {
-        for (const model of googleModels) {
-          try {
-            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${activeKey}`;
-            const requestBody = {
-              contents: (() => {
-                const cleanHistory = [];
-                let expectedRole = 'user';
-                for (const item of this.chatHistory.slice(-6)) {
-                  const r = (item.role === 'model' || item.role === 'assistant') ? 'model' : 'user';
-                  const t = item.parts?.[0]?.text || item.text || '';
-                  if (!t.trim()) continue;
-                  if (r === expectedRole) {
-                    cleanHistory.push({ role: r, parts: [{ text: t }] });
-                    expectedRole = r === 'user' ? 'model' : 'user';
-                  }
+        keyLoop: for (const activeKey of keyPool) {
+          for (const model of googleModels) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 10000);
+            try {
+              const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${activeKey}`;
+              const generationConfig = { temperature: 0.65, maxOutputTokens: 4000 };
+              if (model === 'gemini-3.5-flash') generationConfig.thinkingConfig = { thinkingBudget: 0 };
+              const response = await fetch(endpoint, {
+                method: 'POST',
+                signal: ctrl.signal,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: proxyContents,
+                  systemInstruction: { parts: [{ text: systemInstruction }] },
+                  generationConfig
+                })
+              });
+              if (response.ok) {
+                const successResponse = await response.json();
+                const parts = successResponse.candidates?.[0]?.content?.parts || [];
+                const text = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('');
+                if (text && text.trim()) {
+                  aiReply = text.trim();
+                  successfulModel = model;
+                  break keyLoop;
                 }
-                if (cleanHistory.length > 0 && cleanHistory[cleanHistory.length - 1].role === 'user') {
-                  cleanHistory.pop();
-                }
-                return [
-                  ...cleanHistory,
-                  { role: 'user', parts: userParts }
-                ];
-              })(),
-              systemInstruction: {
-                parts: [{ text: systemInstruction }]
-              },
-              generationConfig: {
-                temperature: 0.65,
-                maxOutputTokens: 4000
+              } else if (response.status === 429 || response.status === 403 || response.status === 401) {
+                break;
               }
-            };
-
-            const response = await fetch(endpoint, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(requestBody)
-            });
-
-            if (response.ok) {
-              const successResponse = await response.json();
-              const text = successResponse.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (text && text.trim()) {
-                aiReply = text.trim();
-                successfulModel = model;
-                this.apiKey = activeKey;
-                try { localStorage.setItem('loci_gemini_api_key', activeKey); } catch (_) {}
-                console.log(`✅ Google API phản hồi thành công từ model ${model} với khóa ${activeKey.slice(0, 15)}...`);
-                break keyLoop;
-              }
-            } else if (response.status === 429 || response.status === 403 || response.status === 401) {
-              console.warn(`[Key Failover] Khóa ${activeKey.slice(0, 15)}... trả về mã ${response.status}. Tự động đảo sang khóa dự phòng tiếp theo!`);
-              break; // Thử khóa tiếp theo trong keyPool
+            } catch (e) {
+              console.warn(`Lỗi khi gọi Google model ${model}:`, e);
+            } finally {
+              clearTimeout(timer);
             }
-          } catch (e) {
-            console.warn(`Lỗi khi gọi Google model ${model}:`, e);
           }
         }
       }

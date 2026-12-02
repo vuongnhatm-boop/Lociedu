@@ -11,21 +11,22 @@ class ReviewEngine {
     }
 
     getApiKey() {
-        return localStorage.getItem('loci_gemini_api_key');
+        return localStorage.getItem('loci_gemini_api_key') || '';
     }
 
     getModel() {
-        return localStorage.getItem('loci_gemini_model') || 'gemini-3.5-flash';
+        const stale = ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-3.7-flash', 'gemini-3.8-flash', 'gemini-flash-latest'];
+        const cur = localStorage.getItem('loci_gemini_model');
+        if (!cur || stale.includes(cur)) {
+            try { localStorage.setItem('loci_gemini_model', 'gemini-3.5-flash-lite'); } catch (_) {}
+            return 'gemini-3.5-flash-lite';
+        }
+        return cur;
     }
 
     // --- SINH BÀI TẬP QUA AI ---
     async generateExercises(locusData) {
         const apiKey = this.getApiKey();
-        if (!apiKey) {
-            console.warn("Chưa có API key, sử dụng bài tập mặc định nếu có.");
-            return { flashcards: locusData.flashcards || [], quizzes: locusData.quizzes || [] };
-        }
-
         const model = this.getModel();
         const contentContext = `
 Tiêu đề: ${locusData.name}
@@ -64,40 +65,88 @@ ${contentContext}
 
         try {
             let aiReplyText = "";
-            const isOpenRouter = apiKey.startsWith('sk-');
+            const isOpenRouter = apiKey && apiKey.startsWith('sk-');
+            const canUseProxy = typeof window !== 'undefined' && window.location && window.location.protocol !== 'file:';
 
-            if (isOpenRouter) {
-                const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${apiKey}`,
-                        'HTTP-Referer': window.location.origin
-                    },
-                    body: JSON.stringify({
-                        model: model,
-                        messages: [{ role: 'user', content: prompt }],
-                        response_format: { type: 'json_object' }
-                    })
-                });
-                const data = await response.json();
-                aiReplyText = data.choices?.[0]?.message?.content || "{}";
-            } else {
-                const actualModel = model.replace('google/', '');
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${actualModel}:generateContent?key=${apiKey}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                        generationConfig: { responseMimeType: "application/json" }
-                    })
-                });
-                const data = await response.json();
-                aiReplyText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+            if (canUseProxy) {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 12000);
+                try {
+                    const response = await fetch('/api/ai-chat', {
+                        method: 'POST',
+                        signal: ctrl.signal,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                            generationConfig: { temperature: 0.4, maxOutputTokens: 2400, responseMimeType: "application/json" },
+                            model: model,
+                            userKey: apiKey || undefined,
+                            stream: false
+                        })
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data && data.ok && data.text) aiReplyText = data.text;
+                    }
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
+
+            if (!aiReplyText && apiKey) {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 10000);
+                try {
+                    if (isOpenRouter) {
+                        const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                            method: 'POST',
+                            signal: ctrl.signal,
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${apiKey}`,
+                                'HTTP-Referer': window.location.origin
+                            },
+                            body: JSON.stringify({
+                                model: model.includes('/') ? model : 'google/gemini-2.5-flash',
+                                messages: [{ role: 'user', content: prompt }],
+                                response_format: { type: 'json_object' }
+                            })
+                        });
+                        const data = await response.json();
+                        aiReplyText = data.choices?.[0]?.message?.content || "{}";
+                    } else {
+                        const fallbackModels = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
+                        for (const gm of fallbackModels) {
+                            const genCfg = { temperature: 0.4, maxOutputTokens: 2400, responseMimeType: "application/json" };
+                            if (gm === 'gemini-3.5-flash') genCfg.thinkingConfig = { thinkingBudget: 0 };
+                            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${gm}:generateContent?key=${apiKey}`, {
+                                method: 'POST',
+                                signal: ctrl.signal,
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                                    generationConfig: genCfg
+                                })
+                            });
+                            if (response.ok) {
+                                const data = await response.json();
+                                const parts = data.candidates?.[0]?.content?.parts || [];
+                                aiReplyText = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('');
+                                if (aiReplyText) break;
+                            }
+                        }
+                    }
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
+
+            if (!aiReplyText) {
+                return { flashcards: locusData.flashcards || [], quizzes: locusData.quizzes || [] };
             }
 
             // Dọn dẹp markdown nếu API lỡ trả về
-            aiReplyText = aiReplyText.replace(/^```json\s*/, '').replace(/```\s*$/, '').trim();
+            aiReplyText = aiReplyText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
             const parsed = JSON.parse(aiReplyText);
 
             return {

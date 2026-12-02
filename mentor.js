@@ -419,17 +419,14 @@ function _decodeGeminiKey(s) {
     return [userKey, ...DEFAULT_KEYS].filter((v, i, a) => v && a.indexOf(v) === i);
   }
 
-  async function queryGemini(promptText, history = []) {
-    const keys = getCandidateKeys();
-    const candidateModels = ['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-flash-8b'];
-
+  async function queryGemini(promptText, history = [], onDelta = null) {
     // Chuẩn bị payload Gemini
     const contents = [];
-    // Ghép lịch sử gần nhất (tối đa 4 lượt)
     for (const h of history.slice(-4)) {
+      if (!h || !h.text) continue;
       contents.push({
         role: h.role === 'ai' ? 'model' : 'user',
-        parts: [{ text: h.text }]
+        parts: [{ text: String(h.text) }]
       });
     }
     contents.push({
@@ -437,27 +434,84 @@ function _decodeGeminiKey(s) {
       parts: [{ text: promptText }]
     });
 
+    const canUseProxy = typeof window !== 'undefined' && window.location && window.location.protocol !== 'file:';
+    if (canUseProxy) {
+      const wantStream = typeof onDelta === 'function';
+      const ctrl = new AbortController();
+      const tId = setTimeout(() => ctrl.abort(), 12000);
+      try {
+        const resp = await fetch('/api/ai-chat', {
+          method: 'POST',
+          signal: ctrl.signal,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents,
+            generationConfig: { temperature: 0.65, maxOutputTokens: 900 },
+            model: 'gemini-3.5-flash-lite',
+            stream: wantStream
+          })
+        });
+        const ctype = resp.headers.get('content-type') || '';
+        if (resp.ok && wantStream && ctype.includes('text/event-stream') && resp.body) {
+          const reader = resp.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+          let fullText = '';
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split(/\r?\n/);
+            buffer = lines.pop() || '';
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith('data:')) continue;
+              const jsonStr = trimmed.slice(5).trim();
+              if (!jsonStr) continue;
+              try {
+                const evt = JSON.parse(jsonStr);
+                if (evt.delta) {
+                  fullText += evt.delta;
+                  onDelta(fullText);
+                }
+                if (evt.done && evt.text && !fullText) fullText = evt.text;
+              } catch (_) {}
+            }
+          }
+          if (fullText.trim()) return fullText.trim();
+        } else if (resp.ok) {
+          const data = await resp.json();
+          if (data && data.ok && data.text) return String(data.text).trim();
+        }
+      } catch (_) {
+      } finally {
+        clearTimeout(tId);
+      }
+    }
+
+    // Fallback (file:// hoặc mất kết nối proxy): Direct Gemini với model live nhanh nhất
+    const keys = getCandidateKeys();
+    const candidateModels = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
     for (const key of keys) {
       for (const m of candidateModels) {
         try {
           const ctrl = new AbortController();
-          const tId = setTimeout(() => ctrl.abort(), 5500);
+          const tId = setTimeout(() => ctrl.abort(), 8000);
+          const generationConfig = { temperature: 0.65, maxOutputTokens: 900 };
+          if (m === 'gemini-3.5-flash') generationConfig.thinkingConfig = { thinkingBudget: 0 };
           const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${key}`, {
             method: 'POST',
             signal: ctrl.signal,
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: contents,
-              generationConfig: {
-                temperature: 0.65,
-                maxOutputTokens: 800
-              }
-            })
+            body: JSON.stringify({ contents, generationConfig })
           }).finally(() => clearTimeout(tId));
           if (resp.ok) {
             const data = await resp.json();
-            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            const parts = data.candidates?.[0]?.content?.parts || [];
+            const text = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('');
             if (text && text.trim()) return text.trim();
+          } else if (resp.status === 401 || resp.status === 403 || resp.status === 429) {
+            break;
           }
         } catch (_) {}
       }
@@ -972,7 +1026,14 @@ Nhiệm vụ:
     const fullPrompt = `${systemContext}\n\nCâu hỏi của học sinh: ${userText}`;
     let aiReply = null;
     try {
-      aiReply = await queryGemini(fullPrompt, chatMessages.slice(-6));
+      aiReply = await queryGemini(fullPrompt, chatMessages.slice(-6), (partial) => {
+        if (!msgBox) return;
+        const loadContent = msgBox.querySelector('.lm-temp-loading .lm-msg-content');
+        if (loadContent) {
+          loadContent.innerHTML = mdLite(partial);
+          msgBox.scrollTop = msgBox.scrollHeight;
+        }
+      });
     } catch (apiErr) {
       console.warn('[mentor.js] Lỗi kết nối Gemini API:', apiErr);
     }
