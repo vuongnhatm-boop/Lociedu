@@ -1446,7 +1446,7 @@
       const cleanModelPath = rawModelUrl.replace(/^(\.\.\/|\.\/|\/)+/, '').replace(/^app\//, '');
       const isOnlineHttp = typeof window !== 'undefined' && window.location && /^https?:/i.test(window.location.protocol || '');
       const modelUrl = (isOnlineHttp && rawModelUrl && !/^(https?:|blob:|data:)/i.test(rawModelUrl))
-        ? ('https://loci-3d-assets.pages.dev/' + encodeURI(cleanModelPath))
+        ? ('/' + encodeURI(cleanModelPath))
         : rawModelUrl;
 
       wrapper.innerHTML = `

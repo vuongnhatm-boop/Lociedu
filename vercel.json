@@ -26,43 +26,43 @@
   "rewrites": [
     {
       "source": "/3d",
-      "destination": "/app/index.html"
+      "destination": "/app"
     },
     {
       "source": "/trinh-chieu",
-      "destination": "/trinh_chieu_loci.html"
+      "destination": "/trinh_chieu_loci"
     },
     {
       "source": "/slide",
-      "destination": "/trinh_chieu_loci.html"
+      "destination": "/trinh_chieu_loci"
     },
     {
       "source": "/so-do",
-      "destination": "/trinh_chieu_loci.html"
+      "destination": "/trinh_chieu_loci"
     },
     {
       "source": "/360",
-      "destination": "/khong_gian_360.html"
+      "destination": "/khong_gian_360"
     },
     {
       "source": "/chat",
-      "destination": "/chat.html"
+      "destination": "/chat"
     },
     {
       "source": "/de-thi",
-      "destination": "/de_thi.html"
+      "destination": "/de_thi"
     },
     {
       "source": "/review",
-      "destination": "/review.html"
+      "destination": "/review"
     },
     {
       "source": "/ket-noi",
-      "destination": "/ket_noi.html"
+      "destination": "/ket_noi"
     },
     {
       "source": "/olympia",
-      "destination": "/game_duong_len_dinh_loci.html"
+      "destination": "/game_duong_len_dinh_loci"
     }
   ],
   "headers": [

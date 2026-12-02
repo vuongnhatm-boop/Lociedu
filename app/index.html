@@ -142,22 +142,12 @@
         var sp = new URLSearchParams(window.location.search || '');
         var lesson = (sp.get('lesson') || sp.get('bai') || '').toLowerCase();
         var customM = (sp.get('model') || '').trim();
-        var isInApp = (window.location.pathname || '').indexOf('/app/') !== -1;
-        var roomFile = 'trien_lam_nau.glb?v=8.5';
+        var roomFile = 'trien_lam_nau.glb?v=8.7';
         if (lesson === 'bai_7' || lesson === '7' || (customM && /commercial|building|backrooms/i.test(customM))) {
-          roomFile = 'big_square_commercial_building_opt.glb?v=8.5';
+          roomFile = 'big_square_commercial_building_opt.glb?v=8.7';
         } else if (lesson === 'bai_8' || lesson === '8' || (customM && /city|abandoned/i.test(customM))) {
-          roomFile = 'abandoned_city_street_opt.glb?v=8.5';
+          roomFile = 'abandoned_city_street_opt.glb?v=8.7';
         }
-        var CDN_BASE = 'https://loci-3d-assets.pages.dev/';
-        var addPreconnect = function (origin) {
-          var l = document.createElement('link');
-          l.rel = 'preconnect';
-          l.href = origin;
-          l.crossOrigin = 'anonymous';
-          document.head.appendChild(l);
-        };
-        addPreconnect('https://loci-3d-assets.pages.dev');
         var addPreload = function (href, asType, isCors) {
           var l = document.createElement('link');
           l.rel = 'preload';
@@ -166,9 +156,9 @@
           if (isCors) l.crossOrigin = 'anonymous';
           document.head.appendChild(l);
         };
-        addPreload(CDN_BASE + roomFile, 'fetch', true);
-        addPreload('./libs/draco/draco_wasm_wrapper.js', 'script', true);
-        addPreload('./libs/draco/draco_decoder.wasm', 'fetch', true);
+        addPreload('/' + roomFile, 'fetch', false);
+        addPreload('/libs/draco/draco_wasm_wrapper.js', 'script', false);
+        addPreload('/libs/draco/draco_decoder.wasm', 'fetch', false);
       } catch (_) {}
     })();
   </script>
@@ -13437,31 +13427,24 @@
     /* --- MODEL LOADING --- */
     // gltfLoader đã được khởi tạo toàn cục kèm DracoLoader & MeshoptDecoder ở đầu file
 
-    // Xây dựng danh sách ưu tiên nạp mô hình từ Cloudflare CDN (có failover cục bộ)
+    // Xây dựng danh sách ưu tiên nạp mô hình từ same-origin Vercel Edge CDN trước (có failover CDN backup)
     let MODEL_PATHS = [];
-    const cb = '?v=8.6';
+    const cb = '?v=8.7';
     const CDN_3D_BASE = 'https://loci-3d-assets.pages.dev';
     const isOnlineHttp = typeof window !== 'undefined' && window.location && /^https?:/i.test(window.location.protocol || '');
 
+    let targetRoomFile = 'trien_lam_nau.glb';
     if (EFFECTIVE_LESSON_KEY === 'bai_7' || (customModelUrl && (customModelUrl.includes('commercial') || customModelUrl.includes('building') || customModelUrl.includes('backrooms')))) {
-      if (isOnlineHttp) MODEL_PATHS.push(CDN_3D_BASE + '/big_square_commercial_building_opt.glb' + cb);
-      MODEL_PATHS.push('./big_square_commercial_building_opt.glb' + cb);
-      MODEL_PATHS.push('./app/big_square_commercial_building_opt.glb' + cb);
-      MODEL_PATHS.push('../big_square_commercial_building_opt.glb' + cb);
-      MODEL_PATHS.push('/big_square_commercial_building_opt.glb' + cb);
+      targetRoomFile = 'big_square_commercial_building_opt.glb';
     } else if (EFFECTIVE_LESSON_KEY === 'bai_8' || (customModelUrl && (customModelUrl.includes('city') || customModelUrl.includes('abandoned')))) {
-      if (isOnlineHttp) MODEL_PATHS.push(CDN_3D_BASE + '/abandoned_city_street_opt.glb' + cb);
-      MODEL_PATHS.push('./abandoned_city_street_opt.glb' + cb);
-      MODEL_PATHS.push('./app/abandoned_city_street_opt.glb' + cb);
-      MODEL_PATHS.push('../abandoned_city_street_opt.glb' + cb);
-      MODEL_PATHS.push('/abandoned_city_street_opt.glb' + cb);
-    } else {
-      if (isOnlineHttp) MODEL_PATHS.push(CDN_3D_BASE + '/trien_lam_nau.glb' + cb);
-      MODEL_PATHS.push('./trien_lam_nau.glb' + cb);
-      MODEL_PATHS.push('./app/trien_lam_nau.glb' + cb);
-      MODEL_PATHS.push('../trien_lam_nau.glb' + cb);
-      MODEL_PATHS.push('/trien_lam_nau.glb' + cb);
+      targetRoomFile = 'abandoned_city_street_opt.glb';
     }
+
+    if (isOnlineHttp) MODEL_PATHS.push('/' + targetRoomFile + cb);
+    MODEL_PATHS.push('./' + targetRoomFile + cb);
+    MODEL_PATHS.push('./app/' + targetRoomFile + cb);
+    MODEL_PATHS.push('../' + targetRoomFile + cb);
+    if (isOnlineHttp) MODEL_PATHS.push(CDN_3D_BASE + '/' + targetRoomFile + cb);
 
     let roomMesh = null;
 
@@ -13740,8 +13723,16 @@
 
     // Start auto load
     loadModelFromPath(0);
-    // FAILSAFE: Đảm bảo màn hình tải luôn cho phép vào 3D nếu mạng quá chậm (sau tối đa 9 giây) và bảo đảm các trạm được dựng
+    // FAILSAFE: Đảm bảo màn hình tải luôn cho phép vào 3D nếu mạng quá chậm (sau tối đa 18 giây) và bảo đảm các trạm được dựng
     setTimeout(() => {
+      if (!window._lociRoomLoaded) {
+        console.warn('[Loci3D] Quá thời gian chờ 18s mà kiến trúc 3D nền vẫn đang tải.');
+        try {
+          if (typeof showToast === 'function') {
+            showToast('Đang hoàn tất tải kiến trúc 3D nền…', 'info', 4000);
+          }
+        } catch (_) {}
+      }
       if (!window._lociMarkersInitialized && typeof refresh3DMarkers === 'function') {
         window._lociMarkersInitialized = true;
         refresh3DMarkers();
@@ -13756,7 +13747,7 @@
         startOv.classList.add('hidden');
         startOv.style.display = 'none';
       }
-    }, 9000);
+    }, 18000);
 
 
     /* --- FIRST-PERSON MOVEMENT CONTROLLER --- */

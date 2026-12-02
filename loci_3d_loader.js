@@ -24,8 +24,9 @@ export function resolveAssetUrlCandidates(relPath, preferSameDir = false) {
   const isInApp = pName.indexOf('/app/') !== -1;
 
   const list = [];
-  if (isHttp && LOCI_3D_CDN_BASE) {
-    list.push(LOCI_3D_CDN_BASE + '/' + cdnClean);
+  if (isHttp) {
+    // Same-origin Vercel Edge CDN first (works identically from /, /app, /3d, /cung_dien_ky_uc, /khong_gian_360)
+    list.push('/' + cdnClean);
   }
   if (preferSameDir) {
     list.push('./' + clean);
@@ -43,6 +44,10 @@ export function resolveAssetUrlCandidates(relPath, preferSameDir = false) {
     }
     list.push('/' + clean);
     list.push(clean);
+  }
+  if (isHttp && LOCI_3D_CDN_BASE) {
+    // Emergency backup CDN failover last
+    list.push(LOCI_3D_CDN_BASE + '/' + cdnClean);
   }
 
   const seen = new Set();
@@ -128,8 +133,10 @@ export function createLociGltfLoaders() {
 
   // Prefer bundled same-origin Draco decoder first (never blocked by CDN/AdBlock/mobile network),
   // fallback to JS decoder (zero WASM heap allocation for low-RAM phones / iOS Lockdown), then CDN.
-  const localWasmLoader = makeLoader('./libs/draco/', null);
-  const localJsLoader = makeLoader('./libs/draco/', 'js');
+  const isHttp = typeof window !== 'undefined' && window.location && /^https?:/i.test(window.location.protocol || '');
+  const localDracoBase = isHttp ? '/libs/draco/' : './libs/draco/';
+  const localWasmLoader = makeLoader(localDracoBase, null);
+  const localJsLoader = makeLoader(localDracoBase, 'js');
   const cdnWasmLoader = makeLoader('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/', null);
   const gstaticJsLoader = makeLoader('https://www.gstatic.com/draco/versioned/decoders/1.5.6/', 'js');
 
@@ -137,7 +144,7 @@ export function createLociGltfLoaders() {
   const sceneCache = new Map();
   const inflightMap = new Map();
   const bufferInflightMap = new Map();
-  const GLB_CACHE_NAME = 'loci-glb-bin-v3';
+  const GLB_CACHE_NAME = 'loci-glb-bin-v4';
 
   function loadWithSingleLoader(loader, url, onProgress) {
     return new Promise((resolve, reject) => {
@@ -182,45 +189,71 @@ export function createLociGltfLoaders() {
         }
       }
 
-      const resp = await fetch(url, { mode: 'cors', credentials: 'same-origin' });
-      if (!resp.ok) {
-        throw new Error('HTTP ' + resp.status + ' loading ' + url);
-      }
-
-      const contentLenHeader = resp.headers ? resp.headers.get('content-length') : null;
-      const total = contentLenHeader ? parseInt(contentLenHeader, 10) : 0;
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      let timeoutId = null;
+      let stallTimeoutId = null;
+      const clearTimers = () => {
+        if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
+        if (stallTimeoutId) { clearTimeout(stallTimeoutId); stallTimeoutId = null; }
+      };
+      const resetStallTimer = () => {
+        if (stallTimeoutId) clearTimeout(stallTimeoutId);
+        if (controller) {
+          stallTimeoutId = setTimeout(() => controller.abort(new Error('Stream stall timeout: ' + url)), 10000);
+        }
+      };
 
       let finalBuf;
-      if (onProgress && resp.body && typeof resp.body.getReader === 'function' && total > 0) {
-        const reader = resp.body.getReader();
-        const chunks = [];
-        let loaded = 0;
-        let lastReport = 0;
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          if (value && value.byteLength) {
-            chunks.push(value);
-            loaded += value.byteLength;
-            const now = Date.now();
-            if (now - lastReport > 70 || loaded >= total) {
-              lastReport = now;
-              try { onProgress({ lengthComputable: true, loaded, total }); } catch (_) {}
+      try {
+        if (controller) {
+          timeoutId = setTimeout(() => controller.abort(new Error('Response timeout: ' + url)), 12000);
+        }
+        const fetchOpts = { mode: 'cors', credentials: 'same-origin' };
+        if (controller) fetchOpts.signal = controller.signal;
+        const resp = await fetch(url, fetchOpts);
+        if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
+        if (!resp.ok) {
+          throw new Error('HTTP ' + resp.status + ' loading ' + url);
+        }
+
+        const contentLenHeader = resp.headers ? resp.headers.get('content-length') : null;
+        const total = contentLenHeader ? parseInt(contentLenHeader, 10) : 0;
+
+        resetStallTimer();
+        if (onProgress && resp.body && typeof resp.body.getReader === 'function' && total > 0) {
+          const reader = resp.body.getReader();
+          const chunks = [];
+          let loaded = 0;
+          let lastReport = 0;
+          while (true) {
+            const { done, value } = await reader.read();
+            resetStallTimer();
+            if (done) break;
+            if (value && value.byteLength) {
+              chunks.push(value);
+              loaded += value.byteLength;
+              const now = Date.now();
+              if (now - lastReport > 70 || loaded >= total) {
+                lastReport = now;
+                try { onProgress({ lengthComputable: true, loaded, total }); } catch (_) {}
+              }
             }
           }
+          const merged = new Uint8Array(loaded);
+          let offset = 0;
+          for (const chunk of chunks) {
+            merged.set(chunk, offset);
+            offset += chunk.byteLength;
+          }
+          finalBuf = merged.buffer;
+        } else {
+          finalBuf = await resp.arrayBuffer();
+          if (onProgress) {
+            try { onProgress({ lengthComputable: true, loaded: finalBuf.byteLength, total: finalBuf.byteLength }); } catch (_) {}
+          }
         }
-        const merged = new Uint8Array(loaded);
-        let offset = 0;
-        for (const chunk of chunks) {
-          merged.set(chunk, offset);
-          offset += chunk.byteLength;
-        }
-        finalBuf = merged.buffer;
-      } else {
-        finalBuf = await resp.arrayBuffer();
-        if (onProgress) {
-          try { onProgress({ lengthComputable: true, loaded: finalBuf.byteLength, total: finalBuf.byteLength }); } catch (_) {}
-        }
+      } finally {
+        clearTimers();
       }
 
       if (cache && finalBuf && finalBuf.byteLength > 64) {
