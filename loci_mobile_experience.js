@@ -482,38 +482,54 @@
         '  position: fixed; z-index: 2147483645;' +
         '  right: calc(14px + env(safe-area-inset-right, 0px));' +
         '  bottom: calc(16px + env(safe-area-inset-bottom, 0px));' +
-        '  width: 344px; max-width: calc(100vw - 24px);' +
+        '  width: min(352px, calc(100vw - 24px));' +
         '  font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;' +
         '  color: #f8fafc; pointer-events: auto;' +
         '}' +
         'html.loci-mobile-device #loci-pwa-setup-dock {' +
         '  right: auto; left: 50%; transform: translateX(-50%);' +
         '  bottom: auto; top: calc(10px + env(safe-area-inset-top, 0px));' +
-        '  width: min(390px, calc(100vw - 20px));' +
+        '  width: min(360px, calc(100vw - 24px));' +
         '}' +
-        '#loci-pwa-setup-dock .lpwa-card {' +
-        '  background: rgba(11, 18, 34, 0.96);' +
-        '  border: 1.5px solid rgba(56, 189, 248, 0.55);' +
-        '  border-radius: 18px; padding: 13px 14px;' +
-        '  box-shadow: 0 18px 46px rgba(2, 6, 23, 0.72), 0 0 24px rgba(56, 189, 248, 0.18);' +
-        '  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);' +
+        '#loci-pwa-setup-dock .lpwa-glass-bar {' +
+        '  width: 100%; display: flex; align-items: center; gap: 10px;' +
+        '  background: rgba(15, 23, 42, 0.46);' +
+        '  border: 1px solid rgba(255, 255, 255, 0.28);' +
+        '  border-radius: 999px; padding: 8px 10px 8px 10px;' +
+        '  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);' +
+        '  backdrop-filter: blur(22px) saturate(165%);' +
+        '  -webkit-backdrop-filter: blur(22px) saturate(165%);' +
+        '  cursor: pointer; text-align: left; color: #f8fafc;' +
+        '  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;' +
         '}' +
-        '#loci-pwa-setup-dock .lpwa-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }' +
-        '#loci-pwa-setup-dock .lpwa-title { font-size: 13.5px; font-weight: 800; color: #f8fafc; display: flex; align-items: center; gap: 6px; }' +
-        '#loci-pwa-setup-dock .lpwa-badge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); white-space: nowrap; }' +
-        '#loci-pwa-setup-dock .lpwa-min { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 99px; padding: 3px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }' +
-        '#loci-pwa-setup-dock .lpwa-sub { font-size: 11.5px; color: #94a3b8; line-height: 1.4; margin-bottom: 10px; }' +
-        '#loci-pwa-setup-dock .lpwa-step { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 12px; padding: 9px 10px; margin-bottom: 7px; }' +
-        '#loci-pwa-setup-dock .lpwa-step.done { border-color: rgba(16, 185, 129, 0.5); background: rgba(6, 78, 59, 0.32); }' +
-        '#loci-pwa-setup-dock .lpwa-st-info { flex: 1; min-width: 0; }' +
-        '#loci-pwa-setup-dock .lpwa-st-name { font-size: 12.5px; font-weight: 700; color: #f1f5f9; }' +
-        '#loci-pwa-setup-dock .lpwa-st-desc { font-size: 11px; color: #94a3b8; margin-top: 2px; line-height: 1.35; }' +
-        '#loci-pwa-setup-dock .lpwa-btn { flex-shrink: 0; border: none; border-radius: 10px; padding: 7px 11px; font-size: 11.5px; font-weight: 800; color: #fff; cursor: pointer; background: linear-gradient(135deg, #0284c7, #2563eb); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35); white-space: nowrap; }' +
-        '#loci-pwa-setup-dock .lpwa-btn.warn { background: linear-gradient(135deg, #d97706, #ea580c); }' +
-        '#loci-pwa-setup-dock .lpwa-ok { flex-shrink: 0; font-size: 11.5px; font-weight: 800; color: #34d399; white-space: nowrap; }' +
-        '#loci-pwa-setup-dock .lpwa-guide { font-size: 11.5px; line-height: 1.45; color: #e2e8f0; background: rgba(2, 132, 199, 0.15); border: 1px dashed rgba(56, 189, 248, 0.5); border-radius: 10px; padding: 8px 10px; margin-top: 4px; }' +
-        '#loci-pwa-setup-dock .lpwa-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(11, 18, 34, 0.96); border: 1.5px solid #fbbf24; border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 800; color: #f8fafc; cursor: pointer; box-shadow: 0 8px 26px rgba(0,0,0,0.55), 0 0 18px rgba(251,191,36,0.3); animation: lpwaPulse 2.2s infinite; }' +
-        '@keyframes lpwaPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }';
+        '#loci-pwa-setup-dock .lpwa-glass-bar:hover {' +
+        '  background: rgba(15, 23, 42, 0.62); border-color: rgba(125, 211, 252, 0.6); transform: translateY(-1px);' +
+        '}' +
+        '#loci-pwa-setup-dock .lpwa-glass-bar:active { transform: scale(0.985); }' +
+        '#loci-pwa-setup-dock .lpwa-logo { width: 28px; height: 28px; border-radius: 9px; background: rgba(255,255,255,0.95); object-fit: contain; padding: 3px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.22); }' +
+        '#loci-pwa-setup-dock .lpwa-text { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 700; color: rgba(248, 250, 252, 0.96); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }' +
+        '#loci-pwa-setup-dock .lpwa-cta {' +
+        '  flex-shrink: 0; padding: 6px 12px; border-radius: 999px;' +
+        '  font-size: 11.5px; font-weight: 800; color: #fff;' +
+        '  background: linear-gradient(135deg, rgba(56, 189, 248, 0.85), rgba(37, 99, 235, 0.9));' +
+        '  border: 1px solid rgba(255, 255, 255, 0.35);' +
+        '  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);' +
+        '}' +
+        '#loci-pwa-setup-dock .lpwa-hint {' +
+        '  margin-top: 7px; padding: 8px 12px; border-radius: 14px;' +
+        '  font-size: 11.5px; line-height: 1.45; color: #f1f5f9;' +
+        '  background: rgba(15, 23, 42, 0.54);' +
+        '  border: 1px solid rgba(255, 255, 255, 0.22);' +
+        '  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.2);' +
+        '  backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);' +
+        '}' +
+        '#loci-pwa-setup-dock .lpwa-done {' +
+        '  display: flex; align-items: center; justify-content: center; gap: 8px;' +
+        '  padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 800; color: #ecfdf5;' +
+        '  background: rgba(6, 78, 59, 0.65); border: 1px solid rgba(52, 211, 153, 0.6);' +
+        '  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);' +
+        '  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.4);' +
+        '}';
       (document.head || document.documentElement).appendChild(s);
     }
 
@@ -538,14 +554,57 @@
 
     function showDoneToastAndRemoveDock(dock) {
       if (!dock) return;
-      dock.innerHTML =
-        '<div class="lpwa-card" style="border-color: rgba(16, 185, 129, 0.8); background: rgba(6, 78, 59, 0.95);">' +
-        '  <div class="lpwa-title" style="justify-content:center;">🎉 Đã thêm LOCI EDU vào màn hình chính & bật thông báo!</div>' +
-        '</div>';
+      dock.innerHTML = '<div class="lpwa-done">✓ Đã thiết lập LOCI EDU xong!</div>';
       if (pwaReminderTimer) { clearInterval(pwaReminderTimer); pwaReminderTimer = null; }
       setTimeout(function () {
         if (dock && dock.parentNode) dock.parentNode.removeChild(dock);
-      }, 2600);
+      }, 2200);
+    }
+
+    function runOneClickAutoSetup() {
+      var installed = isAppInstalled();
+      var noti = getNotiState();
+
+      // 1. Tự động xin quyền thông báo ngay trong cùng lần bấm (nếu chưa bật)
+      if (noti === 'default' && typeof Notification !== 'undefined') {
+        try {
+          var p = Notification.requestPermission(function (perm) {
+            if (perm === 'granted') sendWelcomeNotification();
+            refreshPwaOnboardingUI();
+          });
+          if (p && typeof p.then === 'function') {
+            p.then(function (perm) {
+              if (perm === 'granted') sendWelcomeNotification();
+              refreshPwaOnboardingUI();
+            }).catch(function () { refreshPwaOnboardingUI(); });
+          }
+        } catch (_) {}
+      }
+
+      // 2. Tự động bật hộp thoại Thêm vào màn hình chính ngay (nếu trình duyệt hỗ trợ beforeinstallprompt)
+      if (!installed && deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          deferredInstallPrompt.userChoice.then(function (choice) {
+            if (choice && choice.outcome === 'accepted') {
+              try { localStorage.setItem('loci_pwa_installed', '1'); } catch (_) {}
+            }
+            deferredInstallPrompt = null;
+            pwaShowManualGuide = false;
+            refreshPwaOnboardingUI();
+          }).catch(function () {
+            pwaShowManualGuide = true;
+            refreshPwaOnboardingUI();
+          });
+          return;
+        } catch (_) {}
+      }
+
+      // 3. Nếu trình duyệt (ví dụ Safari iPhone) chưa hỗ trợ cài 1 chạm -> hiện hướng dẫn 1 dòng ngắn gọn
+      if (!installed || noti === 'denied' || noti === 'unsupported') {
+        pwaShowManualGuide = !pwaShowManualGuide;
+        refreshPwaOnboardingUI();
+      }
     }
 
     function refreshPwaOnboardingUI() {
@@ -570,143 +629,37 @@
       var installed = isAppInstalled();
       var noti = getNotiState();
       var notiDone = (noti === 'granted');
-      var remaining = (installed ? 0 : 1) + (notiDone ? 0 : 1);
 
-      var logoSrc = '/assets/images/logo_loci_edu.png';
-      var logoImgHtml = '<img src="' + logoSrc + '" alt="LOCI EDU" style="width:22px;height:22px;border-radius:6px;background:#fff;object-fit:contain;padding:2px;flex-shrink:0;">';
+      var mainLabel = (!installed && !notiDone)
+        ? 'Thêm màn hình chính & Bật thông báo'
+        : (!installed ? 'Thêm vào màn hình chính' : 'Bật thông báo ôn tập');
+      var ctaLabel = (!installed && !notiDone)
+        ? 'Thiết lập'
+        : (!installed ? 'Thêm ngay' : 'Bật ngay');
 
-      if (pwaDockCollapsed) {
-        dock.innerHTML =
-          '<button type="button" class="lpwa-pill">' +
-          logoImgHtml +
-          '  <span>Bật thông báo & Thêm MH chính</span>' +
-          '  <span class="lpwa-badge">Còn ' + remaining + '/2</span>' +
-          '</button>';
-        var pillBtn = dock.querySelector('.lpwa-pill');
-        if (pillBtn) {
-          pillBtn.onclick = function () {
-            pwaDockCollapsed = false;
-            refreshPwaOnboardingUI();
-          };
+      var hintHtml = '';
+      if (pwaShowManualGuide) {
+        if (!installed) {
+          hintHtml = isIOS
+            ? '<div class="lpwa-hint">Trên Safari: chạm <b>Chia sẻ ⬆️</b> → <b>Thêm vào MH chính</b>, rồi mở app để bật thông báo.</div>'
+            : '<div class="lpwa-hint">Chạm menu <b>⋮</b> trên trình duyệt → chọn <b>Thêm vào màn hình chính / Cài đặt ứng dụng</b>.</div>';
+        } else if (noti === 'denied') {
+          hintHtml = '<div class="lpwa-hint">Thông báo đang bị chặn: chạm 🔒 trên thanh địa chỉ → <b>Thông báo</b> → <b>Cho phép</b>.</div>';
         }
-        return;
       }
-
-      var manualGuideHtml = '';
-      if (pwaShowManualGuide && !installed) {
-        manualGuideHtml = isIOS
-          ? '<div class="lpwa-guide">📱 <b>Trên Safari (iPhone/iPad):</b> Bấm nút <b>Chia sẻ (⬆️)</b> ở thanh trình duyệt → chọn <b>"Thêm vào MH chính"</b> → bấm <b>Thêm</b>, rồi mở app từ màn hình chính.</div>'
-          : '<div class="lpwa-guide">📲 <b>Hướng dẫn cài nhanh:</b> Bấm menu <b>⋮</b> (góc trên phải trình duyệt) → chọn <b>"Thêm vào màn hình chính"</b> hoặc <b>"Cài đặt ứng dụng LOCI EDU"</b>.</div>';
-      }
-
-      var step2Desc = notiDone
-        ? 'Đã cấp quyền nhận nhắc nhở ôn tập Lịch sử 12'
-        : (noti === 'denied'
-          ? 'Thông báo đang bị chặn — Bấm biểu tượng 🔒 trên thanh địa chỉ → Thông báo → Chọn Cho phép'
-          : (noti === 'unsupported'
-            ? 'Hoàn tất Bước 1 rồi mở app từ màn hình chính để bật thông báo iPhone'
-            : 'Nhận nhắc lịch ôn tập SM-2 (1-3-7 ngày) không bỏ lỡ kiến thức'));
-
-      var step2ActionHtml = notiDone
-        ? '<span class="lpwa-ok">✅ Đã bật</span>'
-        : (noti === 'denied'
-          ? '<button type="button" class="lpwa-btn warn" data-act="recheck-noti">🔄 Kiểm tra lại</button>'
-          : (noti === 'unsupported'
-            ? '<button type="button" class="lpwa-btn" data-act="install-first">Làm Bước 1 ↑</button>'
-            : '<button type="button" class="lpwa-btn" data-act="allow-noti">🔔 Cho phép ngay</button>'));
 
       dock.innerHTML =
-        '<div class="lpwa-card">' +
-        '  <div class="lpwa-head">' +
-        '    <div class="lpwa-title">' + logoImgHtml + '<span>Cài đặt LOCI EDU</span> <span class="lpwa-badge">Còn ' + remaining + '/2 bước</span></div>' +
-        '    <button type="button" class="lpwa-min" data-act="collapse">Thu gọn</button>' +
-        '  </div>' +
-        '  <div class="lpwa-sub">Hoàn tất cả 2 bước bên dưới để mở nhanh như app và nhận thông báo ôn thi tự động:</div>' +
-        '  <div class="lpwa-step ' + (installed ? 'done' : '') + '">' +
-        '    <div class="lpwa-st-info">' +
-        '      <div class="lpwa-st-name">1. 📲 Thêm vào màn hình chính</div>' +
-        '      <div class="lpwa-st-desc">' + (installed ? 'Đã cài đặt biểu tượng LOCI EDU' : 'Mở toàn màn hình, vào bài học chỉ 1 chạm') + '</div>' +
-        '    </div>' +
-        (installed
-          ? '<span class="lpwa-ok">✅ Xong</span>'
-          : '<button type="button" class="lpwa-btn" data-act="install">+ Thêm ngay</button>') +
-        '  </div>' +
-        '  <div class="lpwa-step ' + (notiDone ? 'done' : '') + '">' +
-        '    <div class="lpwa-st-info">' +
-        '      <div class="lpwa-st-name">2. 🔔 Cho phép thông báo</div>' +
-        '      <div class="lpwa-st-desc">' + step2Desc + '</div>' +
-        '    </div>' +
-        step2ActionHtml +
-        '  </div>' +
-        manualGuideHtml +
-        '</div>';
+        '<button type="button" class="lpwa-glass-bar">' +
+        '  <img class="lpwa-logo" src="/assets/images/logo_loci_edu.png" alt="LOCI EDU">' +
+        '  <span class="lpwa-text">' + mainLabel + '</span>' +
+        '  <span class="lpwa-cta">' + ctaLabel + '</span>' +
+        '</button>' +
+        hintHtml;
 
-      var minBtn = dock.querySelector('[data-act="collapse"]');
-      if (minBtn) {
-        minBtn.onclick = function () {
-          pwaDockCollapsed = true;
-          refreshPwaOnboardingUI();
-        };
-      }
-
-      var installBtn = dock.querySelector('[data-act="install"], [data-act="install-first"]');
-      if (installBtn) {
-        installBtn.onclick = function () {
-          if (deferredInstallPrompt) {
-            try {
-              deferredInstallPrompt.prompt();
-              deferredInstallPrompt.userChoice.then(function (choice) {
-                if (choice && choice.outcome === 'accepted') {
-                  try { localStorage.setItem('loci_pwa_installed', '1'); } catch (_) {}
-                }
-                deferredInstallPrompt = null;
-                refreshPwaOnboardingUI();
-              }).catch(function () {
-                pwaShowManualGuide = true;
-                refreshPwaOnboardingUI();
-              });
-            } catch (_) {
-              pwaShowManualGuide = true;
-              refreshPwaOnboardingUI();
-            }
-          } else {
-            pwaShowManualGuide = !pwaShowManualGuide;
-            refreshPwaOnboardingUI();
-          }
-        };
-      }
-
-      var notiBtn = dock.querySelector('[data-act="allow-noti"]');
-      if (notiBtn && typeof Notification !== 'undefined') {
-        notiBtn.onclick = function () {
-          try {
-            var p = Notification.requestPermission(function (perm) {
-              if (perm === 'granted') sendWelcomeNotification();
-              refreshPwaOnboardingUI();
-            });
-            if (p && typeof p.then === 'function') {
-              p.then(function (perm) {
-                if (perm === 'granted') sendWelcomeNotification();
-                refreshPwaOnboardingUI();
-              }).catch(function () { refreshPwaOnboardingUI(); });
-            }
-          } catch (_) {
-            refreshPwaOnboardingUI();
-          }
-        };
-      }
-
-      var recheckBtn = dock.querySelector('[data-act="recheck-noti"]');
-      if (recheckBtn) {
-        recheckBtn.onclick = function () {
-          if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-            Notification.requestPermission().then(function (perm) {
-              if (perm === 'granted') sendWelcomeNotification();
-              refreshPwaOnboardingUI();
-            }).catch(function () { refreshPwaOnboardingUI(); });
-          } else {
-            refreshPwaOnboardingUI();
-          }
+      var barBtn = dock.querySelector('.lpwa-glass-bar');
+      if (barBtn) {
+        barBtn.onclick = function () {
+          runOneClickAutoSetup();
         };
       }
     }
@@ -716,15 +669,8 @@
       refreshPwaOnboardingUI();
       if (!pwaReminderTimer && !isAllOnboardingDone()) {
         pwaReminderTimer = setInterval(function () {
-          if (isAllOnboardingDone()) {
-            refreshPwaOnboardingUI();
-            return;
-          }
-          if (pwaDockCollapsed) {
-            pwaDockCollapsed = false;
-            refreshPwaOnboardingUI();
-          }
-        }, 45000);
+          refreshPwaOnboardingUI();
+        }, 30000);
       }
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') refreshPwaOnboardingUI();
