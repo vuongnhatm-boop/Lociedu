@@ -276,12 +276,42 @@
 
         .gate {
             max-width: 560px;
-            margin: 70px auto;
+            margin: 56px auto;
             padding: 30px;
             text-align: center;
         }
         .gate h1 { font-size: 22px; margin: 12px 0 6px; }
         .gate p { color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+        .gate-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 18px;
+            text-align: left;
+        }
+        .gate-form input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            font: inherit;
+            font-size: 13.5px;
+            background: #fff;
+        }
+        .gate-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+        .gate-err {
+            color: #be123c;
+            font-size: 12.5px;
+            font-weight: 600;
+            min-height: 18px;
+            margin-top: 4px;
+        }
         .uid {
             display: flex;
             gap: 8px;
@@ -401,6 +431,7 @@
         </div>
         <div class="spacer"></div>
         <div class="who" id="who">Đang kiểm tra quyền…</div>
+        <button class="act" id="topbar-logout" style="display:none">Đăng xuất</button>
         <button class="act" onclick="location.href='portal_v2.html'">← Về portal</button>
     </div>
 
@@ -482,26 +513,123 @@
             return '<span class="badge ok">Đang hiển thị</span>';
         }
 
-        function renderGate(uid, reason) {
-            $('#who').textContent = '';
-            $('#panel').innerHTML = `
-                <div class="gate">
-                    <div style="font-size:40px;">🔒</div>
-                    <h1>${reason === 'anon' ? 'Bạn chưa đăng nhập' : 'Bạn chưa có quyền quản trị'}</h1>
-                    <p>${reason === 'anon'
-                        ? 'Hãy đăng nhập bằng tài khoản Firebase của bạn ở portal, sau đó mở lại trang này.'
-                        : 'Trang này chỉ mở cho tài khoản có <code>role = "admin"</code> trong Firestore.'}</p>
-                    ${uid ? `<div class="uid"><code id="my-uid">${esc(uid)}</code>
-                        <button class="act" id="copy-uid">Sao chép UID</button></div>
-                    <p style="text-align:left; background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:14px;">
-                        <b>Cách cấp quyền (1 lần):</b><br>
-                        1. Mở Firebase Console → Firestore → collection <code>users</code> → chọn document có ID trùng UID trên.<br>
-                        2. Thêm field <code>role</code> = <code>admin</code>.<br>
-                        3. Tải lại trang này.
-                    </p>` : '<p><a href="portal_v2.html">← Về portal để đăng nhập</a></p>'}
-                </div>`;
-            const btn = $('#copy-uid');
-            if (btn) btn.onclick = () => navigator.clipboard.writeText(uid).then(() => toast('Đã sao chép UID'));
+        let authSeq = 0;
+        let tabSeq = 0;
+
+        function isGuestUid(uid) {
+            return !uid || uid === 'guest_local' || String(uid).startsWith('guest_') || String(uid).startsWith('loci_khach');
+        }
+
+        function renderGate(uid, reason, user) {
+            tabSeq++;
+            const who = $('#who');
+            if (who) {
+                who.innerHTML = (user && !isGuestUid(uid))
+                    ? `<b>${esc(user.displayName || user.email || 'Tài khoản')}</b> <span class="badge warn">chưa có quyền</span><br>UID: ${esc(uid)}`
+                    : '';
+            }
+            const logoutBtn = $('#topbar-logout');
+            if (logoutBtn) logoutBtn.style.display = (user && !isGuestUid(uid)) ? '' : 'none';
+            const nh = $('#notice-host');
+            if (nh) nh.innerHTML = '';
+            const dh = $('#detail-host');
+            if (dh) dh.innerHTML = '';
+
+            const panel = $('#panel');
+            if (!panel) return;
+
+            if (reason === 'anon') {
+                panel.innerHTML = `
+                    <div class="gate">
+                        <div style="font-size:40px;">🔒</div>
+                        <h1>Đăng nhập Quản trị LOCI EDU</h1>
+                        <p>Trang quản trị chỉ mở cho tài khoản có quyền <code>role = "admin"</code> trong Firestore.</p>
+                        <div class="gate-actions">
+                            <button class="act primary" id="admin-google-btn" type="button">Đăng nhập bằng Google</button>
+                        </div>
+                        <form class="gate-form" id="admin-login-form">
+                            <input type="text" id="admin-login-id" placeholder="Email hoặc tên đăng nhập quản trị…" autocomplete="username" required>
+                            <input type="password" id="admin-login-pw" placeholder="Mật khẩu…" autocomplete="current-password" required>
+                            <button class="act" type="submit">Đăng nhập bằng Email / Mật khẩu</button>
+                            <div class="gate-err" id="admin-login-err"></div>
+                        </form>
+                    </div>`;
+            } else {
+                const consoleUrl = `https://console.firebase.google.com/project/loci-b04a7/firestore/databases/-default-/data/~2Fusers~2F${encodeURIComponent(uid)}`;
+                panel.innerHTML = `
+                    <div class="gate">
+                        <div style="font-size:40px;">🔒</div>
+                        <h1>Tài khoản chưa có quyền quản trị</h1>
+                        <p>Bạn đang đăng nhập bằng <b>${esc((user && (user.email || user.displayName)) || uid)}</b>, nhưng hồ sơ Firestore chưa có <code>role = "admin"</code>.</p>
+                        <div class="uid"><code id="my-uid">${esc(uid)}</code>
+                            <button class="act" id="copy-uid" type="button">Sao chép UID</button>
+                        </div>
+                        <p style="text-align:left; background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:14px;">
+                            <b>Cách kích hoạt quyền kiểm soát (chỉ làm 1 lần):</b><br>
+                            1. Mở <a href="${consoleUrl}" target="_blank" rel="noopener" style="color:#0284c7; font-weight:700;">Firestore document của bạn trên Firebase Console</a> (collection <code>users</code> → ID <code>${esc(uid)}</code>).<br>
+                            2. Thêm hoặc sửa field <code>role</code> thành <code>admin</code>.<br>
+                            3. Bấm <b>Kiểm tra lại quyền</b> bên dưới.
+                        </p>
+                        <div class="gate-actions">
+                            <button class="act primary" id="recheck-admin-btn" type="button">Kiểm tra lại quyền</button>
+                            <button class="act" id="admin-google-btn" type="button">Đổi sang Google khác</button>
+                            <button class="act danger" id="admin-logout-btn" type="button">Đăng xuất</button>
+                        </div>
+                        <div class="gate-err" id="admin-login-err"></div>
+                    </div>`;
+            }
+
+            const copyBtn = $('#copy-uid');
+            if (copyBtn && uid) copyBtn.onclick = () => navigator.clipboard.writeText(uid).then(() => toast('Đã sao chép UID'));
+
+            const googleBtn = $('#admin-google-btn');
+            if (googleBtn) {
+                googleBtn.onclick = async () => {
+                    const errEl = $('#admin-login-err');
+                    if (errEl) errEl.textContent = '';
+                    googleBtn.disabled = true;
+                    try {
+                        await LociFirebase.loginWithGoogle();
+                    } catch (e) {
+                        if (errEl) errEl.textContent = e.message || 'Không đăng nhập được bằng Google.';
+                        googleBtn.disabled = false;
+                    }
+                };
+            }
+
+            const form = $('#admin-login-form');
+            if (form) {
+                form.onsubmit = async (e) => {
+                    e.preventDefault();
+                    const idVal = ($('#admin-login-id') && $('#admin-login-id').value || '').trim();
+                    const pwVal = ($('#admin-login-pw') && $('#admin-login-pw').value) || '';
+                    const errEl = $('#admin-login-err');
+                    if (errEl) errEl.textContent = '';
+                    try {
+                        await LociFirebase.loginUser(idVal, pwVal);
+                    } catch (err) {
+                        if (errEl) errEl.textContent = err.message || 'Sai thông tin đăng nhập.';
+                    }
+                };
+            }
+
+            const recheckBtn = $('#recheck-admin-btn');
+            if (recheckBtn && uid) {
+                recheckBtn.onclick = async () => {
+                    recheckBtn.disabled = true;
+                    const ok = await LociFirebase.isAdminUser(uid);
+                    if (ok) {
+                        state.isAdmin = true;
+                        start();
+                    } else {
+                        recheckBtn.disabled = false;
+                        toast('Firestore chưa có role = "admin" cho tài khoản này', true);
+                    }
+                };
+            }
+
+            const gateLogoutBtn = $('#admin-logout-btn');
+            if (gateLogoutBtn) gateLogoutBtn.onclick = () => LociFirebase.logout();
         }
 
         function shell(activeTab) {
@@ -520,25 +648,31 @@
         }
 
         async function switchTab(tab) {
+            const mySeq = ++tabSeq;
             state.tab = tab;
-            $('#panel').innerHTML = shell(tab);
+            const rootPanel = $('#panel');
+            if (!rootPanel) return;
+            rootPanel.innerHTML = shell(tab);
             bindTabs();
-            if (tab === 'users') await renderUsers();
-            else if (tab === 'posts') await renderPosts();
-            else if (tab === 'logs') await renderLogs();
-            else await renderData();
+            if (tab === 'users') await renderUsers(mySeq);
+            else if (tab === 'posts') await renderPosts(mySeq);
+            else if (tab === 'logs') await renderLogs(mySeq);
+            else await renderData(mySeq);
         }
 
         // ---------------- TÀI KHOẢN ----------------
-        async function renderUsers() {
+        async function renderUsers(mySeq = tabSeq) {
             const panel = $('#tab-panel');
+            if (!panel) return;
             panel.innerHTML = '<div class="empty">Đang tải tài khoản từ Firestore…</div>';
             try {
                 state.users = await LociFirebase.adminList('users', 500);
             } catch (e) {
+                if (mySeq !== tabSeq || !$('#tab-panel')) return;
                 panel.innerHTML = `<div class="empty">Không tải được: ${esc(e.message)}</div>`;
                 return;
             }
+            if (mySeq !== tabSeq || !$('#tab-panel') || panel !== $('#tab-panel')) return;
 
             const admins = state.users.filter(u => u.role === 'admin').length;
             const muted = state.users.filter(isMuted).length;
@@ -564,8 +698,10 @@
                     </table>
                 </div>`;
 
-            $('#u-refresh').onclick = renderUsers;
-            $('#u-search').oninput = (e) => { state.search = e.target.value; paintUsers(); };
+            const refreshBtn = $('#u-refresh');
+            if (refreshBtn) refreshBtn.onclick = () => renderUsers(tabSeq);
+            const searchInput = $('#u-search');
+            if (searchInput) searchInput.oninput = (e) => { state.search = e.target.value; paintUsers(); };
             paintUsers();
         }
 
@@ -731,15 +867,18 @@
         }
 
         // ---------------- BÀI VIẾT ----------------
-        async function renderPosts() {
+        async function renderPosts(mySeq = tabSeq) {
             const panel = $('#tab-panel');
+            if (!panel) return;
             panel.innerHTML = '<div class="empty">Đang tải bài viết…</div>';
             try {
                 state.posts = await LociFirebase.adminList('posts', 300, 'createdAt');
             } catch (e) {
+                if (mySeq !== tabSeq || !$('#tab-panel')) return;
                 panel.innerHTML = `<div class="empty">Không tải được: ${esc(e.message)}</div>`;
                 return;
             }
+            if (mySeq !== tabSeq || !$('#tab-panel') || panel !== $('#tab-panel')) return;
 
             const pending = state.posts.filter(p => p.status === 'pending_review').length;
             const hidden = state.posts.filter(p => p.status === 'hidden').length;
@@ -759,8 +898,10 @@
                 </div>
                 <div id="p-list"></div>`;
 
-            $('#p-refresh').onclick = renderPosts;
-            $('#p-filter').onchange = (e) => { state.postFilter = e.target.value; paintPosts(); };
+            const pRefresh = $('#p-refresh');
+            if (pRefresh) pRefresh.onclick = () => renderPosts(tabSeq);
+            const pFilter = $('#p-filter');
+            if (pFilter) pFilter.onchange = (e) => { state.postFilter = e.target.value; paintPosts(); };
             paintPosts();
         }
 
@@ -813,17 +954,20 @@
         }
 
         // ---------------- NHẬT KÝ KIỂM DUYỆT ----------------
-        async function renderLogs() {
+        async function renderLogs(mySeq = tabSeq) {
             const panel = $('#tab-panel');
+            if (!panel) return;
             panel.innerHTML = '<div class="empty">Đang tải nhật ký kiểm duyệt…</div>';
             try {
                 state.logs = await LociFirebase.adminList('moderation_logs', 200, 'at');
             } catch (e) {
+                if (mySeq !== tabSeq || !$('#tab-panel')) return;
                 panel.innerHTML = `<div class="empty">${e.code === 'permission-denied'
                     ? 'Nhật ký kiểm duyệt chỉ mở cho tài khoản admin.'
                     : 'Không tải được: ' + esc(e.message)}</div>`;
                 return;
             }
+            if (mySeq !== tabSeq || !$('#tab-panel') || panel !== $('#tab-panel')) return;
             if (!state.logs.length) {
                 panel.innerHTML = '<div class="empty">Chưa có bản ghi kiểm duyệt nào. Bot sẽ ghi vào đây sau khi bạn duyệt/cảnh cáo trên Telegram.</div>';
                 return;
@@ -840,8 +984,9 @@
         }
 
         // ---------------- DỮ LIỆU ----------------
-        async function renderData() {
+        async function renderData(mySeq = tabSeq) {
             const panel = $('#tab-panel');
+            if (!panel) return;
             panel.innerHTML = `
                 <div class="toolbar">
                     <select id="d-col">
@@ -854,9 +999,12 @@
                     <div class="list" id="d-list"><div class="empty">Chọn “Tải dữ liệu”.</div></div>
                     <div id="d-view"><div class="empty">Chọn một document để xem nội dung.</div></div>
                 </div>`;
-            $('#d-col').onchange = (e) => { state.dataCol = e.target.value; state.dataSelected = null; };
-            $('#d-load').onclick = loadData;
-            $('#d-export').onclick = () => {
+            const dCol = $('#d-col');
+            if (dCol) dCol.onchange = (e) => { state.dataCol = e.target.value; state.dataSelected = null; };
+            const dLoad = $('#d-load');
+            if (dLoad) dLoad.onclick = () => loadData(tabSeq);
+            const dExport = $('#d-export');
+            if (dExport) dExport.onclick = () => {
                 if (!state.dataDocs.length) { toast('Chưa có dữ liệu để tải', true); return; }
                 const blob = new Blob([JSON.stringify(state.dataDocs, null, 2)], { type: 'application/json' });
                 const a = document.createElement('a');
@@ -865,20 +1013,23 @@
                 a.click();
                 URL.revokeObjectURL(a.href);
             };
-            await loadData();
+            await loadData(mySeq);
         }
 
-        async function loadData() {
+        async function loadData(mySeq = tabSeq) {
             const listEl = $('#d-list');
             const viewEl = $('#d-view');
+            if (!listEl || !viewEl) return;
             listEl.innerHTML = '<div class="empty">Đang tải…</div>';
             viewEl.innerHTML = '<div class="empty">Chọn một document để xem nội dung.</div>';
             try {
                 state.dataDocs = await LociFirebase.adminList(state.dataCol, 200);
             } catch (e) {
+                if (mySeq !== tabSeq || !$('#d-list')) return;
                 listEl.innerHTML = `<div class="empty">${esc(e.code === 'permission-denied' ? 'Rules không cho phép đọc collection này.' : e.message)}</div>`;
                 return;
             }
+            if (mySeq !== tabSeq || !$('#d-list') || listEl !== $('#d-list')) return;
             if (!state.dataDocs.length) {
                 listEl.innerHTML = '<div class="empty">Collection trống.</div>';
                 return;
@@ -949,21 +1100,38 @@
         }
 
         function start() {
-            const roleLabel = state.isAdmin ? '<span class="badge info">admin</span>' : '<span class="badge ghost">chỉ xem</span>';
-            $('#who').innerHTML = `<b>${esc(state.user.displayName || state.user.email || 'Người dùng')}</b> ${roleLabel}<br>UID: ${esc(state.user.uid)}`;
+            const logoutBtn = $('#topbar-logout');
+            if (logoutBtn) logoutBtn.style.display = '';
+            const roleLabel = '<span class="badge info">admin</span>';
+            $('#who').innerHTML = `<b>${esc(state.user.displayName || state.user.email || 'Quản trị viên')}</b> ${roleLabel}<br>UID: ${esc(state.user.uid)}`;
             renderNotice();
-            $('#panel').innerHTML = shell(state.tab);
+            const panel = $('#panel');
+            if (panel) panel.innerHTML = shell(state.tab);
             bindTabs();
             switchTab(state.tab);
         }
 
+        const topbarLogout = $('#topbar-logout');
+        if (topbarLogout) topbarLogout.onclick = () => LociFirebase.logout();
+
+        LociFirebase.checkRedirectResult().catch(() => null);
+
         LociFirebase.onAuth(async (user) => {
-            if (!user || !user.uid) {
-                renderGate(null, 'anon');
+            const seq = ++authSeq;
+            if (!user || !user.uid || isGuestUid(user.uid)) {
+                state.user = null;
+                state.isAdmin = false;
+                renderGate(null, 'anon', null);
                 return;
             }
             state.user = user;
-            state.isAdmin = await LociFirebase.isAdminUser(user.uid);
+            const isAdm = await LociFirebase.isAdminUser(user.uid);
+            if (seq !== authSeq) return;
+            state.isAdmin = isAdm;
+            if (!isAdm) {
+                renderGate(user.uid, 'not-admin', user);
+                return;
+            }
             start();
         });
     </script>

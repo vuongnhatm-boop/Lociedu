@@ -310,14 +310,18 @@ export const LociFirebase = {
         this.currentUser = user;
         try {
             const userRef = doc(db, 'users', user.uid);
-            await setDoc(userRef, {
+            const existingSnap = await this._withTimeout(getDoc(userRef), 3000).catch(() => null);
+            const profilePatch = {
                 uid: user.uid,
                 displayName: user.displayName || '',
                 email: user.email || '',
                 photoURL: user.photoURL || '',
-                role: 'student',
                 lastLogin: serverTimestamp()
-            }, { merge: true });
+            };
+            if (!existingSnap || !existingSnap.exists()) {
+                profilePatch.role = 'student';
+            }
+            await setDoc(userRef, profilePatch, { merge: true });
         } catch (e) {
             console.warn('[Firebase Auth] Không thể lưu Firestore:', e.message);
         }

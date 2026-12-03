@@ -2049,7 +2049,7 @@ function _decodeGeminiKey(s) {
         #bdt-stage-wrap {
           position: absolute;
           left: 44%;
-          top: 50%;
+          top: 44%;
           transform: translateY(-50%);
           display: flex;
           align-items: center;
@@ -2215,8 +2215,10 @@ function _decodeGeminiKey(s) {
           animation: bdtZoomIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
         .bdt-kw-row { display: flex; align-items: center; gap: 8px; }
+        .bdt-kw-icon { white-space: nowrap; flex-shrink: 0; }
         .bdt-kw-input {
           flex: 1;
+          min-width: 0;
           background: rgba(241, 245, 249, 0.95) !important;
           border: 1px solid rgba(203, 213, 225, 0.9) !important;
           border-radius: 10px;
@@ -2236,6 +2238,8 @@ function _decodeGeminiKey(s) {
           font-size: 12px;
           font-weight: 700;
           color: #b45309 !important;
+          white-space: nowrap;
+          flex-shrink: 0;
         }
         .bdt-kw-btn-submit {
           background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important;
@@ -2262,7 +2266,7 @@ function _decodeGeminiKey(s) {
         #bdt-action-bar {
           position: absolute;
           left: 44%;
-          top: calc(50% + 185px);
+          top: calc(44% + 220px);
           display: flex;
           align-items: center;
           gap: 10px;
