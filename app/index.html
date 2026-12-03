@@ -5736,7 +5736,11 @@
     function enqueueStationModelLoad(task) {
       if (task && loci3DLoader.hasCachedScene && loci3DLoader.hasCachedScene(task.url)) {
         loci3DLoader.loadGLBRobust(task.url, { onProgress: task.onProgress, cacheScene: task.cacheScene !== false })
-          .then((gltf) => { try { if (task.onSuccess) task.onSuccess(gltf); } catch (_) {} })
+          .then((gltf) => {
+            const mount = () => { try { if (task.onSuccess) task.onSuccess(gltf); } catch (_) {} };
+            if (loci3DLoader.scheduleFrameMount) loci3DLoader.scheduleFrameMount(mount);
+            else mount();
+          })
           .catch((err) => { try { if (task.onError) task.onError(err); } catch (_) {} });
         return;
       }
@@ -5779,7 +5783,7 @@
     window.flushNearbyDeferredModels = flushNearbyDeferredModels;
 
     function processModelLoadQueue() {
-      const maxConcurrent = loci3DLoader.isMobile ? 3 : 4;
+      const maxConcurrent = loci3DLoader.isMobile ? 4 : 6;
       if (_modelLoadQueue.length === 0 || _activeLoadCount >= maxConcurrent) return;
 
       // Ưu tiên nạp trạm gần vị trí hiện tại của camera trước
@@ -5799,7 +5803,7 @@
 
         const finishTask = () => {
           _activeLoadCount--;
-          if (_modelLoadQueue.length > 0) setTimeout(processModelLoadQueue, 10);
+          if (_modelLoadQueue.length > 0) processModelLoadQueue();
         };
 
         const runPromise = (task.loader && task.loader !== gltfLoader)
@@ -5808,18 +5812,22 @@
 
         runPromise
           .then((gltf) => {
-            try {
-              if (task._generation !== _modelLoadGeneration) {
-                try {
-                  const g = gltf && gltf.scene;
-                  if (g && typeof cleanupThreeScene === 'function') cleanupThreeScene(g);
-                } catch (_) { }
-                return;
+            const mount = () => {
+              try {
+                if (task._generation !== _modelLoadGeneration) {
+                  try {
+                    const g = gltf && gltf.scene;
+                    if (g && typeof cleanupThreeScene === 'function') cleanupThreeScene(g);
+                  } catch (_) { }
+                  return;
+                }
+                if (task.onSuccess) task.onSuccess(gltf);
+              } catch (err) {
+                console.warn('[ModelQueue] Lỗi callback thành công:', err);
               }
-              if (task.onSuccess) task.onSuccess(gltf);
-            } catch (err) {
-              console.warn('[ModelQueue] Lỗi callback thành công:', err);
-            }
+            };
+            if (loci3DLoader.scheduleFrameMount) loci3DLoader.scheduleFrameMount(mount);
+            else mount();
           })
           .catch((err) => {
             try {
@@ -13430,7 +13438,7 @@
 
     // Xây dựng danh sách ưu tiên nạp mô hình từ same-origin Vercel Edge CDN trước (có failover CDN backup)
     let MODEL_PATHS = [];
-    const cb = '?v=9.0';
+    const cb = '?v=10.0';
     const CDN_3D_BASE = 'https://loci-3d-assets.pages.dev';
     const isOnlineHttp = typeof window !== 'undefined' && window.location && /^https?:/i.test(window.location.protocol || '');
 
@@ -13604,7 +13612,7 @@
 
             child.castShadow = false;
             child.receiveShadow = false;
-            child.frustumCulled = false;
+            child.frustumCulled = true;
             if (child.material) {
               mats.forEach(m => {
                 if (m) {
@@ -13674,6 +13682,8 @@
         }
         window._lociMarkersInitialized = true;
         refresh3DMarkers();
+
+        try { renderer.compile(scene, camera); } catch (_) {}
 
         // Ẩn lớp phủ tải
         const loader = document.getElementById('loader-overlay');
@@ -14139,6 +14149,7 @@
     }
     window.resolveWallCollision = resolveWallCollision;
 
+    const _WORLD_UP = new THREE.Vector3(0, 1, 0);
     function updateFPSMovement(delta) {
       if (!isFPSMode) return;
 
@@ -14156,7 +14167,7 @@
       _fpsForward.y = 0;
       _fpsForward.normalize();
 
-      _fpsRight.crossVectors(_fpsForward, new THREE.Vector3(0, 1, 0)).normalize();
+      _fpsRight.crossVectors(_fpsForward, _WORLD_UP).normalize();
 
       _fpsMove.set(0, 0, 0);
       if (keys['KeyW'] || keys['w'] || keys['ArrowUp']) _fpsMove.add(_fpsForward);
@@ -18309,6 +18320,8 @@
     window.STATION_STEP_MODEL_OFFSETS_BAI8 = STATION_STEP_MODEL_OFFSETS_BAI8;
 
 
+    const _bdtPos3D = new THREE.Vector3();
+    const _bdtProjVec = new THREE.Vector3();
     function updateBrownSpatialLines() {
       if (!isBrownDualTabsOpen || !currentActiveLocus || !currentActiveLocus.pos) return;
       const pathLocus = document.getElementById('bdt-path-locus');
@@ -18337,13 +18350,13 @@
 
       // Tính tọa độ 3D chính xác của model con đó trong không gian
       const basePos = currentActiveLocus.pos;
-      const pos3D = new THREE.Vector3(
+      _bdtPos3D.set(
         basePos[0] + (modelOffset.x || 0),
         (basePos[1] || 0.08) + (modelOffset.y || 0.95),
         basePos[2] + (modelOffset.z || 0)
       );
 
-      const temp = pos3D.clone().project(camera);
+      const temp = _bdtProjVec.copy(_bdtPos3D).project(camera);
 
       if (temp.z > 1) {
         if (pathLocus._shown !== false) {
@@ -23452,6 +23465,7 @@
     }
     window.updateStationLODAndCulling = updateStationLODAndCulling;
 
+    const _sharedBillboardQ = new THREE.Quaternion();
     function animate() {
       renderer.setAnimationLoop(() => {
         try {
@@ -23550,7 +23564,7 @@
           }
 
           // [MỐC 3D TĨNH CHUẨN BẢO TÀNG - 0 LAG]: Tính billboard quaternion 1 lần duy nhất thay vì lặp lại 9 lần
-          const _billboardQ = new THREE.Quaternion(0, camera.quaternion.y, 0, camera.quaternion.w).normalize();
+          _sharedBillboardQ.set(0, camera.quaternion.y, 0, camera.quaternion.w).normalize();
           marker3DObjects.forEach((m) => {
             let nodes = m.userData._animNodes;
             if (!nodes) {
@@ -23562,7 +23576,7 @@
             }
             if (nodes.photoFrame) {
               nodes.photoFrame.position.y = 0.52;
-              nodes.photoFrame.quaternion.copy(_billboardQ);
+              nodes.photoFrame.quaternion.copy(_sharedBillboardQ);
             }
           });
 

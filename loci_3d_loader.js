@@ -6,8 +6,12 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 export function detectMobileDevice() {
   if (typeof navigator === 'undefined' || typeof window === 'undefined') return false;
-  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '') ||
-    (('ontouchstart' in window || navigator.maxTouchPoints > 0) && Math.min(window.innerWidth || 9999, window.innerHeight || 9999) <= 920);
+  const ua = navigator.userAgent || '';
+  if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)) return true;
+  const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  const vw = window.innerWidth || 9999;
+  const vh = window.innerHeight || 9999;
+  return isTouch && Math.min(vw, vh) <= 540 && Math.max(vw, vh) <= 960;
 }
 
 export const LOCI_3D_CDN_BASE = 'https://loci-3d-assets.pages.dev';
@@ -78,7 +82,7 @@ export function optimizeModelForDevice(rootObj, isMobile) {
       child.castShadow = false;
       child.receiveShadow = false;
       child.frustumCulled = true;
-      if (isMobile && child.material) {
+      if (child.material) {
         const mats = Array.isArray(child.material) ? child.material : [child.material];
         for (const mat of mats) {
           if (!mat) continue;
@@ -86,8 +90,8 @@ export function optimizeModelForDevice(rootObj, isMobile) {
           for (const k of texKeys) {
             const tex = mat[k];
             if (tex && tex.isTexture) {
-              tex.anisotropy = 1;
-              if (tex.generateMipmaps !== false && tex.image && Math.max(tex.image.width || 0, tex.image.height || 0) > 1024) {
+              tex.anisotropy = isMobile ? 1 : 2;
+              if (isMobile && tex.generateMipmaps !== false && tex.image && Math.max(tex.image.width || 0, tex.image.height || 0) > 512) {
                 tex.minFilter = THREE.LinearFilter;
                 tex.generateMipmaps = false;
                 tex.needsUpdate = true;
@@ -101,9 +105,41 @@ export function optimizeModelForDevice(rootObj, isMobile) {
   return rootObj;
 }
 
+// 1-per-frame GPU mount scheduler so decoding bursts never cause frame-drop stutter
+const _frameMountQueue = [];
+let _frameMountScheduled = false;
+function _drainFrameMounts() {
+  _frameMountScheduled = false;
+  const fn = _frameMountQueue.shift();
+  if (fn) {
+    try { fn(); } catch (e) { console.warn('[Loci3DLoader] mount callback error:', e); }
+  }
+  if (_frameMountQueue.length > 0 && !_frameMountScheduled) {
+    _frameMountScheduled = true;
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(_drainFrameMounts);
+    } else {
+      setTimeout(_drainFrameMounts, 16);
+    }
+  }
+}
+
+export function scheduleFrameMount(fn) {
+  if (typeof fn !== 'function') return;
+  _frameMountQueue.push(fn);
+  if (!_frameMountScheduled) {
+    _frameMountScheduled = true;
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(_drainFrameMounts);
+    } else {
+      setTimeout(_drainFrameMounts, 16);
+    }
+  }
+}
+
 export function createLociGltfLoaders() {
   const isMobile = detectMobileDevice();
-  const workerLimit = isMobile ? 2 : 3;
+  const workerLimit = isMobile ? 2 : 4;
 
   function makeLoader(decoderPath, decoderType) {
     const loader = new GLTFLoader();
@@ -144,11 +180,11 @@ export function createLociGltfLoaders() {
   const sceneCache = new Map();
   const inflightMap = new Map();
   const bufferInflightMap = new Map();
-  const GLB_CACHE_NAME = 'loci-glb-bin-v5';
+  const GLB_CACHE_NAME = 'loci-glb-bin-v6';
 
-  // Purge legacy v3/v4 GLB caches so returning users immediately receive the newly compressed v5 models
+  // Purge legacy v3/v4/v5 GLB caches so returning users immediately receive the newly compressed v6 models
   if (typeof window !== 'undefined' && window.caches && typeof window.caches.delete === 'function') {
-    ['loci-glb-bin-v3', 'loci-glb-bin-v4'].forEach((oldCache) => {
+    ['loci-glb-bin-v3', 'loci-glb-bin-v4', 'loci-glb-bin-v5'].forEach((oldCache) => {
       window.caches.delete(oldCache).catch(() => {});
     });
   }
@@ -177,7 +213,9 @@ export function createLociGltfLoaders() {
 
     const fetchPromise = (async () => {
       let cache = null;
-      const canUseCacheApi = typeof window !== 'undefined' && window.caches && typeof window.caches.open === 'function' && /^https?:/i.test(window.location.protocol || '');
+      // Avoid double Cache API lookup/write when Service Worker is already serving Cache-First for same-origin GLBs
+      const swHandlesSameOrigin = !!(typeof navigator !== 'undefined' && navigator.serviceWorker && navigator.serviceWorker.controller && typeof url === 'string' && url.startsWith('/'));
+      const canUseCacheApi = !swHandlesSameOrigin && typeof window !== 'undefined' && window.caches && typeof window.caches.open === 'function' && /^https?:/i.test(window.location.protocol || '');
       if (canUseCacheApi) {
         try {
           cache = await window.caches.open(GLB_CACHE_NAME);
@@ -367,7 +405,6 @@ export function createLociGltfLoaders() {
       if (cacheScene && gltf && gltf.scene) {
         sceneCache.set(cacheKey, gltf.scene);
         const cloned = cloneGltfSceneSafe(gltf.scene);
-        optimizeModelForDevice(cloned, isMobile);
         return { ...gltf, scene: cloned };
       }
       return gltf;
@@ -383,7 +420,7 @@ export function createLociGltfLoaders() {
   let activeCount = 0;
 
   function drainQueue() {
-    const maxConcurrent = isMobile ? 3 : 4;
+    const maxConcurrent = isMobile ? 4 : 6;
     while (activeCount < maxConcurrent && queue.length > 0) {
       const task = queue.shift();
       activeCount++;
@@ -418,6 +455,7 @@ export function createLociGltfLoaders() {
     hasCachedScene,
     loadGLBRobust,
     enqueueGLB,
+    scheduleFrameMount,
     resolveAssetUrlCandidates,
     optimizeModelForDevice,
     clearCache: () => sceneCache.clear()

@@ -1,5 +1,5 @@
 // LOCI EDU Service Worker — Enables PWA Installability ("Add to Home Screen"), Push Notifications & 3D Asset Cache
-const ASSETS_CACHE = 'loci-3d-assets-v9';
+const ASSETS_CACHE = 'loci-3d-assets-v10';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -9,7 +9,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
       keys
-        .filter((k) => (/^loci-(3d-assets|glb-bin)-v/i.test(k) && k !== ASSETS_CACHE && k !== 'loci-glb-bin-v5'))
+        .filter((k) => (/^loci-(3d-assets|glb-bin)-v/i.test(k) && k !== ASSETS_CACHE && k !== 'loci-glb-bin-v6'))
         .map((k) => caches.delete(k))
     )).then(() => self.clients.claim())
   );

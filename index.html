@@ -15715,16 +15715,16 @@
             const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
             if (conn && (conn.saveData || conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g')) return;
             const ROOM_BY_LESSON = {
-                bai_6: '/trien_lam_nau.glb?v=9.0',
-                bai_7: '/big_square_commercial_building_opt.glb?v=9.0',
-                bai_8: '/abandoned_city_street_opt.glb?v=9.0'
+                bai_6: '/trien_lam_nau.glb?v=10.0',
+                bai_7: '/big_square_commercial_building_opt.glb?v=10.0',
+                bai_8: '/abandoned_city_street_opt.glb?v=10.0'
             };
             const warmed = new Set();
             async function warmRoomGlb(url) {
                 if (!url || warmed.has(url)) return;
                 warmed.add(url);
                 try {
-                    const cache = await window.caches.open('loci-glb-bin-v5');
+                    const cache = await window.caches.open('loci-glb-bin-v6');
                     const hit = await cache.match(url);
                     if (hit && hit.ok) return;
                     const resp = await fetch(url, { mode: 'cors', credentials: 'same-origin' });
@@ -15738,8 +15738,12 @@
                 card.addEventListener('pointerenter', trigger, { passive: true, once: true });
                 card.addEventListener('touchstart', trigger, { passive: true, once: true });
             });
-            const scheduleIdle = window.requestIdleCallback || ((fn) => setTimeout(fn, 3000));
-            setTimeout(() => scheduleIdle(() => warmRoomGlb(ROOM_BY_LESSON.bai_6)), 3000);
+            const scheduleIdle = window.requestIdleCallback || ((fn) => setTimeout(fn, 2000));
+            setTimeout(() => scheduleIdle(() => {
+                warmRoomGlb('/libs/draco/draco_decoder.wasm');
+                warmRoomGlb('/libs/draco/draco_wasm_wrapper.js');
+                warmRoomGlb(ROOM_BY_LESSON.bai_6);
+            }), 1800);
         })();
 
         // Tải các không gian tự chụp từ localStorage & Cloud
