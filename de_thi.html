@@ -2108,6 +2108,29 @@
             }
 
             /* ---------- screens ---------- */
+            function setExamShieldState(active) {
+                const isOn = !!active;
+                window.isExamActive = isOn;
+                window.__LOCI_EXAM_ACTIVE = isOn;
+                window._lociExamActive = isOn;
+                try {
+                    if (isOn) {
+                        document.documentElement.setAttribute('data-loci-exam-active', 'true');
+                        localStorage.setItem('loci_exam_in_progress', 'true');
+                        window.dispatchEvent(new CustomEvent('loci:exam-started'));
+                    } else {
+                        document.documentElement.removeAttribute('data-loci-exam-active');
+                        localStorage.removeItem('loci_exam_in_progress');
+                        window.dispatchEvent(new CustomEvent('loci:exam-ended'));
+                    }
+                } catch (_) {}
+                try {
+                    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+                        navigator.serviceWorker.controller.postMessage({ type: 'LOCI_EXAM_STATE', active: isOn });
+                    }
+                } catch (_) {}
+            }
+
             function showScreen(name) {
                 document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 'screen-' + name));
                 window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
@@ -2117,20 +2140,17 @@
                 $('fab-palette').style.display = (name === 'exam' && window.matchMedia('(max-width: 1020px)').matches) ? 'inline-flex' : 'none';
 
                 // Exam Shield: Bảo vệ tuyệt đối phòng thi, chặn mọi popup bất chợt
-                if (name === 'exam') {
-                    window.isExamActive = true;
-                    window.__LOCI_EXAM_ACTIVE = true;
-                    try { localStorage.setItem('loci_exam_in_progress', 'true'); } catch (_) {}
-                } else {
-                    window.isExamActive = false;
-                    window.__LOCI_EXAM_ACTIVE = false;
-                    try { localStorage.removeItem('loci_exam_in_progress'); } catch (_) {}
-                }
+                setExamShieldState(name === 'exam');
             }
 
             /* ---------- start ---------- */
             function startExam(mode, lessonId, deckNumber) {
-                if (!window.EXAM_BANK) { alert('Không tải được ngân hàng câu hỏi.'); return; }
+                if (!window.EXAM_BANK) {
+                    if (typeof window.showCustomDialog === 'function') {
+                        window.showCustomDialog({ type: 'error', title: 'Lỗi tải đề thi', message: 'Không tải được ngân hàng câu hỏi.', allowDuringExam: true });
+                    }
+                    return;
+                }
                 exam = buildExamV2(mode, lessonId, typeof deckNumber === 'number' ? deckNumber : null);
                 answers = {};
                 lastMode = { mode, lessonId, deckNumber: exam.number };
@@ -2362,9 +2382,7 @@
             function closeSubmitModal() { $('modal-submit').classList.remove('on'); }
 
             function finishExam(auto) {
-                window.isExamActive = false;
-                window.__LOCI_EXAM_ACTIVE = false;
-                try { localStorage.removeItem('loci_exam_in_progress'); } catch (_) {}
+                setExamShieldState(false);
                 stopTimer();
                 closeSubmitModal();
                 closePaletteSheet();
@@ -2538,8 +2556,22 @@
                 if (e.target === $('modal-submit')) closeSubmitModal();
             });
 
-            $('btn-exit').addEventListener('click', () => {
-                if (!confirm('Thoát bài thi? Tiến độ vẫn được lưu và có thể làm tiếp.')) return;
+            $('btn-exit').addEventListener('click', async () => {
+                let ok = true;
+                if (typeof window.showCustomDialog === 'function') {
+                    ok = await window.showCustomDialog({
+                        type: 'warning',
+                        title: 'Thoát bài thi?',
+                        message: 'Thoát bài thi? Tiến độ vẫn được lưu và có thể làm tiếp.',
+                        showCancel: true,
+                        confirmText: 'Thoát',
+                        cancelText: 'Tiếp tục làm',
+                        allowDuringExam: true
+                    });
+                } else {
+                    ok = confirm('Thoát bài thi? Tiến độ vẫn được lưu và có thể làm tiếp.');
+                }
+                if (!ok) return;
                 stopTimer();
                 showScreen('setup');
                 renderSetup();
@@ -2579,9 +2611,24 @@
                 showScreen('setup');
                 renderSetup();
             });
-            $('btn-clear-history').addEventListener('click', () => {
+            $('btn-clear-history').addEventListener('click', async () => {
                 if (!readHistory().length) return;
-                if (!confirm('Xoá toàn bộ lịch sử kết quả? Hành động này không thể hoàn tác.')) return;
+                let ok = true;
+                if (typeof window.showCustomDialog === 'function') {
+                    ok = await window.showCustomDialog({
+                        type: 'error',
+                        title: 'Xoá lịch sử kết quả?',
+                        message: 'Xoá toàn bộ lịch sử kết quả? Hành động này không thể hoàn tác.',
+                        showCancel: true,
+                        confirmText: 'Xoá tất cả',
+                        cancelText: 'Hủy',
+                        isDanger: true,
+                        allowDuringExam: true
+                    });
+                } else {
+                    ok = confirm('Xoá toàn bộ lịch sử kết quả? Hành động này không thể hoàn tác.');
+                }
+                if (!ok) return;
                 try { localStorage.removeItem(HIST_KEY); } catch (_) { }
                 renderArchive();
                 renderHistory();
@@ -2601,6 +2648,10 @@
                     e.preventDefault();
                     e.returnValue = '';
                 }
+            });
+
+            window.addEventListener('pagehide', () => {
+                setExamShieldState(false);
             });
 
             /* ---------- boot ---------- */

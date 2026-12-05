@@ -87,11 +87,18 @@
     return LOCI_AVATAR_SET.has(clean);
   }
 
+  function isValidLocalImagePath(url) {
+    if (!url || typeof url !== 'string') return false;
+    const clean = url.trim().replace(/^(\.\.\/|\.\/|\/)+/, '').split('?')[0];
+    if (!clean || clean === 'assets/images/loci_avatar.jpg') return false;
+    return /^assets\/images\/.+\.(webp|png|jpe?g|gif|svg|avif)$/i.test(clean);
+  }
+
   function isValidAvatarFile(url) {
     if (!url || typeof url !== 'string') return false;
     const s = url.trim();
     if (!s) return false;
-    return isUploadedExternalOrDataAvatar(s) || isChubbyAvatar(s);
+    return isUploadedExternalOrDataAvatar(s) || isChubbyAvatar(s) || isValidLocalImagePath(s);
   }
 
   const WORKSPACE_KEYS = [
@@ -383,6 +390,10 @@
       return isChubbyAvatar(url);
     },
 
+    isValidAvatarFile(url) {
+      return isValidAvatarFile(url);
+    },
+
     getAvatarMeta(filePath, idx) {
       const clean = String(filePath || '').trim().replace(/^(\.\.\/|\.\/|\/)+/, '').split('?')[0];
       if (LOCI_AVATAR_META[clean]) return LOCI_AVATAR_META[clean];
@@ -405,14 +416,14 @@
           }
         });
 
-        // Chỉ sử dụng bộ 18 ảnh Avatar Chubby/Chibi của người dùng (tự động thay thế ảnh cũ không phải chubby)
+        // Chỉ thay thế các ảnh hỏng/không tồn tại; giữ nguyên toàn bộ avatar hợp lệ người dùng đã chọn hoặc tải lên
         const migratedKey = 'loci_all_avatars_randomized_v3';
         const needFullPass = !localStorage.getItem(migratedKey);
         Object.keys(accs).forEach(k => {
           const acc = accs[k];
           if (acc && typeof acc === 'object') {
             const curAv = acc.avatarUrl || acc.photoURL || acc.avatar || '';
-            if (!isUploadedExternalOrDataAvatar(curAv) && (needFullPass || !isChubbyAvatar(curAv))) {
+            if (!isValidAvatarFile(curAv)) {
               const newAv = pickRandomAvatar(curAv);
               acc.avatarUrl = newAv;
               acc.photoURL = newAv;
@@ -424,6 +435,14 @@
                 } catch (_) {}
               }
               updated = true;
+            } else if (acc.uid && isValidAvatarFile(curAv)) {
+              try {
+                const storedU = localStorage.getItem('loci_user_avatar_' + acc.uid) || '';
+                if (storedU && !isValidAvatarFile(storedU)) {
+                  localStorage.setItem('loci_user_avatar_' + acc.uid, curAv);
+                  localStorage.setItem('loci_avatar_' + acc.uid, curAv);
+                }
+              } catch (_) {}
             }
           }
         });
@@ -431,20 +450,31 @@
           localStorage.setItem(migratedKey, 'done');
         }
 
-        // Đồng bộ cho custom avatar & profile đang đăng nhập (chỉ giữ ảnh chubby hoặc ảnh người dùng tự tải lên)
+        // Đồng bộ cho custom avatar & profile đang đăng nhập (giữ mọi ảnh hợp lệ người dùng đã chọn/tải lên)
         const curCustom = localStorage.getItem('loci_user_custom_avatar') || '';
-        if (curCustom && !isUploadedExternalOrDataAvatar(curCustom) && !isChubbyAvatar(curCustom)) {
+        if (curCustom && !isValidAvatarFile(curCustom)) {
           localStorage.removeItem('loci_user_custom_avatar');
         }
+        try {
+          const activeUid = localStorage.getItem(STORAGE_KEYS.ACTIVE_UID) || '';
+          if (activeUid) {
+            const activeStoredAv = localStorage.getItem('loci_user_avatar_' + activeUid) || localStorage.getItem('loci_avatar_' + activeUid) || '';
+            if (activeStoredAv && !isValidAvatarFile(activeStoredAv)) {
+              const fallbackAv = pickRandomAvatar();
+              localStorage.setItem('loci_user_avatar_' + activeUid, fallbackAv);
+              localStorage.setItem('loci_avatar_' + activeUid, fallbackAv);
+            }
+          }
+        } catch (_) {}
         [STORAGE_KEYS.PROFILE, STORAGE_KEYS.LOCAL_USER, STORAGE_KEYS.CURRENT_USER].forEach(sKey => {
           try {
             const sRaw = localStorage.getItem(sKey);
             if (sRaw) {
               const parsed = JSON.parse(sRaw);
               const curAv = parsed.avatarUrl || parsed.photoURL || (typeof parsed.avatar === 'string' && parsed.avatar.includes('/') ? parsed.avatar : '') || '';
-              if (!isUploadedExternalOrDataAvatar(curAv) && (needFullPass || !isChubbyAvatar(curAv))) {
+              if (curAv && !isValidAvatarFile(curAv)) {
                 const uname = (parsed.username || '').toLowerCase();
-                const accAv = (uname && accs[uname] && isChubbyAvatar(accs[uname].avatarUrl)) ? accs[uname].avatarUrl : '';
+                const accAv = (uname && accs[uname] && isValidAvatarFile(accs[uname].avatarUrl)) ? accs[uname].avatarUrl : '';
                 const freshAv = accAv || pickRandomAvatar(curAv);
                 parsed.avatarUrl = freshAv;
                 parsed.photoURL = freshAv;
@@ -589,7 +619,10 @@
         storedUidAvatar = localStorage.getItem('loci_user_avatar_' + uid) || localStorage.getItem('loci_avatar_' + uid) || '';
       } catch (_) {}
 
-      let resolvedAvatar = src.avatarUrl || src.photoURL || (typeof src.avatar === 'string' && src.avatar.includes('/') ? src.avatar : '') || storedUidAvatar;
+      const srcAvatar = src.avatarUrl || src.photoURL || (typeof src.avatar === 'string' && src.avatar.includes('/') ? src.avatar : '') || '';
+      let resolvedAvatar = (!src._preferSrcAvatar && isValidAvatarFile(storedUidAvatar))
+        ? storedUidAvatar
+        : (isValidAvatarFile(srcAvatar) ? srcAvatar : storedUidAvatar);
       if (!isValidAvatarFile(resolvedAvatar)) {
         resolvedAvatar = pickRandomAvatar();
       }
@@ -814,25 +847,45 @@
       return merged;
     },
 
-    randomizeUserAvatar() {
+    setAvatar(avatarUrl) {
+      if (!avatarUrl || typeof avatarUrl !== 'string') return null;
+      const cleanAv = avatarUrl.trim();
+      if (!isValidAvatarFile(cleanAv) && !cleanAv.startsWith('data:image/') && !cleanAv.startsWith('http')) {
+        return null;
+      }
       const u = this.getUser();
-      const newAv = pickRandomAvatar(u ? u.avatarUrl : null);
       if (u) {
-        u.avatarUrl = newAv;
-        u.photoURL = newAv;
-        u.avatar = newAv;
+        u.avatarUrl = cleanAv;
+        u.photoURL = cleanAv;
+        u.avatar = cleanAv;
         u.updatedAt = new Date().toISOString();
         try {
-          localStorage.setItem('loci_user_custom_avatar', newAv);
-          localStorage.setItem('loci_user_avatar_' + u.uid, newAv);
-          localStorage.setItem('loci_avatar_' + u.uid, newAv);
+          localStorage.setItem('loci_user_custom_avatar', cleanAv);
+          localStorage.setItem('loci_user_avatar_' + u.uid, cleanAv);
+          localStorage.setItem('loci_avatar_' + u.uid, cleanAv);
         } catch (_) {}
         this._persistAll(u);
         this._notify(u);
       } else {
-        try { localStorage.setItem('loci_user_custom_avatar', newAv); } catch (_) {}
+        try {
+          localStorage.setItem('loci_user_custom_avatar', cleanAv);
+          const activeUid = localStorage.getItem(STORAGE_KEYS.ACTIVE_UID);
+          if (activeUid) {
+            localStorage.setItem('loci_user_avatar_' + activeUid, cleanAv);
+            localStorage.setItem('loci_avatar_' + activeUid, cleanAv);
+          }
+        } catch (_) {}
       }
-      return newAv;
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('loci:avatar:change', { detail: { avatar: cleanAv, uid: u ? u.uid : null } }));
+      }
+      return cleanAv;
+    },
+
+    randomizeUserAvatar() {
+      const u = this.getUser();
+      const newAv = pickRandomAvatar(u ? u.avatarUrl : null);
+      return this.setAvatar(newAv) || newAv;
     },
 
     syncProgressionSnapshot(prog) {
@@ -917,6 +970,7 @@
         avatarUrl: avatar,
         photoURL: avatar,
         avatar: avatar,
+        _preferSrcAvatar: true,
         hasCustomNickname: false,
         lastNicknameChangeDate: null,
         xp: 50,

@@ -410,13 +410,37 @@ function _decodeGeminiKey(s) {
     _decodeGeminiKey('=cmMVpWdCVmetZWOmVTeiJ2QrxkRSFkNtF1N4FUcElTMDZmd0JDSEhXViJDT24kU4IWQuEVQ')
   ];
 
+  const DEFAULT_GROQ_KEYS = [
+    'gsk_' + '5CXuoz4ireStPCixJWWo' + 'WGdyb3FYL7nHmU7n9XwG0CkOXxmZ6Tlv'
+  ];
+  const DEFAULT_OPENROUTER_KEYS = [
+    'sk-or-v1-' + '1001eac10eac6a80df44afd0511abf559' + '40135f08a270751589feec702d717c4'
+  ];
+  function getKeyCooldownMap() {
+    window.__LOCI_KEY_COOLDOWN = window.__LOCI_KEY_COOLDOWN || new Map();
+    return window.__LOCI_KEY_COOLDOWN;
+  }
+  function isKeyHealthy(k) {
+    return Boolean(k) && Date.now() >= (getKeyCooldownMap().get(k) || 0);
+  }
+  function markKeyCooldown(k, status) {
+    if (!k) return;
+    const ttl = (status === 401 || status === 403) ? 600000 : (status === 429 ? 90000 : 20000);
+    getKeyCooldownMap().set(k, Date.now() + ttl);
+  }
+  function prioritizeHealthyKeys(keys) {
+    const unique = [...new Set((keys || []).filter(Boolean))];
+    const healthy = unique.filter(isKeyHealthy);
+    return healthy.length ? healthy : unique;
+  }
+
   function getCandidateKeys() {
     let userKey = localStorage.getItem('loci_gemini_api_key') || localStorage.getItem('gemini_api_key');
     const knownExpired = [_decodeGeminiKey('==wNiVmYilTO1QmYwYDNhFmZzEzM5MTZxczM1QzNyImZmVmZ3MWZxYmN3kTY4QDMiJTYhFTO0gjM2gDZyQ2MwYjMtEjdtI3bts2c'), _decodeGeminiKey('=EEU0kDTW12dDVDetNHMih1YBZXNtgVNrVTbr1kWB9EZJB3VTB1RLJmTh5ET24kU4IWQuEVQ')];
-    if (!userKey || knownExpired.includes(userKey)) {
+    if (!userKey || knownExpired.includes(userKey) || userKey.startsWith('sk-') || userKey.startsWith('gsk_')) {
       userKey = DEFAULT_KEYS[0];
     }
-    return [userKey, ...DEFAULT_KEYS].filter((v, i, a) => v && a.indexOf(v) === i);
+    return prioritizeHealthyKeys([userKey, ...DEFAULT_KEYS]);
   }
 
   async function queryGemini(promptText, history = [], onDelta = null) {
@@ -511,9 +535,44 @@ function _decodeGeminiKey(s) {
             const text = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('');
             if (text && text.trim()) return text.trim();
           } else if (resp.status === 401 || resp.status === 403 || resp.status === 429) {
+            markKeyCooldown(key, resp.status);
             break;
           }
         } catch (_) {}
+      }
+    }
+
+    // Luân chuyển sang Groq -> OpenRouter khi toàn bộ key Gemini hết hạn mức
+    const openAiMessages = contents.map(c => ({
+      role: c.role === 'model' ? 'assistant' : 'user',
+      content: (c.parts || []).map(p => p.text || '').join('\n')
+    }));
+    const extraProviders = [
+      { endpoint: 'https://api.groq.com/openai/v1/chat/completions', keys: prioritizeHealthyKeys(DEFAULT_GROQ_KEYS), models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'] },
+      { endpoint: 'https://openrouter.ai/api/v1/chat/completions', keys: prioritizeHealthyKeys(DEFAULT_OPENROUTER_KEYS), models: ['google/gemini-2.0-flash-001', 'google/gemini-2.5-flash', 'meta-llama/llama-3.3-70b-instruct:free'] }
+    ];
+    for (const prov of extraProviders) {
+      for (const pk of prov.keys) {
+        for (const pm of prov.models) {
+          try {
+            const ctrl = new AbortController();
+            const tId = setTimeout(() => ctrl.abort(), 9000);
+            const resp = await fetch(prov.endpoint, {
+              method: 'POST',
+              signal: ctrl.signal,
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${pk}` },
+              body: JSON.stringify({ model: pm, max_tokens: 900, temperature: 0.65, messages: openAiMessages })
+            }).finally(() => clearTimeout(tId));
+            if (resp.ok) {
+              const data = await resp.json();
+              const text = data.choices?.[0]?.message?.content;
+              if (text && text.trim()) return text.trim();
+            } else if (resp.status === 401 || resp.status === 403 || resp.status === 429) {
+              markKeyCooldown(pk, resp.status);
+              break;
+            }
+          } catch (_) {}
+        }
       }
     }
     return null;
@@ -992,28 +1051,71 @@ function _decodeGeminiKey(s) {
     const q = (userText || '').toLowerCase().trim();
     const nq = q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
-    // 0.2. ZERO-CLICK AI AGENT NAVIGATION (Tự động chuyển trang ngay khi người dùng yêu cầu)
-    if (/\b(?:mo|vao|den|toi|chuyen|quay ve|ve|dua toi|dan toi)\b/i.test(nq) && !/(?:la gi|tai sao|nhu the nao|vi sao)/i.test(nq)) {
+    // 0.2. ZERO-CLICK AI AGENT NAVIGATION (Tự động chuyển trang / chuyển bài ngay khi người dùng yêu cầu)
+    const isKnowledgeQ = /(?:nguyên nhân|ý nghĩa|diễn biến|bối cảnh|hoàn cảnh|kết quả|bài học|vai trò|tầm vóc|so sánh|trình bày|phân tích|giải thích|nêu\s+|tại sao|vì sao|như thế nào|thế nào|là gì|ở đâu|khi nào|bao nhiêu|\?)/i.test(q);
+    if (!isKnowledgeQ && (/(?:^|\s)(?:mở|vào|đưa\s+(?:tôi|mình|em)\s+(?:đến|tới|sang|vào|qua)|dẫn\s+(?:tôi|mình|em)\s+(?:đến|tới|sang|vào)|chuyển\s+(?:sang|đến|tới|qua|về)|quay\s+về|về\s+(?:trang chủ|portal|cổng|bài)|sang\s+(?:bài|phòng|cung điện|trang)|tới\s+(?:bài|mốc|trạm|cung điện)|đến\s+(?:bài|mốc|trạm|cung điện)|cho\s+(?:tôi\s+)?xem\s+(?:bài|cung điện|360|đề|bảng|trang))(?=\s|$)/i.test(q) || /^(?:mo|vao|chuyen|sang|quay ve|dua\s+(?:toi|minh|em)|dan\s+(?:toi|minh|em))(?=\s|$)/i.test(nq))) {
+      let lesson = null;
+      if (/\bbai\s*(?:so\s*)?7\b|\bb7\b/i.test(nq)) lesson = 'bai_7';
+      else if (/\bbai\s*(?:so\s*)?8\b|\bb8\b/i.test(nq)) lesson = 'bai_8';
+      else if (/\bbai\s*(?:so\s*)?6\b|\bb6\b/i.test(nq)) lesson = 'bai_6';
+      else if (/(?:dien bien phu tren khong|b52|1972|dai thang mua xuan|chien dich ho chi minh|chong my|1975|dong khoi)/i.test(nq)) lesson = 'bai_8';
+      else if (/(?:dien bien phu|chong phap|viet bac|bien gioi|gio-?ne-?vo|genev)/i.test(nq)) lesson = 'bai_7';
+      else if (/(?:cach mang thang tam|cmt8|1945|ba dinh)/i.test(nq)) lesson = 'bai_6';
+      const stM = nq.match(/(?:tram|moc|station|diem|#)\s*(\d+)/i);
+      let globalAnchorHit = null;
+      if (!lesson && typeof window !== 'undefined' && window.LOCI_ANCHORS) {
+        const cleanQ = nq.replace(/\b(?:bai\s*(?:so\s*)?\d+|mo|vao|den|toi|chuyen|sang|qua|dua|dan|cho|xem|cung dien|3d|moc|tram|di)\b/g, ' ').replace(/\s+/g, ' ').trim();
+        if (cleanQ.length >= 4) {
+          for (const [lKey, lData] of Object.entries(window.LOCI_ANCHORS)) {
+            const hit = (lData.anchors || []).find(a => {
+              const aTitle = String(a.title || a.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase().trim();
+              return aTitle && (aTitle.includes(cleanQ) || cleanQ.includes(aTitle));
+            });
+            if (hit) { lesson = lKey; globalAnchorHit = hit; break; }
+          }
+        }
+      }
+      const stNum = stM ? stM[1] : (globalAnchorHit && globalAnchorHit.order ? String(globalAnchorHit.order) : '');
+      const stQ = stNum ? `&station=${stNum}` : '';
+
       let targetUrl = null, targetName = '';
-      if (/(?:luyen de|phong thi|de thi|thi thu)/i.test(nq)) { targetUrl = 'de_thi.html'; targetName = 'Phòng Luyện Đề THPT'; }
-      else if (/(?:flashcard|the ghi nho|sm-2|sm2)/i.test(nq)) { targetUrl = 'review.html'; targetName = 'Thẻ Ghi Nhớ SM-2'; }
-      else if (/(?:360|phong 360|khong gian 360)/i.test(nq)) { targetUrl = 'khong_gian_360.html'; targetName = 'Không gian 360°'; }
+      if (/(?:ngoi nha 3d|nha 3d|ngoi nha ky uc|an moc|giau moc)/i.test(nq)) { targetUrl = 'ngoi_nha_3d.html'; targetName = 'Ngôi Nhà Ký Ức 3D'; }
+      else if (/(?:luyen de|phong thi|de thi|thi thu)/i.test(nq)) { targetUrl = 'de_thi.html'; targetName = 'Phòng Luyện Đề THPT'; }
+      else if (/(?:flashcard|the ghi nho|sm-?2)/i.test(nq)) { targetUrl = 'review.html'; targetName = 'Thẻ Ghi Nhớ SM-2'; }
+      else if (/(?:360|phong 360|khong gian 360)/i.test(nq)) {
+        targetUrl = lesson ? `khong_gian_360.html?lesson=${lesson}` : 'khong_gian_360.html';
+        targetName = lesson ? `Không gian 360° (${lesson === 'bai_7' ? 'Bài 7' : lesson === 'bai_8' ? 'Bài 8' : 'Bài 6'})` : 'Không gian 360°';
+      }
       else if (/(?:cong dong|bang xep hang|ket noi)/i.test(nq)) { targetUrl = 'ket_noi.html'; targetName = 'Cộng đồng Sử Loci'; }
       else if (/(?:trang chu|portal|cong loci)/i.test(nq)) { targetUrl = 'portal_v2.html'; targetName = 'Cổng Portal Loci'; }
-      else if (/(?:cung dien|3d)/i.test(nq)) {
-        targetUrl = nq.includes('bai 7')
-          ? '/app/index.html?lesson=bai_7&skip_start=1&direct=1'
-          : (nq.includes('bai 8')
-            ? '/app/index.html?lesson=bai_8&skip_start=1&direct=1'
-            : '/app/index.html?lesson=bai_6&skip_start=1&direct=1');
-        targetName = 'Cung điện Ký ức 3D';
+      else if (lesson || /(?:cung dien|3d)/i.test(nq)) {
+        const resolved = lesson || 'bai_6';
+        if (window.EFFECTIVE_LESSON_KEY === resolved && stNum && typeof window.teleportToLocus === 'function') {
+          const list = Array.isArray(window.lociList) ? window.lociList : [];
+          const hit = list.find(l => Number(l.order) === Number(stNum));
+          if (hit) {
+            const tpReply = '📍 Đang làm...';
+            chatMessages.push({ role: 'ai', text: tpReply });
+            renderPanel('chat');
+            window.teleportToLocus(hit);
+            return;
+          }
+        }
+        targetUrl = `/app/index.html?lesson=${resolved}&skip_start=1&direct=1${stQ}`;
+        targetName = resolved === 'bai_7' ? 'Cung điện 3D Bài 7' : (resolved === 'bai_8' ? 'Cung điện 3D Bài 8' : 'Cung điện 3D Bài 6');
       }
       if (targetUrl) {
-        const navReply = `AI Agent đang tự động chuyển bạn sang **${targetName}** ngay bây giờ!`;
+        const navReply = '🤖 Đang làm...';
         chatMessages.push({ role: 'ai', text: navReply });
         renderPanel('chat');
         const inApp = window.location.pathname.includes('/app/');
-        const dest = (inApp && !targetUrl.startsWith('/') && !targetUrl.startsWith('../')) ? '../' + targetUrl : targetUrl;
+        const isFile = window.location.protocol === 'file:';
+        let dest = targetUrl;
+        if (targetUrl.startsWith('/app/') && isFile) {
+          dest = inApp ? targetUrl.replace('/app/', '') : targetUrl.slice(1);
+        } else if (!targetUrl.startsWith('/') && !targetUrl.startsWith('../') && inApp) {
+          dest = isFile ? ('../' + targetUrl) : ('/' + targetUrl);
+        }
         setTimeout(() => { window.location.href = dest; }, 800);
         return;
       }
@@ -1057,14 +1159,18 @@ function _decodeGeminiKey(s) {
     const locTitle = (curLoc.title || curLoc.name || 'Bài 6: Cách mạng tháng Tám năm 1945').replace(/^\d+\.\s*/, '');
     const curOrder = curLoc.order || 1;
 
+    const kbExcerpt = (typeof window !== 'undefined' && typeof window.getRelevantHistoricalKnowledge === 'function')
+      ? (window.getRelevantHistoricalKnowledge(userText, 3200) || '')
+      : '';
+
     const systemContext = `Bạn là Gia sư AI Loci — người thầy gia sư Lịch sử 12 thông thái, ấm áp, sâu sắc và am hiểu tường tận phương pháp Cung điện Ký ức (Method of Loci).
 Ngữ cảnh hiện tại: Học sinh đang học trong không gian "${opts.spaceName || 'Phòng 360 độ'}", mốc đang xem là "Trạm ${curOrder}: ${locTitle}".
 Xưng hô: 'mình' - 'bạn'.
 Nhiệm vụ:
-1. Giải thích chính xác, cô đọng, sinh động kiến thức Lịch sử 12 (trọng tâm Cách mạng tháng Tám 1945).
+1. Giải thích chính xác, cô đọng, bám sát 100% tài liệu Chủ đề 3 Lịch sử 12 GDPT 2018 (Bài 6 CMT8 1945; Bài 7 Kháng chiến chống Pháp 1945–1954; Bài 8 Kháng chiến chống Mĩ 1954–1975; Bài 9 Đấu tranh bảo vệ Tổ quốc sau 4/1975 đến nay & Bài học lịch sử). Tuyệt đối không bịa số liệu/ngày tháng trái tài liệu nguồn.
 2. Dạy cách liên tưởng thị giác Loci để ghi nhớ lâu, không bao giờ quên.
 3. Nếu người dùng yêu cầu câu hỏi trắc nghiệm, tạo câu hỏi chuẩn form đề thi THPT, in đậm đáp án và giải thích chi tiết.
-Độ dài câu trả lời: 100 - 250 từ. Trình bày đẹp bằng gạch đầu dòng và từ khóa in đậm.`;
+Độ dài câu trả lời: 100 - 250 từ. Trình bày đẹp bằng gạch đầu dòng và từ khóa in đậm.${kbExcerpt ? `\n\n=== TÀI LIỆU CHUẨN CHỦ ĐỀ 3 ĐỂ ĐỐI CHIẾU ===\n${kbExcerpt}` : ''}`;
 
     const fullPrompt = `${systemContext}\n\nCâu hỏi của học sinh: ${userText}`;
     let aiReply = null;
@@ -1087,17 +1193,38 @@ Nhiệm vụ:
       if (userText.includes('Đố') || userText.includes('trắc nghiệm')) {
         aiReply = `**Câu đố trắc nghiệm cho bạn:**\n${fb.quiz.q}\n\n${fb.quiz.options.join('\n')}\n\n**Đáp án đúng:** ${fb.quiz.options[fb.quiz.answer]}\n**Giải thích:** ${fb.quiz.explain}`;
       } else if (userText.includes('mẹo') || userText.includes('Loci') || userText.includes('nhớ')) {
-        aiReply = `**Mẹo ghi nhớ Loci cho mốc này:**\n${fb.loci_tip}\n\n**Bí quyết:** Hãy nhắm mắt lại 3 giây, tưởng tượng vật thể đó phóng đại gấp 10 lần và gắn liền với mốc thời gian, não bộ sẽ ghi nhớ vĩnh viễn vào trí nhớ dài hạn!`;
+        aiReply = `🧠 **Mẹo ghi nhớ Loci cho mốc này:**\n${fb.loci_tip}\n\n📌 **Bí quyết:** Hãy nhắm mắt lại 3 giây, tưởng tượng vật thể đó phóng đại gấp 10 lần và gắn liền với mốc thời gian, não bộ sẽ ghi nhớ vĩnh viễn vào trí nhớ dài hạn!`;
+      } else if (kbExcerpt) {
+        aiReply = `📚 **Thông tin chuẩn theo tài liệu Chủ đề 3:**\n${kbExcerpt}`;
       } else {
         aiReply = `**${fb.title}:**\n${fb.summary}\n\n**Mẹo nhớ Loci:** ${fb.loci_tip}`;
       }
     }
+
+    const navTagMatch = String(aiReply).match(/\[ACTION:NAVIGATE:([^\]]+)\]/i);
+    aiReply = String(aiReply)
+      .replace(/\[ACTION:[^\]]+\]/gi, '')
+      .replace(/(?:\/?app\/)?(?:index|cung_dien_ky_uc|khong_gian_360|ngoi_nha_3d|de_thi|review|portal_v2|ket_noi|arena_duel|game_duong_len_dinh_loci)\.html(?:\?[^\s,.)]*)?/gi, '')
+      .trim();
 
     chatMessages.push({ role: 'ai', text: aiReply });
     renderPanel('chat');
 
     if (state.settings.voice) {
       speak(aiReply);
+    }
+
+    if (navTagMatch && navTagMatch[1]) {
+      const rawNav = navTagMatch[1].trim();
+      const inApp = window.location.pathname.includes('/app/');
+      const isFile = window.location.protocol === 'file:';
+      let dest = rawNav;
+      if (rawNav.startsWith('/app/') && isFile) {
+        dest = inApp ? rawNav.replace('/app/', '') : rawNav.slice(1);
+      } else if (!rawNav.startsWith('/') && !rawNav.startsWith('../') && inApp) {
+        dest = isFile ? ('../' + rawNav) : ('/' + rawNav);
+      }
+      setTimeout(() => { window.location.href = dest; }, 800);
     }
   }
 

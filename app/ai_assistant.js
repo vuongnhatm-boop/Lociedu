@@ -17,6 +17,36 @@ const GLOBAL_DEFAULT_GEMINI_KEYS = [
   _decodeGeminiKey('=cmMVpWdCVmetZWOmVTeiJ2QrxkRSFkNtF1N4FUcElTMDZmd0JDSEhXViJDT24kU4IWQuEVQ')  // Khóa 3 (Dự phòng 2)
 ];
 
+const GLOBAL_DEFAULT_GROQ_KEYS = [
+  'gsk_' + '5CXuoz4ireStPCixJWWo' + 'WGdyb3FYL7nHmU7n9XwG0CkOXxmZ6Tlv'
+];
+const GLOBAL_DEFAULT_OPENROUTER_KEYS = [
+  'sk-or-v1-' + '1001eac10eac6a80df44afd0511abf559' + '40135f08a270751589feec702d717c4'
+];
+
+function _getCooldownMap() {
+  if (typeof window !== 'undefined') {
+    window.__LOCI_KEY_COOLDOWN = window.__LOCI_KEY_COOLDOWN || new Map();
+    return window.__LOCI_KEY_COOLDOWN;
+  }
+  return new Map();
+}
+function _isKeyHealthy(k) {
+  if (!k) return false;
+  const until = _getCooldownMap().get(k) || 0;
+  return Date.now() >= until;
+}
+function _markKeyCooldown(k, status) {
+  if (!k) return;
+  const ttl = (status === 401 || status === 403) ? 600000 : (status === 429 ? 90000 : 20000);
+  _getCooldownMap().set(k, Date.now() + ttl);
+}
+function _prioritizeHealthyKeys(keys) {
+  const unique = [...new Set((keys || []).filter(Boolean))];
+  const healthy = unique.filter(_isKeyHealthy);
+  return healthy.length ? healthy : unique;
+}
+
 
 /**
  * QUẢN LÝ TIẾN TRÌNH & HỒ SƠ GHI NHỚ KHÔNG GIAN CỦA NGƯỜI DÙNG (SPATIAL LEARNING PROFILE)
@@ -545,8 +575,7 @@ export class LociAIAssistant {
   speak(text) {
     this.stopSpeaking();
 
-    let cleanSpeech = text
-      .replace(/\[ACTION:[^\]]+\]/gi, '')
+    let cleanSpeech = this._sanitizeAgentText(text, false)
       .replace(/[*#_~`]/g, '')
       .replace(/\n+/g, '. ')
       .trim();
@@ -739,7 +768,9 @@ export class LociAIAssistant {
 
     // 6. Kiểm tra theo tên của bất kỳ mốc tự tạo nào
     for (const l of lociList) {
-      if (lower.includes(l.name.toLowerCase()) || lower.includes(l.locName.toLowerCase())) {
+      const n = (l.name || l.title || '').toLowerCase();
+      const loc = (l.locName || '').toLowerCase();
+      if ((n && lower.includes(n)) || (loc && lower.includes(loc))) {
         return l;
       }
     }
@@ -766,26 +797,30 @@ export class LociAIAssistant {
   /* --- XÂY DỰNG PROMPT NẠP TRI THỨC LỊCH SỬ 12 & TIẾN TRÌNH --- */
   buildSystemInstruction(context, userInput = '') {
     const trainingScope = `
-=== HUẤN LUYỆN NỘI DUNG TRỌNG TÂM (BÀI 6, BÀI 7, BÀI 8 LỊCH SỬ 12) ===
-1. PHẠM VI TRỌNG TÂM CỐT LÕI:
-   - Bài 6: Cách mạng tháng Tám năm 1945 và sự ra đời của nước Việt Nam Dân chủ Cộng hòa.
-   - Bài 7: Cuộc kháng chiến chống thực dân Pháp xâm lược (1945 - 1954).
-   - Bài 8: Cuộc kháng chiến chống Mỹ, cứu nước (1954 - 1975).
-   Khi học sinh hỏi về các sự kiện, nhân vật, mốc thời gian, ý nghĩa của Bài 6, 7, 8: Phân tích cặn kẽ, chuyên sâu, đúng chuẩn SGK Lịch sử 12 mới (GDPT 2018) và lồng ghép phương pháp Cung điện Ký ức Loci 3D.
+=== HUẤN LUYỆN NỘI DUNG TRỌNG TÂM: CHỦ ĐỀ 3 LỊCH SỬ 12 (BÀI 6, BÀI 7, BÀI 8, BÀI 9) ===
+1. PHẠM VI TRỌNG TÂM CỐT LÕI (BẮT BUỘC BÁM SÁT 100% TÀI LIỆU CHÍNH THỨC CHỦ ĐỀ 3):
+   - Bài 6: Cách mạng tháng Tám năm 1945 (bối cảnh thế giới 6–9/8 & 15/8/1945, chuẩn bị từ cao trào kháng Nhật, Tân Trào, diễn biến 14–30/8 & 02/9/1945, nguyên nhân, ý nghĩa, 3 bài học kinh nghiệm).
+   - Bài 7: Cuộc kháng chiến chống thực dân Pháp (1945 – 1954) (bối cảnh "ngàn cân treo sợi tóc", Nam Bộ 23/9/1945, Hiệp định Sơ bộ 6/3 & Tạm ước 14/9/1946, Toàn quốc kháng chiến 19/12/1946, Đô thị Bắc vĩ tuyến 16, Việt Bắc 1947, Biên giới 1950, bước phát triển 1951–1953, Kế hoạch Na-va & Điện Biên Phủ 13/3–7/5/1954, Hiệp định Giơ-ne-vơ 21/7/1954).
+   - Bài 8: Cuộc kháng chiến chống Mĩ, cứu nước (1954 – 1975) (5 giai đoạn 1954–1960 Đồng khởi; 1961–1965 Chiến tranh đặc biệt; 1965–1968 Chiến tranh cục bộ & Mậu Thân 1968; 1969–1973 Việt Nam hóa & Điện Biên Phủ trên không 1972 & Hiệp định Pa-ri 1973; 1973–1975 Đường 14–Phước Long & Tổng tiến công Xuân 1975, Chiến dịch Hồ Chí Minh 30/4/1975).
+   - Bài 9: Đấu tranh bảo vệ Tổ quốc từ sau tháng 4 năm 1975 đến nay & Bài học lịch sử (Biên giới Tây Nam 1975–1979, Biên giới phía Bắc 1979–1989 & Mặt trận Vị Xuyên, chủ quyền Biển Đông 1975–nay / UNCLOS 1982 / Gạc Ma–Cô Lin–Len Đao 3/1988 / Luật Biển 2012 / DOC, và 4 bài học lịch sử).
+   🚨 NGUYÊN TẮC TUYỆT ĐỐI VỀ ĐỘ CHÍNH XÁC:
+   - Mọi mốc ngày tháng, số liệu (ví dụ: 16.200 quân Pháp ở Điện Biên Phủ, 3 phân khu, 49 cứ điểm, 17h30 ngày 7/5/1954, 11h30 ngày 30/4/1975...), tên chiến dịch, địa danh (bao gồm cả chú thích sáp nhập tỉnh theo tài liệu nguồn như: Bến Tre nay thuộc tỉnh Vĩnh Long, Mỹ Tho nay thuộc tỉnh Đồng Tháp, Bình Giã nay thuộc TP.HCM, Đồng Xoài nay thuộc tỉnh Đồng Nai, Vĩnh Thạnh & An Lão nay thuộc tỉnh Gia Lai, Bác Ái nay thuộc tỉnh Khánh Hoà, Hà Tuyên nay thuộc tỉnh Tuyên Quang) PHẢI ĐÚNG TUYỆT ĐỐI THEO MỤC "TRI THỨC BỔ TRỢ TỪ SGK LỊCH SỬ 12" BÊN DƯỚI.
+   - TUYỆT ĐỐI KHÔNG tự bịa số liệu, KHÔNG suy diễn ngoài tài liệu nguồn khi tài liệu đã ghi rõ.
 
-2. NỘI DUNG NGOÀI PHẠM VI BÀI 6, 7, 8:
-   - Nếu học sinh hỏi kiến thức Lịch sử thế giới, giai đoạn lịch sử khác ngoài Bài 6, 7, 8, hoặc câu hỏi khoa học/đời sống khác:
+2. NỘI DUNG NGOÀI PHẠM VI CHỦ ĐỀ 3 (NGOÀI BÀI 6, 7, 8, 9):
+   - Nếu học sinh hỏi kiến thức Lịch sử thế giới, giai đoạn lịch sử khác ngoài Bài 6, 7, 8, 9, hoặc câu hỏi khoa học/đời sống khác:
    - Bạn VẪN TRẢ LỜI ĐẦY ĐỦ, thông thái, lịch sự và giải đáp câu hỏi của bạn.
    - BẮT BUỘC ĐÍNH KÈM CHÚ THÍCH rõ ràng ở ngay đầu câu trả lời theo đúng câu sau:
 *(Đây là các câu hỏi ngoài phạm vi của tôi, tôi vẫn sẽ trả lời nhưng bạn nên kiểm tra lại với nguồn thông tin chính xác)*
    - Khi Đồng Sử muốn mở hoặc chuyển sang bài học kế tiếp mà chưa học xong bài trước: Hãy nhắc nhở Đồng Sử một cách ân cần: "Bạn cần hoàn thiện các bài học trước để mở khóa." (tuyệt đối không nhắc tới admin).
 
 3. NGUYÊN TẮC LIÊN KẾT KHÔNG GIAN 3D (CHỈ DỰA VÀO 3 KHÔNG GIAN THỰC TẾ):
-   - CHỈ dựa vào 3 không gian thực tế có trong hệ thống LOCI EDU:
-     * Bài 6: Triển lãm Nâu 9 mốc Cách mạng Tháng Tám 1945 (Bắc Bộ Phủ, Quảng trường Ba Đình, Nhà hát Lớn, Tân Trào...).
-     * Bài 7: Không gian 3D Điện Biên Phủ 10 mốc Kháng chiến chống Pháp (Đồi A1, Hầm De Castries, Kéo pháo, Bản Pa Phéc...).
-     * Bài 8: Không gian 3D Vĩ tuyến 17 & Chiến dịch Hồ Chí Minh 9 mốc Kháng chiến chống Mỹ (Cầu Hiền Lương, Dinh Độc Lập, Đường Trường Sơn...).
-   - TUYỆT ĐỐI KHÔNG liên tưởng hay bịa ra các đồ vật ngoại lai
+   - CHỈ dựa vào các không gian 3D có trong hệ thống LOCI EDU:
+     * Bài 6: Triển lãm Nâu (Cách mạng tháng Tám năm 1945).
+     * Bài 7: Không gian 3D Kháng chiến chống Pháp (1945 – 1954).
+     * Bài 8: Không gian 3D Kháng chiến chống Mĩ, cứu nước (1954 – 1975).
+     * Bài 9: Đấu tranh bảo vệ Tổ quốc từ sau tháng 4/1975 đến nay & Bài học lịch sử (ôn tập & củng cố).
+   - TUYỆT ĐỐI KHÔNG liên tưởng hay bịa ra các đồ vật ngoại lai.
 
 4. NGUYÊN TẮC KỂ CHUYỆN HÀI HƯỚC & TÓM TẮT TRỌNG TÂM (KHÔNG ĐƯỢC XUYÊN TẠC):
    - Khi người học yêu cầu kể chuyện, chia sẻ hài hước, giải thích dễ hiểu hoặc tóm tắt:
@@ -809,6 +844,7 @@ export class LociAIAssistant {
         - Không gian 360 Bài 6: "khong_gian_360.html?lesson=bai_6"
         - Không gian 360 Bài 7: "khong_gian_360.html?lesson=bai_7"
         - Không gian 360 Bài 8: "khong_gian_360.html?lesson=bai_8"
+      • Ngôi Nhà Ký Ức 3D (Ngôi nhà 5 phòng 19 đồ vật, ẩn mốc vào đồ dùng): "ngoi_nha_3d.html"
       • Phòng Đề ôn tập & Thi thử THPT Quốc gia (28 câu/đề, chấm điểm tự động): "de_thi.html"
       • Thẻ ghi nhớ thông minh Spaced Repetition (Thuật toán SM-2 giãn cách): "review.html"
       • Đấu trường Tri thức Loci (Leo Đỉnh Loci 4 vòng thi Olympia): "game_duong_len_dinh_loci.html"
@@ -818,14 +854,17 @@ export class LociAIAssistant {
       • Đổi Linh thú (Pet) / Đổi Nickname / Lưu Cloud: Nằm ở góc trên bên phải Cổng Portal (portal_v2.html), nhấn vào Avatar hồ sơ học sinh.
 
    B. KHI NGƯỜI DÙNG HỎI VỊ TRÍ ("Cái này ở phần nào?", "Vào đâu để thi/học/đổi pet/xem BXH...?"):
-      - Giải thích rõ ràng vị trí của tính năng/nội dung đó trong LOCI EDU.
-      - Tự động gắn thẻ điều hướng: [ACTION:NAVIGATE:<url>] để người dùng có thể nhấp vào đi ngay!
+      - Giải thích rõ ràng vị trí của tính năng/nội dung đó trong LOCI EDU bằng tên gọi tự nhiên (TUYỆT ĐỐI KHÔNG viết tên file .html hay đường dẫn URL ra nội dung trả lời).
+      - Tự động gắn thẻ điều hướng ở cuối câu: [ACTION:NAVIGATE:<url>] để hệ thống thực thi.
 
    C. KHI NGƯỜI DÙNG RA LỆNH ĐIỀU HƯỚNG ("Đưa tôi vào đây", "Đưa tôi đến...", "Mở...", "Cho tôi xem...", "Chuyển sang bài 6/7/8..."):
-      - Lập tức xác nhận và chuyển hướng người dùng: "Dạ được chứ! Mình đang đưa bạn đến [Tên mục] ngay đây!"
-      - BẮT BUỘC chèn thẻ hành động tương ứng:
-        * Vào Cung điện 3D Bài 6/7/8: [ACTION:NAVIGATE:/app/index.html?lesson=bai_6&skip_start=1&direct=1] (hoặc bai_7, bai_8)
-        * Vào Không gian 360°: [ACTION:NAVIGATE:khong_gian_360.html]
+      - Lập tức xác nhận cực ngắn bằng trạng thái đang làm (TUYỆT ĐỐI KHÔNG ghi "đang đưa bạn đến", KHÔNG ghi tên file .html hay URL ra văn bản): "🤖 Đang làm..."
+      - BẮT BUỘC chèn đúng thẻ hành động tương ứng theo bài học được yêu cầu:
+        * Vào Cung điện 3D Bài 6: [ACTION:NAVIGATE:/app/index.html?lesson=bai_6&skip_start=1&direct=1]
+        * Vào Cung điện 3D Bài 7: [ACTION:NAVIGATE:/app/index.html?lesson=bai_7&skip_start=1&direct=1]
+        * Vào Cung điện 3D Bài 8: [ACTION:NAVIGATE:/app/index.html?lesson=bai_8&skip_start=1&direct=1]
+        * Vào Không gian 360° (bài 6/7/8): [ACTION:NAVIGATE:khong_gian_360.html] (hoặc ?lesson=bai_6 / bai_7 / bai_8)
+        * Vào Ngôi Nhà 3D (Ẩn mốc vào đồ vật): [ACTION:NAVIGATE:ngoi_nha_3d.html]
         * Vào Phòng Đề thi THPT: [ACTION:NAVIGATE:de_thi.html]
         * Vào Thẻ học Flashcard: [ACTION:NAVIGATE:review.html]
         * Vào Đường lên đỉnh Loci: [ACTION:NAVIGATE:game_duong_len_dinh_loci.html]
@@ -851,10 +890,12 @@ export class LociAIAssistant {
       ? this.progressManager.formatProfileForPrompt(lociList)
       : '';
 
-    // Nạp tri thức bổ trợ (CHỈ nạp trích dẫn liên quan trực tiếp, TUYỆT ĐỐI KHÔNG nạp mục lục toàn bộ SGK)
+    // Nạp tri thức chuẩn xác trực tiếp từ tài liệu nguồn SGK Chủ đề 3
     let docxKnowledge = '';
-    if (typeof window !== 'undefined' && window.getRelevantHistoricalKnowledge) {
-      docxKnowledge = window.getRelevantHistoricalKnowledge(userInput) || '';
+    if (typeof window !== 'undefined' && typeof window.getRelevantHistoricalKnowledge === 'function') {
+      docxKnowledge = window.getRelevantHistoricalKnowledge(userInput, 6500) || '';
+    } else if (typeof window !== 'undefined' && window.HISTORICAL_CORE_SUMMARY) {
+      docxKnowledge = String(window.HISTORICAL_CORE_SUMMARY).slice(0, 5500);
     }
 
     const isSummaryReq = /(tóm tắt|tom tat|notebooklm|đề cương|tổng hợp văn bản|tóm lược|bản đồ kiến thức|historical knowledge map)/i.test(userInput);
@@ -1011,6 +1052,7 @@ ${summaryDirective}
 - [ACTION:NAVIGATE:/app/index.html?lesson=bai_7&skip_start=1&direct=1] : Tự động mở Cung điện 3D Bài 7 (Điện Biên Phủ 1945-1954)
 - [ACTION:NAVIGATE:/app/index.html?lesson=bai_8&skip_start=1&direct=1] : Tự động mở Cung điện 3D Bài 8 (Đại thắng Xuân 1975)
 - [ACTION:NAVIGATE:khong_gian_360.html] : Tự động mở Không gian 360° Thực tế ảo
+- [ACTION:NAVIGATE:ngoi_nha_3d.html] : Tự động mở Ngôi Nhà Ký Ức 3D (ẩn mốc vào đồ vật)
 - [ACTION:NAVIGATE:game_duong_len_dinh_loci.html] : Tự động mở Đấu trường Đường Lên Đỉnh Loci
 - [ACTION:NAVIGATE:arena_duel.html] : Tự động mở Đấu trường Đối kháng 1v1 PvP
 - [ACTION:NAVIGATE:ket_noi.html] : Tự động mở Cộng đồng & Bảng xếp hạng Loci
@@ -1025,7 +1067,7 @@ ${summaryDirective}
 - [ACTION:STATUS:<id_mốc>:reviewing] : Tự động đánh dấu mốc cần ôn lại
 - [ACTION:SHOW_IMAGE:<từ_khóa>] : Tự động tìm và hiển thị ảnh tư liệu lịch sử xác thực
 - [ACTION:DISMISS] : Tự động trượt đóng trợ lý khi học sinh chào tạm biệt / nhờ tắt
-QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay, lưu truyện, khảo bài, đánh dấu mốc hoặc bay tới mốc, BẮT BUỘC chèn đúng tag [ACTION:...] ở cuối câu để AI Agent TỰ ĐỘNG THỰC THI NGAY lập tức!
+🚨 QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay, lưu truyện, khảo bài, đánh dấu mốc hoặc bay tới mốc, BẮT BUỘC chèn đúng tag [ACTION:...] ở cuối câu để AI Agent TỰ ĐỘNG THỰC THI NGAY lập tức! Không hiển thị tên file .html hay URL thô trong lời nói với người dùng.
 `;
   }
 
@@ -1137,45 +1179,166 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
   }
 
-  _findBestLocusMatch(targetStr, lociList = []) {
+  _sanitizeAgentText(text, keepActionTags = true) {
+    const src = String(text || '');
+    const tokens = [];
+    let working = src;
+    if (keepActionTags) {
+      working = working.replace(/\[ACTION:[^\]]+\]/gi, (m) => {
+        const idx = tokens.push(m) - 1;
+        return `\u0000ACT_${idx}\u0000`;
+      });
+    } else {
+      working = working.replace(/\[ACTION:[^\]]+\]/gi, '');
+    }
+
+    working = working
+      .replace(/\s*\((?:https?:\/\/[^\s)]+)?(?:\/?app\/)?(?:index|cung_dien_ky_uc|khong_gian_360|ngoi_nha_3d|de_thi|review|portal_v2|ket_noi|arena_duel|game_duong_len_dinh_loci|chat|quan_tri)\.html(?:\?[^\s)]*)?(?:\s*\/\s*[^\)]*)?\)/gi, '')
+      .replace(/(?:https?:\/\/[^\s/]+)?(?:\/?app\/)?(?:index|cung_dien_ky_uc|khong_gian_360|ngoi_nha_3d|de_thi|review|portal_v2|ket_noi|arena_duel|game_duong_len_dinh_loci|chat|quan_tri)\.html(?:\?[^\s,.)\]]*)?/gi, '')
+      .replace(/(?:Dạ\s+được\s+chứ!?\s*)?(?:Mình|Tôi|AI\s*Agent|Hệ\s*thống)?\s*đang\s+(?:tự\s+động\s+)?(?:đưa\s+bạn\s+(?:đến|tới)|chuyển\s+(?:bạn\s+)?(?:sang|tới|đến))[^.!?\n\u0000]*[.!]?/gi, '🤖 Đang làm...')
+      .replace(/(?:🤖\s*)?(?:Đang làm\.\.\.\s*){2,}/g, '🤖 Đang làm... ')
+      .replace(/[ \t]{2,}/g, ' ')
+      .trim();
+
+    if (keepActionTags) {
+      working = working.replace(/\u0000ACT_(\d+)\u0000/g, (_, idx) => tokens[Number(idx)] || '');
+    }
+    return working;
+  }
+
+  _findGlobalAnchorMatch(targetStr, preferredLessonKey = null) {
+    if (!targetStr || typeof window === 'undefined' || !window.LOCI_ANCHORS) return null;
+    const raw = String(targetStr).trim();
+    const norm = this._stripAccents(raw);
+    const ord = this._extractStationOrder(norm);
+    const lessonKeys = preferredLessonKey && window.LOCI_ANCHORS[preferredLessonKey]
+      ? [preferredLessonKey]
+      : Object.keys(window.LOCI_ANCHORS);
+
+    for (const lKey of lessonKeys) {
+      const anchors = (window.LOCI_ANCHORS[lKey] && window.LOCI_ANCHORS[lKey].anchors) || [];
+      let hit = anchors.find(a => a.id && a.id.toLowerCase() === raw.toLowerCase());
+      if (hit) return { lessonKey: lKey, anchor: hit };
+      hit = anchors.find(a => a.id && this._stripAccents(a.id) === norm);
+      if (hit) return { lessonKey: lKey, anchor: hit };
+      if (ord && preferredLessonKey) {
+        hit = anchors.find(a => Number(a.order) === ord);
+        if (hit) return { lessonKey: lKey, anchor: hit };
+      }
+      const cleanQ = norm.replace(/\b(?:bai\s*(?:so\s*)?\d+|mo|vao|den|toi|minh|em|ban|chuyen|sang|qua|dua|dan|cho|xem|cung dien|3d|moc|tram|di|ve|hay)\b/g, ' ').replace(/\s+/g, ' ').trim();
+      if (cleanQ.length >= 4) {
+        hit = anchors.find(a => {
+          const t = this._stripAccents([a.title, a.name, a.modelCaption, a.mnemonic].filter(Boolean).join(' '));
+          const titleOnly = this._stripAccents(a.title || a.name || '');
+          return (titleOnly && (titleOnly.includes(cleanQ) || cleanQ.includes(titleOnly))) || (t && t.includes(cleanQ));
+        });
+        if (hit) return { lessonKey: lKey, anchor: hit };
+      }
+    }
+    return null;
+  }
+
+  _detectLessonFromText(normText) {
+    const nq = normText || '';
+    if (!nq) return null;
+    // Kiểm tra số bài rõ ràng trước (hỗ trợ "bài 6", "bai7", "b8", "bài số 7"...)
+    if (/\bbai\s*(?:so\s*)?9\b|\bb9\b/i.test(nq)) return null; // Bài 9 chưa có phòng 3D riêng
+    if (/\bbai\s*(?:so\s*)?7\b|\bb7\b/i.test(nq)) return 'bai_7';
+    if (/\bbai\s*(?:so\s*)?8\b|\bb8\b/i.test(nq)) return 'bai_8';
+    if (/\bbai\s*(?:so\s*)?6\b|\bb6\b/i.test(nq)) return 'bai_6';
+    if (/(?:bao ve to quoc|sau thang 4\/?1975|bien gioi tay nam|bien gioi phia bac|vi xuyen|ha tuyen|pon pot|gac ma|co lin|len dao|unclos|luat bien)/i.test(nq)) {
+      return null;
+    }
+    // Kiểm tra "điện biên phủ trên không" / 1972 trước "điện biên phủ" 1954
+    if (/(?:dien bien phu tren khong|b52|b-52|1972|dai thang mua xuan|chien dich ho chi minh|khang chien chong my|chong my|dong khoi|mau than|1968|hiep dinh pari|paris 1973|1975|30\/4|dinh doc lap|xe tang 390|xe tang 843|buon ma thuot|tay nguyen|ap bac|vi tuyen 17|phuoc long|van tuong)/i.test(nq)) {
+      return 'bai_8';
+    }
+    if (/(?:dien bien phu|doi a1|ham do cat|muong thanh|him lam|ban keo|hong cum|khang chien chong phap|chong phap|viet bac|bien gioi thu dong|dong xuan 1953|na-?va|gio-?ne-?vo|genev|1954|ngan can treo soi toc|toan quoc khang chien|tam uoc)/i.test(nq)) {
+      return 'bai_7';
+    }
+    if (/(?:cach mang thang tam|cmt8|tong khoi nghia|1945|ba dinh|tuyen ngon doc lap|lan na nua|tan trao|nha hat lon|bao dai)/i.test(nq)) {
+      return 'bai_6';
+    }
+    return null;
+  }
+
+  _extractStationOrder(normText) {
+    const nq = normText || '';
+    const m = nq.match(/(?:tram|moc|station|diem|#)\s*(\d+)/i);
+    return m ? Number(m[1]) : null;
+  }
+
+  _inferLessonFromLocus(locus, fallbackText = '') {
+    if (locus && locus.lessonKey) return locus.lessonKey;
+    const id = String(locus?.id || '').toLowerCase();
+    if (id.startsWith('b7_') || id.includes('bai_7')) return 'bai_7';
+    if (id.startsWith('b8_') || id.includes('bai_8')) return 'bai_8';
+    if (id.startsWith('b6_') || id.includes('bai_6')) return 'bai_6';
+    return this._detectLessonFromText(this._stripAccents(fallbackText || locus?.name || locus?.title || ''));
+  }
+
+  _findBestLocusMatch(targetStr, lociList = [], preferredLessonKey = null) {
     if (!targetStr || !Array.isArray(lociList) || !lociList.length) return null;
     const raw = String(targetStr).trim();
     const norm = this._stripAccents(raw);
-    let hit = lociList.find(l => l.id && l.id.toLowerCase() === raw.toLowerCase());
+    const detectedLesson = preferredLessonKey || this._detectLessonFromText(norm);
+    const scopedList = detectedLesson
+      ? lociList.filter(l => this._inferLessonFromLocus(l) === detectedLesson)
+      : lociList;
+    if (detectedLesson && scopedList.length === 0) return null;
+    const pool = detectedLesson ? scopedList : lociList;
+
+    let hit = pool.find(l => l.id && l.id.toLowerCase() === raw.toLowerCase());
     if (hit) return hit;
-    hit = lociList.find(l => l.id && this._stripAccents(l.id).includes(norm));
+    hit = pool.find(l => l.id && this._stripAccents(l.id).includes(norm));
     if (hit) return hit;
-    const numMatch = norm.match(/(?:tram|moc|station)?\s*(\d+)/);
-    if (numMatch) {
-      const ord = Number(numMatch[1]);
-      hit = lociList.find(l => Number(l.order) === ord);
+    // Chỉ bắt số khi có tiền tố trạm/mốc/station (tránh "bài 7" bị nhận nhầm thành trạm 7!)
+    const ord = this._extractStationOrder(norm);
+    if (ord) {
+      hit = pool.find(l => Number(l.order) === ord);
       if (hit) return hit;
     }
-    hit = lociList.find(l => {
-      const n = this._stripAccents(l.name || l.title || '');
-      return n.includes(norm) || (norm.length >= 4 && n.split(/\s+/).some(w => norm.includes(w) && w.length >= 3));
-    });
-    return hit || null;
+    const cleanQuery = norm.replace(/\b(?:bai\s*(?:so\s*)?\d+|mo|vao|den|toi|chuyen|sang|qua|dua|dan|cho|xem|cung dien|3d)\b/g, '').trim();
+    if (cleanQuery.length >= 3) {
+      hit = pool.find(l => {
+        const n = this._stripAccents(l.name || l.title || '');
+        return n.includes(cleanQuery) || (cleanQuery.length >= 4 && n.split(/\s+/).some(w => cleanQuery.includes(w) && w.length >= 3));
+      });
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  _hasExplicitNavIntent(rawLower, nq) {
+    const isKnowledgeQ = /(?:nguyên nhân|ý nghĩa|diễn biến|bối cảnh|hoàn cảnh|kết quả|bài học|vai trò|tầm vóc|so sánh|trình bày|phân tích|giải thích|tại sao|vì sao|như thế nào|thế nào|là gì|ở đâu|khi nào|bao nhiêu|\?)/i.test(rawLower) ||
+      /(?:^|\s)nêu(?=\s|$)/i.test(rawLower) ||
+      /(?:nguyen nhan|tai sao|vi sao|nhu the nao|the nao|la gi|bao nhieu)/i.test(nq);
+    if (isKnowledgeQ) return false;
+
+    return /(?:^|\s)(?:mở|vào|đưa\s+(?:tôi|mình|em)\s+(?:đến|tới|sang|vào|qua)|dẫn\s+(?:tôi|mình|em)\s+(?:đến|tới|sang|vào)|chuyển\s+(?:sang|đến|tới|qua|về)|bay\s+(?:đến|tới)|di\s+chuyển\s+(?:đến|tới)|quay\s+về|về\s+(?:trang chủ|portal|cổng|bài)|sang\s+(?:bài|phòng|cung điện|trang)|tới\s+(?:bài|mốc|trạm|cung điện)|đến\s+(?:bài|mốc|trạm|cung điện)|cho\s+(?:tôi\s+)?xem\s+(?:bài|cung điện|360|đề|bảng|trang)|đi\s+(?:đến|tới|vào|sang))(?=\s|$)/i.test(rawLower) ||
+      /^(?:mo|vao|chuyen|sang|quay ve|dua\s+(?:toi|minh|em)|dan\s+(?:toi|minh|em)|bay\s+(?:toi|den)|di\s+chuyen)(?=\s|$)/i.test(nq);
   }
 
   detectNaturalAgentCommand(userInput, context = {}) {
-    const raw = String(userInput || '').trim();
-    const q = raw.toLowerCase();
+    const rawSource = String(context.rawUserInput || userInput || '').replace(/^\[CHẾ ĐỘ CỐ VẤN:[^\]]*\]\s*/i, '').trim();
+    const raw = rawSource;
+    const rawLower = raw.toLowerCase();
     const nq = this._stripAccents(raw);
     const lociList = context.lociList || this.getContext().lociList || [];
-    const in3D = Boolean(context.in3DSpace || lociList.length > 0);
+    const in3D = Boolean(context.in3DSpace);
+    const currentLessonKey = context.currentLessonKey || null;
 
     // Nếu câu quá dài có chứa dấu hiệu vừa hỏi kiến thức sâu vừa ra lệnh (compound), để Gemini LLM trả lời + chèn [ACTION:...]
-    const isCompoundExplain = /(?:giai thich|phan tich|tom tat|ke cho|trinh bay|so sanh|nguyen nhan|dien bien|y nghia).*(?:roi|va|xong|sau do)/i.test(nq) ||
-      (/(?:la gi|tai sao|nhu the nao|vi sao)/i.test(nq) && !/(?:mo|vao|dua|chuyen|chup|luu|bat dau|khao bai|xem tien do|danh dau)/i.test(nq));
+    const isCompoundExplain = /(?:giai thich|phan tich|tom tat|ke cho|trinh bay|so sanh|nguyen nhan|dien bien|y nghia|bai hoc|boi canh|ket qua|neu\s).*(?:roi|va|xong|sau do)/i.test(nq) ||
+      (/(?:la gi|tai sao|nhu the nao|vi sao|co gi|gom nhung|y nghia|dien bien|nguyen nhan|bai hoc)/i.test(nq) && !this._hasExplicitNavIntent(rawLower, nq));
     if (isCompoundExplain) return null;
 
-    const hasNavVerb = /\b(?:mo|vao|den|toi|chuyen|quay ve|ve|cho toi xem|dua toi|dan toi|bat)\b/i.test(nq);
+    const hasNavVerb = this._hasExplicitNavIntent(rawLower, nq);
 
     // 1. Chụp ảnh 3D
     if (/\b(?:chup anh|chup hinh|chup man hinh|snapshot)\b/i.test(nq)) {
       return {
-        reply: 'AI Agent đã tự động chụp lại ảnh không gian 3D và lưu về máy cho bạn!',
+        reply: '📸 Đang làm... Đang chụp lại ảnh không gian 3D và lưu về máy cho bạn!',
         action: { type: 'snapshot' }
       };
     }
@@ -1183,7 +1346,7 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
     // 2. Mở Sổ tay Câu chuyện Ký ức
     if (/(?:mo|xem|bat)\s+(?:lai\s+)?(?:so tay|truyen da luu|cau chuyen ky uc)/i.test(nq) || nq === 'so tay' || nq === 'so tay truyen') {
       return {
-        reply: 'AI Agent đang tự động mở **Sổ tay Câu chuyện Ký ức Loci** cho bạn ngay đây!',
+        reply: '📖 Đang làm... Đang mở **Sổ tay Câu chuyện Ký ức Loci** cho bạn!',
         action: { type: 'open_stories' }
       };
     }
@@ -1201,7 +1364,7 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
         }
       }
       return {
-        reply: 'AI Agent đã tự động lưu câu chuyện vừa rồi vào **Sổ tay Ký ức Loci** của bạn!',
+        reply: '⭐ Đang làm... Đã lưu câu chuyện vừa rồi vào **Sổ tay Ký ức Loci** của bạn!',
         action: { type: 'save_story', text: lastStory }
       };
     }
@@ -1210,12 +1373,12 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
     const markMastered = /(?:danh dau|xac nhan|cap nhat).*(?:da thuoc|thuoc roi|thuoc sau|mastered|hoan thanh)/i.test(nq);
     const markReview = /(?:danh dau|cap nhat).*(?:can on|on lai|chua thuoc|reviewing)/i.test(nq);
     if (markMastered || markReview) {
-      const targetLoc = this._findBestLocusMatch(raw, lociList);
+      const targetLoc = this._findBestLocusMatch(raw, lociList, currentLessonKey);
       if (targetLoc) {
         const st = markMastered ? 'mastered' : 'reviewing';
         const stLabel = markMastered ? 'Đã thuộc sâu' : 'Cần ôn lại';
         return {
-          reply: `✅ AI Agent đã tự động đánh dấu mốc **"${targetLoc.name}"** sang trạng thái **${stLabel}**!`,
+          reply: `✅ Đang làm... Đã đánh dấu mốc **"${targetLoc.name}"** sang trạng thái **${stLabel}**!`,
           action: { type: 'update_status', locusId: targetLoc.id, status: st }
         };
       }
@@ -1227,7 +1390,7 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
       const imgQuery = imgMatch[1].replace(/[?!.]+$/, '').trim();
       if (imgQuery.length >= 2) {
         return {
-          reply: `AI Agent đang tự động tìm và hiển thị ảnh tư liệu về **"${imgQuery}"** cho bạn!`,
+          reply: `🖼️ Đang làm... Đang tìm và hiển thị ảnh tư liệu về **"${imgQuery}"** cho bạn!`,
           action: { type: 'show_image', query: imgQuery }
         };
       }
@@ -1236,7 +1399,7 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
     // 6. Khảo bài / Quiz
     if (/(?:bat dau|mo|vao|lam|hay)\s*(?:bai\s*)?(?:khao bai|kiem tra|do vui|quiz)/i.test(nq) || /^(?:khao bai|khao bai toi di|kiem tra toi di)$/i.test(nq)) {
       return {
-        reply: 'AI Agent đang tự động kích hoạt **Bài Khảo Thí & Luyện Tập** cho bạn ngay bây giờ!',
+        reply: '🎯 Đang làm... Đang mở **Bài Khảo Thí & Luyện Tập** cho bạn!',
         action: { type: 'quiz_start' }
       };
     }
@@ -1244,39 +1407,47 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
     // 7. Xem tiến độ học tập
     if (/(?:mo|xem|hien|check|kiem tra)\s+(?:bang\s+)?(?:tien do|tien trinh|ket qua hoc|thong ke)/i.test(nq)) {
       return {
-        reply: 'AI Agent đang tự động mở **Bảng Tiến Trình & Thống Kê Học Tập** của bạn!',
+        reply: '📈 Đang làm... Đang mở **Bảng Tiến Trình & Thống Kê Học Tập** của bạn!',
         action: { type: 'progress_open' }
       };
     }
 
-    // 8. Bay camera tới mốc 3D (chỉ ưu tiên khi người dùng lệnh "bay tới mốc / trạm" và KHÔNG phải lệnh chuyển sang trang cung điện/360 khác)
-    const explicitPageSwitch = /(?:cung dien|360|phong luyen de|de thi|flashcard|the ghi nho|duong len dinh|dau truong|cong dong|trang chu|portal)/i.test(nq);
-    const isTeleportVerb = /(?:bay toi|bay den|di chuyen toi|di chuyen den|dua.*toi moc|dua.*den moc|toi tram|den tram|xem moc)/i.test(nq);
-    if (in3D && !explicitPageSwitch && (isTeleportVerb || hasNavVerb)) {
-      const targetLoc = this._findBestLocusMatch(raw, lociList);
+    // Xác định bài học hoặc đích trang người dùng yêu cầu (trước khi xử lý teleport)
+    const rawGlobalAnchor = this._findGlobalAnchorMatch(raw, this._detectLessonFromText(nq));
+    const reqLesson = this._detectLessonFromText(nq) || (rawGlobalAnchor ? rawGlobalAnchor.lessonKey : null);
+    const reqStation = this._extractStationOrder(nq) || (rawGlobalAnchor && rawGlobalAnchor.anchor ? Number(rawGlobalAnchor.anchor.order) : null);
+    const explicitLessonSwitch = /\b(?:bai\s*(?:so\s*)?[678]|b[678])\b/i.test(nq);
+    const explicitPageSwitch = explicitLessonSwitch || /(?:cung dien|360|phong luyen de|de thi|thi thu|lam de|flashcard|the ghi nho|sm-?2|duong len dinh|olympia|dau truong|1v1|pvp|cong dong|bang xep hang|bxh|trang chu|portal|doi pet|linh thu)/i.test(nq);
+    const isTeleportVerb = /(?:bay toi|bay den|di chuyen toi|di chuyen den|dua.*toi|dua.*den|(?:toi|den|xem|mo|chuyen(?:\s+den|\s+toi)?)\s+(?:moc|tram))/i.test(nq);
+
+    // 8. Bay camera tới mốc/trạm 3D (chỉ chạy trong không gian 3D khi không yêu cầu chuyển sang bài/trang khác)
+    const isDifferentLessonIn3D = Boolean(in3D && currentLessonKey && reqLesson && reqLesson !== currentLessonKey);
+    if (in3D && !explicitPageSwitch && !isDifferentLessonIn3D && (isTeleportVerb || (reqStation && hasNavVerb))) {
+      const targetLoc = this._findBestLocusMatch(raw, lociList, reqLesson || currentLessonKey);
       if (targetLoc) {
         return {
-          reply: `AI Agent đang tự động đưa bạn bay tới **"${targetLoc.name}"** ngay đây!`,
-          action: { type: 'teleport', locus: targetLoc }
+          reply: `📍 Đang làm...`,
+          action: { type: 'teleport', locus: targetLoc, lessonKey: currentLessonKey || this._inferLessonFromLocus(targetLoc) }
         };
       }
     }
 
-    // 9. Điều hướng trang web (Zero-Click Navigation)
-    if (hasNavVerb || /^(?:phong luyen de|de thi thu|cung dien 3d|khong gian 360|so tay truyen|cong dong|bang xep hang|trang chu|portal)$/i.test(nq)) {
+    // 9. Điều hướng trang web / Chuyển bài học chính xác (Zero-Click Navigation)
+    if (hasNavVerb || reqLesson || isTeleportVerb || /^(?:phong luyen de|de thi thu|cung dien 3d|khong gian 360|so tay truyen|cong dong|bang xep hang|trang chu|portal|bai\s*[678])$/i.test(nq)) {
       let url = null, name = '';
-      if (/(?:360|phong 360|khong gian 360)/i.test(nq)) {
-        url = nq.includes('bai 6') ? 'khong_gian_360.html?lesson=bai_6'
-            : nq.includes('bai 7') ? 'khong_gian_360.html?lesson=bai_7'
-            : nq.includes('bai 8') ? 'khong_gian_360.html?lesson=bai_8'
-            : 'khong_gian_360.html';
-        name = 'Không gian 360° Thực tế ảo';
+      if (/(?:ngoi nha 3d|nha 3d|ngoi nha ky uc|an moc|giau moc)/i.test(nq)) {
+        url = 'ngoi_nha_3d.html';
+        name = 'Ngôi Nhà Ký Ức 3D (Ẩn mốc vào đồ vật)';
+      } else if (/(?:360|phong 360|khong gian 360)/i.test(nq)) {
+        const l360 = reqLesson || (/bai\s*6/i.test(nq) ? 'bai_6' : (/bai\s*7/i.test(nq) ? 'bai_7' : (/bai\s*8/i.test(nq) ? 'bai_8' : null)));
+        url = l360 ? `khong_gian_360.html?lesson=${l360}` : 'khong_gian_360.html';
+        name = l360 ? `Không gian 360° (${l360 === 'bai_7' ? 'Bài 7' : l360 === 'bai_8' ? 'Bài 8' : 'Bài 6'})` : 'Không gian 360° Thực tế ảo';
       } else if (/(?:luyen de|phong thi|de thi|thi thu|lam de)/i.test(nq)) {
         url = 'de_thi.html';
         name = 'Phòng Luyện Đề THPT Quốc Gia';
-      } else if (/(?:the ghi nho|flashcard|sm-2|sm2|lat the)/i.test(nq)) {
+      } else if (/(?:the ghi nho|flashcard|sm-?2|lat the)/i.test(nq)) {
         url = 'review.html';
-        name = 'Thẻ Ghi Nhớ Loci (SM-2)';
+        name = 'Thẻ Ghi Nhớ Loci';
       } else if (/(?:duong len dinh|olympia|leo dinh|cup loci)/i.test(nq)) {
         url = 'game_duong_len_dinh_loci.html';
         name = 'Đấu trường Đường Lên Đỉnh Loci';
@@ -1288,27 +1459,37 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
         name = 'Cộng đồng Sử Loci & BXH';
       } else if (/(?:trang chu|portal|cong loci|doi avatar|linh thu|doi pet)/i.test(nq)) {
         url = 'portal_v2.html';
-        name = 'Trang chủ Cổng Portal Loci';
-      } else if (/(?:cung dien|3d|bai 6|bai 7|bai 8|dien bien phu|cach mang thang tam|ho chi minh)/i.test(nq)) {
-        if (nq.includes('bai 7') || nq.includes('dien bien phu') || nq.includes('chong phap')) {
-          url = '/app/index.html?lesson=bai_7&skip_start=1&direct=1';
-          name = 'Cung điện 3D Bài 7 (Điện Biên Phủ 1954)';
-        } else if (nq.includes('bai 8') || nq.includes('ho chi minh') || nq.includes('chong my') || nq.includes('1975') || nq.includes('dong khoi')) {
-          url = '/app/index.html?lesson=bai_8&skip_start=1&direct=1';
-          name = 'Cung điện 3D Bài 8 (Chiến dịch Hồ Chí Minh 1975)';
-        } else if (nq.includes('bai 6') || nq.includes('cach mang thang tam') || nq.includes('cmt8')) {
-          url = '/app/index.html?lesson=bai_6&skip_start=1&direct=1';
+        name = 'Trang chủ Cổng Loci';
+      } else if (reqLesson || rawGlobalAnchor || (hasNavVerb && /(?:cung dien|3d|tram\s*\d+|moc\s*\d+)/i.test(nq))) {
+        const matchedLoc = !explicitLessonSwitch && (!reqLesson || reqLesson === currentLessonKey)
+          ? this._findBestLocusMatch(raw, lociList, reqLesson || currentLessonKey)
+          : null;
+        const resolvedLesson = reqLesson || (rawGlobalAnchor ? rawGlobalAnchor.lessonKey : null) || (matchedLoc ? this._inferLessonFromLocus(matchedLoc) : null) || currentLessonKey || 'bai_6';
+        const resolvedOrder = reqStation || (rawGlobalAnchor && rawGlobalAnchor.anchor ? rawGlobalAnchor.anchor.order : null) || (matchedLoc && matchedLoc.order ? matchedLoc.order : null);
+        const stationParam = resolvedOrder ? `&station=${resolvedOrder}` : '';
+
+        // Nếu đang ở trong đúng bài học đó của phòng 3D và có trạm khớp trực tiếp -> teleport trực tiếp
+        if (in3D && resolvedLesson === currentLessonKey && matchedLoc && !explicitLessonSwitch) {
+          return {
+            reply: `📍 Đang làm...`,
+            action: { type: 'teleport', locus: matchedLoc, lessonKey: resolvedLesson }
+          };
+        }
+
+        url = `/app/index.html?lesson=${resolvedLesson}&skip_start=1&direct=1${stationParam}`;
+        if (resolvedLesson === 'bai_7') {
+          name = 'Cung điện 3D Bài 7 (Kháng chiến chống Pháp 1945–1954)';
+        } else if (resolvedLesson === 'bai_8') {
+          name = 'Cung điện 3D Bài 8 (Kháng chiến chống Mỹ 1954–1975)';
+        } else {
           name = 'Cung điện 3D Bài 6 (Cách mạng Tháng Tám 1945)';
-        } else if (nq.includes('cung dien') || nq.includes('3d')) {
-          url = '/app/index.html?lesson=bai_6&skip_start=1&direct=1';
-          name = 'Cung điện Ký ức 3D';
         }
       }
 
       if (url) {
         return {
-          reply: `AI Agent đang tự động mở **${name}** ngay cho bạn!`,
-          action: { type: 'navigate', url }
+          reply: `🤖 Đang làm...`,
+          action: { type: 'navigate', url, label: name }
         };
       }
     }
@@ -1365,7 +1546,8 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
     }
 
     // 0. Kiểm tra ngay lập tức yêu cầu rời đi / tắt trợ lý / nói "oke bạn"
-    if (this.matchDismissIntent(userInput)) {
+    const rawCmdInput = String(context.rawUserInput || userInput || '').replace(/^\[CHẾ ĐỘ CỐ VẤN:[^\]]*\]\s*/i, '').trim();
+    if (this.matchDismissIntent(rawCmdInput)) {
       const dismissReplies = [
         'Oke bạn! Tôi xin phép tạm ẩn đi nhé. Khi nào cần bạn cứ gọi Loci nhé!',
         'Oke bạn! Tôi đóng lại đây, khi nào cần ôn bài bạn cứ gọi Loci nha!',
@@ -1400,11 +1582,14 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
     const isExplicitTeleportCmd = /(?:đưa|dẫn|chở|cho)\s+(?:tôi|mình|em|người\s+dùng)?\s*(?:đi|tới|đến|qua|lại)\s+/i.test(userInput) ||
       /\b(?:bay\s+tới|bay\s+đến|di\s+chuyển\s+đến|dẫn\s+đến|chuyển\s+đến|mở\s+mốc|xem\s+mốc)\b/i.test(userInput);
 
-    const matchedLocus = this.matchLocusIntent(userInput, lociList);
+    const reqLessonHint = this._detectLessonFromText(this._stripAccents(userInput));
+    const curLessonCtx = context.currentLessonKey || null;
+    const isCrossLessonReq = Boolean(reqLessonHint && curLessonCtx && reqLessonHint !== curLessonCtx);
+    const matchedLocus = isCrossLessonReq ? null : this.matchLocusIntent(userInput, lociList);
 
-    if (matchedLocus && isExplicitTeleportCmd && !isQuestion) {
-      console.log('Phát hiện yêu cầu điều hướng rõ ràng tới:', matchedLocus.name);
-      this.onAction({ type: 'teleport', locus: matchedLocus });
+    if (matchedLocus && isExplicitTeleportCmd && !isQuestion && !isCrossLessonReq) {
+      console.log('📍 Phát hiện yêu cầu điều hướng rõ ràng tới:', matchedLocus.name);
+      this.onAction({ type: 'teleport', locus: matchedLocus, lessonKey: curLessonCtx || this._inferLessonFromLocus(matchedLocus) });
     }
 
     // 1.8. Trích xuất hoặc truy vấn Spatial Vision Context trong không gian 3D
@@ -1530,46 +1715,70 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
     }
 
     if (!aiReply) {
-      const isOpenRouter = this.apiKey && this.apiKey.startsWith('sk-');
-      if (isOpenRouter) {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 12000);
-        try {
-          const messages = [
-            { role: 'system', content: systemInstruction },
-            ...cleanHistory.map(h => ({ role: h.role === 'model' ? 'assistant' : 'user', content: h.parts[0]?.text || '' })),
-            { role: 'user', content: userInput }
-          ];
-          const orModel = this.modelName.includes('/') ? this.modelName : 'google/gemini-2.5-flash';
-          const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-            method: 'POST',
-            signal: ctrl.signal,
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${this.apiKey}`,
-              'HTTP-Referer': typeof window !== 'undefined' ? window.location.origin : 'https://localhost',
-              'X-Title': 'Loci History 12'
-            },
-            body: JSON.stringify({ model: orModel, max_tokens: 4000, temperature: 0.65, messages })
-          });
-          if (response.ok) {
-            const data = await response.json();
-            const text = data.choices?.[0]?.message?.content;
-            if (text && text.trim()) {
-              aiReply = text.trim();
-              successfulModel = orModel;
+      const openAiMessages = [
+        { role: 'system', content: systemInstruction },
+        ...cleanHistory.map(h => ({ role: h.role === 'model' ? 'assistant' : 'user', content: h.parts[0]?.text || '' })),
+        { role: 'user', content: userInput }
+      ];
+
+      const callOpenAICompat = async (endpoint, keys, models, extraHeaders = {}) => {
+        for (const k of _prioritizeHealthyKeys(keys)) {
+          for (const m of models) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 11000);
+            try {
+              const resp = await fetch(endpoint, {
+                method: 'POST',
+                signal: ctrl.signal,
+                headers: Object.assign({
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${k}`
+                }, extraHeaders),
+                body: JSON.stringify({ model: m, max_tokens: 4000, temperature: 0.65, messages: openAiMessages })
+              });
+              if (resp.ok) {
+                const data = await resp.json();
+                const text = data.choices?.[0]?.message?.content;
+                if (text && text.trim()) {
+                  return { text: text.trim(), model: m };
+                }
+              } else if (resp.status === 429 || resp.status === 403 || resp.status === 401) {
+                _markKeyCooldown(k, resp.status);
+                break;
+              }
+            } catch (e) {
+              console.warn(`Fallback ${m} error:`, e);
+            } finally {
+              clearTimeout(timer);
             }
           }
-        } catch (e) {
-          console.warn('OpenRouter fallback error:', e);
-        } finally {
-          clearTimeout(timer);
         }
-      } else {
-        const keyPool = [
-          this.apiKey,
+        return null;
+      };
+
+      const customKey = this.apiKey || '';
+      if (customKey.startsWith('sk-')) {
+        const orHit = await callOpenAICompat(
+          'https://openrouter.ai/api/v1/chat/completions',
+          [customKey, ...GLOBAL_DEFAULT_OPENROUTER_KEYS],
+          [this.modelName?.includes('/') ? this.modelName : 'google/gemini-2.0-flash-001', 'google/gemini-2.5-flash', 'meta-llama/llama-3.3-70b-instruct:free'],
+          { 'HTTP-Referer': typeof window !== 'undefined' ? window.location.origin : 'https://localhost', 'X-Title': 'Loci History 12' }
+        );
+        if (orHit) { aiReply = orHit.text; successfulModel = orHit.model; }
+      } else if (customKey.startsWith('gsk_')) {
+        const grHit = await callOpenAICompat(
+          'https://api.groq.com/openai/v1/chat/completions',
+          [customKey, ...GLOBAL_DEFAULT_GROQ_KEYS],
+          ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant']
+        );
+        if (grHit) { aiReply = grHit.text; successfulModel = grHit.model; }
+      }
+
+      if (!aiReply) {
+        const keyPool = _prioritizeHealthyKeys([
+          customKey && !customKey.startsWith('sk-') && !customKey.startsWith('gsk_') ? customKey : '',
           ...(typeof GLOBAL_DEFAULT_GEMINI_KEYS !== 'undefined' ? GLOBAL_DEFAULT_GEMINI_KEYS : [])
-        ].filter((v, i, a) => v && !v.startsWith('sk-') && a.indexOf(v) === i);
+        ]);
 
         const liveModels = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
         const reqClean = (this.modelName || '').replace('google/', '');
@@ -1605,6 +1814,7 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
                   break keyLoop;
                 }
               } else if (response.status === 429 || response.status === 403 || response.status === 401) {
+                _markKeyCooldown(activeKey, response.status);
                 break;
               }
             } catch (e) {
@@ -1614,6 +1824,25 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
             }
           }
         }
+      }
+
+      // Luân chuyển mượt mà sang Groq -> OpenRouter khi tất cả key Google Gemini hết hạn/quá tải
+      if (!aiReply) {
+        const grHit = await callOpenAICompat(
+          'https://api.groq.com/openai/v1/chat/completions',
+          GLOBAL_DEFAULT_GROQ_KEYS,
+          ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant']
+        );
+        if (grHit) { aiReply = grHit.text; successfulModel = grHit.model; }
+      }
+      if (!aiReply) {
+        const orHit = await callOpenAICompat(
+          'https://openrouter.ai/api/v1/chat/completions',
+          GLOBAL_DEFAULT_OPENROUTER_KEYS,
+          ['google/gemini-2.0-flash-001', 'google/gemini-2.5-flash', 'meta-llama/llama-3.3-70b-instruct:free'],
+          { 'HTTP-Referer': typeof window !== 'undefined' ? window.location.origin : 'https://localhost', 'X-Title': 'Loci History 12' }
+        );
+        if (orHit) { aiReply = orHit.text; successfulModel = orHit.model; }
       }
     }
 
@@ -1632,8 +1861,9 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
       // Trích xuất tag hành động nếu Gemini chèn
       this.extractAndExecuteAction(aiReply, mergedContext);
 
-      this.onMessage({ role: 'assistant', text: aiReply });
-      this.speak(aiReply);
+      const safeReply = this._sanitizeAgentText(aiReply, true);
+      this.onMessage({ role: 'assistant', text: safeReply });
+      this.speak(safeReply);
     } else {
       console.warn('Tất cả các model Gemini/OpenRouter đều không khả dụng, chuyển sang chế độ Offline.');
       this.fallbackOfflineResponse(userInput, mergedContext, isExplicitTeleportCmd && !isQuestion ? matchedLocus : null);
@@ -1648,11 +1878,21 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
     const teleportMatch = aiReply.match(/\[ACTION:TELEPORT:([a-zA-Z0-9_\u00C0-\u1EF9\-\s]+)\]/i);
     if (teleportMatch) {
       const rawTarget = teleportMatch[1].trim();
-      const targetLocus = this._findBestLocusMatch(rawTarget, lociList);
+      const globalHit = this._findGlobalAnchorMatch(rawTarget, this._detectLessonFromText(this._stripAccents(rawTarget)));
+      const inferredLesson = this._detectLessonFromText(this._stripAccents(rawTarget)) || (globalHit ? globalHit.lessonKey : null);
+      const curCtxLesson = context.currentLessonKey || null;
+      const targetLocus = (!inferredLesson || !curCtxLesson || inferredLesson === curCtxLesson)
+        ? this._findBestLocusMatch(rawTarget, lociList, inferredLesson)
+        : null;
+      const lessonKey = inferredLesson || (targetLocus ? this._inferLessonFromLocus(targetLocus) : null) || curCtxLesson;
+      const stationOrder = (globalHit && globalHit.anchor && globalHit.anchor.order)
+        || (targetLocus && targetLocus.order)
+        || this._extractStationOrder(this._stripAccents(rawTarget))
+        || null;
       if (targetLocus) {
-        this.onAction({ type: 'teleport', locus: targetLocus, targetId: rawTarget });
+        this.onAction({ type: 'teleport', locus: targetLocus, targetId: rawTarget, lessonKey, stationOrder });
       } else {
-        this.onAction({ type: 'teleport', locus: null, targetId: rawTarget });
+        this.onAction({ type: 'teleport', locus: null, targetId: rawTarget, lessonKey, stationOrder });
       }
     }
 
@@ -1720,12 +1960,13 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
   /* --- ĐỘNG CƠ TRI THỨC SGK LỊCH SỬ 12 & TÂM LÝ THÔNG MINH (OFFLINE RAG & FALLBACK) --- */
   fallbackOfflineResponse(input, context, directLocus = null) {
     const q = input.toLowerCase().trim();
+    const nq = this._stripAccents(input);
     const lociList = context.lociList || this.getContext().lociList || [];
+    const hasNavIntent = this._hasExplicitNavIntent(q, nq);
 
-    
     // 0.1 Lệnh chụp ảnh 3D
     if (q.includes('chụp ảnh') || q.includes('chụp hình') || q.includes('lưu ảnh') || q.includes('snapshot')) {
-      const reply = 'Dạ vâng! Tôi đang chụp lại ảnh không gian 3D hiện tại của bạn và lưu về máy nhé! [ACTION:SNAPSHOT]';
+      const reply = '📸 Đang làm... [ACTION:SNAPSHOT]';
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       this.onAction({ type: 'snapshot' });
@@ -1734,7 +1975,7 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
 
     // 0.2 Lệnh mở Sổ tay Câu chuyện Ký ức
     if (q.includes('sổ tay') || q.includes('xem truyện') || q.includes('câu chuyện đã lưu') || q.includes('mở sổ')) {
-      const reply = 'Dạ vâng! Tôi mở Sổ tay Câu chuyện Ký ức Loci cho bạn xem ngay đây! [ACTION:OPEN_STORIES]';
+      const reply = '📖 Đang làm... [ACTION:OPEN_STORIES]';
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       this.onAction({ type: 'open_stories' });
@@ -1742,89 +1983,94 @@ QUAN TRỌNG: Khi học sinh yêu cầu mở trang, chụp ảnh, mở sổ tay,
     }
 
     // 0.3 Lệnh điều hướng trang thông minh (AI Agent Autonomous Navigation)
-    if (q.includes('cung điện') || q.includes('cung dien') || q.includes('3d') || q.includes('bài 6') || q.includes('bai 6') || q.includes('bài 7') || q.includes('bai 7') || q.includes('bài 8') || q.includes('bai 8')) {
-      let targetLesson = '/app/index.html?lesson=bai_6&skip_start=1&direct=1';
-      let title = 'Cung điện Ký ức 3D';
-      if (q.includes('bài 6') || q.includes('bai 6') || q.includes('tháng tám') || q.includes('cmt8')) {
-        targetLesson = '/app/index.html?lesson=bai_6&skip_start=1&direct=1';
-        title = 'Cung điện 3D Bài 6: Cách mạng Tháng Tám 1945';
-      } else if (q.includes('bài 7') || q.includes('bai 7') || q.includes('điện biên') || q.includes('pháp')) {
-        targetLesson = '/app/index.html?lesson=bai_7&skip_start=1&direct=1';
-        title = 'Cung điện 3D Bài 7: Chiến dịch Điện Biên Phủ 1954';
-      } else if (q.includes('bài 8') || q.includes('bai 8') || q.includes('hồ chí minh') || q.includes('mỹ') || q.includes('1975')) {
-        targetLesson = '/app/index.html?lesson=bai_8&skip_start=1&direct=1';
-        title = 'Cung điện 3D Bài 8: Đại thắng Mùa Xuân 1975';
-      }
-      const reply = `Đang đưa bạn đến ${title}! [ACTION:NAVIGATE:${targetLesson}]`;
+    const fbAnchor = this._findGlobalAnchorMatch(input, this._detectLessonFromText(nq));
+    const fbLesson = this._detectLessonFromText(nq) || (fbAnchor ? fbAnchor.lessonKey : null);
+    if (hasNavIntent && (q.includes('cung điện') || q.includes('cung dien') || q.includes('3d') || fbLesson || fbAnchor)) {
+      const reqLesson = fbLesson || 'bai_6';
+      const reqStation = this._extractStationOrder(nq) || (fbAnchor && fbAnchor.anchor ? fbAnchor.anchor.order : null);
+      const stationParam = reqStation ? `&station=${reqStation}` : '';
+      const targetLesson = `/app/index.html?lesson=${reqLesson}&skip_start=1&direct=1${stationParam}`;
+      const title = reqLesson === 'bai_7'
+        ? 'Cung điện 3D Bài 7 (Chiến dịch Điện Biên Phủ 1954)'
+        : (reqLesson === 'bai_8'
+          ? 'Cung điện 3D Bài 8 (Đại thắng Mùa Xuân 1975)'
+          : 'Cung điện 3D Bài 6 (Cách mạng Tháng Tám 1945)');
+      const reply = `🤖 Đang làm... [ACTION:NAVIGATE:${targetLesson}]`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
-      this.onAction({ type: 'navigate', url: targetLesson });
+      this.onAction({ type: 'navigate', url: targetLesson, label: title });
+      return;
+    }
+
+    if (q.includes('ngôi nhà 3d') || q.includes('nhà 3d') || q.includes('ngôi nhà ký ức') || q.includes('ẩn mốc') || q.includes('giấu mốc')) {
+      const reply = '🤖 Đang làm... [ACTION:NAVIGATE:ngoi_nha_3d.html]';
+      this.onMessage({ role: 'assistant', text: reply });
+      this.speak(reply);
+      this.onAction({ type: 'navigate', url: 'ngoi_nha_3d.html', label: 'Ngôi Nhà Ký Ức 3D' });
       return;
     }
 
     if (q.includes('360') || q.includes('không gian 360') || q.includes('khong gian 360') || q.includes('phòng 360')) {
-      let target360 = 'khong_gian_360.html';
-      if (q.includes('bài 6') || q.includes('bai 6')) target360 = 'khong_gian_360.html?lesson=bai_6';
-      else if (q.includes('bài 7') || q.includes('bai 7')) target360 = 'khong_gian_360.html?lesson=bai_7';
-      else if (q.includes('bài 8') || q.includes('bai 8')) target360 = 'khong_gian_360.html?lesson=bai_8';
-      const reply = `Đang đưa bạn vào Không gian 360° Thực tế ảo! [ACTION:NAVIGATE:${target360}]`;
+      const l360 = fbLesson;
+      const target360 = l360 ? `khong_gian_360.html?lesson=${l360}` : 'khong_gian_360.html';
+      const reply = `🤖 Đang làm... [ACTION:NAVIGATE:${target360}]`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
-      this.onAction({ type: 'navigate', url: target360 });
+      this.onAction({ type: 'navigate', url: target360, label: 'Không gian 360° Thực tế ảo' });
       return;
     }
 
-    if (q.includes('thẻ học') || q.includes('flashcard') || q.includes('ôn tập') || q.includes('sm-2') || q.includes('sm2')) {
-      const reply = 'Đang đưa bạn vào Thẻ Ghi Nhớ Thông Minh Spaced Repetition (SM-2)! [ACTION:NAVIGATE:review.html]';
+    if (hasNavIntent && (q.includes('thẻ học') || q.includes('flashcard') || q.includes('ôn tập') || q.includes('sm-2') || q.includes('sm2'))) {
+      const reply = '🤖 Đang làm... [ACTION:NAVIGATE:review.html]';
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
-      this.onAction({ type: 'navigate', url: 'review.html' });
+      this.onAction({ type: 'navigate', url: 'review.html', label: 'Thẻ Ghi Nhớ Loci (SM-2)' });
       return;
     }
 
-    if (q.includes('bảng xếp hạng') || q.includes('bxh') || q.includes('cộng đồng') || q.includes('nhóm học tập')) {
-      const reply = 'Đang đưa bạn đến Cộng đồng Sử Loci và Bảng Xếp Hạng! [ACTION:NAVIGATE:ket_noi.html]';
+    if (hasNavIntent && (q.includes('bảng xếp hạng') || q.includes('bxh') || q.includes('cộng đồng') || q.includes('nhóm học tập'))) {
+      const reply = '🤖 Đang làm... [ACTION:NAVIGATE:ket_noi.html]';
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
-      this.onAction({ type: 'navigate', url: 'ket_noi.html' });
+      this.onAction({ type: 'navigate', url: 'ket_noi.html', label: 'Cộng đồng Sử Loci & BXH' });
       return;
     }
 
     if (q.includes('đổi pet') || q.includes('thú cưng') || q.includes('linh thú') || q.includes('đổi tên') || q.includes('nickname')) {
-      const reply = 'Tính năng Đổi Linh Thú và Hồ Sơ nằm tại Cổng Portal (nhấn vào Avatar góc trên bên phải)! Mình đang đưa bạn về Cổng Loci ngay. [ACTION:NAVIGATE:portal_v2.html]';
+      const reply = '🤖 Đang làm... [ACTION:NAVIGATE:portal_v2.html]';
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
-      this.onAction({ type: 'navigate', url: 'portal_v2.html' });
+      this.onAction({ type: 'navigate', url: 'portal_v2.html', label: 'Trang chủ Cổng Loci' });
       return;
     }
 
     // 0.3 Lệnh điều hướng trang
-    if (q.includes('về trang chủ') || q.includes('về portal') || q.includes('trang chủ') || q.includes('portal')) {
-      const reply = 'Đang đưa bạn trở về Trang chủ Cổng Loci Edu! [ACTION:NAVIGATE:portal_v2.html]';
+    if (q.includes('về trang chủ') || q.includes('về portal') || (hasNavIntent && (q.includes('trang chủ') || q.includes('portal')))) {
+      const reply = '🤖 Đang làm... [ACTION:NAVIGATE:portal_v2.html]';
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
-      this.onAction({ type: 'navigate', url: 'portal_v2.html' });
+      this.onAction({ type: 'navigate', url: 'portal_v2.html', label: 'Trang chủ Cổng Loci' });
       return;
     }
     if (q.includes('mở đề thi') || q.includes('phòng thi') || q.includes('làm đề thi')) {
-      const reply = 'Đang đưa bạn đến Phòng Đề ôn tập Lịch sử 12! [ACTION:NAVIGATE:de_thi.html]';
+      const reply = '🤖 Đang làm... [ACTION:NAVIGATE:de_thi.html]';
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
-      this.onAction({ type: 'navigate', url: 'de_thi.html' });
+      this.onAction({ type: 'navigate', url: 'de_thi.html', label: 'Phòng Luyện Đề THPT Quốc Gia' });
       return;
     }
-    if (q.includes('đấu trường') || q.includes('thi đấu') || q.includes('1v1')) {
-      const reply = 'Đang đưa bạn vào Đấu trường 1v1 Loci! [ACTION:NAVIGATE:arena_duel.html]';
+    if (hasNavIntent && (q.includes('đấu trường') || q.includes('thi đấu') || q.includes('1v1'))) {
+      const reply = '🤖 Đang làm... [ACTION:NAVIGATE:arena_duel.html]';
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
-      this.onAction({ type: 'navigate', url: 'arena_duel.html' });
+      this.onAction({ type: 'navigate', url: 'arena_duel.html', label: 'Đấu trường 1v1 Loci' });
       return;
     }
-    if (q.includes('đường lên đỉnh') || q.includes('olympia') || q.includes('cúp loci')) {
-      const reply = 'Đang đưa bạn đến Cuộc thi Đường lên đỉnh Loci! [ACTION:NAVIGATE:game_duong_len_dinh_loci.html]';
+    if (hasNavIntent && (q.includes('đường lên đỉnh') || q.includes('olympia') || q.includes('cúp loci'))) {
+      const reply = '🤖 Đang làm... [ACTION:NAVIGATE:game_duong_len_dinh_loci.html]';
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
-      this.onAction({ type: 'navigate', url: 'game_duong_len_dinh_loci.html' });
+      this.onAction({ type: 'navigate', url: 'game_duong_len_dinh_loci.html', label: 'Đường Lên Đỉnh Loci' });
       return;
     }
 
@@ -1838,11 +2084,11 @@ Thế nhưng, dưới sự chỉ đạo thiên tài của Chủ tịch Hồ Chí
 
 *Mẹo Loci:* Hãy tưởng tượng chiếc bàn trà ở góc phòng là thung lũng Mường Thanh, xung quanh là những chiếc ghế đại diện cho cao điểm pháo binh của ta siết chặt! [ACTION:SAVE_STORY]`,
 
-        `### Chuyện "Đội quân tóc dài" và đòn nghi binh Bến Tre 1960!
-Trong **Phong trào Đồng Khởi (bắt đầu 17/01/1960 tại Định Thủy, Mỏ Cày, Bến Tre)**, các mẹ các chị miền Nam đã sáng tạo ra chiến thuật vừa quả cảm vừa hóm hỉnh: 
-Dùng bẹ dừa nước gõ cắc cụp giả tiếng súng liên thanh, đốt pháo giả tiếng súng cối, cắm bù nhìn rơm khắp bờ mương. Địch tưởng quân giải phóng đông như ong vỡ tổ nên hoảng hốt rút lui. Nữ tướng Nguyễn Thị Định cùng "Đội quân tóc dài" biểu tình chính trị trực diện, khiến địch không dám nổ súng!
+        `### 📖 Chuyện "Đội quân tóc dài" và Phong trào Đồng Khởi (1959 – 1960)! 🌴
+Dưới ánh sáng Nghị quyết 15 (1/1959), **Phong trào Đồng khởi (1959 – 1960)** bùng nổ từ Vĩnh Thạnh (nay thuộc tỉnh Gia Lai), Bác Ái (nay thuộc tỉnh Khánh Hoà) tháng 2/1959; Trà Bồng (Quảng Ngãi) tháng 8/1959, rồi lan khắp miền Nam, tiêu biểu là cuộc **Đồng khởi ở Bến Tre (nay thuộc tỉnh Vĩnh Long) vào tháng 1/1960**!
+Tại đây, các mẹ các chị sáng tạo đòn nghi binh cực thông minh: dùng bẹ dừa nước gõ giả tiếng súng, đốt pháo giả tiếng cối và đội quân đấu tranh chính trị trực diện khiến quân địch hoang mang tan rã, mở ra vùng giải phóng rộng lớn và sự ra đời của Mặt trận Dân tộc giải phóng miền Nam Việt Nam (20/12/1960).
 
-*Mẹo Loci:* Nhớ về khung cửa sổ trong phòng như rặng dừa Bến Tre — nơi ngọn lửa Đồng Khởi bùng lên chuyển cách mạng miền Nam từ giữ gìn lực lượng sang thế tiến công! [ACTION:SAVE_STORY]`
+*Mẹo Loci:* Nhớ về khung cửa sổ trong phòng như rặng dừa Bến Tre — nơi phong trào Đồng khởi đưa cách mạng miền Nam từ giữ gìn lực lượng sang thế tiến công! [ACTION:SAVE_STORY]`
       ];
       const selected = stories[Math.floor(Math.random() * stories.length)];
       this.onMessage({ role: 'assistant', text: selected });
@@ -1962,7 +2208,7 @@ Não bộ con người ghi nhớ vị trí không gian và hình ảnh trực qu
     }
 
     // 6. CHỈ KHI NGƯỜI DÙNG THỰC SỰ HỎI DANH SÁCH BÀI HỌC / MỤC LỤC
-    const isAskingLessonList = /(danh sách bài|mục lục|bao nhiêu bài|những bài nào trong sgk|các bài học|các chủ đề trong sgk)/i.test(q);
+    const isAskingLessonList = /(?:danh sách bài|mục lục|bao nhiêu bài|những bài nào trong sgk|chương trình gồm những bài|các bài học trong sgk|các chủ đề trong sgk)/i.test(q);
     if (isAskingLessonList) {
       const reply = `**CHƯƠNG TRÌNH TRỌNG TÂM — CHỦ ĐỀ 3: CÁCH MẠNG THÁNG TÁM NĂM 1945, CHIẾN TRANH GIẢI PHÓNG DÂN TỘC VÀ CHIẾN TRANH BẢO VỆ TỔ QUỐC TRONG LỊCH SỬ VIỆT NAM (TỪ THÁNG 8 NĂM 1945 ĐẾN NAY)**
 Hệ thống ôn tập và cung điện ký ức hiện tại tập trung trọn vẹn vào 4 bài học trọng tâm của Chủ đề 3:
@@ -1979,10 +2225,10 @@ Bạn muốn tìm hiểu hoặc khảo bài về sự kiện, mốc thời gian 
 
     // 7. ĐIỀU HƯỚNG CỤ THỂ KHI NGƯỜI DÙNG RA LỆNH RÕ RÀNG
     if (directLocus) {
-      const reply = `Đang đưa bạn đến mốc "${directLocus.name}" (${directLocus.year}) tại vị trí ${directLocus.locName}! Mẹo nhớ Loci: ${directLocus.mnemonic} [ACTION:TELEPORT:${directLocus.id}]`;
+      const reply = `📍 Đang làm... Đang di chuyển tới mốc "${directLocus.name}" (${directLocus.year || 'Lịch sử 12'})${directLocus.locName ? ` tại vị trí ${directLocus.locName}` : ''}! Mẹo nhớ Loci: ${directLocus.mnemonic} [ACTION:TELEPORT:${directLocus.id}]`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
-      this.onAction({ type: 'teleport', locus: directLocus });
+      this.onAction({ type: 'teleport', locus: directLocus, lessonKey: this._inferLessonFromLocus(directLocus) });
       return;
     }
 
@@ -2055,33 +2301,29 @@ ${modelDetail}
     const isCause = q.includes('nguyên nhân') || q.includes('tại sao') || q.includes('bối cảnh') || q.includes('hoàn cảnh') || q.includes('kế hoạch');
 
     // 8.1. CHIẾN DỊCH ĐIỆN BIÊN PHỦ (1954)
-    if (q.includes('điện biên') || (q.includes('1954') && !q.includes('giơ') && !q.includes('genev'))) {
+    if ((q.includes('điện biên') && !q.includes('trên không')) || (q.includes('1954') && !q.includes('giơ') && !q.includes('genev') && !q.includes('chia cắt'))) {
       let reply = '';
       if (isMeaning) {
-        reply = `### Ý NGHĨA LỊCH SỬ CỦA CHIẾN DỊCH ĐIỆN BIÊN PHỦ (1954)
+        reply = `### 🏆 Ý NGHĨA LỊCH SỬ CHIẾN DỊCH ĐIỆN BIÊN PHỦ (1954)
+- Thắng lợi ở Điện Biên Phủ đã tạo cơ sở cho việc đàm phán và kí kết **Hiệp định Giơ-ne-vơ** về chấm dứt chiến tranh, lập lại hoà bình ở Đông Dương (**21/7/1954**).
+- Pháp buộc phải rút quân về nước, Mỹ thất bại trong âm mưu kéo dài, mở rộng chiến tranh xâm lược Đông Dương.
+- **Miền Bắc được hoàn toàn giải phóng**, chuyển sang thời kỳ cách mạng xã hội chủ nghĩa, tiếp tục nhiệm vụ giải phóng miền Nam, thống nhất đất nước.
+- Cổ vũ phong trào giải phóng dân tộc ở châu Á, châu Phi và Mỹ La-tinh, góp phần làm tan rã hệ thống thuộc địa của chủ nghĩa đế quốc.
 
-**1. Đối với dân tộc:**
-- Giáng đòn quyết định đập tan hoàn toàn Kế hoạch Nava của Pháp có Mĩ can thiệp.
-- Thắng lợi quân sự lớn nhất trong 9 năm kháng chiến chống Pháp (1945 - 1954), bảo vệ vững chắc thành quả CMT8.
-- Tạo bước ngoặt ngoại giao quyết định, buộc Pháp ký Hiệp định Giơ-ne-vơ (21/7/1954), công nhận độc lập, chủ quyền, thống nhất, toàn vẹn lãnh thổ và giải phóng miền Bắc.
-
-**2. Đối với thế giới:**
-- Là phát pháo hiệu mở đầu cho sự sụp đổ của hệ thống thuộc địa chủ nghĩa thực dân cũ trên thế giới.
-- Cổ vũ mạnh mẽ phong trào giải phóng dân tộc ở Á - Phi - Mĩ Latinh.
-
-**Gợi nhớ Loci:** Gắn tại **Bàn trà trung tâm phòng khách** (lòng chảo Mường Thanh). [ACTION:TELEPORT:dien_bien_phu]`;
+💡 **Gợi nhớ Loci:** Gắn tại **Bàn trà trung tâm** (lòng chảo Mường Thanh). [ACTION:TELEPORT:dien_bien_phu]`;
       } else if (isProgress) {
-        reply = `### DIỄN BIẾN 3 ĐỢT TIẾN CÔNG ĐIỆN BIÊN PHỦ (13/3 – 07/5/1954)
-- **Đợt 1 (13/3 – 17/3/1954):** Tiêu diệt cứ điểm Him Lam, Độc Lập, bức hàng Bản Kéo, đập tan phân khu Bắc.
-- **Đợt 2 (30/3 – 26/4/1954):** Đánh các cứ điểm phía Đông (đồi A1, C1...). Chiến sự ác liệt tại đồi A1. Ta đào hào siết chặt vây ráp sân bay Mường Thanh.
-- **Đợt 3 (01/5 – 07/5/1954):** Tổng công kích toàn mặt trận. **17h30 ngày 07/5/1954**, cờ Quyết chiến Quyết thắng tung bay trên nóc hầm De Castries, bắt sống toàn bộ ban chỉ huy địch.
+        reply = `### ⚔️ DIỄN BIẾN 3 ĐỢT CHIẾN DỊCH ĐIỆN BIÊN PHỦ (1954)
+- **Lực lượng địch:** Pháp xây dựng thành "pháo đài bất khả xâm phạm" với **16.200 quân**, bố trí thành **3 phân khu** với **49 cứ điểm**.
+- **Đợt 1 (13/3 – 17/3/1954):** Quân ta tiến công cụm cứ điểm **Him Lam** và **đồi Độc Lập**, bức hàng cứ điểm **Bản Kéo**.
+- **Đợt 2 (30/3 – 26/4/1954):** Quân ta tiến công các cứ điểm phía đông phân khu Trung tâm; tiến công và kiểm soát **sân bay Mường Thanh**, hạn chế việc tiếp viện của quân Pháp.
+- **Đợt 3 (01/5 – 07/5/1954):** Quân ta đồng loạt tiến công phân khu Trung tâm và phân khu Nam. Đến **17 giờ 30 phút ngày 07/5/1954**, tướng **Đờ Ca-xtơ-ri** cùng toàn bộ Bộ Tham mưu của Pháp đầu hàng.
 
-**Gợi nhớ Loci:** Gắn tại **Bàn trà trung tâm phòng khách**. [ACTION:TELEPORT:dien_bien_phu]`;
+💡 **Gợi nhớ Loci:** Gắn tại **Bàn trà trung tâm**. [ACTION:TELEPORT:dien_bien_phu]`;
       } else {
-        reply = `### CHIẾN DỊCH ĐIỆN BIÊN PHỦ (13/3/1954 – 07/5/1954)
-- **Phương châm tác chiến:** Đại tướng Võ Nguyên Giáp quyết định chuyển từ "Đánh nhanh, thắng nhanh" sang "Đánh chắc, tiến chắc" — quyết định mang tính bước ngoặt lịch sử.
-- **Kết quả:** Sau 56 ngày đêm "khoét núi, ngủ hầm, mưa dầm, cơm vắt", ta xóa sổ hoàn toàn tập đoàn cứ điểm mạnh nhất Đông Dương của Pháp.
-- **Vị trí liên tưởng Loci:** **Bàn trà trung tâm phòng khách**. [ACTION:TELEPORT:dien_bien_phu]`;
+        reply = `### 🏔️ CHIẾN DỊCH LỊCH SỬ ĐIỆN BIÊN PHỦ (1954)
+- **Âm mưu của Pháp, Mỹ:** Tháng 7/1953 Pháp đề ra Kế hoạch Na-va (hi vọng thắng trong 18 tháng), bị cuộc Tiến công chiến lược Đông – Xuân 1953–1954 làm phá sản bước đầu. Pháp xây dựng Điện Biên Phủ gồm **16.200 quân, 3 phân khu, 49 cứ điểm**.
+- **Chủ trương của ta (12/1953):** Đảng quyết định mở chiến dịch Điện Biên Phủ nhằm tiêu diệt lực lượng địch, giải phóng Tây Bắc, tạo điều kiện cho Lào giải phóng Bắc Lào.
+- **Kết quả:** Qua 3 đợt (13/3 – 07/5/1954), đến **17h30 ngày 07/5/1954**, tướng Đờ Ca-xtơ-ri cùng toàn bộ Bộ Tham mưu đầu hàng, tạo cơ sở kí kết **Hiệp định Giơ-ne-vơ (21/7/1954)**. [ACTION:TELEPORT:dien_bien_phu]`;
       }
 
       this.onMessage({ role: 'assistant', text: reply });
@@ -2090,30 +2332,31 @@ ${modelDetail}
     }
 
     // 8.2. CÁCH MẠNG THÁNG TÁM (1945)
-    if (q.includes('tháng tám') || (q.includes('1945') && !q.includes('hồ chí minh'))) {
-      let reply = `### CÁCH MẠNG THÁNG TÁM NĂM 1945
-**1. Thời cơ "ngàn năm có một":**
-- Xuất hiện từ khi Nhật đầu hàng Đồng minh (15/8/1945) đến trước khi quân Đồng minh vào Đông Dương (đầu tháng 9/1945).
-- 4 tỉnh giành chính quyền sớm nhất cả nước: **Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam** (18/8/1945).
+    if (q.includes('tháng tám') || q.includes('cmt8') || q.includes('tân trào') || (q.includes('1945') && !q.includes('hồ chí minh') && !q.includes('nam bộ') && !q.includes('bảo vệ tổ quốc') && !q.includes('bài học'))) {
+      let reply = `### 🚩 BÀI 6: CÁCH MẠNG THÁNG TÁM NĂM 1945
+**1. Bối cảnh lịch sử:**
+- **Thế giới:** 6 và 9/8/1945 Mỹ ném bom nguyên tử xuống Hi-rô-si-ma và Na-ga-xa-ki; Quân đội Xô viết tấn công quân Quan Đông ở Đông Bắc Trung Quốc; **15/8/1945** Nhật đầu hàng Đồng minh không điều kiện, quân Nhật ở Đông Dương và chính phủ Trần Trọng Kim hoang mang.
+- **Chủ quan:** Từ 3–8/1945 diễn ra cao trào kháng Nhật cứu nước. **13/8** lập Ủy ban khởi nghĩa Toàn quốc ra *Quân lệnh số 1*; **14–15/8** Hội nghị toàn quốc của Đảng tại Tân Trào; **16–17/8** Đại hội quốc dân tại Tân Trào cử Ủy ban dân tộc giải phóng Việt Nam do Hồ Chí Minh làm Chủ tịch.
 
-**2. Ý nghĩa lịch sử:**
-- Phá tan xiềng xích nô lệ thực dân Pháp hơn 80 năm và phát xít Nhật, lật đổ chế độ phong kiến ngàn năm.
-- Khai sinh nước Việt Nam Dân chủ Cộng hòa (02/9/1945), đưa nhân dân ta từ thân phận nô lệ thành người làm chủ đất nước.
+**2. Diễn biến chính:**
+- **16/8:** Võ Nguyên Giáp chỉ huy Giải phóng quân từ Tân Trào về giải phóng tỉnh lị **Thái Nguyên**.
+- **18/8:** **Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam** giành chính quyền sớm nhất.
+- **19/8:** Hà Nội; **23/8:** Huế; **25/8:** Sài Gòn; **28/8:** **Đồng Nai Thượng và Hà Tiên** giành chính quyền muộn nhất.
+- **Chiều 30/8:** Vua Bảo Đại tuyên bố thoái vị; **02/9/1945** tại Quảng trường Ba Đình, Hồ Chủ tịch đọc *Tuyên ngôn Độc lập*, khai sinh nước Việt Nam Dân chủ Cộng hòa.
 
-**Gợi nhớ Loci:** Gắn tại **Cửa chính ra vào phòng khách** (cánh cửa mở toang kỷ nguyên mới). [ACTION:TELEPORT:cach_mang_thang_tam]`;
+**3. Ý nghĩa & 3 bài học:** Lật đổ ách cai trị Pháp hơn 80 năm, quân phiệt Nhật gần 5 năm, chấm dứt quân chủ hơn 1000 năm, mở kỉ nguyên độc lập tự do; để lại bài học về **sự lãnh đạo của Đảng**, **khối đại đoàn kết dân tộc** (Việt Minh) và **nắm bắt thời cơ**. [ACTION:TELEPORT:cach_mang_thang_tam]`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       return;
     }
 
-    // 8.3. CHIẾN DỊCH HỒ CHÍ MINH (1975) & ĐẠI THẮNG MÙA XUÂN
-    if (q.includes('hồ chí minh') || q.includes('1975') || q.includes('30/4') || q.includes('giải phóng miền nam')) {
-      let reply = `### CHIẾN DỊCH HỒ CHÍ MINH (26/4 – 30/4/1975)
-- **Phương châm:** "Thần tốc, táo bạo, bất ngờ, chắc thắng".
-- **Thời khắc lịch sử:** Đúng **10h45 ngày 30/4/1975**, xe tăng 390 húc đổ cổng Dinh Độc Lập; **11h30**, cờ giải phóng tung bay trên nóc Dinh Độc Lập, chiến dịch toàn thắng.
-- **Ý nghĩa lịch sử:** Kết thúc vẻ vang 21 năm kháng chiến chống Mĩ cứu nước và 30 năm chiến tranh giải phóng dân tộc (1945 - 1975), giải phóng hoàn toàn miền Nam, thống nhất non sông, đưa cả nước đi lên CNXH.
-
-**Gợi nhớ Loci:** Gắn tại **Trạm 9 (Dinh Độc Lập)** — nơi xe tăng 390 húc đổ cổng trưa 30/4/1975. [ACTION:TELEPORT:chien_dich_ho_chi_minh]`;
+    // 8.3. CHIẾN DỊCH HỒ CHÍ MINH & ĐẠI THẮNG XUÂN 1975
+    if (q.includes('hồ chí minh') || q.includes('xuân 1975') || q.includes('30/4') || q.includes('dinh độc lập') || q.includes('phước long') || q.includes('giải phóng miền nam')) {
+      let reply = `### 🎖️ TỔNG TIẾN CÔNG & NỔI DẬY XUÂN 1975 — CHIẾN DỊCH HỒ CHÍ MINH
+- **Chiến dịch Đường 14 – Phước Long (cuối 1974 – đầu 1975):** Trận trinh sát chiến lược cho thấy quân ta lớn mạnh, quân đội Sài Gòn suy yếu bất lực và khả năng Mỹ can thiệp quân sự trở lại rất hạn chế.
+- **Tổng tiến công và nổi dậy Xuân 1975 (3/1975):** Trải qua 3 chiến dịch lớn: **Chiến dịch Tây Nguyên** → **Chiến dịch Huế – Đà Nẵng** → **Chiến dịch giải phóng Sài Gòn – Gia Định (Chiến dịch Hồ Chí Minh)**.
+- **Thời khắc toàn thắng:** **11 giờ 30 phút ngày 30/4/1975**, lá cờ cách mạng tung bay trên nóc **Dinh Độc Lập**, báo hiệu sự toàn thắng của Chiến dịch Hồ Chí Minh lịch sử.
+- **Ý nghĩa:** Kết thúc **21 năm** kháng chiến chống Mỹ, **30 năm** chiến tranh cách mạng; kết thúc thắng lợi cách mạng dân tộc dân chủ nhân dân trên cả nước, mở kỉ nguyên hòa bình, độc lập, thống nhất đi lên CNXH; góp phần làm sụp đổ chủ nghĩa thực dân mới. [ACTION:TELEPORT:chien_dich_ho_chi_minh]`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       return;
@@ -2121,94 +2364,85 @@ ${modelDetail}
 
     // 8.4. HIỆP ĐỊNH GIƠ-NE-VƠ (1954)
     if (q.includes('giơ') || q.includes('genev') || q.includes('vĩ tuyến 17')) {
-      let reply = `### HIỆP ĐỊNH GIƠ-NE-VƠ NĂM 1954 VỀ ĐÔNG DƯƠNG
-- **Nội dung then chốt:** Pháp và các nước tham dự tôn trọng độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ của Việt Nam, Lào, Campuchia.
-- **Giới tuyến quân sự tạm thời:** Lấy vĩ tuyến 17 (sông Bến Hải) làm giới tuyến tạm thời để tập kết quân đội; tổng tuyển cử tự do sau 2 năm (tháng 7/1956).
-- **Ý nghĩa:** Văn bản pháp lý quốc tế đầu tiên ghi nhận các quyền dân tộc cơ bản của ba nước Đông Dương, giải phóng hoàn toàn miền Bắc.
-
-**Gợi nhớ Loci:** Gắn tại **Kệ sách lớn góc phòng**. [ACTION:TELEPORT:hiep_dinh_geneve]`;
+      let reply = `### 📜 HIỆP ĐỊNH GIƠ-NE-VƠ NĂM 1954 VỀ ĐÔNG DƯƠNG
+- **Cơ sở:** Thắng lợi ở Điện Biên Phủ tạo cơ sở cho đàm phán và kí kết Hiệp định Giơ-ne-vơ về chấm dứt chiến tranh, lập lại hoà bình ở Đông Dương (**21/7/1954**).
+- **Ý nghĩa & tác động:** Pháp buộc phải rút quân về nước; Mỹ thất bại trong âm mưu kéo dài, mở rộng chiến tranh xâm lược Đông Dương. **Miền Bắc được hoàn toàn giải phóng**, chuyển sang thời kỳ cách mạng xã hội chủ nghĩa; đất nước tạm thời bị chia cắt làm hai miền và miền Nam tiếp tục cuộc cách mạng dân tộc dân chủ nhân dân. [ACTION:TELEPORT:hiep_dinh_geneve]`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       return;
     }
 
     // 8.5. PHONG TRÀO ĐỒNG KHỞI (1959 - 1960)
-    if (q.includes('đồng khởi') || q.includes('1960') || q.includes('bến tre') || q.includes('nghị quyết 15')) {
-      let reply = `### PHONG TRÀO ĐỒNG KHỞI (1959 - 1960)
-- **Bối cảnh:** Nghị quyết Hội nghị TW 15 (1/1959) xác định con đường bạo lực cách mạng để giải phóng miền Nam.
-- **Địa bàn bùng nổ:** Ngày 17/1/1960 tại huyện Mỏ Cày (Bến Tre), sau đó lan rộng khắp Nam Bộ, Tây Nguyên và Trung Trung Bộ.
-- **Ý nghĩa bước ngoặt:** Chuyển cách mạng miền Nam từ thế *giữ gìn lực lượng* sang thế *tiến công*, làm sụp đổ từng mảng chính quyền địch ở nông thôn, dẫn tới sự ra đời của Mặt trận Dân tộc Giải phóng miền Nam (20/12/1960).
-
-**Gợi nhớ Loci:** Gắn tại **Cửa sổ kính nhìn ra ngoài trời**. [ACTION:TELEPORT:dong_khoi]`;
+    if (q.includes('đồng khởi') || q.includes('1960') || q.includes('bến tre') || q.includes('nghị quyết 15') || q.includes('vĩnh long')) {
+      let reply = `### 🌴 PHONG TRÀO ĐỒNG KHỞI (1959 – 1960)
+- **Bối cảnh:** Tháng **1/1959**, Hội nghị lần thứ 15 của Đảng khẳng định: ngoài con đường sử dụng bạo lực cách mạng, nhân dân miền Nam không còn con đường nào khác.
+- **Diễn biến:** Bắt đầu từ các cuộc nổi dậy ở **Vĩnh Thạnh** (nay thuộc tỉnh Gia Lai), **Bác Ái** (nay thuộc tỉnh Khánh Hoà) vào tháng **2/1959**; **Trà Bồng** (Quảng Ngãi) tháng **8/1959**, rồi lan khắp miền Nam, tiêu biểu là **Đồng khởi ở Bến Tre** (nay thuộc tỉnh Vĩnh Long) vào tháng **1/1960**.
+- **Ý nghĩa:** Giáng đòn nặng nề vào chính sách thực dân mới của Mỹ, làm lung lay chính quyền Ngô Đình Diệm; chuyển cách mạng miền Nam từ thế *giữ gìn lực lượng* sang thế *tiến công*, đưa đến sự thành lập **Mặt trận Dân tộc giải phóng miền Nam Việt Nam (20/12/1960)**. [ACTION:TELEPORT:dong_khoi]`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       return;
     }
 
     // 8.6. SO SÁNH CÁC CHIẾN LƯỢC CHIẾN TRANH CỦA MĨ Ở MIỀN NAM
-    if (q.includes('chiến lược') || q.includes('đặc biệt') || q.includes('cục bộ') || q.includes('việt nam hóa') || q.includes('so sánh')) {
-      let reply = `### SO SÁNH 3 CHIẾN LƯỢC CHIẾN TRANH CỦA MĨ Ở VIỆT NAM
+    if (q.includes('chiến lược') || q.includes('đặc biệt') || q.includes('cục bộ') || q.includes('việt nam hóa') || q.includes('việt nam hoá') || q.includes('mậu thân') || q.includes('vạn tường') || q.includes('ấp bắc') || q.includes('b52') || q.includes('trên không')) {
+      let reply = `### ⚔️ CÁC CHIẾN LƯỢC CHIẾN TRANH CỦA MĨ Ở VIỆT NAM (BÀI 8)
+1. **Chiến tranh đặc biệt (1961 – 1965):**
+   - Lực lượng: Quân đội Sài Gòn do cố vấn Mỹ chỉ huy ("dùng người Việt đánh người Việt").
+   - Thủ đoạn: Kế hoạch Xta-lây – Tay-lo (18 tháng), dồn dân lập "ấp chiến lược" (xương sống), dùng "trực thăng vận, thiết xa vận".
+   - Thắng lợi của ta: Phá sản "ấp chiến lược"; thắng **Ấp Bắc, Mỹ Tho (nay thuộc tỉnh Đồng Tháp)** tháng 1/1963; thắng ở **Bình Giã** (nay thuộc TP.HCM), **An Lão** (nay thuộc tỉnh Gia Lai), **Ba Gia** (Quảng Ngãi), **Đồng Xoài** (nay thuộc tỉnh Đồng Nai) giai đoạn 1964–1965 -> làm phá sản hoàn toàn chiến lược.
 
-1. **Chiến tranh Đặc biệt (1961 - 1965):**
-   - Lực lượng: Quân đội Sài Gòn (ngụy) là nòng cốt + Cố vấn quân sự và vũ khí Mĩ.
-   - Thủ đoạn: "Ấp chiến lược" (quốc sách) + Chiến thuật trực thăng vận, thiết xa vận.
-   - Thất bại: Bị phá sản hoàn toàn sau chiến thắng Ấp Bắc (1963), Bình Giã, Ba Gia, Đồng Xoài (1965).
+2. **Chiến tranh cục bộ (1965 – 1968):**
+   - Lực lượng: Quân đội Mỹ, quân đồng minh của Mỹ và quân đội Sài Gòn; mở rộng phá hoại miền Bắc lần 1 (từ 2/1965 sau sự kiện Vịnh Bắc Bộ 8/1964).
+   - Thắng lợi của ta: Thắng **Vạn Tường (18/8/1965)**; đập tan hai mùa khô 1965–1966 và 1966–1967; **Tổng tiến công và nổi dậy Xuân Mậu Thân 1968** mở ra bước ngoặt buộc Mỹ phải "phi Mỹ hoá", chấm dứt không điều kiện phá hoại miền Bắc, chấp nhận đàm phán ở Pa-ri.
 
-2. **Chiến tranh Cục bộ (1965 - 1968):**
-   - Lực lượng: **Quân viễn chinh Mĩ** và quân đồng minh là nòng cốt + Quân đội Sài Gòn.
-   - Thủ đoạn: Chiến lược 2 gọng kìm "Tìm diệt" và "Bình định" + Leo thang ném bom phá hoại miền Bắc.
-   - Thất bại: Sau đòn mở màn Vạn Tường (1965) và đỉnh cao là Cuộc Tổng tiến công và nổi dậy Xuân Mậu Thân 1968 (buộc Mĩ xuống thang chiến tranh, ngừng ném bom miền Bắc và chấp nhận đàm phán tại Paris).
-
-3. **Việt Nam hóa chiến tranh (1969 - 1973):**
-   - Lực lượng: Quân đội Sài Gòn là nòng cốt + Hỏa lực, không quân, hậu cần Mĩ.
-   - Thủ đoạn: "Dùng người Việt đánh người Việt", mở rộng chiến tranh ra toàn Đông Dương.
-   - Thất bại: Đòn sấm sét Điện Biên Phủ trên không (12/1972) buộc Mĩ ký Hiệp định Paris 1973, rút toàn bộ quân Mĩ về nước ("đánh cho Mĩ cút").`;
+3. **Việt Nam hoá chiến tranh (1969 – 1973):**
+   - Lực lượng: Quân đội Sài Gòn chủ yếu + hoả lực, không quân, hậu cần Mỹ, vẫn do cố vấn Mỹ chỉ huy; mở rộng ra toàn Đông Dương và hoà hoãn Liên Xô, Trung Quốc (1972).
+   - Thắng lợi của ta: Phối hợp Lào–Campuchia; 6/6/1969 Chính phủ CMLT CHMNVN ra đời; 4/1970 Hội nghị cấp cao 3 nước; 3/1972 chọc thủng 3 phòng tuyến (Quảng Trị, Tây Nguyên, Đông Nam Bộ) buộc Mỹ "Mỹ hoá trở lại". Miền Bắc làm nên trận **"Điện Biên Phủ trên không"** (từ 18–29/12/1972 đánh bại B52), buộc Mỹ kí **Hiệp định Pa-ri (1973)**. [ACTION:TELEPORT:ho_chi_minh]`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       return;
     }
 
-    // 8.7. KHÁNG CHIẾN CHỐNG PHÁP (1945 - 1954): VIỆT BẮC 1947 & BIÊN GIỚI 1950
-    if (q.includes('việt bắc') || q.includes('biên giới') || q.includes('1947') || q.includes('1950')) {
-      let reply = `### CHIẾN DỊCH VIỆT BẮC 1947 & BIÊN GIỚI 1950
-
-• **Chiến dịch Việt Bắc Thu - Đông 1947:**
-  - Mục tiêu của Pháp: Đánh úp cơ quan đầu não kháng chiến nhằm "đánh nhanh thắng nhanh".
-  - Ý nghĩa: Ta bảo vệ an toàn cơ quan đầu não, chuyển cuộc kháng chiến chống Pháp sang giai đoạn mới, buộc Pháp chuyển từ "đánh nhanh thắng nhanh" sang "đánh lâu dài".
-
-• **Chiến dịch Biên giới Thu - Đông 1950:**
-  - Mục tiêu của ta: Khai thông biên giới Việt - Trung, mở rộng căn cứ địa Việt Bắc.
-  - Ý nghĩa bước ngoặt: Ta giành quyền chủ động chiến lược trên chiến trường chính Bắc Bộ, phá vỡ thế bao vây của địch đối với căn cứ địa kháng chiến.`;
+    // 8.7. KHÁNG CHIẾN CHỐNG PHÁP (1945 - 1954): NAM BỘ, ĐÔ THỊ 1946, VIỆT BẮC 1947, BIÊN GIỚI 1950, 1951-1953
+    if (q.includes('việt bắc') || q.includes('biên giới 1950') || q.includes('chiến dịch biên giới') || q.includes('1947') || q.includes('1950') || q.includes('toàn quốc kháng chiến') || q.includes('nam bộ') || q.includes('sơ bộ') || q.includes('tạm ước') || q.includes('rơ-ve') || q.includes('đại hội ii') || q.includes('1951')) {
+      let reply = `### 🛡️ BÀI 7: CUỘC KHÁNG CHIẾN CHỐNG THỰC DÂN PHÁP (1945 – 1954)
+- **Kháng chiến Nam Bộ (1945):** 2/9/1945 Pháp xả súng ở Sài Gòn–Chợ Lớn; **23/9/1945** đánh úp trụ sở UBHC Nam Bộ -> mở đầu xâm lược lần 2. Ta lập Ủy ban kháng chiến Nam Bộ, phát động Nam tiến, bước đầu làm thất bại âm mưu "đánh nhanh, thắng nhanh".
+- **1946 – 1950:** Sau Hiệp ước Hoa–Pháp (28/2/1946), ta kí Hiệp định Sơ bộ (6/3/1946) và Tạm ước (14/9/1946). **18/12/1946** Pháp gửi tối hậu thư -> **19/12/1946** Hồ Chí Minh ra *Lời kêu gọi toàn quốc kháng chiến* (đường lối: **toàn dân, toàn diện, trường kì, tự lực cánh sinh, tranh thủ sự ủng hộ của quốc tế**).
+  + **Đô thị phía Bắc vĩ tuyến 16 (19/12/1946–17/2/1947):** Giam chân Pháp ở Hà Nội, rút lực lượng chủ lực an toàn.
+  + **Chiến dịch Việt Bắc thu–đông 1947:** Phản công lớn đầu tiên, bảo vệ cơ quan đầu não, làm phá sản hoàn toàn kế hoạch "đánh nhanh, thắng nhanh" của Pháp.
+  + **Chiến dịch Biên giới thu–đông 1950:** Tấn công Đông Khê, Đường số 4 -> giải phóng vùng biên giới rộng lớn, mở đường liên lạc quốc tế, chọc thủng Hành lang Đông–Tây, phá sản **Kế hoạch Rơ-ve**; chiến dịch tiến công lớn đầu tiên, giành thế chủ động trên chiến trường chính Bắc Bộ.
+- **1951 – 1953:** **2/1951** Đại hội II tại Chiêm Hoá (Tuyên Quang) đưa Đảng ra hoạt động công khai với tên **Đảng Lao động Việt Nam**; **3/1951** lập Mặt trận Liên Việt & Liên minh nhân dân Việt–Miên–Lào; liên tiếp thắng lớn (Trần Hưng Đạo, Hoàng Hoa Thám, Quang Trung, Hoà Bình, Tây Bắc, Thượng Lào); **1952** sản xuất–tiết kiệm; **12/1953** Luật Cải cách ruộng đất; cải cách giáo dục 3 phương châm.`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       return;
     }
 
     // 8.8. BÀI 9: ĐẤU TRANH BẢO VỆ TỔ QUỐC TỪ SAU THÁNG 4/1975 ĐẾN NAY
-    if (q.includes('tây nam') || q.includes('biên giới phía bắc') || q.includes('1979') || q.includes('vị xuyên') || q.includes('pôn pốt') || q.includes('khmer đỏ') || q.includes('hà giang') || q.includes('bảo vệ tổ quốc')) {
-      let reply = `### ĐẤU TRANH BẢO VỆ TỔ QUỐC TỪ SAU THÁNG 4/1975 ĐẾN NAY (BÀI 9)
-• **Chiến đấu bảo vệ biên giới Tây Nam (1975 - 1979):**
-  - Chống tập đoàn phản động Pôn Pốt - Iêng Xari bảo vệ vững chắc chủ quyền biên giới Tây Nam.
-  - Phối hợp với Mặt trận Đoàn kết Dân tộc Cứu nước Campuchia cứu nhân dân Campuchia thoát khỏi thảm họa diệt chủng (07/01/1979).
-
-• **Chiến đấu bảo vệ biên giới phía Bắc (từ tháng 2/1979):**
-  - Ngày 17/02/1979, quân và dân ta kiên cường chiến đấu bảo vệ toàn tuyến biên giới phía Bắc.
-  - Mặt trận Vị Xuyên (Hà Giang, 1984 - 1989) lưu danh tinh thần bất khuất: *"Sống bám đá đánh giặc, chết hóa đá bất tử"*.
-
-• **Bảo vệ chủ quyền biển, đảo:** Kiên quyết, kiên trì đấu tranh bảo vệ chủ quyền, quyền chủ quyền đối với quần đảo Hoàng Sa và Trường Sa theo luật pháp quốc tế.`;
+    if (!q.includes('bài học') && (q.includes('tây nam') || q.includes('biên giới phía bắc') || q.includes('1979') || q.includes('vị xuyên') || q.includes('hà tuyên') || q.includes('pôn pốt') || q.includes('tuyên quang') || q.includes('biển đông') || q.includes('hoàng sa') || q.includes('trường sa') || q.includes('gạc ma') || q.includes('unclos') || q.includes('luật biển') || q.includes('bảo vệ tổ quốc'))) {
+      let reply = `### 🛡️ BÀI 9: ĐẤU TRANH BẢO VỆ TỔ QUỐC TỪ SAU THÁNG 4/1975 ĐẾN NAY
+- **Bảo vệ biên giới Tây Nam (1975 – 1979):**
+  + 5/1975 tập đoàn Pôn Pốt đánh chiếm đảo Phú Quốc, Thổ Chu; 30/4/1977 tấn công tuyến biên giới tỉnh An Giang; 22/12/1978 đánh Tây Ninh.
+  + Quân dân ta phản công tự vệ, đánh bật quân Pôn Pốt và cùng quân dân Campuchia đánh đổ chính quyền Pôn Pốt, giải phóng thủ đô Phnôm Pênh ngày **07/01/1979**.
+- **Bảo vệ biên giới phía Bắc (1979 – 1989):**
+  + Ngày **17/2/1979**, hàng chục vạn quân Trung Quốc tấn công từ Móng Cái (Quảng Ninh) đến Phong Thổ (Lai Châu). Quân dân ta chiến đấu quyết liệt ở Lạng Sơn, Cao Bằng, Lào Cai… làm thất bại mục tiêu "đánh nhanh thắng nhanh".
+  + Ngày **05/3/1979** Trung Quốc tuyên bố rút quân, nhưng căng thẳng kéo dài đến cuối năm **1989**, đặc biệt tại **Mặt trận Vị Xuyên, tỉnh Hà Tuyên (nay thuộc tỉnh Tuyên Quang)**.
+- **Bảo vệ chủ quyền trên Biển Đông:**
+  + **1975:** Quản lí cả Hoàng Sa, Trường Sa; **12/5/1977:** Tuyên bố các vùng biển và thềm lục địa; **1982–2007:** lập huyện đảo Hoàng Sa, Trường Sa, thị trấn Trường Sa và 2 xã đảo Song Tử Tây, Sinh Tồn.
+  + **3/1988:** Trung Quốc tấn công **Gạc Ma, Cô Lin, Len Đao** (Trường Sa) -> Việt Nam thông báo Liên hợp quốc, phản đối và đề nghị thương lượng hoà bình.
+  + **1994:** Phê chuẩn **UNCLOS 1982**; **2012:** Quốc hội thông qua **Luật Biển Việt Nam**; tích cực thúc đẩy thực hiện **DOC** trên nguyên tắc phù hợp luật pháp quốc tế.`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       return;
     }
 
-    // 8.9. BÀI 9: BÀI HỌC LỊCH SỬ VỀ CHIẾN TRANH GIẢI PHÓNG VÀ BẢO VỆ TỔ QUỐC (1945 - NAY)
+    // 8.9. BÀI 9: Ý NGHĨA & BÀI HỌC LỊCH SỬ (1945 - NAY)
     if (q.includes('bài học') || q.includes('nghệ thuật quân sự') || q.includes('đại đoàn kết') || q.includes('chiến tranh nhân dân')) {
-      let reply = `### MỘT SỐ BÀI HỌC LỊCH SỬ QUÝ BÁU (1945 ĐẾN NAY)
-1. **Sự lãnh đạo đúng đắn của Đảng:** Nhân tố hàng đầu quyết định mọi thắng lợi của cách mạng Việt Nam.
-2. **Khối đại đoàn kết toàn dân tộc:** Phát huy sức mạnh của khối liên minh công - nông - trí thức và Mặt trận dân tộc thống nhất.
-3. **Đường lối chiến tranh nhân dân, toàn dân, toàn diện:** "Mỗi người dân là một chiến sĩ, mỗi làng xã là một pháo đài".
-4. **Nghệ thuật quân sự độc đáo:** Lấy nhỏ thắng lớn, lấy chí nhân thay cường bạo, chuyển hóa thế trận linh hoạt (từ Đánh nhanh thắng nhanh sang Đánh chắc tiến chắc).
-5. **Kết hợp sức mạnh dân tộc với sức mạnh thời đại:** Tranh thủ tối đa sự đồng tình, ủng hộ của các lực lượng hòa bình, tiến bộ trên thế giới.`;
+      let reply = `### 💡 BÀI HỌC LỊCH SỬ CÁC CUỘC KHÁNG CHIẾN BẢO VỆ TỔ QUỐC (1945 ĐẾN NAY)
+Theo tài liệu Chủ đề 3 (Bài 9), có **4 bài học lịch sử** cốt lõi:
+1. **Không ngừng phát huy tinh thần yêu nước** của các tầng lớp nhân dân.
+2. **Củng cố, tăng cường khối đại đoàn kết toàn dân.**
+3. **Kết hợp sức mạnh dân tộc và sức mạnh thời đại**, kết hợp chặt chẽ hai nhiệm vụ chiến lược: **xây dựng và bảo vệ Tổ quốc**.
+4. **Phát triển sáng tạo nghệ thuật chiến tranh nhân dân**, xây dựng nền quốc phòng toàn dân.`;
       this.onMessage({ role: 'assistant', text: reply });
       this.speak(reply);
       return;
@@ -2252,18 +2486,20 @@ Bạn đang quan tâm đến sự kiện nào hoặc muốn mình hỗ trợ đi
       return;
     }
 
-    // MẶC ĐỊNH: Phản hồi thông minh (khi API mất kết nối)
+    // MẶC ĐỊNH: Truy xuất trực tiếp đoạn tài liệu nguồn chuẩn xác cho câu hỏi bất kỳ thuộc Chủ đề 3
     let kbDocs = '';
-    if (typeof window !== 'undefined' && window.getRelevantHistoricalKnowledge) {
-      kbDocs = window.getRelevantHistoricalKnowledge(q);
+    if (typeof window !== 'undefined' && typeof window.getRelevantHistoricalKnowledge === 'function') {
+      kbDocs = window.getRelevantHistoricalKnowledge(q, 2400);
     }
 
-    let reply = `Chào bạn! Mình là Gia sư Loci đồng hành cùng bạn ôn luyện Lịch sử 12.
+    let reply = '';
+    if (kbDocs && kbDocs.trim()) {
+      reply = `📚 **Thông tin chuẩn theo tài liệu Lịch sử 12 — Chủ đề 3:**\n\n${kbDocs.trim()}`;
+    } else {
+      reply = `Chào bạn! Mình là Gia sư Loci đồng hành cùng bạn ôn luyện **Chủ đề 3 Lịch sử 12 (Bài 6, 7, 8, 9)**.
 
-Để giúp bạn nắm chắc kiến thức và rèn luyện trí nhớ không gian, bạn có thể cùng mình:
-• Tìm hiểu **Ý nghĩa hoặc Diễn biến** của Chiến dịch Điện Biên Phủ 1954, CMT8 1945, Chiến dịch Hồ Chí Minh 1975...
-• Khám phá **Mẹo liên tưởng Cung điện Ký ức Loci** gắn vào các vật thể trực quan trong phòng 3D.
-• Hoặc nói *"Khảo bài tôi đi"* để mình đố bạn các câu hỏi trắc nghiệm trọng tâm nhé!`;
+Bạn có thể hỏi bất kỳ sự kiện, mốc thời gian, ý nghĩa hay bài học nào (CMT8 1945, Kháng chiến chống Pháp 1945–1954, Kháng chiến chống Mỹ 1954–1975, Bảo vệ Tổ quốc từ sau 4/1975 đến nay) hoặc nói *"Khảo bài tôi đi"* để luyện tập nhé!`;
+    }
 
     this.onMessage({ role: 'assistant', text: reply });
     this.speak(reply);

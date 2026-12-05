@@ -146,7 +146,7 @@ export const LociFirebase = {
 
         const randomAvatars = (typeof window !== 'undefined' && window.LociAccountManager && Array.isArray(window.LociAccountManager.AVATAR_FILES))
             ? window.LociAccountManager.AVATAR_FILES
-            : ['assets/images/avatars/student_1.jpg', 'assets/images/avatars/01-tap-4-avatar-goc_1.webp', 'assets/images/avatars/02-tap-4-avatar-cute_1.webp', 'assets/images/avatars/04-hai-ba-trung.webp'];
+            : ['assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp', 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_2.webp', 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_3.webp', 'assets/images/avatars/04-hai-ba-trung.webp'];
         const chosenAvatar = randomAvatars[Math.floor(Math.random() * randomAvatars.length)];
 
         const userData = {
@@ -729,6 +729,90 @@ export const LociFirebase = {
 
     async adminDelete(colName, id) {
         await deleteDoc(doc(db, colName, id));
+    },
+
+    // --- 2c. THÔNG BÁO TOÀN HỆ THỐNG (HASHADMIN BROADCAST) ---
+
+    async publishSystemAnnouncement({ title, content, level = 'info', pinned = true, authorName = 'Ban Quản Trị LOCI' }) {
+        const id = 'ann_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        const payload = {
+            id,
+            title: String(title || 'Thông báo từ Quản trị viên').trim(),
+            content: String(content || '').trim(),
+            level: String(level || 'info'),
+            pinned: Boolean(pinned),
+            authorName: String(authorName || 'Admin LOCI'),
+            createdAt: new Date().toISOString()
+        };
+        try {
+            const raw = localStorage.getItem('loci_system_announcements_v1');
+            const arr = raw ? JSON.parse(raw) : [];
+            const next = [payload, ...(Array.isArray(arr) ? arr : [])].slice(0, 30);
+            localStorage.setItem('loci_system_announcements_v1', JSON.stringify(next));
+        } catch (_) {}
+        try {
+            if (db) {
+                await this._withTimeout(setDoc(doc(db, 'system_announcements', id), payload), 3500);
+            }
+        } catch (err) {
+            console.warn('[Firestore] Lưu thông báo lên cloud thất bại, đã lưu cục bộ:', err?.message || err);
+        }
+        return payload;
+    },
+
+    async loadSystemAnnouncements(limitCount = 20) {
+        let localList = [];
+        try {
+            const raw = localStorage.getItem('loci_system_announcements_v1');
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) localList = parsed;
+            }
+        } catch (_) {}
+        try {
+            if (db) {
+                const snap = await this._withTimeout(getDocs(collection(db, 'system_announcements')), 3000);
+                const cloudList = [];
+                snap.forEach(d => cloudList.push({ id: d.id, ...d.data() }));
+                const byId = new Map();
+                localList.forEach(a => { if (a && a.id) byId.set(a.id, a); });
+                cloudList.forEach(a => { if (a && a.id) byId.set(a.id, a); });
+                const merged = Array.from(byId.values()).sort((a, b) => {
+                    if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+                    return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+                });
+                return merged.slice(0, limitCount);
+            }
+        } catch (err) {
+            console.warn('[Firestore] Không tải được system_announcements, dùng local:', err?.message || err);
+        }
+        return localList.slice(0, limitCount);
+    },
+
+    async toggleAnnouncementPin(id, pinned) {
+        try {
+            const raw = localStorage.getItem('loci_system_announcements_v1');
+            if (raw) {
+                const arr = JSON.parse(raw).map(a => a.id === id ? { ...a, pinned: Boolean(pinned) } : a);
+                localStorage.setItem('loci_system_announcements_v1', JSON.stringify(arr));
+            }
+        } catch (_) {}
+        try {
+            if (db) await this._withTimeout(updateDoc(doc(db, 'system_announcements', id), { pinned: Boolean(pinned) }), 3000);
+        } catch (_) {}
+    },
+
+    async deleteSystemAnnouncement(id) {
+        try {
+            const raw = localStorage.getItem('loci_system_announcements_v1');
+            if (raw) {
+                const arr = JSON.parse(raw).filter(a => a.id !== id);
+                localStorage.setItem('loci_system_announcements_v1', JSON.stringify(arr));
+            }
+        } catch (_) {}
+        try {
+            if (db) await this._withTimeout(deleteDoc(doc(db, 'system_announcements', id)), 3000);
+        } catch (_) {}
     },
 
     // --- 3. FIREBASE STORAGE (LƯU TRỮ ẢNH & TÀI LIỆU) ---

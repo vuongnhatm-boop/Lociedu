@@ -13008,6 +13008,9 @@
                         <button class="topbar-dropdown-item nav-item" data-tab="spaces" onclick="window.switchPortalTab('spaces')">
                             <span>Phòng 360° tự chụp</span>
                         </button>
+                        <button class="topbar-dropdown-item" onclick="window.location.href=(window.location.pathname.indexOf('/app/')!==-1?'../ngoi_nha_3d.html':'ngoi_nha_3d.html')">
+                            <span>🏠 Ngôi Nhà 3D (Ẩn mốc đồ vật)</span>
+                        </button>
                         <button class="topbar-dropdown-item nav-item" data-tab="ai" onclick="window.switchPortalTab('ai')">
                             <span>Gia sư AI</span>
                         </button>
@@ -15668,6 +15671,13 @@
                 file: 'abandoned_city_street_opt.glb?v=8.3',
                 img: 'assets/images/bai8/b8_img15.jpg',
                 lesson: 'bai_8'
+            },
+            {
+                name: 'Ngôi Nhà Ký Ức 3D (Ẩn Mốc Vào Đồ Vật)',
+                note: 'Ngôi nhà 3D 5 phòng với 19 đồ vật như thật · Cơ chế cất giấu & truy tìm mốc Loci',
+                customHref: 'ngoi_nha_3d.html',
+                customBadge: '19 ĐỒ VẬT • ẨN MỐC',
+                img: 'assets/images/bai6/tram5_bac_bo_phu.jpg'
             }
         ];
         const grid = document.getElementById('space-grid');
@@ -15679,13 +15689,17 @@
             // Dùng đường dẫn phù hợp theo ngữ cảnh: nếu đang ở trong thư mục /app/ thì gọi 'index.html', nếu ở ngoài root thì gọi 'app/index.html'
             const isInsideApp = window.location.pathname.indexOf('/app/') !== -1;
             const appPathPrefix = isInsideApp ? '' : 'app/';
-            let href = modelPath ? (appPathPrefix + 'index.html?model=' + encodeURIComponent(modelPath) + '&name=' + encodeURIComponent(s.name)) : (appPathPrefix + 'index.html?name=' + encodeURIComponent(s.name));
-            if (s.lesson) {
-                href += '&lesson=' + encodeURIComponent(s.lesson);
+            let href = s.customHref
+                ? (isInsideApp ? '../' + s.customHref : s.customHref)
+                : (modelPath ? (appPathPrefix + 'index.html?model=' + encodeURIComponent(modelPath) + '&name=' + encodeURIComponent(s.name)) : (appPathPrefix + 'index.html?name=' + encodeURIComponent(s.name)));
+            if (!s.customHref) {
+                if (s.lesson) {
+                    href += '&lesson=' + encodeURIComponent(s.lesson);
+                }
+                href += '&skip_start=1&direct=1';
             }
-            href += '&skip_start=1&direct=1';
             const thumbStyle = `background: url('${s.img}') center/cover no-repeat;`;
-            let badge = '9 MỐC 3D • SGK MỚI';
+            let badge = s.customBadge || '9 MỐC 3D • SGK MỚI';
             if (s.lesson === 'bai_6') badge = '9 MỐC 3D • CÁCH MẠNG T8';
             else if (s.lesson === 'bai_7') badge = '5 MỐC 3D • ĐIỆN BIÊN PHỦ';
             else if (s.lesson === 'bai_8') badge = '9 MỐC 3D • VĨ TUYẾN 17';
@@ -15696,7 +15710,7 @@
                         <span class="space-enter-btn">Vào phòng ➔</span>
                     </div>`;
 
-            return `<a class="space" href="${href}" onclick="event.preventDefault(); window.enterSpatialRoom('${href}', '${s.name}', '${s.lesson}')">
+            return `<a class="space" href="${href}" data-lesson="${s.lesson || 'bai_6'}" onclick="event.preventDefault(); window.enterSpatialRoom('${href}', '${s.name}', '${s.lesson}')">
                 <div class="space-thumb" style="${thumbStyle}">
                     <span class="space-pill-top">${badge}</span>
                     <span class="space-pill-bottom">KHÔNG GIAN 3D</span>
@@ -15708,6 +15722,43 @@
                 </div>
             </a>`;
         }).join('');
+
+        // Prefetch thông minh file phòng 3D vào Cache API khi rê chuột hoặc rảnh rỗi (tôn trọng Save-Data)
+        (function initPortalRoomPrefetch() {
+            if (typeof window === 'undefined' || !window.caches) return;
+            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            if (conn && (conn.saveData || conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g')) return;
+            const ROOM_BY_LESSON = {
+                bai_6: '/trien_lam_nau.glb?v=10.0',
+                bai_7: '/big_square_commercial_building_opt.glb?v=10.0',
+                bai_8: '/abandoned_city_street_opt.glb?v=10.0'
+            };
+            const warmed = new Set();
+            async function warmRoomGlb(url) {
+                if (!url || warmed.has(url)) return;
+                warmed.add(url);
+                try {
+                    const cache = await window.caches.open('loci-glb-bin-v6');
+                    const hit = await cache.match(url);
+                    if (hit && hit.ok) return;
+                    const resp = await fetch(url, { mode: 'cors', credentials: 'same-origin' });
+                    if (resp && resp.ok) await cache.put(url, resp);
+                } catch (_) {}
+            }
+            grid.querySelectorAll('a.space[data-lesson]').forEach((card) => {
+                const url = ROOM_BY_LESSON[card.getAttribute('data-lesson')];
+                if (!url) return;
+                const trigger = () => warmRoomGlb(url);
+                card.addEventListener('pointerenter', trigger, { passive: true, once: true });
+                card.addEventListener('touchstart', trigger, { passive: true, once: true });
+            });
+            const scheduleIdle = window.requestIdleCallback || ((fn) => setTimeout(fn, 2000));
+            setTimeout(() => scheduleIdle(() => {
+                warmRoomGlb('/libs/draco/draco_decoder.wasm');
+                warmRoomGlb('/libs/draco/draco_wasm_wrapper.js');
+                warmRoomGlb(ROOM_BY_LESSON.bai_6);
+            }), 1800);
+        })();
 
         // Tải các không gian tự chụp từ localStorage & Cloud
         async function renderMySpaces() {
@@ -15726,7 +15777,7 @@
                         const thumbImg = s.thumb || s.imageURL || '';
                         return `<a class="space" href="khong_gian_360.html?open=${encodeURIComponent(s.id)}" style="position:relative;">
                             <div class="space-thumb" style="background-image:url('${thumbImg}'); background-size: cover; background-position: center; position:relative;">
-                                <button class="portal-card-share-btn" onclick="event.preventDefault(); event.stopPropagation(); window.location.href='khong_gian_360.html?open=' + encodeURIComponent('${s.id}') + '&autoShare=1';" title="Chia sẻ không gian qua liên kết" style="position:absolute; top:8px; right:8px; width:30px; height:30px; border-radius:50%; background:rgba(2,132,199,0.9); color:#fff; border:none; cursor:pointer; display:grid; place-items:center; font-size:13px; box-shadow:0 2px 8px rgba(0,0,0,0.3); z-index:5; transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='scale(1)'">🔗</button>
+                                <button class="portal-card-share-btn" onclick="event.preventDefault(); event.stopPropagation(); window.location.href='khong_gian_360.html?open=' + encodeURIComponent('${s.id}') + '&autoShare=1';" title="Chia sẻ không gian qua liên kết" style="position:absolute; top:8px; right:8px; width:30px; height:30px; border-radius:50%; background:rgba(2,132,199,0.9); color:#fff; border:none; cursor:pointer; display:grid; place-items:center; font-size:13px; box-shadow:0 2px 8px rgba(0,0,0,0.3); z-index:5; transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='scale(1)'"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
                             </div>
                             <div class="space-body">
                                 <b>${s.name || 'Không gian 360'}</b>
@@ -15758,7 +15809,7 @@
                             return `<a class="space" href="khong_gian_360.html?share=${encodeURIComponent(s.shareId)}" style="position:relative;">
                                 <div class="space-thumb" style="background-image:url('${thumbImg}'); background-size: cover; background-position: center; position:relative;">
                                     <span style="position:absolute; top:8px; left:8px; background:rgba(2,132,199,0.92); color:#fff; font-size:10px; font-weight:800; padding:2px 8px; border-radius:99px; letter-spacing:0.4px;">TRỰC TUYẾN</span>
-                                    <button class="portal-card-share-btn" onclick="event.preventDefault(); event.stopPropagation(); if (navigator.clipboard) { navigator.clipboard.writeText('${shareUrl}'); alert('Đã sao chép liên kết chia sẻ trực tuyến:\\n${shareUrl}'); } else { prompt('Sao chép liên kết chia sẻ trực tuyến:', '${shareUrl}'); }" title="Sao chép liên kết chia sẻ" style="position:absolute; top:8px; right:8px; width:30px; height:30px; border-radius:50%; background:rgba(15,23,42,0.7); color:#fff; border:none; cursor:pointer; display:grid; place-items:center; font-size:13px; box-shadow:0 2px 8px rgba(0,0,0,0.3); z-index:5; transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='scale(1)'">🔗</button>
+                                    <button class="portal-card-share-btn" onclick="event.preventDefault(); event.stopPropagation(); if (navigator.clipboard) { navigator.clipboard.writeText('${shareUrl}'); alert('Đã sao chép liên kết chia sẻ trực tuyến:\\n${shareUrl}'); } else { prompt('Sao chép liên kết chia sẻ trực tuyến:', '${shareUrl}'); }" title="Sao chép liên kết chia sẻ" style="position:absolute; top:8px; right:8px; width:30px; height:30px; border-radius:50%; background:rgba(15,23,42,0.7); color:#fff; border:none; cursor:pointer; display:grid; place-items:center; font-size:13px; box-shadow:0 2px 8px rgba(0,0,0,0.3); z-index:5; transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='scale(1)'"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
                                 </div>
                                 <div class="space-body">
                                     <b>${s.name || 'Không gian 360'}</b>
@@ -16597,7 +16648,7 @@
                 id: 'memory-master',
                 title: 'Siêu Trí Nhớ SM-2',
                 desc: 'Hoàn thành các phiên ôn tập thẻ nhớ ngắt quãng',
-                req: 'Hoàn thành ôn tập tại review.html',
+                req: 'Hoàn thành ôn tập thẻ ghi nhớ',
                 iconSvg: `<svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <linearGradient id="bg-mem" x1="0" y1="0" x2="44" y2="44">
@@ -22878,7 +22929,7 @@
                     </div>
                 </div>
                 <div class="admin-stat-card">
-                    <div class="admin-stat-icon"></div>
+                    <div class="admin-stat-icon">🛡️</div>
                     <div>
                         <div class="admin-stat-num" id="admin-stat-admins" style="color:#d97706;">0</div>
                         <div class="admin-stat-label">Quản trị viên</div>
@@ -23154,7 +23205,7 @@
                     </td>
                     <td>
                         <span class="admin-role-badge ${isAdmin ? 'admin' : 'user'}">
-                            ${isAdmin ? ' Admin' : '🎓 Đồng Sử'}
+                            ${isAdmin ? '🛡️ Admin' : '🎓 Đồng Sử'}
                         </span>
                     </td>
                     <td>
@@ -23716,7 +23767,7 @@
                         </button>
                         <button type="button" class="feedback-tag-chip" data-topic="Ý tưởng mới"
                             onclick="window.toggleFeedbackTopic(this)">
-                            [Gợi ý] Ý tưởng mới
+                            💡 Ý tưởng mới
                         </button>
                         <button type="button" class="feedback-tag-chip" data-topic="Khác"
                             onclick="window.toggleFeedbackTopic(this)">
@@ -23771,11 +23822,10 @@
                 5: '5/5 sao — Xuất sắc, quá đỉnh! 🤩'
             };
 
-            // CẤU HÌNH BOT TELEGRAM TIẾP NHẬN PHẢN HỒI:
-            // Bạn chỉ cần điền botToken và chatId khi sẵn sàng bot, tin nhắn sẽ bắn thẳng vào Telegram:
+            // CẤU HÌNH BOT TELEGRAM TIẾP NHẬN PHẢN HỒI (qua Proxy /api/telegram bảo mật token):
             window.LOCI_TELEGRAM_BOT_CONFIG = {
-                botToken: '9277234029:AAHU26x9TDRJZAXYKqru29sUgnom-HC1EY0',
-                chatId: '8739437317',
+                endpoint: '/api/telegram',
+                channel: 'feedback',
                 enabled: true
             };
 
@@ -23975,37 +24025,26 @@
                     `📝 <b>Nội dung góp ý:</b>\n<i>${escHtml(feedbackData.content)}</i>`;
 
                 const cfg = window.LOCI_TELEGRAM_BOT_CONFIG;
-                if (cfg && cfg.botToken && cfg.chatId) {
+                if (cfg && cfg.enabled && window.location && window.location.protocol !== 'file:') {
                     try {
-                        const resp = await fetch(`https://api.telegram.org/bot${cfg.botToken}/sendMessage`, {
+                        const plainMsg = `📬 GÓP Ý & ĐÁNH GIÁ MỚI - LOCI EDU\n` +
+                            `⭐ Đánh giá: ${feedbackData.ratingText}\n` +
+                            `🏷️ Chủ đề: ${feedbackData.topics}\n` +
+                            `👤 Tài khoản: ${feedbackData.user} (ID: ${feedbackData.userId})\n` +
+                            `🕒 Thời gian: ${feedbackData.time}\n` +
+                            `💻 Thiết bị: ${feedbackData.device}\n` +
+                            `━━━━━━━━━━━━━━━━━━━━\n` +
+                            `📝 Nội dung:\n${feedbackData.content}`;
+                        await fetch(cfg.endpoint || '/api/telegram', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
-                                chat_id: cfg.chatId,
+                                channel: cfg.channel || 'feedback',
                                 text: teleHtml,
+                                plainFallbackText: plainMsg,
                                 parse_mode: 'HTML'
                             })
                         });
-                        const resData = await resp.json().catch(() => null);
-                        if (!resData || !resData.ok) {
-                            // Dự phòng gửi dạng Plain Text nếu API Telegram từ chối định dạng HTML
-                            const plainMsg = `📬 GÓP Ý & ĐÁNH GIÁ MỚI - LOCI EDU\n` +
-                                `⭐ Đánh giá: ${feedbackData.ratingText}\n` +
-                                `🏷️ Chủ đề: ${feedbackData.topics}\n` +
-                                `👤 Tài khoản: ${feedbackData.user} (ID: ${feedbackData.userId})\n` +
-                                `🕒 Thời gian: ${feedbackData.time}\n` +
-                                `💻 Thiết bị: ${feedbackData.device}\n` +
-                                `━━━━━━━━━━━━━━━━━━━━\n` +
-                                `📝 Nội dung:\n${feedbackData.content}`;
-                            await fetch(`https://api.telegram.org/bot${cfg.botToken}/sendMessage`, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({
-                                    chat_id: cfg.chatId,
-                                    text: plainMsg
-                                })
-                            }).catch(() => { });
-                        }
                     } catch (teleErr) {
                         console.warn('[Telegram Dispatch] Gửi tele thất bại:', teleErr);
                     }
@@ -24091,7 +24130,7 @@
     <script src="loci_anchors_data.js"></script>
     <script src="flashcard_formats.js"></script>
     <script src="review_engine.js"></script>
-    <script src="surprise_recall.js?v=7.3" onerror="this.onerror=null;this.src='app/surprise_recall.js?v=7.3'"></script>
+    <script src="surprise_recall.js?v=7.5" onerror="this.onerror=null;this.src='app/surprise_recall.js?v=7.5'"></script>
 
     <!-- HỆ THỐNG ĐẾM THỜI GIAN HỌC THỜI GIAN THỰC & ĐỒNG BỘ TÍCH LŨY -->
     <script>
@@ -25277,10 +25316,14 @@
                 if (cloudM) cloudM.style.display = 'none';
                 const trends = document.getElementById('community-trends-modal');
                 if (trends) trends.style.display = 'none';
+                const haAuth = document.getElementById('hashadmin-auth-modal');
+                if (haAuth) haAuth.classList.remove('open');
+                const haCons = document.getElementById('hashadmin-console-modal');
+                if (haCons) haCons.classList.remove('open');
             }
         });
     </script>
-    
+    <script src="loci_hashadmin.js"></script>
 </body>
 
 </html>

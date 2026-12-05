@@ -51,6 +51,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <script src="loci_mobile_experience.js"></script>
+    <script src="loci_graphics_quality.js"></script>
 
     <!-- Tự động giữ nguyên cách sắp xếp chuẩn máy tính và thu nhỏ theo tỉ lệ khi mở trên điện thoại di động -->
     <script id="desktop-scale-meta-controller">
@@ -2991,12 +2992,12 @@ function _decodeGeminiKey(s) {
             <button class="icon-btn" id="v-api-key" title="Cài đặt Gemini AI"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></button>
             <button class="icon-btn" id="v-gyro" title="Bật cảm biến xoay (VR Gyro)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></button>
             <button class="icon-btn" id="v-ar" title="Mốc trong không gian thật (AR + mã neo QR)"
-                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, rgba(79, 70, 229, 0.92), rgba(14, 165, 233, 0.92)); color: #fff; border: none; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35); cursor: pointer;"><span class="icon-btn-label">AR</span></button>
+                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, rgba(79, 70, 229, 0.92), rgba(14, 165, 233, 0.92)); color: #fff; border: none; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35); cursor: pointer;">📷<span class="icon-btn-label"> AR</span></button>
             <button class="icon-btn" id="v-3d-dock-btn" title="Kho Mô hình 3D Lịch Sử — Chọn mô hình & Học trực tiếp trong không gian 360" style="width: auto; padding: 0 10px; font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #10b981, #0d9488); color: #fff !important; border: none !important; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); cursor: pointer;"><span class="icon-btn-label">Chọn 3D</span></button>
             <button class="icon-btn" id="v-model-ar" title="Đặt mô hình 3D vào không gian thật (world tracking)"
                 style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #2563eb, #06b6d4); color: #fff; border: none; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); cursor: pointer;"><span class="icon-btn-label">Mô hình</span></button>
             <button class="icon-btn" id="v-ar-tap" title="Chạm vào khung hình camera để đặt mốc thực tế"
-                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(217, 119, 6, 0.95)); color: #fff; border: none; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35); cursor: pointer;"><span class="icon-btn-label">Đặt mốc</span></button>
+                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(217, 119, 6, 0.95)); color: #fff; border: none; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35); cursor: pointer;">📌<span class="icon-btn-label"> Đặt mốc</span></button>
             <button class="icon-btn" id="v-addnode" title="Thêm điểm chụp để di chuyển trong không gian"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
             <button class="icon-btn" id="v-panel-toggle" title="Danh sách mốc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span class="icon-btn-label">Mốc</span></button>
             <button class="icon-btn" id="v-minimap" title="Bản đồ lối đi — chạm một điểm để được dẫn tuyến" style="display:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg></button>
@@ -4120,7 +4121,7 @@ function _decodeGeminiKey(s) {
                         <div class="sp cloud-sp" role="button" tabindex="0" data-shareid="${s.shareId}" style="cursor:pointer; border:1.5px solid #bae6fd;">
                             <div style="position:relative; width:100%; height:110px; background:#e2e8f0; overflow:hidden;">
                                 <img src="${thumbImg}" alt="" style="width:100%; height:100%; object-fit:cover;">
-                                <span style="position:absolute; top:8px; left:8px; background:rgba(2,132,199,0.92); color:#fff; font-size:10px; font-weight:800; padding:2px 8px; border-radius:99px; letter-spacing:0.4px;">ONLINE</span>
+                                <span style="position:absolute; top:8px; left:8px; background:rgba(2,132,199,0.92); color:#fff; font-size:10px; font-weight:800; padding:2px 8px; border-radius:99px; letter-spacing:0.4px;">🌐 ONLINE</span>
                                 <button class="btn-cloud-card-share" data-shareid="${s.shareId}" data-shareurl="${shareUrl}" title="Sao chép liên kết chia sẻ trực tuyến" style="position:absolute; top:8px; right:8px; width:28px; height:28px; border-radius:50%; background:rgba(15,23,42,0.7); color:#fff; font-size:12px; display:grid; place-items:center; border:none; cursor:pointer; transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='scale(1)'"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
                             </div>
                             <div style="padding:12px;">
@@ -7749,7 +7750,8 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                 function requestWalkPointerLock() {
                     if (!renderer || !renderer.domElement) return;
                     try {
-                        renderer.domElement.requestPointerLock();
+                        const p = renderer.domElement.requestPointerLock();
+                        if (p && typeof p.catch === 'function') p.catch(() => {});
                     } catch (e) {
                         console.warn('requestPointerLock failed:', e);
                     }
@@ -7938,6 +7940,10 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     dirL2.position.set(-10, -5, -15);
                     scene.add(dirL2);
 
+                    if (window.LociGraphics && typeof window.LociGraphics.register === 'function') {
+                        window.LociGraphics.register({ renderer, scene, camera, allowShadows: false });
+                    }
+
                     // Khởi tạo nhóm chứa các mô hình 3D mốc lịch sử
                     if (!markers3DGroup) {
                         markers3DGroup = new THREE.Group();
@@ -7950,31 +7956,48 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
 
                     window.addEventListener('resize', onViewerResize);
 
-                    // Hỗ trợ Touch & Pointer tương tác
+                    // Hỗ trợ Touch & Pointer tương tác mượt mà (chống dính chuột & chặn ấn nhầm model khi vuốt)
                     const el = renderer.domElement;
+                    el.style.touchAction = 'none';
                     const touches = new Map();
+                    const startTouches = new Map();
+                    const DRAG_CLICK_THRESHOLD_360 = 7;
+                    const POST_DRAG_COOLDOWN_360 = 180;
                     let moveDist = 0, initialPinch = 0;
+                    let joyPointerId = null;
 
-                    el.addEventListener('pointerdown', e => {
-                        if (window._isMoveMarkerMode && !window._isMarkersLocked) {
+                    function begin360CamSwipe(e, fromOverlay) {
+                        if (joyPointerId !== null && e.pointerId === joyPointerId) return;
+                        if (!fromOverlay && window._isMoveMarkerMode && !window._isMarkersLocked) {
                             const hitAnchor = pick3DMarkerAnchorAt(e.clientX, e.clientY);
                             if (hitAnchor && typeof window._start360MarkerDrag === 'function') {
                                 window._start360MarkerDrag(hitAnchor.id, e);
                                 return;
                             }
                         }
-                        el.setPointerCapture(e.pointerId);
+                        if (!fromOverlay) {
+                            try { el.setPointerCapture(e.pointerId); } catch (_) {}
+                        }
                         touches.set(e.pointerId, [e.clientX, e.clientY]);
+                        startTouches.set(e.pointerId, [e.clientX, e.clientY]);
                         moveDist = 0;
                         if (touches.size === 2) {
                             const [p1, p2] = [...touches.values()];
                             initialPinch = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]);
                         }
-                    });
+                    }
+                    window._begin360CamSwipe = begin360CamSwipe;
 
-                    el.addEventListener('pointermove', e => {
+                    el.addEventListener('pointerdown', e => begin360CamSwipe(e, false));
+
+                    const onCamPointerMove = e => {
                         if (pointerLocked) return;
+                        if (joyPointerId !== null && e.pointerId === joyPointerId) return;
                         if (!touches.has(e.pointerId)) return;
+                        if (e.pointerType === 'mouse' && e.buttons === 0) {
+                            onPointerUp(e);
+                            return;
+                        }
                         const oldPos = touches.get(e.pointerId);
                         const dx = e.clientX - oldPos[0];
                         const dy = e.clientY - oldPos[1];
@@ -7983,57 +8006,90 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         if (touches.size === 2) {
                             const [p1, p2] = [...touches.values()];
                             const d = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]);
-                            setZoom(targetFov * initialPinch / d);
-                            initialPinch = d;
+                            if (d > 10 && initialPinch > 10) {
+                                setZoom(targetFov * initialPinch / d);
+                                initialPinch = d;
+                            }
                             moveDist += 10;
                             return;
                         }
 
-                        moveDist += Math.abs(dx) + Math.abs(dy);
-                        const sens = (fovV / el.clientHeight) * D2R;
+                        moveDist += Math.hypot(dx, dy);
+                        const sp = startTouches.get(e.pointerId);
+                        if (sp) moveDist = Math.max(moveDist, Math.hypot(e.clientX - sp[0], e.clientY - sp[1]));
+                        const sens = (fovV / (el.clientHeight || window.innerHeight || 720)) * D2R * 1.15;
                         targetYaw += dx * sens;
                         targetPitch = Math.max(-1.45, Math.min(1.45, targetPitch + dy * sens));
-                    });
+                    };
+                    window.addEventListener('pointermove', onCamPointerMove);
 
                     const onPointerUp = e => {
-                        if (touches.size === 1 && moveDist < 8) {
+                        if (!touches.has(e.pointerId)) return;
+                        const sp = startTouches.get(e.pointerId);
+                        const totalDist = sp ? Math.max(moveDist, Math.hypot(e.clientX - sp[0], e.clientY - sp[1])) : moveDist;
+                        const wasSingle = (touches.size === 1);
+                        touches.delete(e.pointerId);
+                        startTouches.delete(e.pointerId);
+                        try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+
+                        if (totalDist >= DRAG_CLICK_THRESHOLD_360) {
+                            window._last360CameraDragEndTime = Date.now();
+                            return;
+                        }
+                        if (e.type === 'pointercancel') return;
+                        if (Date.now() - (window._last360CameraDragEndTime || 0) < POST_DRAG_COOLDOWN_360) return;
+                        if (window._justDragged360Marker && (Date.now() - window._justDragged360Marker < 250)) return;
+
+                        if (wasSingle && e.target === el) {
                             if (placing || linkMode) {
                                 handlePlaceClick(e.clientX, e.clientY);
                             } else {
-                                const hit3D = check3DMarkerClick(e.clientX, e.clientY);
-                                if (!hit3D && isWalkMode && !pointerLocked) {
-                                    requestWalkPointerLock();
-                                }
+                                check3DMarkerClick(e.clientX, e.clientY);
                             }
                         }
-                        touches.delete(e.pointerId);
                     };
-                    el.addEventListener('pointerup', onPointerUp);
-                    el.addEventListener('pointercancel', onPointerUp);
+                    window.addEventListener('pointerup', onPointerUp);
+                    window.addEventListener('pointercancel', onPointerUp);
+                    window.addEventListener('blur', () => {
+                        if (moveDist >= DRAG_CLICK_THRESHOLD_360) window._last360CameraDragEndTime = Date.now();
+                        touches.clear();
+                        startTouches.clear();
+                        moveDist = 0;
+                    });
 
                     el.addEventListener('wheel', e => {
                         e.preventDefault();
                         setZoom(targetFov * (1 + Math.sign(e.deltaY) * 0.08));
                     }, { passive: false });
 
-                    // Khởi tạo Joystick RPG
+                    // Khởi tạo Joystick RPG (cô lập pointerId để không xung đột khi vuốt xoay màn hình bằng tay kia)
                     const joy = $('joystick');
                     const knob = $('joy-knob');
+                    joy.style.touchAction = 'none';
                     joy.addEventListener('pointerdown', e => {
+                        e.stopPropagation();
+                        if (joyPointerId !== null) return;
+                        joyPointerId = e.pointerId;
                         joyActive = true;
-                        joy.setPointerCapture(e.pointerId);
+                        try { joy.setPointerCapture(e.pointerId); } catch (_) {}
                         updateJoy(e);
                     });
-                    joy.addEventListener('pointermove', e => {
-                        if (joyActive) updateJoy(e);
+                    window.addEventListener('pointermove', e => {
+                        if (!joyActive || (joyPointerId !== null && e.pointerId !== joyPointerId)) return;
+                        updateJoy(e);
                     });
-                    const releaseJoy = () => {
+                    const releaseJoy = (e) => {
+                        if (!joyActive) return;
+                        if (e && joyPointerId !== null && e.pointerId !== joyPointerId) return;
+                        if (e) { try { joy.releasePointerCapture(e.pointerId); } catch (_) {} }
+                        joyPointerId = null;
                         joyActive = false;
                         joyX = 0; joyY = 0;
                         knob.style.transform = `translate(0px, 0px)`;
                     };
-                    joy.addEventListener('pointerup', releaseJoy);
-                    joy.addEventListener('pointercancel', releaseJoy);
+                    window.addEventListener('pointerup', releaseJoy);
+                    window.addEventListener('pointercancel', releaseJoy);
+                    window.addEventListener('blur', () => releaseJoy(null));
 
                     function updateJoy(e) {
                         const rect = joy.getBoundingClientRect();
@@ -9242,7 +9298,23 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         if (onRoute) el.classList.add('on-route');
                         const distLab = distCm != null ? ` · ${(distCm / 100).toFixed(1)}m` : '';
                         el.innerHTML = `<div class="arr">➤</div><div class="lab">${onRoute ? 'Theo tuyến' : esc(target.name)}${distLab}</div>`;
-                        el.onclick = () => goToNode(l.to, [vx, 0, vz]);
+                        let lkDownX = 0, lkDownY = 0, lkDragged = false;
+                        el.addEventListener('pointerdown', (ev) => {
+                            lkDownX = ev.clientX;
+                            lkDownY = ev.clientY;
+                            lkDragged = false;
+                            if (typeof window._begin360CamSwipe === 'function') window._begin360CamSwipe(ev, true);
+                        });
+                        el.addEventListener('pointermove', (ev) => {
+                            if (Math.hypot(ev.clientX - lkDownX, ev.clientY - lkDownY) > 7) lkDragged = true;
+                        });
+                        el.onclick = (ev) => {
+                            if (lkDragged || (window._last360CameraDragEndTime && Date.now() - window._last360CameraDragEndTime < 180)) {
+                                ev.stopPropagation();
+                                return;
+                            }
+                            goToNode(l.to, [vx, 0, vz]);
+                        };
                         box.appendChild(el);
                         linkEls.push({ el, vec: new THREE.Vector3(vx * d, -0.24 * d, vz * d) });
                     });
@@ -9277,13 +9349,24 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
             </div>
         `;
                         el.dataset.anchorId = a.id;
+                        let mkDownX = 0, mkDownY = 0, mkDragged = false;
                         el.addEventListener('pointerdown', (ev) => {
+                            mkDownX = ev.clientX;
+                            mkDownY = ev.clientY;
+                            mkDragged = false;
                             if (!window._isMarkersLocked && typeof window._start360MarkerDrag === 'function') {
                                 window._start360MarkerDrag(a.id, ev, a);
+                            } else if (typeof window._begin360CamSwipe === 'function') {
+                                window._begin360CamSwipe(ev, true);
                             }
                         });
+                        el.addEventListener('pointermove', (ev) => {
+                            if (Math.hypot(ev.clientX - mkDownX, ev.clientY - mkDownY) > 7) mkDragged = true;
+                        });
                         el.onclick = (ev) => {
-                            if (window._justDragged360Marker && (Date.now() - window._justDragged360Marker < 350)) {
+                            if (mkDragged ||
+                                (window._last360CameraDragEndTime && Date.now() - window._last360CameraDragEndTime < 180) ||
+                                (window._justDragged360Marker && Date.now() - window._justDragged360Marker < 350)) {
                                 ev.stopPropagation();
                                 return;
                             }
@@ -10609,7 +10692,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                 window.addEventListener('pointermove', (ev) => {
                     if (!_drag360Id) return;
                     const dist = Math.hypot(ev.clientX - _drag360StartX, ev.clientY - _drag360StartY);
-                    if (!_drag360Moved && dist > 4) {
+                    if (!_drag360Moved && dist > 7) {
                         _drag360Moved = true;
                         if (!window._isMoveMarkerMode) {
                             _drag360AutoActivated = true;
@@ -10637,6 +10720,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     }
                     if (wasMoved) {
                         window._justDragged360Marker = Date.now();
+                        window._last360CameraDragEndTime = Date.now();
                         if (wasAuto) {
                             window.set360MoveOrbMode(false);
                         }
@@ -11651,36 +11735,54 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
             lmarBindPlacePointer(canvas);
             window.addEventListener('resize', lmarPlaceResize);
             lmarPlaceResize();
+            if (window.LociGraphics && typeof window.LociGraphics.register === 'function') {
+                window.LociGraphics.register({ renderer, scene, camera: cam, allowShadows: false, sizeFn: lmarPlaceResize });
+            }
         }
 
         function lmarBindPlacePointer(canvas) {
             if (!canvas || canvas.dataset.lmarBound) return;
             canvas.dataset.lmarBound = '1';
+            canvas.style.touchAction = 'none';
+            let lastDragEnd = 0;
             canvas.addEventListener('pointerdown', (e) => {
-                lmarPlace.gesture = { x: e.clientX, y: e.clientY, moved: false };
+                lmarPlace.gesture = { startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, dist: 0, moved: false, pointerId: e.pointerId };
+                try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
             });
             canvas.addEventListener('pointermove', (e) => {
                 const g = lmarPlace.gesture;
-                if (!g) return;
+                if (!g || (g.pointerId !== undefined && e.pointerId !== g.pointerId)) return;
                 const dx = e.clientX - g.x;
                 const dy = e.clientY - g.y;
-                if (Math.abs(dx) + Math.abs(dy) > 10) g.moved = true;
+                g.dist += Math.hypot(dx, dy);
+                const totalDist = Math.max(g.dist, Math.hypot(e.clientX - g.startX, e.clientY - g.startY));
+                if (totalDist > 7) g.moved = true;
                 if (g.moved && lmarPlace.dragLook && !lmarPlace.hasSensor && lmarPlace.cam) {
                     const THREE = lmarPlace.THREE;
                     lmarPlace.lookYaw -= dx * 0.005;
                     lmarPlace.lookPitch = Math.max(-1.1, Math.min(1.1, lmarPlace.lookPitch - dy * 0.005));
                     lmarPlace.cam.quaternion.setFromEuler(new THREE.Euler(lmarPlace.lookPitch, lmarPlace.lookYaw, 0, 'YXZ'));
-                    g.x = e.clientX;
-                    g.y = e.clientY;
                 }
+                g.x = e.clientX;
+                g.y = e.clientY;
             });
             canvas.addEventListener('pointerup', (e) => {
                 const g = lmarPlace.gesture;
                 lmarPlace.gesture = null;
-                if (!g || g.moved) return;
+                try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+                if (!g) return;
+                if (g.moved) {
+                    lastDragEnd = Date.now();
+                    return;
+                }
+                if (Date.now() - lastDragEnd < 180) return;
                 lmarPlaceAtScreen(e.clientX, e.clientY);
             });
-            canvas.addEventListener('pointercancel', () => { lmarPlace.gesture = null; });
+            canvas.addEventListener('pointercancel', (e) => {
+                if (lmarPlace.gesture && lmarPlace.gesture.moved) lastDragEnd = Date.now();
+                lmarPlace.gesture = null;
+                try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+            });
         }
 
         function lmarPlaceAtScreen(x, y) {

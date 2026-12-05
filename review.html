@@ -3002,7 +3002,30 @@
                 } catch (_) { return false; }
             }
 
+            function setQuizSessionActive(active) {
+                const isOn = !!active;
+                window._lociExamActive = isOn;
+                window.__LOCI_QUIZ_ACTIVE = isOn;
+                try {
+                    if (isOn) {
+                        document.documentElement.setAttribute('data-loci-exam-active', 'true');
+                        window.dispatchEvent(new CustomEvent('loci:exam-started'));
+                    } else {
+                        document.documentElement.removeAttribute('data-loci-exam-active');
+                        window.dispatchEvent(new CustomEvent('loci:exam-ended'));
+                    }
+                } catch (_) { }
+                try {
+                    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+                        navigator.serviceWorker.controller.postMessage({ type: 'LOCI_EXAM_STATE', active: isOn });
+                    }
+                } catch (_) { }
+            }
+
+            window.addEventListener('pagehide', () => setQuizSessionActive(false));
+
             function home() {
+                setQuizSessionActive(false);
                 // TỰ ĐỘNG CẤP PHIÊN KHÁCH TRẢI NGHIỆM ĐỂ GIÁM KHẢO & HỌC SINH KHÁCH ÔN LUYỆN
                 if (!isUserAuthenticated()) {
                     try {
@@ -3493,7 +3516,11 @@
                         if (action === 'model3d') {
                             const curLesson = (currentData && currentData.lesson && currentData.lesson.id) || activeLessonFilter || 'bai_6';
                             if (window.LociModel3DExam) {
-                                window.LociModel3DExam.start(curLesson, root, () => home());
+                                setQuizSessionActive(true);
+                                window.LociModel3DExam.start(curLesson, root, () => {
+                                    setQuizSessionActive(false);
+                                    home();
+                                });
                             } else {
                                 alert('Đang tải mô-đun Kiểm tra Mô hình 3D, vui lòng thử lại sau giây lát!');
                             }
@@ -3522,6 +3549,7 @@
             }
 
             function start(x, mode = 'all', typeFilter = 'all', resumeState = null) {
+                setQuizSessionActive(true);
                 let list = mode === 'due' ? (x.qs || []).filter(q => engine.isDue(q.id)) : x.qs;
                 if (typeFilter && typeFilter !== 'all') {
                     list = list.filter(q => q.type === typeFilter);
@@ -4039,6 +4067,7 @@
                 }
 
                 function finish(isEarly = false) {
+                    setQuizSessionActive(false);
                     localStorage.removeItem('loci_saved_session'); // Đã hoàn thành nên giải phóng session dở
                     const actualTotal = isEarly ? Math.max(idx, 1) : stat.total;
                     const percent = Math.round(stat.good / actualTotal * 100) || 0;

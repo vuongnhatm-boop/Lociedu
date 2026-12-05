@@ -67,6 +67,34 @@
         window.addEventListener('message', function(e) {
             if (!e.data || typeof e.data !== 'object') return;
             const data = e.data;
+            const normalizeSpaceHref = (rawHref, lessonOverride) => {
+                let h = String(rawHref || '').trim();
+                const isInsideApp = window.location.pathname.indexOf('/app/') !== -1;
+                const prefix = isInsideApp ? '' : 'app/';
+                if (/cung_dien_ky_uc\.html/i.test(h) || /^\/?3d(?:\?|$)/i.test(h)) {
+                    const qIdx = h.indexOf('?');
+                    const sp = new URLSearchParams(qIdx !== -1 ? h.slice(qIdx + 1) : '');
+                    if (lessonOverride && !sp.get('lesson')) sp.set('lesson', lessonOverride);
+                    if (!sp.get('lesson') && !sp.get('bai')) sp.set('lesson', 'bai_6');
+                    if (!sp.get('skip_start')) sp.set('skip_start', '1');
+                    if (!sp.get('direct')) sp.set('direct', '1');
+                    h = prefix + 'index.html?' + sp.toString();
+                } else if (isInsideApp && h.startsWith('/app/')) {
+                    h = h.slice(5);
+                } else if (isInsideApp && h.startsWith('app/')) {
+                    h = h.slice(4);
+                } else if (!isInsideApp && h.startsWith('/app/')) {
+                    h = h.slice(1);
+                }
+                if (lessonOverride && !/[?&](lesson|bai)=/i.test(h)) {
+                    h += (h.includes('?') ? '&' : '?') + 'lesson=' + encodeURIComponent(lessonOverride);
+                }
+                const mLesson = h.match(/[?&](?:lesson|bai)=([^&#]+)/i);
+                if (mLesson && mLesson[1]) {
+                    try { localStorage.setItem('loci_last_lesson', decodeURIComponent(mLesson[1])); } catch (_) {}
+                }
+                return h;
+            };
             if (data.type === 'LOCI_SWITCH_TAB' && data.tab) {
                 if (typeof window.switchPortalTab === 'function') {
                     window.switchPortalTab(data.tab);
@@ -80,8 +108,39 @@
                     window.openNicknameModal();
                 }
             } else if (data.type === 'LOCI_ENTER_SPACE' && data.href) {
+                const targetHref = normalizeSpaceHref(data.href, data.lesson);
                 if (typeof window.enterSpatialRoom === 'function') {
-                    window.enterSpatialRoom(data.href, data.name, data.lesson);
+                    window.enterSpatialRoom(targetHref, data.name, data.lesson);
+                } else {
+                    window.location.href = targetHref;
+                }
+            } else if (data.type === 'LOCI_NAVIGATE' && data.url) {
+                const rawUrl = String(data.url).trim();
+                const lower = rawUrl.toLowerCase();
+                if (lower.includes('cung_dien_ky_uc') || lower.includes('app/index.html') || lower === '3d' || lower.startsWith('/3d')) {
+                    const targetHref = normalizeSpaceHref(rawUrl, data.lesson);
+                    if (typeof window.enterSpatialRoom === 'function') window.enterSpatialRoom(targetHref, data.name || '', data.lesson || '');
+                    else window.location.href = targetHref;
+                } else if (lower.includes('de_thi')) {
+                    if (typeof window.switchPortalTab === 'function') window.switchPortalTab('exam');
+                } else if (lower.includes('review')) {
+                    if (typeof window.switchPortalTab === 'function') window.switchPortalTab('review');
+                } else if (lower.includes('khong_gian_360')) {
+                    if (typeof window.switchPortalTab === 'function') window.switchPortalTab('spaces');
+                } else if (lower.includes('ket_noi')) {
+                    if (typeof window.switchPortalTab === 'function') window.switchPortalTab('connect');
+                } else if (lower.includes('chat.html')) {
+                    if (typeof window.switchPortalTab === 'function') window.switchPortalTab('ai');
+                } else if (lower.includes('game_duong_len_dinh')) {
+                    if (window.OlympiaLociEngine && typeof window.OlympiaLociEngine.open === 'function') window.OlympiaLociEngine.open();
+                    else window.location.href = rawUrl;
+                } else if (lower.includes('arena_duel')) {
+                    if (window.ArenaDuelEngine && typeof window.ArenaDuelEngine.open === 'function') window.ArenaDuelEngine.open();
+                    else window.location.href = rawUrl;
+                } else if (lower.includes('portal') || lower === 'index.html') {
+                    if (typeof window.switchPortalTab === 'function') window.switchPortalTab('overview');
+                } else {
+                    window.location.href = rawUrl;
                 }
             }
         });
@@ -227,7 +286,12 @@
                         try { user = JSON.parse(raw); } catch(_) {}
                     }
                 }
-                const customAvatar = localStorage.getItem('loci_user_custom_avatar') || (user ? (user.avatarUrl || user.photoURL || user.avatar) : null);
+                const activeUid = (window.LociFirebase && window.LociFirebase.currentUser && window.LociFirebase.currentUser.uid)
+                    || (window._lociLocalUser && window._lociLocalUser.uid)
+                    || (user && user.uid)
+                    || localStorage.getItem('loci_active_student_uid');
+                const uidAvatar = activeUid ? (localStorage.getItem('loci_user_avatar_' + activeUid) || localStorage.getItem('loci_avatar_' + activeUid)) : null;
+                const customAvatar = uidAvatar || localStorage.getItem('loci_user_custom_avatar') || (user ? (user.avatarUrl || user.photoURL || user.avatar) : null);
                 const customName = localStorage.getItem('loci_user_custom_name') || (user ? (user.displayName || user.username) : null);
 
                 if (customName) {
@@ -258,7 +322,7 @@
                 const activeUser = (window.LociAccountManager && typeof window.LociAccountManager.getUser === 'function')
                     ? window.LociAccountManager.getUser()
                     : null;
-                let finalPhoto = photoUrl || custom || localUidPhoto
+                let finalPhoto = photoUrl || localUidPhoto || custom
                     || (activeUser && (activeUser.avatarUrl || activeUser.photoURL))
                     || (window.LociFirebase && window.LociFirebase.currentUser && window.LociFirebase.currentUser.photoURL);
                 if (!finalPhoto || (!finalPhoto.includes('/') && !finalPhoto.startsWith('data:') && !finalPhoto.startsWith('http'))) {
@@ -347,6 +411,28 @@
                             || localStorage.getItem('loci_active_student_uid');
                         if (activeUid) {
                             localStorage.setItem('loci_user_avatar_' + activeUid, croppedDataUrl);
+                            localStorage.setItem('loci_avatar_' + activeUid, croppedDataUrl);
+                        }
+                        if (window.LociAccountManager && typeof window.LociAccountManager.setAvatar === 'function') {
+                            window.LociAccountManager.setAvatar(croppedDataUrl);
+                        } else {
+                            ['loci_user_profile', 'loci_local_user', 'loci_current_user'].forEach(k => {
+                                try {
+                                    const raw = localStorage.getItem(k);
+                                    if (raw) {
+                                        const obj = JSON.parse(raw);
+                                        obj.avatarUrl = croppedDataUrl;
+                                        obj.photoURL = croppedDataUrl;
+                                        obj.avatar = croppedDataUrl;
+                                        localStorage.setItem(k, JSON.stringify(obj));
+                                    }
+                                } catch (_) {}
+                            });
+                            window.dispatchEvent(new CustomEvent('loci:avatar:change', { detail: { avatar: croppedDataUrl, uid: activeUid || null } }));
+                        }
+                        if (window.LociFirebase && window.LociFirebase.currentUser) {
+                            window.LociFirebase.currentUser.photoURL = croppedDataUrl;
+                            window.LociFirebase.currentUser.avatarUrl = croppedDataUrl;
                         }
                     } catch (storageErr) {
                         console.warn('LocalStorage save avatar warning:', storageErr);
@@ -516,23 +602,26 @@
                     localStorage.setItem('loci_avatar_' + activeUid, filePath);
                     localStorage.setItem('loci_user_avatar_' + activeUid, filePath);
                 }
-                if (window.LociAccountManager && typeof window.LociAccountManager.getUser === 'function') {
-                    const mgrU = window.LociAccountManager.getUser();
-                    if (mgrU) {
-                        mgrU.avatarUrl = filePath;
-                        mgrU.photoURL = filePath;
-                        mgrU.avatar = filePath;
-                        window.LociAccountManager._persistAll(mgrU);
-                    }
+                if (window.LociAccountManager && typeof window.LociAccountManager.setAvatar === 'function') {
+                    window.LociAccountManager.setAvatar(filePath);
                 }
-                const raw = localStorage.getItem('loci_user_profile');
-                if (raw) {
-                    const u = JSON.parse(raw);
-                    u.photoURL = filePath;
-                    u.avatar = filePath;
-                    u.avatarUrl = filePath;
-                    localStorage.setItem('loci_user_profile', JSON.stringify(u));
+                ['loci_user_profile', 'loci_local_user', 'loci_current_user'].forEach(k => {
+                    try {
+                        const raw = localStorage.getItem(k);
+                        if (raw) {
+                            const u = JSON.parse(raw);
+                            u.photoURL = filePath;
+                            u.avatar = filePath;
+                            u.avatarUrl = filePath;
+                            localStorage.setItem(k, JSON.stringify(u));
+                        }
+                    } catch (_) {}
+                });
+                if (window.LociFirebase && window.LociFirebase.currentUser) {
+                    window.LociFirebase.currentUser.photoURL = filePath;
+                    window.LociFirebase.currentUser.avatarUrl = filePath;
                 }
+                window.dispatchEvent(new CustomEvent('loci:avatar:change', { detail: { avatar: filePath, uid: activeUid || null } }));
                 if (typeof window.applyUserAvatar === 'function') {
                     window.applyUserAvatar(filePath);
                 }
@@ -13008,6 +13097,9 @@
                         <button class="topbar-dropdown-item nav-item" data-tab="spaces" onclick="window.switchPortalTab('spaces')">
                             <span>Phòng 360° tự chụp</span>
                         </button>
+                        <button class="topbar-dropdown-item" onclick="window.location.href=(window.location.pathname.indexOf('/app/')!==-1?'../ngoi_nha_3d.html':'ngoi_nha_3d.html')">
+                            <span>🏠 Ngôi Nhà 3D (Ẩn mốc đồ vật)</span>
+                        </button>
                         <button class="topbar-dropdown-item nav-item" data-tab="ai" onclick="window.switchPortalTab('ai')">
                             <span>Gia sư AI</span>
                         </button>
@@ -15668,6 +15760,13 @@
                 file: 'abandoned_city_street_opt.glb?v=8.3',
                 img: 'assets/images/bai8/b8_img15.jpg',
                 lesson: 'bai_8'
+            },
+            {
+                name: 'Ngôi Nhà Ký Ức 3D (Ẩn Mốc Vào Đồ Vật)',
+                note: 'Ngôi nhà 3D 5 phòng với 19 đồ vật như thật · Cơ chế cất giấu & truy tìm mốc Loci',
+                customHref: 'ngoi_nha_3d.html',
+                customBadge: '19 ĐỒ VẬT • ẨN MỐC',
+                img: 'assets/images/bai6/tram5_bac_bo_phu.jpg'
             }
         ];
         const grid = document.getElementById('space-grid');
@@ -15679,13 +15778,17 @@
             // Dùng đường dẫn phù hợp theo ngữ cảnh: nếu đang ở trong thư mục /app/ thì gọi 'index.html', nếu ở ngoài root thì gọi 'app/index.html'
             const isInsideApp = window.location.pathname.indexOf('/app/') !== -1;
             const appPathPrefix = isInsideApp ? '' : 'app/';
-            let href = modelPath ? (appPathPrefix + 'index.html?model=' + encodeURIComponent(modelPath) + '&name=' + encodeURIComponent(s.name)) : (appPathPrefix + 'index.html?name=' + encodeURIComponent(s.name));
-            if (s.lesson) {
-                href += '&lesson=' + encodeURIComponent(s.lesson);
+            let href = s.customHref
+                ? (isInsideApp ? '../' + s.customHref : s.customHref)
+                : (modelPath ? (appPathPrefix + 'index.html?model=' + encodeURIComponent(modelPath) + '&name=' + encodeURIComponent(s.name)) : (appPathPrefix + 'index.html?name=' + encodeURIComponent(s.name)));
+            if (!s.customHref) {
+                if (s.lesson) {
+                    href += '&lesson=' + encodeURIComponent(s.lesson);
+                }
+                href += '&skip_start=1&direct=1';
             }
-            href += '&skip_start=1&direct=1';
             const thumbStyle = `background: url('${s.img}') center/cover no-repeat;`;
-            let badge = '9 MỐC 3D • SGK MỚI';
+            let badge = s.customBadge || '9 MỐC 3D • SGK MỚI';
             if (s.lesson === 'bai_6') badge = '9 MỐC 3D • CÁCH MẠNG T8';
             else if (s.lesson === 'bai_7') badge = '5 MỐC 3D • ĐIỆN BIÊN PHỦ';
             else if (s.lesson === 'bai_8') badge = '9 MỐC 3D • VĨ TUYẾN 17';
@@ -17010,8 +17113,8 @@
                 if (userRole) userRole.innerHTML = '<span class="user-capsule-status-dot"></span> <span>Tiến trình đã lưu</span>';
 
                 const customAvatar = localStorage.getItem('loci_user_custom_avatar');
-                const localAvatar = localStorage.getItem('loci_user_avatar_' + user.uid);
-                const finalPhoto = customAvatar || localAvatar || user.photoURL;
+                const localAvatar = localStorage.getItem('loci_user_avatar_' + user.uid) || localStorage.getItem('loci_avatar_' + user.uid);
+                const finalPhoto = localAvatar || customAvatar || user.photoURL;
                 const initial = (displayName[0] || 'U').toUpperCase();
 
                 if (typeof window.applyUserAvatar === 'function') {
@@ -17061,6 +17164,13 @@
                                     if (userAvatar) { userAvatar.style.backgroundImage = `url('${pUrl}')`; userAvatar.textContent = ''; }
                                     if (modalUserAvatar) { modalUserAvatar.style.backgroundImage = `url('${pUrl}')`; modalUserAvatar.textContent = ''; }
                                     localStorage.setItem('loci_user_avatar_' + user.uid, pUrl);
+                                    localStorage.setItem('loci_avatar_' + user.uid, pUrl);
+                                    localStorage.setItem('loci_user_custom_avatar', pUrl);
+                                    if (window.LociAccountManager && typeof window.LociAccountManager.setAvatar === 'function') {
+                                        window.LociAccountManager.setAvatar(pUrl);
+                                    } else {
+                                        window.dispatchEvent(new CustomEvent('loci:avatar:change', { detail: { avatar: pUrl, uid: user.uid } }));
+                                    }
                                 }
                                 if (uData.avatarFrame) {
                                     currentActiveFrame = uData.avatarFrame;
@@ -17308,11 +17418,22 @@
 
                         // Lưu link vào máy hiện tại
                         localStorage.setItem('loci_user_avatar_' + currentUser.uid, imgUrl);
+                        localStorage.setItem('loci_avatar_' + currentUser.uid, imgUrl);
+                        localStorage.setItem('loci_user_custom_avatar', imgUrl);
+                        if (window.LociAccountManager && typeof window.LociAccountManager.setAvatar === 'function') {
+                            window.LociAccountManager.setAvatar(imgUrl);
+                        }
                         selectedSettingsAvatar = null;
                     } catch (err) {
                         console.error('Lỗi khi tải ảnh lên ImgBB:', err);
                         // Dự phòng cục bộ nếu không có mạng
+                        updateData.photoURL = selectedSettingsAvatar;
                         localStorage.setItem('loci_user_avatar_' + currentUser.uid, selectedSettingsAvatar);
+                        localStorage.setItem('loci_avatar_' + currentUser.uid, selectedSettingsAvatar);
+                        localStorage.setItem('loci_user_custom_avatar', selectedSettingsAvatar);
+                        if (window.LociAccountManager && typeof window.LociAccountManager.setAvatar === 'function') {
+                            window.LociAccountManager.setAvatar(selectedSettingsAvatar);
+                        }
                     }
                 }
 
@@ -17345,6 +17466,9 @@
                     try {
                         localStorage.setItem('loci_current_user', JSON.stringify(LociFirebase.currentUser));
                     } catch (_) { }
+                }
+                if (updateData.photoURL) {
+                    window.dispatchEvent(new CustomEvent('loci:avatar:change', { detail: { avatar: updateData.photoURL, uid: currentUser.uid } }));
                 }
 
                 // Lưu bio
@@ -17545,6 +17669,25 @@
                 }, 150);
                 return;
             }
+
+            window.activePortalTab = tabName;
+            try {
+                const otherExam = (window.OlympiaLociEngine && window.OlympiaLociEngine.isExamLockActive)
+                    || (window.ArenaDuelEngine && window.ArenaDuelEngine.isExamLockActive);
+                if (tabName === 'exam') {
+                    window._lociExamActive = true;
+                    window.__LOCI_EXAM_ACTIVE = true;
+                    document.documentElement.setAttribute('data-loci-exam-active', 'true');
+                    window.dispatchEvent(new CustomEvent('loci:exam-started', { detail: { source: 'portal-tab' } }));
+                } else if (!otherExam) {
+                    window._lociExamActive = false;
+                    window.isExamActive = false;
+                    window.__LOCI_EXAM_ACTIVE = false;
+                    try { localStorage.removeItem('loci_exam_in_progress'); } catch (_) {}
+                    document.documentElement.removeAttribute('data-loci-exam-active');
+                    window.dispatchEvent(new CustomEvent('loci:exam-ended', { detail: { source: 'portal-tab' } }));
+                }
+            } catch (_) {}
 
             const homeTabs = ['overview', 'pet', 'spaces', 'ai', 'review', 'exam', 'loci'];
             const commTabs = ['connect', 'leaderboard'];
@@ -22915,7 +23058,7 @@
                     </div>
                 </div>
                 <div class="admin-stat-card">
-                    <div class="admin-stat-icon"></div>
+                    <div class="admin-stat-icon">🛡️</div>
                     <div>
                         <div class="admin-stat-num" id="admin-stat-admins" style="color:#d97706;">0</div>
                         <div class="admin-stat-label">Quản trị viên</div>
@@ -23191,7 +23334,7 @@
                     </td>
                     <td>
                         <span class="admin-role-badge ${isAdmin ? 'admin' : 'user'}">
-                            ${isAdmin ? ' Admin' : 'Đồng Sử'}
+                            ${isAdmin ? '🛡️ Admin' : '🎓 Đồng Sử'}
                         </span>
                     </td>
                     <td>
@@ -23201,7 +23344,7 @@
                     }
                     </td>
                     <td>
-                        <div style="font-size:12px; font-weight:700; color:#0284c7;">${streak} ngày</div>
+                        <div style="font-size:12px; font-weight:700; color:#0284c7;">🔥 ${streak} ngày</div>
                         <div style="font-size:11px; color:#64748b;">${score} pts</div>
                     </td>
                     <td>
@@ -23753,7 +23896,7 @@
                         </button>
                         <button type="button" class="feedback-tag-chip" data-topic="Ý tưởng mới"
                             onclick="window.toggleFeedbackTopic(this)">
-                            [Gợi ý] Ý tưởng mới
+                            💡 Ý tưởng mới
                         </button>
                         <button type="button" class="feedback-tag-chip" data-topic="Khác"
                             onclick="window.toggleFeedbackTopic(this)">
@@ -24237,7 +24380,7 @@
                     {
                         id: 'notif_violation_1',
                         type: 'warning',
-                        title: '[Lưu ý] Cảnh báo vi phạm nội quy phòng thi',
+                        title: '⚠️ Cảnh báo vi phạm nội quy phòng thi',
                         desc: 'Hệ thống phát hiện chuyển tab bất thường khi đang làm Đề thi thử THPT Quốc Gia. Lần sau vi phạm sẽ tự động thu bài và khóa lượt thi.',
                         time: 'Hôm nay',
                         badgeText: 'CẢNH BÁO VI PHẠM',
@@ -24345,7 +24488,7 @@
                         bgCol = '#f0f9ff';
                         badgeBg = '#e0f2fe';
                         badgeCol = '#0369a1';
-                        icon = '';
+                        icon = '🧠';
                     }
 
                     return `
@@ -25302,10 +25445,14 @@
                 if (cloudM) cloudM.style.display = 'none';
                 const trends = document.getElementById('community-trends-modal');
                 if (trends) trends.style.display = 'none';
+                const haAuth = document.getElementById('hashadmin-auth-modal');
+                if (haAuth) haAuth.classList.remove('open');
+                const haCons = document.getElementById('hashadmin-console-modal');
+                if (haCons) haCons.classList.remove('open');
             }
         });
     </script>
-    
+    <script src="loci_hashadmin.js"></script>
 </body>
 
 </html>

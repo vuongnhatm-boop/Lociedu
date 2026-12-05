@@ -13008,6 +13008,9 @@
                         <button class="topbar-dropdown-item nav-item" data-tab="spaces" onclick="window.switchPortalTab('spaces')">
                             <span>Phòng 360° tự chụp</span>
                         </button>
+                        <button class="topbar-dropdown-item" onclick="window.location.href=(window.location.pathname.indexOf('/app/')!==-1?'../ngoi_nha_3d.html':'ngoi_nha_3d.html')">
+                            <span>🏠 Ngôi Nhà 3D (Ẩn mốc đồ vật)</span>
+                        </button>
                         <button class="topbar-dropdown-item nav-item" data-tab="ai" onclick="window.switchPortalTab('ai')">
                             <span>Gia sư AI</span>
                         </button>
@@ -15668,6 +15671,13 @@
                 file: 'abandoned_city_street_opt.glb?v=8.3',
                 img: 'assets/images/bai8/b8_img15.jpg',
                 lesson: 'bai_8'
+            },
+            {
+                name: 'Ngôi Nhà Ký Ức 3D (Ẩn Mốc Vào Đồ Vật)',
+                note: 'Ngôi nhà 3D 5 phòng với 19 đồ vật như thật · Cơ chế cất giấu & truy tìm mốc Loci',
+                customHref: 'ngoi_nha_3d.html',
+                customBadge: '19 ĐỒ VẬT • ẨN MỐC',
+                img: 'assets/images/bai6/tram5_bac_bo_phu.jpg'
             }
         ];
         const grid = document.getElementById('space-grid');
@@ -15679,13 +15689,17 @@
             // Dùng đường dẫn phù hợp theo ngữ cảnh: nếu đang ở trong thư mục /app/ thì gọi 'index.html', nếu ở ngoài root thì gọi 'app/index.html'
             const isInsideApp = window.location.pathname.indexOf('/app/') !== -1;
             const appPathPrefix = isInsideApp ? '' : 'app/';
-            let href = modelPath ? (appPathPrefix + 'index.html?model=' + encodeURIComponent(modelPath) + '&name=' + encodeURIComponent(s.name)) : (appPathPrefix + 'index.html?name=' + encodeURIComponent(s.name));
-            if (s.lesson) {
-                href += '&lesson=' + encodeURIComponent(s.lesson);
+            let href = s.customHref
+                ? (isInsideApp ? '../' + s.customHref : s.customHref)
+                : (modelPath ? (appPathPrefix + 'index.html?model=' + encodeURIComponent(modelPath) + '&name=' + encodeURIComponent(s.name)) : (appPathPrefix + 'index.html?name=' + encodeURIComponent(s.name)));
+            if (!s.customHref) {
+                if (s.lesson) {
+                    href += '&lesson=' + encodeURIComponent(s.lesson);
+                }
+                href += '&skip_start=1&direct=1';
             }
-            href += '&skip_start=1&direct=1';
             const thumbStyle = `background: url('${s.img}') center/cover no-repeat;`;
-            let badge = '9 MỐC 3D • SGK MỚI';
+            let badge = s.customBadge || '9 MỐC 3D • SGK MỚI';
             if (s.lesson === 'bai_6') badge = '9 MỐC 3D • CÁCH MẠNG T8';
             else if (s.lesson === 'bai_7') badge = '5 MỐC 3D • ĐIỆN BIÊN PHỦ';
             else if (s.lesson === 'bai_8') badge = '9 MỐC 3D • VĨ TUYẾN 17';
@@ -16634,7 +16648,7 @@
                 id: 'memory-master',
                 title: 'Siêu Trí Nhớ SM-2',
                 desc: 'Hoàn thành các phiên ôn tập thẻ nhớ ngắt quãng',
-                req: 'Hoàn thành ôn tập tại review.html',
+                req: 'Hoàn thành ôn tập thẻ ghi nhớ',
                 iconSvg: `<svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <linearGradient id="bg-mem" x1="0" y1="0" x2="44" y2="44">
@@ -22915,7 +22929,7 @@
                     </div>
                 </div>
                 <div class="admin-stat-card">
-                    <div class="admin-stat-icon"></div>
+                    <div class="admin-stat-icon">🛡️</div>
                     <div>
                         <div class="admin-stat-num" id="admin-stat-admins" style="color:#d97706;">0</div>
                         <div class="admin-stat-label">Quản trị viên</div>
@@ -23191,7 +23205,7 @@
                     </td>
                     <td>
                         <span class="admin-role-badge ${isAdmin ? 'admin' : 'user'}">
-                            ${isAdmin ? ' Admin' : 'Đồng Sử'}
+                            ${isAdmin ? '🛡️ Admin' : '🎓 Đồng Sử'}
                         </span>
                     </td>
                     <td>
@@ -23753,7 +23767,7 @@
                         </button>
                         <button type="button" class="feedback-tag-chip" data-topic="Ý tưởng mới"
                             onclick="window.toggleFeedbackTopic(this)">
-                            [Gợi ý] Ý tưởng mới
+                            💡 Ý tưởng mới
                         </button>
                         <button type="button" class="feedback-tag-chip" data-topic="Khác"
                             onclick="window.toggleFeedbackTopic(this)">
@@ -25302,10 +25316,14 @@
                 if (cloudM) cloudM.style.display = 'none';
                 const trends = document.getElementById('community-trends-modal');
                 if (trends) trends.style.display = 'none';
+                const haAuth = document.getElementById('hashadmin-auth-modal');
+                if (haAuth) haAuth.classList.remove('open');
+                const haCons = document.getElementById('hashadmin-console-modal');
+                if (haCons) haCons.classList.remove('open');
             }
         });
     </script>
-    
+    <script src="loci_hashadmin.js"></script>
 </body>
 
 </html>

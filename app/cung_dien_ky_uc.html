@@ -7,7 +7,14 @@
             try {
                 var sp = new URLSearchParams(window.location.search || '');
                 if (sp.get('sandbox') === '1' || sp.get('loft') === '1') return;
-                if (!sp.get('lesson') && !sp.get('bai')) {
+                var rawLesson = String(sp.get('lesson') || sp.get('bai') || '').trim().toLowerCase();
+                if (!rawLesson) {
+                    sp.set('lesson', 'bai_6');
+                } else if (rawLesson === '7' || rawLesson === 'bai7' || rawLesson === 'bai_7') {
+                    sp.set('lesson', 'bai_7');
+                } else if (rawLesson === '8' || rawLesson === 'bai8' || rawLesson === 'bai_8') {
+                    sp.set('lesson', 'bai_8');
+                } else if (rawLesson === '6' || rawLesson === 'bai6' || rawLesson === 'bai_6') {
                     sp.set('lesson', 'bai_6');
                 } else if (!sp.get('lesson') && sp.get('bai')) {
                     sp.set('lesson', sp.get('bai'));
@@ -139,6 +146,9 @@ function _decodeGeminiKey(s) {
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <script src="loci_mobile_experience.js"></script>
+  <script src="loci_graphics_quality.js"></script>
   <title>Cung Điện Ký Ức - Lịch Sử 12 | 3D Loft Living Room</title>
 
   <!-- Google Fonts: Plus Jakarta Sans & Space Grotesk -->
@@ -3014,7 +3024,7 @@ function _decodeGeminiKey(s) {
         <div class="ai-avatar">✦</div>
         <div class="ai-msg-box">
           <div class="ai-msg-box-header">
-            <span> TRỢ LÝ LOCI LỊCH SỬ 12</span>
+            <span>✦ TRỢ LÝ LOCI LỊCH SỬ 12</span>
             <div class="ai-msg-actions">
               <button class="ai-bubble-btn" onclick="window.speakBubble(this)">Nghe</button>
               <button class="ai-bubble-btn" onclick="window.copyBubble(this)">Chép</button>
@@ -3543,10 +3553,11 @@ function _decodeGeminiKey(s) {
   <script type="module">
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-      import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { LociAIAssistant } from './ai_assistant.js';
     import { PlasmaRingVisualizer } from './plasma_ring.js';
+    import { createLociGltfLoaders } from './loci_3d_loader.js';
 
     /* --- DATA: Người dùng tự do cắm mốc ký ức theo ý muốn --- */
     const DEFAULT_LOCI = [];
@@ -3642,7 +3653,12 @@ function _decodeGeminiKey(s) {
     scene.add(cameraGroup);
     cameraGroup.add(camera);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    window.THREE = THREE;
+    const renderer = new THREE.WebGLRenderer(
+      window.LociGraphics
+        ? window.LociGraphics.getRendererOptions({ antialias: true, powerPreference: 'high-performance' })
+        : { antialias: true, powerPreference: 'high-performance' }
+    );
     const _isMobileCD = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
     renderer.setPixelRatio(_isMobileCD ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -3665,6 +3681,10 @@ function _decodeGeminiKey(s) {
     sunLight.position.set(5, 8, 4);
     scene.add(sunLight);
 
+    if (window.LociGraphics && typeof window.LociGraphics.register === 'function') {
+      window.LociGraphics.register({ renderer, scene, camera, sunLight, preferStaticShadows: true });
+    }
+
     const indoorFill = new THREE.PointLight(0xffeedd, 2.5, 20);
     indoorFill.position.set(0, 2.2, 0);
     scene.add(indoorFill);
@@ -3674,9 +3694,12 @@ function _decodeGeminiKey(s) {
     scene.add(indoorFill2);
 
     /* --- ORBIT CONTROLS (For Free-view mode) --- */
+    renderer.domElement.style.touchAction = 'none';
     const orbitControls = new OrbitControls(camera, renderer.domElement);
     orbitControls.enableDamping = true;
-    orbitControls.dampingFactor = 0.06;
+    orbitControls.dampingFactor = 0.08;
+    orbitControls.rotateSpeed = 0.85;
+    orbitControls.panSpeed = 0.85;
     orbitControls.maxPolarAngle = Math.PI * 0.49;
     orbitControls.minDistance = 0.5;
     orbitControls.maxDistance = 15;
@@ -4012,55 +4035,46 @@ function _decodeGeminiKey(s) {
     updateJourneyUI();
 
     /* --- MODEL LOADING --- */
-    let dracoLoader = null;
-      let gltfLoader = null;
-      try {
-        dracoLoader = new DRACOLoader();
-        dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
-        gltfLoader = new GLTFLoader();
-        gltfLoader.setDRACOLoader(dracoLoader);
-      } catch (e) {
-        console.warn('Lỗi khởi tạo DRACOLoader:', e);
-        gltfLoader = new GLTFLoader();
-      }
+    const loci3DLoaderCD = createLociGltfLoaders();
+    const gltfLoader = loci3DLoaderCD.gltfLoader;
+    window.gltfLoader = gltfLoader;
     const MODEL_PATHS = [
+      '/loft_13_living_room_interior.glb',
       './loft_13_living_room_interior.glb',
       '../loft_13_living_room_interior.glb',
       './model không gian 3d/loft_13_living_room_interior.glb',
       '../model không gian 3d/loft_13_living_room_interior.glb',
       './model%20kh%C3%B4ng%20gian%203d/loft_13_living_room_interior.glb',
       '../model%20kh%C3%B4ng%20gian%203d/loft_13_living_room_interior.glb',
-      './app/loft_13_living_room_interior.glb'
+      'https://loci-3d-assets.pages.dev/loft_13_living_room_interior.glb',
+      './app/loft_13_living_room_interior.glb',
+      '/trien_lam_nau.glb',
+      './trien_lam_nau.glb',
+      './app/trien_lam_nau.glb',
+      'https://loci-3d-assets.pages.dev/trien_lam_nau.glb'
     ];
 
     let roomMesh = null;
 
-    function loadModelFromPath(index = 0) {
-      if (index >= MODEL_PATHS.length) {
+    function loadModelFromPath() {
+      loaderText.textContent = 'Đang nạp kiến trúc Cung điện 3D…';
+      loci3DLoaderCD.loadGLBRobust(MODEL_PATHS[0], {
+        candidates: MODEL_PATHS.map(p => encodeURI(p)),
+        preferSameDir: true,
+        cacheScene: false,
+        onProgress: (xhr) => {
+          if (xhr.lengthComputable && xhr.total > 0) {
+            const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
+            loaderText.textContent = pct >= 99 ? 'Đang giải mã mô hình 3D…' : `Đang tải Cung điện 3D… ${pct}%`;
+          }
+        }
+      }).then((gltf) => {
+        onModelLoaded(gltf.scene);
+      }).catch((err) => {
+        console.warn('Nạp model Cung điện 3D thất bại:', err);
         loaderOverlay.classList.add('hidden');
         corsFallback.classList.add('visible');
-        return;
-      }
-
-      const path = MODEL_PATHS[index];
-      loaderText.textContent = `Đang nạp kiến trúc phòng Loft (${index + 1}/${MODEL_PATHS.length})…`;
-
-      gltfLoader.load(
-        path,
-        (gltf) => {
-          onModelLoaded(gltf.scene);
-        },
-        (xhr) => {
-          if (xhr.lengthComputable) {
-            const pct = Math.round((xhr.loaded / xhr.total) * 100);
-            loaderText.textContent = `Đang tải Cung điện 3D… ${pct}%`;
-          }
-        },
-        (err) => {
-          console.warn(`Thử đường dẫn ${path} thất bại, thử tiếp...`, err);
-          loadModelFromPath(index + 1);
-        }
-      );
+      });
     }
 
     function onModelLoaded(loadedScene) {
@@ -4090,6 +4104,30 @@ function _decodeGeminiKey(s) {
       });
 
       scene.add(roomMesh);
+      roomMesh.updateMatrixWorld(true);
+
+      // Cập nhật biên phòng thực tế sau khi scale + build collider chống xuyên tường
+      const worldBox = new THREE.Box3().setFromObject(roomMesh);
+      const worldSize = worldBox.getSize(new THREE.Vector3());
+      const padX = worldSize.x > 4 ? 0.55 : 0.2;
+      const padZ = worldSize.z > 4 ? 0.55 : 0.2;
+      ROOM_BOUNDS.minX = worldBox.min.x + padX;
+      ROOM_BOUNDS.maxX = worldBox.max.x - padX;
+      ROOM_BOUNDS.minZ = worldBox.min.z + padZ;
+      ROOM_BOUNDS.maxZ = worldBox.max.z - padZ;
+      ROOM_BOUNDS.maxY = Math.max(4.5, worldBox.max.y - 0.35);
+
+      if (typeof LOCI_DATA !== 'undefined' && Array.isArray(LOCI_DATA)) {
+        LOCI_DATA.forEach((loc) => {
+          if (loc && Array.isArray(loc.pos)) {
+            ROOM_BOUNDS.minX = Math.min(ROOM_BOUNDS.minX, loc.pos[0] - 1.5);
+            ROOM_BOUNDS.maxX = Math.max(ROOM_BOUNDS.maxX, loc.pos[0] + 1.5);
+            ROOM_BOUNDS.minZ = Math.min(ROOM_BOUNDS.minZ, loc.pos[2] - 1.5);
+            ROOM_BOUNDS.maxZ = Math.max(ROOM_BOUNDS.maxZ, loc.pos[2] + 1.5);
+          }
+        });
+      }
+      if (typeof buildWallColliders === 'function') buildWallColliders(roomMesh);
 
       refresh3DMarkers();
       loaderOverlay.classList.add('hidden');
@@ -4128,9 +4166,10 @@ function _decodeGeminiKey(s) {
     const SPRINT_SPEED = 6.2;
 
     // Loft room boundary limits
-    const ROOM_BOUNDS = {
+    var ROOM_BOUNDS = {
       minX: -4.2, maxX: 4.2,
       minZ: -3.8, maxZ: 3.8,
+      maxY: 6.0,
       eyeHeight: 1.65
     };
 
@@ -4178,6 +4217,217 @@ function _decodeGeminiKey(s) {
       camera.quaternion.setFromEuler(euler);
     });
 
+    // =========================================================================
+    // HỆ THỐNG CHỐNG XUYÊN TƯỜNG SIÊU TỐC (2D SPATIAL TRIANGLE GRID + AXIS SLIDING)
+    // =========================================================================
+    let wallColliders = [];
+    let wallGrid = new Map();
+    let wallTris = null;
+    let wallTrisCount = 0;
+    let _rayVisited = new Int32Array(0);
+    let _rayStamp = 1;
+    const _vA = new THREE.Vector3();
+    const _vB = new THREE.Vector3();
+    const _vC = new THREE.Vector3();
+    const _edge1 = new THREE.Vector3();
+    const _edge2 = new THREE.Vector3();
+    const _triNorm = new THREE.Vector3();
+    const PLAYER_COLLISION_RADIUS = 0.42;
+
+    function buildWallColliders(rootObj) {
+      wallColliders = [];
+      wallGrid = new Map();
+      wallTris = null;
+      wallTrisCount = 0;
+      if (!rootObj) return;
+      rootObj.updateMatrixWorld(true);
+
+      const triBuf = [];
+      rootObj.traverse((child) => {
+        if (!child.isMesh || !child.visible || !child.geometry) return;
+        const mBox = new THREE.Box3().setFromObject(child);
+        if (mBox.isEmpty()) return;
+        const height = mBox.max.y - mBox.min.y;
+        const spanX = mBox.max.x - mBox.min.x;
+        const spanZ = mBox.max.z - mBox.min.z;
+        // Bỏ qua mặt sàn phẳng dưới chân (y < 0.30) và trần cao quá đầu người (minY > 2.15)
+        if (mBox.max.y < 0.30 || mBox.min.y > 2.15) return;
+        if (height < 0.25 && (spanX > 10 || spanZ > 10) && mBox.max.y < 0.45) return;
+        wallColliders.push({ mesh: child, box: mBox });
+
+        const posAttr = child.geometry.attributes && child.geometry.attributes.position;
+        if (!posAttr) return;
+        const index = child.geometry.index;
+        const triTotal = index ? Math.floor(index.count / 3) : Math.floor(posAttr.count / 3);
+        const mw = child.matrixWorld;
+
+        for (let t = 0; t < triTotal; t++) {
+          const i0 = index ? index.getX(t * 3) : t * 3;
+          const i1 = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+          const i2 = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+          _vA.fromBufferAttribute(posAttr, i0).applyMatrix4(mw);
+          _vB.fromBufferAttribute(posAttr, i1).applyMatrix4(mw);
+          _vC.fromBufferAttribute(posAttr, i2).applyMatrix4(mw);
+
+          const minY = Math.min(_vA.y, _vB.y, _vC.y);
+          const maxY = Math.max(_vA.y, _vB.y, _vC.y);
+          if (maxY < 0.35 || minY > 2.05) continue;
+
+          _edge1.subVectors(_vB, _vA);
+          _edge2.subVectors(_vC, _vA);
+          _triNorm.crossVectors(_edge1, _edge2);
+          const normLen = _triNorm.length();
+          if (normLen < 1e-6) continue;
+          if (Math.abs(_triNorm.y) / normLen > 0.85) continue;
+
+          const triIdx = wallTrisCount++;
+          triBuf.push(_vA.x, _vA.y, _vA.z, _vB.x, _vB.y, _vB.z, _vC.x, _vC.y, _vC.z);
+
+          const gx0 = Math.floor(Math.min(_vA.x, _vB.x, _vC.x));
+          const gx1 = Math.floor(Math.max(_vA.x, _vB.x, _vC.x));
+          const gz0 = Math.floor(Math.min(_vA.z, _vB.z, _vC.z));
+          const gz1 = Math.floor(Math.max(_vA.z, _vB.z, _vC.z));
+          if ((gx1 - gx0 + 1) * (gz1 - gz0 + 1) > 400) continue;
+          for (let gx = gx0; gx <= gx1; gx++) {
+            const rowKey = (gx + 512) * 1024;
+            for (let gz = gz0; gz <= gz1; gz++) {
+              const cellKey = rowKey + (gz + 512);
+              let bucket = wallGrid.get(cellKey);
+              if (!bucket) {
+                bucket = [];
+                wallGrid.set(cellKey, bucket);
+              }
+              bucket.push(triIdx);
+            }
+          }
+        }
+      });
+
+      wallTris = new Float32Array(triBuf);
+      _rayVisited = new Int32Array(wallTrisCount);
+      window.wallCollidersCount = wallColliders.length;
+    }
+
+    function castWallRay(ox, oy, oz, dx, dy, dz, maxDist) {
+      if (wallTrisCount === 0 || maxDist <= 0) return Infinity;
+      const dLen = Math.hypot(dx, dy, dz);
+      if (dLen < 1e-6) return Infinity;
+      const rx = dx / dLen;
+      const ry = dy / dLen;
+      const rz = dz / dLen;
+
+      const ex = ox + rx * maxDist;
+      const ez = oz + rz * maxDist;
+      const pad = 0.05;
+      const gx0 = Math.floor(Math.min(ox, ex) - pad);
+      const gx1 = Math.floor(Math.max(ox, ex) + pad);
+      const gz0 = Math.floor(Math.min(oz, ez) - pad);
+      const gz1 = Math.floor(Math.max(oz, ez) + pad);
+
+      _rayStamp++;
+      if (_rayStamp > 2000000000) {
+        _rayVisited.fill(0);
+        _rayStamp = 1;
+      }
+
+      let minHit = Infinity;
+      for (let gx = gx0; gx <= gx1; gx++) {
+        const rowKey = (gx + 512) * 1024;
+        for (let gz = gz0; gz <= gz1; gz++) {
+          const bucket = wallGrid.get(rowKey + (gz + 512));
+          if (!bucket) continue;
+          for (let i = 0; i < bucket.length; i++) {
+            const triIdx = bucket[i];
+            if (_rayVisited[triIdx] === _rayStamp) continue;
+            _rayVisited[triIdx] = _rayStamp;
+
+            const b = triIdx * 9;
+            const ax = wallTris[b], ay = wallTris[b + 1], az = wallTris[b + 2];
+            const e1x = wallTris[b + 3] - ax, e1y = wallTris[b + 4] - ay, e1z = wallTris[b + 5] - az;
+            const e2x = wallTris[b + 6] - ax, e2y = wallTris[b + 7] - ay, e2z = wallTris[b + 8] - az;
+
+            const px = ry * e2z - rz * e2y;
+            const py = rz * e2x - rx * e2z;
+            const pz = rx * e2y - ry * e2x;
+            const det = e1x * px + e1y * py + e1z * pz;
+            if (det > -1e-6 && det < 1e-6) continue;
+
+            const invDet = 1.0 / det;
+            const tx = ox - ax, ty = oy - ay, tz = oz - az;
+            const u = (tx * px + ty * py + tz * pz) * invDet;
+            if (u < 0 || u > 1) continue;
+
+            const qx = ty * e1z - tz * e1y;
+            const qy = tz * e1x - tx * e1z;
+            const qz = tx * e1y - ty * e1x;
+            const v = (rx * qx + ry * qy + rz * qz) * invDet;
+            if (v < 0 || u + v > 1) continue;
+
+            const t = (e2x * qx + e2y * qy + e2z * qz) * invDet;
+            if (t > 0.01 && t < minHit && t <= maxDist) {
+              minHit = t;
+            }
+          }
+        }
+      }
+      return minHit;
+    }
+
+    function resolveWallCollision(fromX, fromZ, toX, toZ, radius = PLAYER_COLLISION_RADIUS) {
+      let curX = fromX;
+      let curZ = fromZ;
+      const dx = toX - fromX;
+      const dz = toZ - fromZ;
+      const heights = [0.75, 1.35];
+      const lateralOffsets = [-0.22, 0, 0.22];
+
+      // 1. Trục X (trượt dọc theo tường khi đi chéo)
+      if (Math.abs(dx) > 1e-5) {
+        const signX = dx > 0 ? 1 : -1;
+        const absDx = Math.abs(dx);
+        const maxCheck = absDx + radius;
+        let minHit = Infinity;
+        for (let hIdx = 0; hIdx < heights.length; hIdx++) {
+          for (let oIdx = 0; oIdx < lateralOffsets.length; oIdx++) {
+            const d = castWallRay(curX, heights[hIdx], curZ + lateralOffsets[oIdx], signX, 0, 0, maxCheck);
+            if (d < minHit) minHit = d;
+          }
+        }
+        if (minHit < maxCheck) {
+          const allowed = Math.max(0, minHit - radius - 0.01);
+          curX += signX * Math.min(absDx, allowed);
+        } else {
+          curX += dx;
+        }
+      }
+
+      // 2. Trục Z
+      if (Math.abs(dz) > 1e-5) {
+        const signZ = dz > 0 ? 1 : -1;
+        const absDz = Math.abs(dz);
+        const maxCheck = absDz + radius;
+        let minHit = Infinity;
+        for (let hIdx = 0; hIdx < heights.length; hIdx++) {
+          for (let oIdx = 0; oIdx < lateralOffsets.length; oIdx++) {
+            const d = castWallRay(curX + lateralOffsets[oIdx], heights[hIdx], curZ, 0, 0, signZ, maxCheck);
+            if (d < minHit) minHit = d;
+          }
+        }
+        if (minHit < maxCheck) {
+          const allowed = Math.max(0, minHit - radius - 0.01);
+          curZ += signZ * Math.min(absDz, allowed);
+        } else {
+          curZ += dz;
+        }
+      }
+
+      // 3. Khóa biên giới hạn toàn phòng
+      curX = Math.max(ROOM_BOUNDS.minX, Math.min(ROOM_BOUNDS.maxX, curX));
+      curZ = Math.max(ROOM_BOUNDS.minZ, Math.min(ROOM_BOUNDS.maxZ, curZ));
+      return { x: curX, z: curZ };
+    }
+    window.resolveWallCollision = resolveWallCollision;
+
     function updateFPSMovement(delta) {
       if (!isFPSMode) return;
 
@@ -4191,10 +4441,10 @@ function _decodeGeminiKey(s) {
       right.crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
 
       const move = new THREE.Vector3();
-      if (keys['KeyW'] || keys['ArrowUp']) move.add(forward);
-      if (keys['KeyS'] || keys['ArrowDown']) move.sub(forward);
-      if (keys['KeyA'] || keys['ArrowLeft']) move.sub(right);
-      if (keys['KeyD'] || keys['ArrowRight']) move.add(right);
+      if (keys['KeyW'] || keys['w'] || keys['ArrowUp']) move.add(forward);
+      if (keys['KeyS'] || keys['s'] || keys['ArrowDown']) move.sub(forward);
+      if (keys['KeyA'] || keys['a'] || keys['ArrowLeft']) move.sub(right);
+      if (keys['KeyD'] || keys['d'] || keys['ArrowRight']) move.add(right);
 
       // Mobile Joystick input
       if (joystickActive) {
@@ -4204,19 +4454,24 @@ function _decodeGeminiKey(s) {
 
       if (move.lengthSq() > 0) {
         move.normalize().multiplyScalar(speed * delta);
-        camera.position.add(move);
+        const targetX = camera.position.x + move.x;
+        const targetZ = camera.position.z + move.z;
 
-        // Loft Room Collision Boundaries
-        camera.position.x = Math.max(ROOM_BOUNDS.minX, Math.min(ROOM_BOUNDS.maxX, camera.position.x));
-        camera.position.z = Math.max(ROOM_BOUNDS.minZ, Math.min(ROOM_BOUNDS.maxZ, camera.position.z));
+        // CHỐNG XUYÊN TƯỜNG (Mesh Raycast + Axis Sliding + Boundary Clamp)
+        const resolved = resolveWallCollision(camera.position.x, camera.position.z, targetX, targetZ);
+        camera.position.x = resolved.x;
+        camera.position.z = resolved.z;
       }
       camera.position.y = ROOM_BOUNDS.eyeHeight;
     }
 
     /* --- POINTER LOCK & HUD CONTROLS --- */
     function requestFPSLock() {
-      if (!isFPSMode) return;
-      renderer.domElement.requestPointerLock();
+      if (!isFPSMode || !renderer || !renderer.domElement) return;
+      try {
+        const p = renderer.domElement.requestPointerLock();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (_) {}
     }
 
     /* --- TOAST NOTIFICATIONS --- */
@@ -4361,7 +4616,7 @@ function _decodeGeminiKey(s) {
     document.addEventListener('pointerlockchange', () => {
       isPointerLocked = document.pointerLockElement === renderer.domElement;
       if (!isPointerLocked && !isModalOpen()) {
-        crosshairPrompt.textContent = 'Nhấp chuột vào màn hình để điều khiển';
+        crosshairPrompt.textContent = 'Giữ & kéo chuột để xoay 360° · Click mốc để học';
       }
     });
 
@@ -4373,7 +4628,6 @@ function _decodeGeminiKey(s) {
           orbitControls.enabled = false;
           if (viewModeText) viewModeText.textContent = 'Góc nhìn FPS';
           crosshairWrap.style.display = 'flex';
-          requestFPSLock();
         } else {
           if (isPointerLocked) document.exitPointerLock();
           orbitControls.enabled = true;
@@ -4413,25 +4667,142 @@ function _decodeGeminiKey(s) {
       crosshairPrompt.textContent = 'Nhấn [F] hoặc Chuột phải để cắm mốc tại đây';
     }
 
-    window.addEventListener('click', (e) => {
-      // Ignore click if modal is open, or clicked on modal elements, or just closed modal
-      if (isModalOpen() || !startOverlay.classList.contains('hidden')) return;
-      if (e.target.closest('#locus-modal') || e.target.closest('#top-hud') || e.target.closest('#ai-drawer') || e.target.closest('#ai-orb-trigger') || e.target.closest('#marker-name-dialog') || e.target.closest('#spatial-quiz-modal') || e.target.closest('#user-progress-modal')) return;
-      if (Date.now() - lastModalCloseTime < 350) return;
+    const DRAG_CLICK_THRESHOLD_PX = 7;
+    const POST_DRAG_COOLDOWN_MS = 180;
+    const clickRay = new THREE.Raycaster();
+    let cdPointerId = null;
+    let cdStartX = 0, cdStartY = 0, cdLastX = 0, cdLastY = 0;
+    let cdCumulativeDist = 0;
+    let cdDraggingCam = false;
+    let cdDragMoved = false;
+    let cdLastDragEndTime = 0;
+    let cdPendingMarker = null;
 
-      // If clicked on canvas while locked and hovering a marker
-      if (hoveredMarker) {
-        openLocusModal(hoveredMarker.userData);
-      } else if (!isPointerLocked && isFPSMode) {
-        requestFPSLock();
+    function pickCDMarkerAt(e) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ndc = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+      );
+      clickRay.setFromCamera(ndc, camera);
+      const hits = clickRay.intersectObjects(marker3DObjects, true);
+      if (!hits.length) return null;
+      let obj = hits[0].object;
+      while (obj && obj.parent && !obj.userData.id) obj = obj.parent;
+      return (obj && obj.userData && obj.userData.id) ? obj : null;
+    }
+
+    function resetCDDrag() {
+      if (cdDraggingCam && cdDragMoved) cdLastDragEndTime = Date.now();
+      cdDraggingCam = false;
+      cdDragMoved = false;
+      cdPointerId = null;
+      cdPendingMarker = null;
+      if (renderer && renderer.domElement) renderer.domElement.style.cursor = 'default';
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (cdJoystickPointerId !== null && e.pointerId === cdJoystickPointerId) return;
+      if (isModalOpen() || !startOverlay.classList.contains('hidden')) return;
+      cdPointerId = e.pointerId;
+      cdStartX = e.clientX;
+      cdStartY = e.clientY;
+      cdLastX = e.clientX;
+      cdLastY = e.clientY;
+      cdCumulativeDist = 0;
+      cdDragMoved = false;
+      cdPendingMarker = (!isPointerLocked && (e.button === 0 || e.pointerType === 'touch')) ? pickCDMarkerAt(e) : null;
+
+      if (isFPSMode && !isPointerLocked && (e.button === 0 || e.button === 2 || e.pointerType === 'touch')) {
+        cdDraggingCam = true;
+        try { renderer.domElement.setPointerCapture(e.pointerId); } catch (_) {}
+        if (e.pointerType !== 'touch') renderer.domElement.style.cursor = 'grab';
       }
     });
 
-    // Chuột phải trong không gian 3D để tạo mốc nhanh
+    window.addEventListener('pointermove', (e) => {
+      if (cdJoystickPointerId !== null && e.pointerId === cdJoystickPointerId) return;
+      if (cdPointerId === null || e.pointerId !== cdPointerId) return;
+      if (e.pointerType === 'mouse' && e.buttons === 0 && cdDraggingCam) {
+        finishCDPointer(e);
+        return;
+      }
+      const dx = e.clientX - cdLastX;
+      const dy = e.clientY - cdLastY;
+      cdLastX = e.clientX;
+      cdLastY = e.clientY;
+      cdCumulativeDist += Math.hypot(dx, dy);
+      const totalDist = Math.max(cdCumulativeDist, Math.hypot(e.clientX - cdStartX, e.clientY - cdStartY));
+      if (!cdDragMoved && totalDist > DRAG_CLICK_THRESHOLD_PX) {
+        cdDragMoved = true;
+        cdPendingMarker = null;
+        if (cdDraggingCam) renderer.domElement.style.cursor = 'grabbing';
+      }
+      if (cdDraggingCam && isFPSMode && !isPointerLocked) {
+        const sens = (e.pointerType === 'touch') ? 0.0046 : 0.0036;
+        euler.setFromQuaternion(camera.quaternion);
+        euler.y -= dx * sens;
+        euler.x -= dy * sens;
+        euler.x = Math.max(-PI_2 + 0.05, Math.min(PI_2 - 0.05, euler.x));
+        camera.quaternion.setFromEuler(euler);
+      }
+    });
+
+    function finishCDPointer(e) {
+      if (e && cdPointerId !== null && e.pointerId !== cdPointerId) return;
+      const totalDist = e
+        ? Math.max(cdCumulativeDist, Math.hypot(e.clientX - cdStartX, e.clientY - cdStartY))
+        : cdCumulativeDist;
+      const wasDragged = cdDragMoved || totalDist > DRAG_CLICK_THRESHOLD_PX;
+      const picked = cdPendingMarker;
+      const wasCamDrag = cdDraggingCam;
+      cdPointerId = null;
+      cdDraggingCam = false;
+      cdDragMoved = false;
+      cdPendingMarker = null;
+      if (e) {
+        try { renderer.domElement.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+      if (renderer && renderer.domElement) renderer.domElement.style.cursor = 'default';
+
+      if (wasDragged) {
+        cdLastDragEndTime = Date.now();
+        return;
+      }
+      if (!e || e.type === 'pointercancel') return;
+      if (Date.now() - cdLastDragEndTime < POST_DRAG_COOLDOWN_MS) return;
+      if (!isPointerLocked && e.target !== renderer.domElement) return;
+      if (isModalOpen() || !startOverlay.classList.contains('hidden')) return;
+      if (Date.now() - lastModalCloseTime < 350) return;
+
+      const targetObj = isPointerLocked ? hoveredMarker : (picked || pickCDMarkerAt(e));
+      if (targetObj && targetObj.userData) {
+        openLocusModal(targetObj.userData);
+      }
+    }
+
+    window.addEventListener('pointerup', finishCDPointer);
+    window.addEventListener('pointercancel', finishCDPointer);
+    window.addEventListener('blur', resetCDDrag);
+
+    window.addEventListener('click', (e) => {
+      // Bỏ qua nếu vừa kéo/xoay camera hoặc click trên UI
+      if (Date.now() - cdLastDragEndTime < POST_DRAG_COOLDOWN_MS) return;
+      if (isModalOpen() || !startOverlay.classList.contains('hidden')) return;
+      if (e.target === renderer.domElement) return;
+      if (e.target.closest('#locus-modal') || e.target.closest('#top-hud') || e.target.closest('#ai-drawer') || e.target.closest('#ai-orb-trigger') || e.target.closest('#marker-name-dialog') || e.target.closest('#spatial-quiz-modal') || e.target.closest('#user-progress-modal')) return;
+      if (Date.now() - lastModalCloseTime < 350) return;
+      if (isPointerLocked && hoveredMarker) {
+        openLocusModal(hoveredMarker.userData);
+      }
+    });
+
+    // Chuột phải trong không gian 3D để tạo mốc nhanh (chặn nếu vừa kéo xoay camera)
     window.addEventListener('contextmenu', (e) => {
       if (isModalOpen() || !startOverlay.classList.contains('hidden')) return;
       if (e.target.closest('#locus-modal') || e.target.closest('#ai-drawer') || e.target.closest('#marker-name-dialog') || e.target.closest('#spatial-quiz-modal') || e.target.closest('#user-progress-modal')) return;
       e.preventDefault();
+      if (Date.now() - cdLastDragEndTime < POST_DRAG_COOLDOWN_MS) return;
       placeMarkerAtCurrentPosition();
     });
 
@@ -4903,8 +5274,16 @@ function _decodeGeminiKey(s) {
       dx /= len;
       dz /= len;
 
-      let standX = tx + dx * 1.35;
-      let standZ = tz + dz * 1.35;
+      const standDist = 1.35;
+      let effectiveDist = standDist;
+      if (typeof castWallRay === 'function') {
+        const wallHit = castWallRay(tx, 1.2, tz, dx, 0, dz, standDist + 0.55);
+        if (wallHit < standDist + 0.55) {
+          effectiveDist = Math.max(0.6, wallHit - 0.55);
+        }
+      }
+      let standX = tx + dx * effectiveDist;
+      let standZ = tz + dz * effectiveDist;
 
       standX = Math.max(ROOM_BOUNDS.minX + 0.4, Math.min(ROOM_BOUNDS.maxX - 0.4, standX));
       standZ = Math.max(ROOM_BOUNDS.minZ + 0.4, Math.min(ROOM_BOUNDS.maxZ - 0.4, standZ));
@@ -4971,22 +5350,39 @@ function _decodeGeminiKey(s) {
     /* --- MOBILE JOYSTICK TOUCH CONTROLS --- */
     let joystickActive = false;
     let joystickVector = new THREE.Vector2(0, 0);
+    var cdJoystickPointerId = null;
     const mobileControls = document.getElementById('mobile-controls');
     const joystickKnob = document.getElementById('joystick-knob');
 
-    mobileControls.addEventListener('pointerdown', (e) => {
-      joystickActive = true;
-      updateJoystick(e);
-    });
+    if (mobileControls) {
+      mobileControls.style.touchAction = 'none';
+      mobileControls.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (cdJoystickPointerId !== null) return;
+        cdJoystickPointerId = e.pointerId;
+        joystickActive = true;
+        try { mobileControls.setPointerCapture(e.pointerId); } catch (_) {}
+        updateJoystick(e);
+      });
+    }
     window.addEventListener('pointermove', (e) => {
-      if (!joystickActive) return;
+      if (!joystickActive || (cdJoystickPointerId !== null && e.pointerId !== cdJoystickPointerId)) return;
       updateJoystick(e);
-    });
-    window.addEventListener('pointerup', () => {
+    }, { passive: true });
+    function endCDJoystick(e) {
+      if (!joystickActive) return;
+      if (e && cdJoystickPointerId !== null && e.pointerId !== cdJoystickPointerId) return;
+      if (mobileControls && e) {
+        try { mobileControls.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+      cdJoystickPointerId = null;
       joystickActive = false;
       joystickVector.set(0, 0);
-      joystickKnob.style.transform = 'translate(0px, 0px)';
-    });
+      if (joystickKnob) joystickKnob.style.transform = 'translate(0px, 0px)';
+    }
+    window.addEventListener('pointerup', endCDJoystick);
+    window.addEventListener('pointercancel', endCDJoystick);
+    window.addEventListener('blur', () => endCDJoystick(null));
 
     function updateJoystick(e) {
       const rect = mobileControls.getBoundingClientRect();
@@ -4998,31 +5394,9 @@ function _decodeGeminiKey(s) {
       const angle = Math.atan2(dy, dx);
       const knobX = Math.cos(angle) * dist;
       const knobY = Math.sin(angle) * dist;
-      joystickKnob.style.transform = `translate(${knobX}px, ${knobY}px)`;
+      if (joystickKnob) joystickKnob.style.transform = `translate(${knobX}px, ${knobY}px)`;
       joystickVector.set(knobX / 45, knobY / 45);
     }
-
-    // Touch look around for mobile
-    let touchStartX = 0, touchStartY = 0;
-    window.addEventListener('touchstart', (e) => {
-      if (e.touches[0].clientX > window.innerWidth / 2) {
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-      }
-    }, { passive: true });
-    window.addEventListener('touchmove', (e) => {
-      if (e.touches[0].clientX > window.innerWidth / 2 && isFPSMode) {
-        const dx = e.touches[0].clientX - touchStartX;
-        const dy = e.touches[0].clientY - touchStartY;
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-        euler.setFromQuaternion(camera.quaternion);
-        euler.y -= dx * 0.005;
-        euler.x -= dy * 0.005;
-        euler.x = Math.max(-PI_2 + 0.1, Math.min(PI_2 - 0.1, euler.x));
-        camera.quaternion.setFromEuler(euler);
-      }
-    }, { passive: true });
 
     /* --- 3D SPATIAL UI FOR META QUEST 2 (VR) --- */
     let vrCardMesh = null;
@@ -6755,9 +7129,17 @@ function _decodeGeminiKey(s) {
             moveDir.addScaledVector(forward, -stickY / stickMag);
             moveDir.addScaledVector(right, stickX / stickMag);
 
-            cameraGroup.position.addScaledVector(moveDir, MOVE_SPEED * normMag * delta);
-            cameraGroup.position.x = Math.max(ROOM_BOUNDS.minX, Math.min(ROOM_BOUNDS.maxX, cameraGroup.position.x));
-            cameraGroup.position.z = Math.max(ROOM_BOUNDS.minZ, Math.min(ROOM_BOUNDS.maxZ, cameraGroup.position.z));
+            const stepScale = MOVE_SPEED * normMag * delta;
+            const vrTargetX = cameraGroup.position.x + moveDir.x * stepScale;
+            const vrTargetZ = cameraGroup.position.z + moveDir.z * stepScale;
+            if (typeof resolveWallCollision === 'function') {
+              const resolved = resolveWallCollision(cameraGroup.position.x, cameraGroup.position.z, vrTargetX, vrTargetZ);
+              cameraGroup.position.x = resolved.x;
+              cameraGroup.position.z = resolved.z;
+            } else {
+              cameraGroup.position.x = Math.max(ROOM_BOUNDS.minX, Math.min(ROOM_BOUNDS.maxX, vrTargetX));
+              cameraGroup.position.z = Math.max(ROOM_BOUNDS.minZ, Math.min(ROOM_BOUNDS.maxZ, vrTargetZ));
+            }
           }
         }
 
@@ -6997,7 +7379,42 @@ function _decodeGeminiKey(s) {
             });
           }
 
-          if (orbitControls.enabled) orbitControls.update();
+          if (orbitControls.enabled) {
+            orbitControls.update();
+              // Prevent Free-Look Orbit camera from clipping outside walls or through interior walls
+              orbitControls.target.x = Math.max(ROOM_BOUNDS.minX, Math.min(ROOM_BOUNDS.maxX, orbitControls.target.x));
+              orbitControls.target.z = Math.max(ROOM_BOUNDS.minZ, Math.min(ROOM_BOUNDS.maxZ, orbitControls.target.z));
+              camera.position.x = Math.max(ROOM_BOUNDS.minX, Math.min(ROOM_BOUNDS.maxX, camera.position.x));
+              camera.position.z = Math.max(ROOM_BOUNDS.minZ, Math.min(ROOM_BOUNDS.maxZ, camera.position.z));
+              const maxCamY = ROOM_BOUNDS.maxY || 6;
+              camera.position.y = Math.max(0.45, Math.min(maxCamY, camera.position.y));
+              if (typeof castWallRay === 'function') {
+                const odx = camera.position.x - orbitControls.target.x;
+                const ody = camera.position.y - orbitControls.target.y;
+                const odz = camera.position.z - orbitControls.target.z;
+                const oDist = Math.hypot(odx, ody, odz);
+                if (oDist > 0.4) {
+                  const hitDist = castWallRay(
+                    orbitControls.target.x,
+                    orbitControls.target.y,
+                    orbitControls.target.z,
+                    odx / oDist,
+                    ody / oDist,
+                    odz / oDist,
+                    oDist + 0.1
+                  );
+                  if (hitDist < oDist) {
+                    const safeDist = Math.max(0.5, hitDist - 0.35);
+                    const ratio = safeDist / oDist;
+                    camera.position.set(
+                      orbitControls.target.x + odx * ratio,
+                      Math.max(0.45, orbitControls.target.y + ody * ratio),
+                      orbitControls.target.z + odz * ratio
+                    );
+          }
+              }
+            }
+          }
           // Chỉ kiểm tra raycast chuột khi KHÔNG ở trong VR (tránh xung đột)
           if (!vrSession) checkRaycast();
 
@@ -7081,11 +7498,31 @@ function _decodeGeminiKey(s) {
 
     /* --- GLOBAL WINDOW HELPERS FOR INTERACTIVE CHAT BUBBLES --- */
     window.teleportToLocus = (locusId) => {
-      const target = lociList.find(l => l.id.toLowerCase() === locusId.toLowerCase() || l.name.toLowerCase().includes(locusId.toLowerCase()));
+      const sId = String(locusId || '').trim().toLowerCase();
+      const target = lociList.find(l => (l.id && l.id.toLowerCase() === sId) || (l.name && l.name.toLowerCase().includes(sId)) || (typeof locusId === 'number' && lociList[locusId] === l));
       if (target) {
         smoothGlideToLocus(target);
       }
     };
+
+    // Tự động bay tới trạm nếu URL có ?station=N
+    (function scheduleInitialStationJump() {
+      const sp = new URLSearchParams(window.location.search);
+      const reqOrder = Number(sp.get('station') || 0);
+      if (!reqOrder || Number.isNaN(reqOrder)) return;
+      let attempts = 0;
+      const timer = setInterval(() => {
+        attempts++;
+        const list = Array.isArray(lociList) ? lociList : [];
+        const hit = list.find(l => Number(l.order) === reqOrder) || list[reqOrder - 1];
+        if (hit && typeof smoothGlideToLocus === 'function') {
+          clearInterval(timer);
+          smoothGlideToLocus(hit);
+        } else if (attempts >= 30) {
+          clearInterval(timer);
+        }
+      }, 300);
+    })();
 
     
     /* --- LOCI STORYBOOK MANAGER (LƯU TRỮ CÂU CHUYỆN LỊCH SỬ KÝ ỨC) --- */
@@ -7305,7 +7742,7 @@ function _decodeGeminiKey(s) {
 
       // Match [ACTION:QUIZ_START]
       if (/\[ACTION:QUIZ_START\]/i.test(text)) {
-        actionPillsHtml += `<button class="ai-action-chip" style="background:linear-gradient(135deg,rgba(0,242,254,0.25),rgba(147,51,234,0.3)); border-color:rgba(0,242,254,0.6);" onclick="window.startSpatialQuiz()"> Bắt đầu Khảo thí Không gian ➔</button>`;
+        actionPillsHtml += `<button class="ai-action-chip" style="background:linear-gradient(135deg,rgba(0,242,254,0.25),rgba(147,51,234,0.3)); border-color:rgba(0,242,254,0.6);" onclick="window.startSpatialQuiz()">⚡ Bắt đầu Khảo thí Không gian ➔</button>`;
       }
 
       // Match [ACTION:PROGRESS_OPEN]
@@ -7313,8 +7750,13 @@ function _decodeGeminiKey(s) {
         actionPillsHtml += `<button class="ai-action-chip" style="background:linear-gradient(135deg,rgba(16,185,129,0.25),rgba(6,182,212,0.3)); border-color:rgba(16,185,129,0.6);" onclick="window.openProgressModal()">Xem Báo cáo Tiến trình ➔</button>`;
       }
 
-      // Remove action tags from display text
-      text = text.replace(/\[ACTION:[^\]]+\]/gi, '').trim();
+      // Remove action tags and raw filenames/URLs from display text
+      text = text
+        .replace(/\[ACTION:[^\]]+\]/gi, '')
+        .replace(/\s*\((?:https?:\/\/[^\s)]+)?(?:\/?app\/)?(?:index|cung_dien_ky_uc|khong_gian_360|de_thi|review|portal_v2|ket_noi|arena_duel|game_duong_len_dinh_loci|chat|quan_tri)\.html(?:\?[^\s)]*)?(?:\s*\/\s*[^\)]*)?\)/gi, '')
+        .replace(/(?:https?:\/\/[^\s/]+)?(?:\/?app\/)?(?:index|cung_dien_ky_uc|khong_gian_360|de_thi|review|portal_v2|ket_noi|arena_duel|game_duong_len_dinh_loci|chat|quan_tri)\.html(?:\?[^\s,.)\]]*)?/gi, '')
+        .replace(/(?:Dạ\s+được\s+chứ!?\s*)?(?:Mình|Tôi|AI\s*Agent|Hệ\s*thống)?\s*đang\s+(?:tự\s+động\s+)?(?:đưa\s+bạn\s+(?:đến|tới)|chuyển\s+(?:bạn\s+)?(?:sang|tới|đến))[^.!?\n]*[.!]?/gi, '🤖 Đang làm...')
+        .trim();
 
       // Convert Markdown to clean HTML
       let html = text
@@ -7365,7 +7807,7 @@ function _decodeGeminiKey(s) {
         const header = document.createElement('div');
         header.className = 'ai-msg-box-header';
         header.innerHTML = `
-          <span> TRỢ LÝ LOCI LỊCH SỬ 12</span>
+          <span>✦ TRỢ LÝ LOCI LỊCH SỬ 12</span>
           <div class="ai-msg-actions">
             <button class="ai-bubble-btn" onclick="window.speakBubble(this)">Nghe</button>
             <button class="ai-bubble-btn" onclick="window.copyBubble(this)">Chép</button>
@@ -7398,7 +7840,7 @@ function _decodeGeminiKey(s) {
         <div class="ai-avatar">✦</div>
         <div class="ai-msg-box">
           <div class="ai-msg-box-header">
-            <span> TRỢ LÝ LOCI LỊCH SỬ 12</span>
+            <span>✦ TRỢ LÝ LOCI LỊCH SỬ 12</span>
           </div>
           <div class="ai-msg-text" style="display:flex; align-items:center; gap:8px; color:rgba(255,255,255,0.7);">
             <div class="ai-eq-bars active" style="display:inline-flex;">
@@ -7423,8 +7865,33 @@ function _decodeGeminiKey(s) {
     }
 
     /* --- INITIALIZE AI ASSISTANT --- */
+    function resolveAiNavUrl(rawInputUrl) {
+      const inApp = window.location.pathname.includes('/app/');
+      const isFile = window.location.protocol === 'file:';
+      let rawUrl = String(rawInputUrl || '').trim();
+      if (/cung_dien_ky_uc|app\/index\.html/i.test(rawUrl)) {
+        const qIdx = rawUrl.indexOf('?');
+        const sp = new URLSearchParams(qIdx !== -1 ? rawUrl.slice(qIdx + 1) : '');
+        if (!sp.get('lesson') && !sp.get('bai')) sp.set('lesson', 'bai_6');
+        if (!sp.get('skip_start')) sp.set('skip_start', '1');
+        if (!sp.get('direct')) sp.set('direct', '1');
+        return (isFile ? (inApp ? 'index.html?' : 'app/index.html?') : '/app/index.html?') + sp.toString();
+      }
+      if (rawUrl.startsWith('/')) {
+        return isFile ? (inApp ? '..' + rawUrl : rawUrl.slice(1)) : rawUrl;
+      }
+      if (!rawUrl.startsWith('http') && !rawUrl.startsWith('../') && inApp) {
+        return '../' + rawUrl;
+      }
+      return rawUrl;
+    }
+
     const ai = new LociAIAssistant({
-      getContext: () => ({ lociList }),
+      getContext: () => ({
+        lociList,
+        in3DSpace: true,
+        currentLessonKey: (typeof EFFECTIVE_LESSON_KEY !== 'undefined' && EFFECTIVE_LESSON_KEY) ? EFFECTIVE_LESSON_KEY : 'bai_6'
+      }),
       onWakeWord: () => {
         showPlasmaWidget('listening');
         if (plasmaLiveTranscript) plasmaLiveTranscript.textContent = 'Đang nghe bạn... (Nói: "Đưa tôi đến Điện Biên Phủ" hoặc "Rời đi")';
@@ -7452,10 +7919,16 @@ function _decodeGeminiKey(s) {
         }
       },
       onAction: (action) => {
+          const curLessonKey = (typeof EFFECTIVE_LESSON_KEY !== 'undefined' && EFFECTIVE_LESSON_KEY) ? EFFECTIVE_LESSON_KEY : 'bai_6';
           if (action.type === 'snapshot') {
             window.take3DSnapshot();
           } else if (action.type === 'navigate' && action.url) {
-            window.location.href = action.url;
+            if (typeof isPointerLocked !== 'undefined' && isPointerLocked) {
+              try { document.exitPointerLock(); } catch (_) {}
+            }
+            const dest = resolveAiNavUrl(action.url);
+            if (typeof showToast === 'function') showToast('🤖 Đang làm...');
+            setTimeout(() => { window.location.href = dest; }, 650);
           } else if (action.type === 'open_stories') {
             window.openLociStoriesModal();
           } else if (action.type === 'save_story') {
@@ -7463,10 +7936,24 @@ function _decodeGeminiKey(s) {
               window.LociStoryManager.saveStory({ text: action.text });
               showToast('Đã tự động lưu câu chuyện vào Sổ tay Ký ức!');
             }
-          } else
-        if (action.type === 'teleport' && action.locus) {
-          smoothGlideToLocus(action.locus);
-        } else if (action.type === 'quiz_start') {
+          } else if (action.type === 'teleport') {
+            if (action.lessonKey && action.lessonKey !== curLessonKey) {
+              if (typeof isPointerLocked !== 'undefined' && isPointerLocked) {
+                try { document.exitPointerLock(); } catch (_) {}
+              }
+              const stQ = action.stationOrder ? `&station=${action.stationOrder}` : '';
+              const dest = resolveAiNavUrl(`/app/index.html?lesson=${action.lessonKey}&skip_start=1&direct=1${stQ}`);
+              if (typeof showToast === 'function') showToast('🤖 Đang làm...');
+              setTimeout(() => { window.location.href = dest; }, 650);
+            } else if (action.locus) {
+              smoothGlideToLocus(action.locus);
+            } else if (action.lessonKey) {
+              const stQ = action.stationOrder ? `&station=${action.stationOrder}` : '';
+              const dest = resolveAiNavUrl(`/app/index.html?lesson=${action.lessonKey}&skip_start=1&direct=1${stQ}`);
+              if (typeof showToast === 'function') showToast('🤖 Đang làm...');
+              setTimeout(() => { window.location.href = dest; }, 650);
+            }
+          } else if (action.type === 'quiz_start') {
           openSpatialQuizModal(action.questionData);
         } else if (action.type === 'progress_open') {
           openUserProgressModal();
@@ -7539,7 +8026,12 @@ function _decodeGeminiKey(s) {
       onMessage: (msg) => {
         removeThinkingIndicator();
         appendAIMessageRow(msg.role, msg.text);
-        const cleanText = msg.text.replace(/\[ACTION:[^\]]+\]/g, '').trim();
+        const cleanText = String(msg.text || '')
+          .replace(/\[ACTION:[^\]]+\]/gi, '')
+          .replace(/\s*\((?:https?:\/\/[^\s)]+)?(?:\/?app\/)?(?:index|cung_dien_ky_uc|khong_gian_360|de_thi|review|portal_v2|ket_noi|arena_duel|game_duong_len_dinh_loci|chat|quan_tri)\.html(?:\?[^\s)]*)?(?:\s*\/\s*[^\)]*)?\)/gi, '')
+          .replace(/(?:https?:\/\/[^\s/]+)?(?:\/?app\/)?(?:index|cung_dien_ky_uc|khong_gian_360|de_thi|review|portal_v2|ket_noi|arena_duel|game_duong_len_dinh_loci|chat|quan_tri)\.html(?:\?[^\s,.)\]]*)?/gi, '')
+          .replace(/(?:Dạ\s+được\s+chứ!?\s*)?(?:Mình|Tôi|AI\s*Agent|Hệ\s*thống)?\s*đang\s+(?:tự\s+động\s+)?(?:đưa\s+bạn\s+(?:đến|tới)|chuyển\s+(?:bạn\s+)?(?:sang|tới|đến))[^.!?\n]*[.!]?/gi, '🤖 Đang làm...')
+          .trim();
         if (msg.role === 'assistant') {
           vrAILastMessage = cleanText;
           if (plasmaLiveTranscript) {
@@ -7593,7 +8085,7 @@ function _decodeGeminiKey(s) {
             <div class="ai-avatar">✦</div>
             <div class="ai-msg-box">
               <div class="ai-msg-box-header">
-                <span> TRỢ LÝ LOCI LỊCH SỬ 12</span>
+                <span>✦ TRỢ LÝ LOCI LỊCH SỬ 12</span>
                 <div class="ai-msg-actions">
                   <button class="ai-bubble-btn" onclick="window.speakBubble(this)">Nghe</button>
                   <button class="ai-bubble-btn" onclick="window.copyBubble(this)">Chép</button>

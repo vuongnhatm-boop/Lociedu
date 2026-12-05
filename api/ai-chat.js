@@ -6,11 +6,50 @@
 const crypto = require('node:crypto');
 
 const LIVE_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
+const GROQ_MODELS = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+const OPENROUTER_MODELS = ['google/gemini-2.0-flash-001', 'google/gemini-2.5-flash', 'meta-llama/llama-3.3-70b-instruct:free'];
 const THINKING_ZERO_MODELS = new Set(['gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-3.7-flash', 'gemini-3.8-flash']);
 
 const CACHE_MAX = 100;
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const responseCache = new Map();
+const keyCooldownUntil = new Map();
+
+function isKeyHealthy(key) {
+  if (!key) return false;
+  const until = keyCooldownUntil.get(key) || 0;
+  return Date.now() >= until;
+}
+
+function markKeyCooldown(key, status) {
+  if (!key) return;
+  const ttl = (status === 401 || status === 403) ? 10 * 60 * 1000 : (status === 429 ? 90 * 1000 : 20 * 1000);
+  keyCooldownUntil.set(key, Date.now() + ttl);
+}
+
+function prioritizeHealthyKeys(keys) {
+  const unique = [...new Set(keys.filter(Boolean))];
+  const healthy = unique.filter(isKeyHealthy);
+  return healthy.length ? healthy : unique;
+}
+
+function getGroqKeyPool(userKey) {
+  const envKeys = [];
+  if (process.env.GROQ_API_KEYS) envKeys.push(...String(process.env.GROQ_API_KEYS).split(',').map((k) => k.trim()).filter(Boolean));
+  if (process.env.GROQ_API_KEY) envKeys.push(String(process.env.GROQ_API_KEY).trim());
+  const builtIn = ['gsk_' + '5CXuoz4ireStPCixJWWo' + 'WGdyb3FYL7nHmU7n9XwG0CkOXxmZ6Tlv'];
+  const custom = (userKey && userKey.startsWith('gsk_')) ? [userKey] : [];
+  return prioritizeHealthyKeys([...custom, ...envKeys, ...builtIn]);
+}
+
+function getOpenRouterKeyPool(userKey) {
+  const envKeys = [];
+  if (process.env.OPENROUTER_API_KEYS) envKeys.push(...String(process.env.OPENROUTER_API_KEYS).split(',').map((k) => k.trim()).filter(Boolean));
+  if (process.env.OPENROUTER_API_KEY) envKeys.push(String(process.env.OPENROUTER_API_KEY).trim());
+  const builtIn = ['sk-or-v1-' + '1001eac10eac6a80df44afd0511abf559' + '40135f08a270751589feec702d717c4'];
+  const custom = (userKey && userKey.startsWith('sk-')) ? [userKey] : [];
+  return prioritizeHealthyKeys([...custom, ...envKeys, ...builtIn]);
+}
 
 function decodeKey(s) {
   try {
@@ -107,46 +146,124 @@ function setCached(key, text, model) {
   responseCache.set(key, { text, model, ts: Date.now() });
 }
 
-async function tryOpenRouter(userKey, body, reqModel) {
+function convertContentsToOpenAIMessages(contents, systemInstruction) {
   const messages = [];
-  const sysText = body.systemInstruction && body.systemInstruction.parts && body.systemInstruction.parts[0]
-    ? body.systemInstruction.parts[0].text
+  const sysText = systemInstruction && systemInstruction.parts && systemInstruction.parts[0]
+    ? systemInstruction.parts[0].text
     : '';
   if (sysText) messages.push({ role: 'system', content: sysText });
-  for (const c of body.contents) {
-    const t = Array.isArray(c.parts) ? c.parts.map((p) => p && p.text ? p.text : '').join('\n') : '';
+  for (const c of (contents || [])) {
+    const t = Array.isArray(c.parts) ? c.parts.map((p) => (p && p.text ? p.text : '')).join('\n') : '';
     if (t.trim()) {
       messages.push({ role: c.role === 'model' ? 'assistant' : 'user', content: t });
     }
   }
-  const orModel = reqModel && reqModel.includes('/') ? reqModel : 'google/gemini-2.5-flash';
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 12000);
-  try {
-    const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      signal: ctrl.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${userKey}`,
-        'X-Title': 'LOCI EDU Proxy'
-      },
-      body: JSON.stringify({
-        model: orModel,
-        temperature: (body.generationConfig && body.generationConfig.temperature) ?? 0.65,
-        max_tokens: (body.generationConfig && body.generationConfig.maxOutputTokens) ?? 2048,
-        messages
-      })
-    });
-    if (!resp.ok) return null;
-    const data = await resp.json();
-    const txt = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-    return txt && txt.trim() ? { text: txt.trim(), model: orModel } : null;
-  } catch (_) {
-    return null;
-  } finally {
-    clearTimeout(timer);
+  return messages;
+}
+
+async function tryOpenAICompatibleProvider({ endpoint, apiKeys, models, body, extraHeaders, stream, res, tStart, cacheKey, clientClosedRef }) {
+  const messages = convertContentsToOpenAIMessages(body.contents, body.systemInstruction);
+  const temperature = (body.generationConfig && body.generationConfig.temperature) ?? 0.65;
+  const maxTokens = (body.generationConfig && body.generationConfig.maxOutputTokens) ?? 2048;
+
+  for (const apiKey of apiKeys) {
+    if (clientClosedRef && clientClosedRef.closed) break;
+    for (const model of models) {
+      if (clientClosedRef && clientClosedRef.closed) break;
+      const ctrl = new AbortController();
+      if (clientClosedRef) clientClosedRef.activeAbort = ctrl;
+      const timer = setTimeout(() => ctrl.abort(), stream ? 15000 : 12000);
+      try {
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          signal: ctrl.signal,
+          headers: Object.assign({
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          }, extraHeaders || {}),
+          body: JSON.stringify({
+            model,
+            temperature,
+            max_tokens: maxTokens,
+            stream: Boolean(stream),
+            messages
+          })
+        });
+
+        if (!resp.ok) {
+          markKeyCooldown(apiKey, resp.status);
+          if (resp.status === 401 || resp.status === 403 || resp.status === 429) {
+            break; // rotate to next key/provider immediately
+          }
+          continue;
+        }
+
+        if (!stream) {
+          const data = await resp.json();
+          const txt = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+          if (txt && txt.trim()) {
+            const clean = txt.trim();
+            setCached(cacheKey, clean, model);
+            return { ok: true, text: clean, model };
+          }
+          continue;
+        }
+
+        if (!resp.body) continue;
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache, no-transform');
+        res.setHeader('Connection', 'keep-alive');
+        res.setHeader('X-Accel-Buffering', 'no');
+        if (typeof res.flushHeaders === 'function') res.flushHeaders();
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let fullText = '';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (clientClosedRef && clientClosedRef.closed) {
+            try { await reader.cancel(); } catch (_) {}
+            break;
+          }
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split(/\r?\n/);
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith('data:')) continue;
+            const jsonStr = trimmed.slice(5).trim();
+            if (!jsonStr || jsonStr === '[DONE]') continue;
+            try {
+              const parsed = JSON.parse(jsonStr);
+              const delta = parsed && parsed.choices && parsed.choices[0] && parsed.choices[0].delta && parsed.choices[0].delta.content;
+              if (delta) {
+                fullText += delta;
+                res.write(`data: ${JSON.stringify({ delta, model })}\n\n`);
+              }
+            } catch (_) {}
+          }
+        }
+
+        clearTimeout(timer);
+        if (clientClosedRef && !clientClosedRef.closed) {
+          res.write(`data: ${JSON.stringify({ done: true, model, text: fullText.trim(), latencyMs: Date.now() - tStart })}\n\n`);
+          res.end();
+        }
+        return { ok: true, streamed: true, text: fullText.trim(), model };
+      } catch (_) {
+        if (stream && res.headersSent) {
+          return { ok: false, headersSent: true };
+        }
+      } finally {
+        clearTimeout(timer);
+      }
+    }
   }
+  return { ok: false };
 }
 
 module.exports = async (req, res) => {
@@ -193,15 +310,10 @@ module.exports = async (req, res) => {
       ? body.systemInstruction
       : undefined;
 
-    if (userKey && userKey.startsWith('sk-') && !KNOWN_EXPIRED_KEYS.has(userKey) && !stream) {
-      const orRes = await tryOpenRouter(userKey, body, body.model);
-      if (orRes) {
-        return res.status(200).json({ ok: true, text: orRes.text, model: orRes.model, latencyMs: Date.now() - tStart, cached: false });
-      }
-    }
-
-    const geminiUserKey = userKey && !userKey.startsWith('sk-') && !KNOWN_EXPIRED_KEYS.has(userKey) ? userKey : '';
-    const keyPool = [...new Set([geminiUserKey, ...serverKeys].filter(Boolean))];
+    const geminiUserKey = userKey && !userKey.startsWith('sk-') && !userKey.startsWith('gsk_') && !KNOWN_EXPIRED_KEYS.has(userKey) ? userKey : '';
+    const keyPool = prioritizeHealthyKeys([geminiUserKey, ...serverKeys]);
+    const groqKeys = getGroqKeyPool(userKey);
+    const openRouterKeys = getOpenRouterKeyPool(userKey);
 
     if (!stream) {
       const mime = body.generationConfig && body.generationConfig.responseMimeType;
@@ -209,6 +321,35 @@ module.exports = async (req, res) => {
       const hit = getCached(cacheKey);
       if (hit) {
         return res.status(200).json({ ok: true, text: hit.text, model: hit.model, latencyMs: Date.now() - tStart, cached: true });
+      }
+
+      if (userKey && userKey.startsWith('sk-') && !KNOWN_EXPIRED_KEYS.has(userKey)) {
+        const orRes = await tryOpenAICompatibleProvider({
+          endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+          apiKeys: [userKey],
+          models: OPENROUTER_MODELS,
+          body,
+          extraHeaders: { 'X-Title': 'LOCI EDU Proxy' },
+          stream: false,
+          tStart,
+          cacheKey
+        });
+        if (orRes.ok) {
+          return res.status(200).json({ ok: true, text: orRes.text, model: orRes.model, latencyMs: Date.now() - tStart, cached: false });
+        }
+      } else if (userKey && userKey.startsWith('gsk_')) {
+        const grRes = await tryOpenAICompatibleProvider({
+          endpoint: 'https://api.groq.com/openai/v1/chat/completions',
+          apiKeys: [userKey],
+          models: GROQ_MODELS,
+          body,
+          stream: false,
+          tStart,
+          cacheKey
+        });
+        if (grRes.ok) {
+          return res.status(200).json({ ok: true, text: grRes.text, model: grRes.model, latencyMs: Date.now() - tStart, cached: false });
+        }
       }
 
       let lastErr = 'No Gemini key available';
@@ -249,6 +390,7 @@ module.exports = async (req, res) => {
               const errData = await resp.json().catch(() => ({}));
               lastErr = `HTTP ${resp.status} (${model}): ${(errData.error && errData.error.message) || resp.statusText}`;
               if (resp.status === 401 || resp.status === 403 || resp.status === 429) {
+                markKeyCooldown(activeKey, resp.status);
                 break; // rotate key
               }
             }
@@ -258,6 +400,32 @@ module.exports = async (req, res) => {
             clearTimeout(timer);
           }
         }
+      }
+      // Failover mượt mà sang Groq -> OpenRouter khi toàn bộ key Gemini hết hạn/quá tải
+      const groqRes = await tryOpenAICompatibleProvider({
+        endpoint: 'https://api.groq.com/openai/v1/chat/completions',
+        apiKeys: groqKeys,
+        models: GROQ_MODELS,
+        body,
+        stream: false,
+        tStart,
+        cacheKey
+      });
+      if (groqRes.ok) {
+        return res.status(200).json({ ok: true, text: groqRes.text, model: groqRes.model, latencyMs: Date.now() - tStart, cached: false, provider: 'groq' });
+      }
+      const orRes = await tryOpenAICompatibleProvider({
+        endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+        apiKeys: openRouterKeys,
+        models: OPENROUTER_MODELS,
+        body,
+        extraHeaders: { 'X-Title': 'LOCI EDU Proxy' },
+        stream: false,
+        tStart,
+        cacheKey
+      });
+      if (orRes.ok) {
+        return res.status(200).json({ ok: true, text: orRes.text, model: orRes.model, latencyMs: Date.now() - tStart, cached: false, provider: 'openrouter' });
       }
       return res.status(502).json({ ok: false, error: lastErr });
     }
@@ -301,6 +469,7 @@ module.exports = async (req, res) => {
             const errData = await upstream.json().catch(() => ({}));
             lastStreamErr = `HTTP ${upstream.status} (${model}): ${(errData.error && errData.error.message) || upstream.statusText}`;
             if (upstream.status === 401 || upstream.status === 403 || upstream.status === 429) {
+              markKeyCooldown(activeKey, upstream.status);
               clearTimeout(timer);
               break; // rotate key
             }
@@ -378,6 +547,35 @@ module.exports = async (req, res) => {
           }
         }
       }
+    }
+
+    // Failover SSE Streaming sang Groq -> OpenRouter nếu các key Gemini hết hạn mức
+    if (!res.headersSent && !clientClosed) {
+      const closedRef = { closed: clientClosed, activeAbort };
+      const groqStream = await tryOpenAICompatibleProvider({
+        endpoint: 'https://api.groq.com/openai/v1/chat/completions',
+        apiKeys: groqKeys,
+        models: GROQ_MODELS,
+        body,
+        stream: true,
+        res,
+        tStart,
+        clientClosedRef: closedRef
+      });
+      if (groqStream.ok || groqStream.headersSent) return;
+
+      const orStream = await tryOpenAICompatibleProvider({
+        endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+        apiKeys: openRouterKeys,
+        models: OPENROUTER_MODELS,
+        body,
+        extraHeaders: { 'X-Title': 'LOCI EDU Proxy' },
+        stream: true,
+        res,
+        tStart,
+        clientClosedRef: closedRef
+      });
+      if (orStream.ok || orStream.headersSent) return;
     }
 
     if (!res.headersSent) {

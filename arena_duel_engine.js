@@ -113,9 +113,114 @@
             { name: 'Phạm Minh Quân', school: 'Đồng Sử K12', avatar: 'assets/images/avatars/06-bach-dang.webp', accuracy: 0.84, speedMin: 3, speedMax: 9 }
         ],
 
+        isExamLockActive: false,
+        _avatarListenersBound: false,
+
+        setExamGuard(active) {
+            const on = !!active;
+            this.isExamLockActive = on;
+            try {
+                const otherExam = (global.OlympiaLociEngine && global.OlympiaLociEngine.isExamLockActive)
+                    || (global.activePortalTab === 'exam')
+                    || (global.localStorage && global.localStorage.getItem('loci_exam_in_progress') === 'true');
+                const effective = on || !!otherExam;
+                global._lociExamActive = effective;
+                global.__LOCI_EXAM_ACTIVE = effective;
+                if (typeof document !== 'undefined' && document.documentElement) {
+                    if (effective) document.documentElement.setAttribute('data-loci-exam-active', 'true');
+                    else document.documentElement.removeAttribute('data-loci-exam-active');
+                }
+                if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+                    window.dispatchEvent(new CustomEvent(on ? 'loci:exam-started' : 'loci:exam-ended', { detail: { source: 'arena' } }));
+                }
+            } catch (_) {}
+        },
+
+        _normalizeAssetPath(url) {
+            if (!url || typeof url !== 'string') return '';
+            const s = url.trim();
+            if (!s) return '';
+            if (s.startsWith('data:') || s.startsWith('http://') || s.startsWith('https://') || s.startsWith('blob:')) return s;
+            let clean = s.replace(/^\.\//, '');
+            const inApp = typeof window !== 'undefined' && window.location && window.location.pathname.indexOf('/app/') !== -1;
+            if (inApp) {
+                if (clean.startsWith('/app/')) clean = clean.slice(5);
+                else if (clean.startsWith('app/')) clean = clean.slice(4);
+                else if (clean.startsWith('/assets/')) clean = clean.slice(1);
+                if (clean === 'assets/images/loci_avatar.jpg') {
+                    clean = 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp';
+                }
+            } else {
+                if (clean.startsWith('../assets/')) clean = clean.slice(3);
+                else if (clean.startsWith('/assets/')) clean = clean.slice(1);
+                else if (clean.startsWith('app/assets/')) clean = clean.slice(4);
+            }
+            return clean;
+        },
+
+        _isAcceptableAvatar(url) {
+            if (!url || typeof url !== 'string') return false;
+            const s = url.trim();
+            if (!s || s === 'none') return false;
+            if (s.startsWith('data:image/') || s.startsWith('http://') || s.startsWith('https://') || s.startsWith('blob:')) return true;
+            const clean = this._normalizeAssetPath(s).split('?')[0];
+            if (!clean || clean === 'assets/images/loci_avatar.jpg' || clean.endsWith('/loci_avatar.jpg')) {
+                return false;
+            }
+            if (global.LociAccountManager && typeof global.LociAccountManager.isValidAvatarFile === 'function') {
+                return global.LociAccountManager.isValidAvatarFile(clean);
+            }
+            return clean.includes('/') && /\.(webp|png|jpe?g|gif|svg|avif)$/i.test(clean);
+        },
+
+        _getDomAvatarUrl() {
+            try {
+                if (typeof document === 'undefined') return null;
+                for (const id of ['user-avatar', 'head-user-avatar', 'modal-user-avatar']) {
+                    const el = document.getElementById(id);
+                    if (!el) continue;
+                    const bg = el.style && el.style.backgroundImage ? el.style.backgroundImage : '';
+                    const m = bg.match(/^url\((['"]?)(.*?)\1\)$/i);
+                    if (m && m[2] && this._isAcceptableAvatar(m[2])) {
+                        return m[2];
+                    }
+                    const img = el.querySelector && el.querySelector('img');
+                    if (img && img.getAttribute('src') && this._isAcceptableAvatar(img.getAttribute('src'))) {
+                        return img.getAttribute('src');
+                    }
+                }
+            } catch (_) {}
+            return null;
+        },
+
+        _bindAvatarSyncListeners() {
+            if (this._avatarListenersBound || typeof window === 'undefined') return;
+            this._avatarListenersBound = true;
+            const refresh = () => {
+                const me = this.getMyUser();
+                this.gameState.myProfile = me;
+                const modal = document.getElementById('arena-duel-modal');
+                if (modal && modal.classList.contains('open')) {
+                    const p1Img = document.getElementById('arena-p1-avatar');
+                    if (p1Img) p1Img.src = me.avatar;
+                    const p1MatchImg = document.getElementById('arena-match-p1-avatar');
+                    if (p1MatchImg) p1MatchImg.src = me.avatar;
+                }
+            };
+            window.addEventListener('loci:avatar:change', refresh);
+            window.addEventListener('loci:auth:change', refresh);
+            window.addEventListener('loci_user_updated', refresh);
+            window.addEventListener('storage', (e) => {
+                if (!e || !e.key || /^(loci_user_avatar_|loci_avatar_|loci_user_custom_avatar|loci_user_profile|loci_current_user|loci_local_user|loci_active_student_uid|loci_user_custom_name)/.test(e.key)) {
+                    refresh();
+                }
+            });
+        },
+
         init() {
             this.injectStyles();
             this.ensureModalContainers();
+            this._bindAvatarSyncListeners();
         },
 
         injectStyles() {
@@ -767,7 +872,7 @@
         },
 
         open() {
-            this.ensureModalContainers();
+            this.init();
             const modal = document.getElementById('arena-duel-modal');
             if (modal) modal.classList.add('open');
             this.active = true;
@@ -777,6 +882,7 @@
         close() {
             this.stopLobbyBgm();
             if (this.gameState.timerInterval) clearInterval(this.gameState.timerInterval);
+            this.setExamGuard(false);
             const modal = document.getElementById('arena-duel-modal');
             if (modal) modal.classList.remove('open');
             this.active = false;
@@ -784,6 +890,7 @@
 
         // 1. MÀN HÌNH CHỜ & TÙY CHỌN SỐ CÂU HỎI
         renderLobby() {
+            this.setExamGuard(false);
             this.playLobbyBgm();
             const myUser = this.getMyUser();
             const wins = this.getArenaWins();
@@ -903,6 +1010,8 @@
 
         onMatchFound() {
             this.stopLobbyBgm();
+            this.setExamGuard(true);
+            const fallbackAv = this._normalizeAssetPath('assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp');
             // Chọn ngẫu nhiên 1 đối thủ trong danh sách học sinh (ưu tiên pool học sinh thật)
             let bot = null;
             if (window.LociStudentBotEngine && typeof window.LociStudentBotEngine.getOpponent === 'function') {
@@ -914,7 +1023,7 @@
                     bot = {
                         name: 'Đồng Sử ' + s.name,
                         school: 'Đồng Sử Loci',
-                        avatar: s.avatar || 'assets/images/loci_avatar.jpg',
+                        avatar: this._normalizeAssetPath(s.avatar) || fallbackAv,
                         accuracy: 0.78,
                         title: 'Đồng Sử'
                     };
@@ -924,7 +1033,7 @@
                 bot = {
                     name: 'Đồng Sử ' + s.name,
                     school: 'Đồng Sử Loci',
-                    avatar: s.avatar || 'assets/images/loci_avatar.jpg',
+                    avatar: this._normalizeAssetPath(s.avatar) || fallbackAv,
                     accuracy: 0.78,
                     title: 'Đồng Sử'
                 };
@@ -960,7 +1069,7 @@
                     <div style="display: flex; align-items: center; justify-content: center; gap: 36px; margin-bottom: 24px;">
                         <div>
                             <div style="width: 80px; height: 80px; border-radius: 50%; border: 3px solid #0284c7; margin: 0 auto 10px; overflow: hidden; box-shadow: 0 8px 24px rgba(2, 132, 199, 0.3);">
-                                <img src="${myUser.avatar}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='assets/images/loci_avatar.jpg'">
+                                <img id="arena-match-p1-avatar" src="${myUser.avatar}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null;this.src='${fallbackAv}'">
                             </div>
                             <div style="font-size: 16px; font-weight: 800; color: #0f172a;">${myUser.name}</div>
                             <div style="font-size: 12px; font-weight: 600; color: #64748b;">(Bạn)</div>
@@ -972,7 +1081,7 @@
 
                         <div>
                             <div style="width: 80px; height: 80px; border-radius: 50%; border: 3px solid #f59e0b; margin: 0 auto 10px; overflow: hidden; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3);">
-                                <img src="${bot.avatar}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='assets/images/loci_avatar.jpg'">
+                                <img src="${this._normalizeAssetPath(bot.avatar) || fallbackAv}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null;this.src='${fallbackAv}'">
                             </div>
                             <div style="font-size: 16px; font-weight: 800; color: #0f172a;">${bot.name}</div>
                             <div style="font-size: 12px; font-weight: 600; color: #64748b;">${bot.school}</div>
@@ -1098,8 +1207,10 @@
             const body = document.getElementById('arena-main-body');
             if (!body) return;
 
-            const myUser = this.gameState.myProfile;
+            const myUser = this.getMyUser();
+            this.gameState.myProfile = myUser;
             const opp = this.gameState.opponentProfile;
+            const fallbackAv = this._normalizeAssetPath('assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp');
 
             body.innerHTML = `
                 <!-- SCOREBOARD -->
@@ -1107,7 +1218,7 @@
                     <!-- Player 1 (You) -->
                     <div class="player-box">
                         <div class="player-avatar-wrap">
-                            <img class="player-avatar-img" src="${myUser.avatar}" onerror="this.src='assets/images/loci_avatar.jpg'">
+                            <img id="arena-p1-avatar" class="player-avatar-img" src="${myUser.avatar}" onerror="this.onerror=null;this.src='${fallbackAv}'">
                             <span class="player-status-badge status-thinking" id="p1-status">Suy nghĩ</span>
                         </div>
                         <div>
@@ -1127,7 +1238,7 @@
                     <!-- Player 2 (Opponent) -->
                     <div class="player-box right">
                         <div class="player-avatar-wrap">
-                            <img class="player-avatar-img" src="${opp.avatar}" onerror="this.src='assets/images/loci_avatar.jpg'">
+                            <img class="player-avatar-img" src="${this._normalizeAssetPath(opp.avatar) || fallbackAv}" onerror="this.onerror=null;this.src='${fallbackAv}'">
                             <span class="player-status-badge status-thinking" id="p2-status">Suy nghĩ</span>
                         </div>
                         <div>
@@ -1318,6 +1429,7 @@
 
         // 6. KẾT THÚC TRẬN ĐẤU & TRAO HUY HIỆU TRÍ NHỚ
         finishMatch() {
+            this.setExamGuard(false);
             const p1 = this.gameState.p1Score;
             const p2 = this.gameState.p2Score;
             const isWin = p1 > p2;
@@ -1432,7 +1544,7 @@
                                     </td>
                                     <td>
                                         <div style="display: flex; align-items: center; gap: 10px;">
-                                            <img src="${u.avatar || 'assets/images/loci_avatar.jpg'}" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">
+                                            <img src="${this._normalizeAssetPath(u.avatar) || 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp'}" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;" onerror="this.onerror=null;this.src='assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp'">
                                             <span>${u.name} ${u.isMe ? '<span style="color:#0284c7; font-weight:800;">(Bạn)</span>' : ''}</span>
                                         </div>
                                     </td>
@@ -1610,19 +1722,65 @@
         },
 
         getMyUser() {
+            const defaultFallback = 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp';
             let name = 'Đồng Sử Loci';
-            let avatar = 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp';
+            let avatar = defaultFallback;
             try {
-                const u = window.LociAccountManager ? window.LociAccountManager.getUser() : null;
-                if (u && (u.displayName || u.username)) {
-                    name = u.displayName || u.username;
+                const mgrU = window.LociAccountManager ? window.LociAccountManager.getUser() : null;
+                const fbU = (window.LociFirebase && window.LociFirebase.currentUser) || null;
+                const safeParse = (k) => {
+                    try {
+                        const raw = localStorage.getItem(k);
+                        return raw ? JSON.parse(raw) : null;
+                    } catch (_) { return null; }
+                };
+                const profU = safeParse('loci_user_profile');
+                const curU = safeParse('loci_current_user');
+                const locU = safeParse('loci_local_user') || window._lociLocalUser || null;
+
+                const activeUid = (fbU && fbU.uid)
+                    || (locU && locU.uid)
+                    || (mgrU && mgrU.uid)
+                    || (curU && curU.uid)
+                    || (profU && profU.uid)
+                    || localStorage.getItem('loci_active_student_uid')
+                    || '';
+
+                const nameCandidates = [
+                    localStorage.getItem('loci_user_custom_name'),
+                    mgrU && (mgrU.displayName || mgrU.username),
+                    fbU && fbU.displayName,
+                    curU && (curU.displayName || curU.username),
+                    profU && (profU.displayName || profU.nickname || profU.username || profU.name),
+                    locU && (locU.displayName || locU.username || locU.name)
+                ];
+                for (const n of nameCandidates) {
+                    if (n && typeof n === 'string' && n.trim()) {
+                        name = n.trim();
+                        break;
+                    }
                 }
-                const customAv = localStorage.getItem('loci_user_custom_avatar') || (u && (u.avatarUrl || u.avatar || u.photoURL));
-                if (customAv && (!window.LociAccountManager || typeof window.LociAccountManager.isChubbyAvatar !== 'function' || window.LociAccountManager.isChubbyAvatar(customAv) || customAv.startsWith('data:'))) {
-                    avatar = customAv;
+
+                const domAvatar = this._getDomAvatarUrl();
+                const avatarCandidates = [
+                    domAvatar,
+                    localStorage.getItem('loci_user_custom_avatar'),
+                    activeUid ? localStorage.getItem('loci_user_avatar_' + activeUid) : null,
+                    activeUid ? localStorage.getItem('loci_avatar_' + activeUid) : null,
+                    mgrU && (mgrU.avatarUrl || mgrU.photoURL || mgrU.avatar),
+                    fbU && fbU.photoURL,
+                    curU && (curU.photoURL || curU.avatarUrl || curU.avatar),
+                    profU && (profU.avatarUrl || profU.photoURL || profU.avatar),
+                    locU && (locU.avatarUrl || locU.photoURL || locU.avatar)
+                ];
+                for (const cand of avatarCandidates) {
+                    if (this._isAcceptableAvatar(cand)) {
+                        avatar = this._normalizeAssetPath(cand);
+                        break;
+                    }
                 }
             } catch (_) {}
-            return { name, avatar };
+            return { name, avatar: this._normalizeAssetPath(avatar) || defaultFallback };
         },
 
         getArenaWins() {

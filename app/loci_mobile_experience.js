@@ -28,8 +28,27 @@
     pathname.indexOf('/360') !== -1 ||
     pathname.indexOf('khong_gian_360') !== -1 ||
     pathname.indexOf('cung_dien_ky_uc') !== -1 ||
+    pathname.indexOf('ngoi_nha_3d') !== -1 ||
     pathname.indexOf('game_') !== -1 ||
     (/\/app(\/index\.html|\/)?$/.test(pathname));
+
+  var is3DModelSpace =
+    pathname.indexOf('/3d') !== -1 ||
+    pathname.indexOf('/360') !== -1 ||
+    pathname.indexOf('khong_gian_360') !== -1 ||
+    pathname.indexOf('cung_dien_ky_uc') !== -1 ||
+    pathname.indexOf('ngoi_nha_3d') !== -1 ||
+    (/\/app(\/index\.html|\/)?$/.test(pathname));
+
+  // Tự động nạp bộ nhận diện phần cứng & chọn đồ họa 3D cho các không gian mô hình 3D
+  try {
+    if (!window.LociGraphics && is3DModelSpace) {
+      var gfxScript = document.createElement('script');
+      gfxScript.src = 'loci_graphics_quality.js';
+      gfxScript.async = false;
+      (document.head || document.documentElement).appendChild(gfxScript);
+    }
+  } catch (_) {}
 
   // Ensure PWA & mobile web-app tags + manifest link exist early
   function ensureHeadTags() {

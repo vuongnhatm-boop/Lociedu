@@ -164,6 +164,7 @@
     })();
   </script>
   <script src="loci_mobile_experience.js"></script>
+  <script src="loci_graphics_quality.js"></script>
 
   <title>Cung Điện Ký Ức - Lịch Sử 12 | 3D Loft Living Room</title>
   <link rel="icon"
@@ -4833,9 +4834,9 @@
           </svg></button>
       </div>
       <div class="ai-depth-bar" id="ai-depth-bar">
-        <button class="ai-depth-btn" id="drawer-notebook-btn">Sổ tay</button>
+        <button class="ai-depth-btn" id="drawer-notebook-btn">📚 Sổ tay</button>
         <button class="ai-depth-btn" id="start-spatial-quiz-drawer-btn"></button>
-        <button class="ai-depth-btn" id="view-user-progress-drawer-btn">Tiến độ</button>
+        <button class="ai-depth-btn" id="view-user-progress-drawer-btn">📊 Tiến độ</button>
       </div>
       <div class="ai-messages" id="ai-messages-list"></div>
       <div class="ai-active-tts-banner" id="ai-tts-banner"></div>
@@ -5369,7 +5370,7 @@
         </button>
         <button id="prog-reset-btn" title="Đặt lại toàn bộ tiến trình học"
           style="padding:12px 16px; border-radius:14px; background:rgba(255,82,82,0.12); border:1px solid rgba(255,82,82,0.3); color:#ff5252; font-weight:700; cursor:pointer; font-size:12px; font-family:inherit;">
-          Đặt lại
+          🔄 Đặt lại
         </button>
       </div>
     </div>
@@ -5859,7 +5860,10 @@
 
     function getDefaultBai1Loci() {
       const allData = (typeof window !== 'undefined' && window.LOCI_ANCHORS) ? window.LOCI_ANCHORS : null;
-      const lessonKey = (allData && allData.bai_6) ? 'bai_6' : (allData ? Object.keys(allData)[0] : 'bai_6');
+      const sp = new URLSearchParams(window.location.search || '');
+      const rawL = String(sp.get('lesson') || sp.get('bai') || '').trim().toLowerCase();
+      const normL = (rawL === '7' || rawL === 'bai7' || rawL === 'bai_7') ? 'bai_7' : ((rawL === '8' || rawL === 'bai8' || rawL === 'bai_8') ? 'bai_8' : 'bai_6');
+      const lessonKey = (allData && allData[normL]) ? normL : ((allData && allData.bai_6) ? 'bai_6' : (allData ? Object.keys(allData)[0] : 'bai_6'));
       const data = allData ? allData[lessonKey] : null;
       if (!data || !data.anchors) return [];
       return data.anchors.map((anchor, index) => {
@@ -6003,7 +6007,14 @@
     let customModelUrl = urlParams.get('model');
     const galleryParam = (urlParams.get('gallery') || urlParams.get('space') || urlParams.get('name') || '').toLowerCase();
 
-    const LESSON_PARAM = urlParams.get('lesson');
+    function normalizeLessonKey(raw) {
+      const v = String(raw || '').trim().toLowerCase();
+      if (v === 'bai_7' || v === 'bai7' || v === '7') return 'bai_7';
+      if (v === 'bai_8' || v === 'bai8' || v === '8') return 'bai_8';
+      if (v === 'bai_6' || v === 'bai6' || v === '6') return 'bai_6';
+      return v;
+    }
+    const LESSON_PARAM = normalizeLessonKey(urlParams.get('lesson') || urlParams.get('bai'));
 
     // Không gian 3D riêng biệt chuẩn cho Bài 7 (Commercial Building) và Bài 8 (Abandoned City Street)
     if (LESSON_PARAM === 'bai_7' || (customModelUrl && (customModelUrl.includes('building') || customModelUrl.includes('commercial') || customModelUrl.includes('backrooms')))) {
@@ -6032,7 +6043,7 @@
     const rHud = document.getElementById('loci-route-hud');
     // rHud disabled
     if (hudSpaceTitleEl) {
-      const spaceDisplayName = urlParams.get('name') || (EFFECTIVE_LESSON_KEY === 'bai_7' ? 'Không gian Bài 7' : (isBrownGallery ? 'Triển lãm Nâu' : 'Phòng Loft'));
+      const spaceDisplayName = urlParams.get('name') || (EFFECTIVE_LESSON_KEY === 'bai_7' ? 'Không gian Bài 7' : (EFFECTIVE_LESSON_KEY === 'bai_8' ? 'Không gian Bài 8' : (isBrownGallery ? 'Triển lãm Nâu' : 'Phòng Loft')));
       hudSpaceTitleEl.textContent = ` ${spaceDisplayName}${LESSON_DATA ? ' · ' + LESSON_DATA.title : ''}`;
     }
 
@@ -6615,12 +6626,16 @@
     }, false);
 
     function applyPerformanceMode(fast) {
+      if (window.LociGraphics && typeof window.LociGraphics.setMode === 'function') {
+        window.LociGraphics.setMode(fast ? 'low' : 'high');
+        return;
+      }
       isPerfMode = fast;
       localStorage.setItem('loci_perf_mode', fast ? 'fast' : 'high_quality');
-      const pr = 1.0;
+      const pr = fast ? 0.9 : Math.min(window.devicePixelRatio || 1, 1.5);
       renderer.setPixelRatio(pr);
       if (renderer.shadowMap) {
-        renderer.shadowMap.enabled = false;
+        renderer.shadowMap.enabled = !fast;
         if (renderer.shadowMap.enabled) {
           renderer.shadowMap.needsUpdate = true;
         }
@@ -6637,6 +6652,13 @@
     }
 
     function togglePerformanceMode() {
+      if (window.LociGraphics && typeof window.LociGraphics.getMode === 'function') {
+        const order = ['auto', 'low', 'medium', 'high'];
+        const cur = window.LociGraphics.getMode();
+        const next = order[(order.indexOf(cur) + 1) % order.length];
+        window.LociGraphics.setMode(next);
+        return;
+      }
       applyPerformanceMode(!isPerfMode);
     }
     window.togglePerformanceMode = togglePerformanceMode;
@@ -6661,15 +6683,37 @@
     sunLight.position.set(6, 10, 5);
     scene.add(sunLight);
 
+    if (window.LociGraphics && typeof window.LociGraphics.register === 'function') {
+      window.LociGraphics.register({
+        renderer,
+        scene,
+        camera,
+        sunLight,
+        preferStaticShadows: true,
+        onChange: (tier, preset) => {
+          isPerfMode = (tier === 'low');
+          const perfBtn = document.getElementById('btn-perf-toggle');
+          if (perfBtn) {
+            const mode = window.LociGraphics.getMode();
+            perfBtn.innerHTML = mode === 'auto' ? `🤖 Tự động (${preset.label})` : preset.shortLabel;
+            perfBtn.style.color = tier === 'low' ? '#38bdf8' : (tier === 'high' ? '#c084fc' : '#34d399');
+            perfBtn.style.borderColor = tier === 'low' ? 'rgba(56,189,248,0.45)' : 'rgba(52,211,153,0.45)';
+          }
+        }
+      });
+    }
+
     const indoorFill = new THREE.PointLight(0xffedd5, 0.85, 25);
     indoorFill.position.set(0, 2.2, 0);
     scene.add(indoorFill);
 
     /* --- ORBIT CONTROLS (For Free-view mode) --- */
+    renderer.domElement.style.touchAction = 'none';
     const orbitControls = new OrbitControls(camera, renderer.domElement);
     orbitControls.enableDamping = true;
-    orbitControls.enableDamping = true;
-    orbitControls.dampingFactor = 0.06;
+    orbitControls.dampingFactor = 0.08;
+    orbitControls.rotateSpeed = 0.85;
+    orbitControls.panSpeed = 0.85;
     orbitControls.maxPolarAngle = Math.PI * 0.49;
     orbitControls.minDistance = 0.5;
     orbitControls.maxDistance = 15;
@@ -14204,8 +14248,11 @@
 
     /* --- POINTER LOCK & HUD CONTROLS --- */
     function requestFPSLock() {
-      if (!isFPSMode) return;
-      renderer.domElement.requestPointerLock();
+      if (!isFPSMode || !renderer || !renderer.domElement) return;
+      try {
+        const p = renderer.domElement.requestPointerLock();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (_) {}
     }
 
     /* --- TOAST NOTIFICATIONS --- */
@@ -14347,7 +14394,7 @@
       isPointerLocked = document.pointerLockElement === renderer.domElement;
       hasInitEuler = false;
       if (!isPointerLocked && !isModalOpen()) {
-        crosshairPrompt.textContent = 'Nhấp chuột vào màn hình để điều khiển';
+        crosshairPrompt.textContent = 'Giữ & kéo chuột để xoay 360° · Click mốc để học';
       }
     });
 
@@ -14359,9 +14406,13 @@
         isFPSMode = !isFPSMode;
         if (isFPSMode) {
           orbitControls.enabled = false;
+          if (targetEuler && currentEuler) {
+            targetEuler.setFromQuaternion(camera.quaternion);
+            currentEuler.setFromQuaternion(camera.quaternion);
+            hasInitEuler = true;
+          }
           if (viewModeText) viewModeText.textContent = 'Góc nhìn FPS';
           crosshairWrap.style.display = 'flex';
-          requestFPSLock();
         } else {
           if (isPointerLocked) document.exitPointerLock();
           orbitControls.enabled = true;
@@ -14413,10 +14464,16 @@
       }
     }
 
-    // Dùng pointerdown/pointerup trên canvas để bắt click mượt hơn (không bị OrbitControls cản)
+    // Dùng pointerdown/pointerup với ngưỡng kéo + cooldown sau khi vuốt để tránh ấn nhầm vào model
+    const DRAG_CLICK_THRESHOLD_PX = 7;
+    const POST_DRAG_COOLDOWN_MS = 180;
     let canvasClickStartX = 0;
     let canvasClickStartY = 0;
+    let canvasCumulativeDragDist = 0;
     let lastCanvasClickTime = 0;
+    let lastCameraDragEndTime = 0;
+    let activeCanvasPointerId = null;
+    let pendingMarkerOnDown = null;
 
     // --- Trạng thái kéo thả mốc ---
     draggingMarker = null;
@@ -14482,15 +14539,43 @@
       return dragRay.ray.origin.clone().addScaledVector(dragRay.ray.direction, 3);
     }
 
-    // --- Trạng thái kéo xoay camera (Ấn giữ chuột để xoay góc nhìn) ---
+    // --- Trạng thái kéo xoay camera (Ấn giữ chuột/vuốt để xoay góc nhìn mượt mà) ---
     let isDraggingCamera = false;
     let cameraDragMoved = false;
     let lastCamMouseX = 0;
     let lastCamMouseY = 0;
-    window.addEventListener('pointermove', (e) => {
-      // 1. Đang kéo thả mốc ký ức (throttle raycast 24ms để kéo thả 60 FPS mượt)
+
+    function resetStuckCanvasDrag() {
+      if (isDraggingCamera && cameraDragMoved) {
+        lastCameraDragEndTime = Date.now();
+      }
+      isDraggingCamera = false;
+      cameraDragMoved = false;
+      activeCanvasPointerId = null;
+      pendingMarkerOnDown = null;
       if (draggingMarker) {
-        if (Math.abs(e.clientX - canvasClickStartX) > 4 || Math.abs(e.clientY - canvasClickStartY) > 4) dragMoved = true;
+        draggingMarker = null;
+        if (orbitControls) orbitControls.enabled = dragOrbitWasEnabled;
+      }
+      if (renderer && renderer.domElement) renderer.domElement.style.cursor = 'default';
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      // Nếu ngón tay đang giữ joystick thì không can thiệp vào xoay camera
+      if (joystickPointerId !== null && e.pointerId === joystickPointerId) return;
+
+      // 1. Đang kéo thả mốc ký ức (throttle raycast 24ms để kéo thả 60 FPS mượt)
+      if (draggingMarker && (activeCanvasPointerId === null || e.pointerId === activeCanvasPointerId)) {
+        if (e.pointerType === 'mouse' && e.buttons === 0) {
+          finishCanvasPointer(e);
+          return;
+        }
+        const stepDist = Math.hypot(e.clientX - lastCamMouseX, e.clientY - lastCamMouseY);
+        canvasCumulativeDragDist += stepDist;
+        lastCamMouseX = e.clientX;
+        lastCamMouseY = e.clientY;
+        const totalDist = Math.max(canvasCumulativeDragDist, Math.hypot(e.clientX - canvasClickStartX, e.clientY - canvasClickStartY));
+        if (totalDist > DRAG_CLICK_THRESHOLD_PX) dragMoved = true;
         if (dragMoved) {
           const nowTs = performance.now();
           if (nowTs - _lastSurfaceDragTs >= 24 || !_lastSurfaceDragPt) {
@@ -14502,23 +14587,47 @@
         return;
       }
 
-      // 2. Đang ấn giữ chuột để xoay góc nhìn camera
-      if (isDraggingCamera) {
+      // 2. Đang ấn giữ chuột hoặc vuốt màn hình để xoay góc nhìn camera
+      if (isDraggingCamera && (activeCanvasPointerId === null || e.pointerId === activeCanvasPointerId)) {
+        if (e.pointerType === 'mouse' && e.buttons === 0) {
+          finishCanvasPointer(e);
+          return;
+        }
         const dx = e.clientX - lastCamMouseX;
         const dy = e.clientY - lastCamMouseY;
-        if (Math.abs(e.clientX - canvasClickStartX) > 3 || Math.abs(e.clientY - canvasClickStartY) > 3) {
-          cameraDragMoved = true;
-          renderer.domElement.style.cursor = 'grabbing';
-        }
         lastCamMouseX = e.clientX;
         lastCamMouseY = e.clientY;
+        canvasCumulativeDragDist += Math.hypot(dx, dy);
+        const totalDist = Math.max(canvasCumulativeDragDist, Math.hypot(e.clientX - canvasClickStartX, e.clientY - canvasClickStartY));
 
-        targetEuler.y -= dx * 0.0028;
-        targetEuler.x -= dy * 0.0028;
+        if (!cameraDragMoved && totalDist > DRAG_CLICK_THRESHOLD_PX) {
+          cameraDragMoved = true;
+          pendingMarkerOnDown = null;
+          renderer.domElement.style.cursor = 'grabbing';
+        }
+
+        if (!hasInitEuler) {
+          targetEuler.setFromQuaternion(camera.quaternion);
+          currentEuler.setFromQuaternion(camera.quaternion);
+          hasInitEuler = true;
+        }
+        const dragSens = (e.pointerType === 'touch') ? 0.0046 : 0.0036;
+        targetEuler.y -= dx * dragSens;
+        targetEuler.x -= dy * dragSens;
         targetEuler.x = Math.max(-PI_2 + 0.05, Math.min(PI_2 - 0.05, targetEuler.x));
-        currentEuler.copy(targetEuler);
-        camera.quaternion.setFromEuler(currentEuler);
-        hasInitEuler = true;
+        return;
+      }
+
+      // 3. Theo dõi khoảng kéo trong chế độ OrbitControls để chặn ấn nhầm model khi kết thúc vuốt
+      if (!isFPSMode && activeCanvasPointerId !== null && e.pointerId === activeCanvasPointerId) {
+        const stepDist = Math.hypot(e.clientX - lastCamMouseX, e.clientY - lastCamMouseY);
+        canvasCumulativeDragDist += stepDist;
+        lastCamMouseX = e.clientX;
+        lastCamMouseY = e.clientY;
+        if (Math.max(canvasCumulativeDragDist, Math.hypot(e.clientX - canvasClickStartX, e.clientY - canvasClickStartY)) > DRAG_CLICK_THRESHOLD_PX) {
+          cameraDragMoved = true;
+          pendingMarkerOnDown = null;
+        }
         return;
       }
 
@@ -14538,54 +14647,69 @@
     });
 
     renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (joystickPointerId !== null && e.pointerId === joystickPointerId) return;
+
+      activeCanvasPointerId = e.pointerId;
       canvasClickStartX = e.clientX;
       canvasClickStartY = e.clientY;
+      lastCamMouseX = e.clientX;
+      lastCamMouseY = e.clientY;
+      canvasCumulativeDragDist = 0;
+      cameraDragMoved = false;
+      pendingMarkerOnDown = null;
 
       if (isModalOpen() || !startOverlay.classList.contains('hidden') || pendingPlacingAnchor) return;
 
-      // 1. Kiểm tra nếu bấm vào mốc ký ức (chuột trái)
-      if (e.button === 0 && !isPointerLocked) {
+      // 1. Kiểm tra nếu bấm vào mốc ký ức (chỉ ghi nhận hoặc kéo thả nếu đã mở khóa [K]; KHÔNG mở popup ngay trên pointerdown để còn vuốt xoay màn hình!)
+      if ((e.button === 0 || e.pointerType === 'touch') && !isPointerLocked) {
         const hitMarker = pickMarkerAtEvent(e);
         if (hitMarker) {
-          // NẾU ĐANG KHÓA CỐ ĐỊNH: Mở ngay kiến thức mốc, TUYỆT ĐỐI không dời vị trí!
-          if (isAnchorsLocked) {
-            const locus = lociList.find(l => l.id === hitMarker.userData.id);
-            if (locus) {
-              openLocusModal(locus);
-            }
+          if (!isAnchorsLocked && e.button === 0) {
+            // ĐÃ MỞ KHÓA [K]: Bắt đầu kéo thả sắp xếp mốc
+            draggingMarker = hitMarker;
+            dragMoved = false;
+            dragOrbitWasEnabled = orbitControls ? orbitControls.enabled : false;
+            if (orbitControls) orbitControls.enabled = false;
+            try { renderer.domElement.setPointerCapture(e.pointerId); } catch (_) { }
+            renderer.domElement.style.cursor = 'grabbing';
             return;
           }
-
-          // NẾU ĐÃ MỞ KHÓA BẰNG PHÍM [K]: Bắt đầu kéo thả sắp xếp mốc đến vị trí mong muốn
-          draggingMarker = hitMarker;
-          dragMoved = false;
-          dragOrbitWasEnabled = orbitControls ? orbitControls.enabled : false;
-          if (orbitControls) orbitControls.enabled = false;
-          try { renderer.domElement.setPointerCapture(e.pointerId); } catch (_) { }
-          renderer.domElement.style.cursor = 'grabbing';
-          return;
+          // ĐANG KHÓA CỐ ĐỊNH: Lưu mốc để mở khi nhả tay NẾU không vuốt quá 7px
+          pendingMarkerOnDown = hitMarker;
         }
       }
 
-      // 2. Nhấn giữ chuột trái hoặc phải vào khoảng trống để xoay góc nhìn tự do
-      if (isFPSMode && !isPointerLocked && (e.button === 0 || e.button === 2)) {
+      // 2. Nhấn giữ chuột trái/phải hoặc vuốt chạm để xoay góc nhìn tự do (ngay cả khi bắt đầu vuốt trên model!)
+      if (isFPSMode && !isPointerLocked && (e.button === 0 || e.button === 2 || e.pointerType === 'touch')) {
         isDraggingCamera = true;
-        cameraDragMoved = false;
-        lastCamMouseX = e.clientX;
-        lastCamMouseY = e.clientY;
         try { renderer.domElement.setPointerCapture(e.pointerId); } catch (_) { }
-        renderer.domElement.style.cursor = 'grab';
+        if (e.pointerType !== 'touch') renderer.domElement.style.cursor = 'grab';
       }
     });
 
-    renderer.domElement.addEventListener('pointerup', (e) => {
+    function finishCanvasPointer(e) {
+      if (e && activeCanvasPointerId !== null && e.pointerId !== activeCanvasPointerId) return;
+
+      const totalDragDist = e
+        ? Math.max(canvasCumulativeDragDist, Math.hypot(e.clientX - canvasClickStartX, e.clientY - canvasClickStartY))
+        : canvasCumulativeDragDist;
+      const wasDragged = cameraDragMoved || totalDragDist > DRAG_CLICK_THRESHOLD_PX;
+      const pickedOnDown = pendingMarkerOnDown;
+
+      activeCanvasPointerId = null;
+      pendingMarkerOnDown = null;
+
+      if (e) {
+        try { renderer.domElement.releasePointerCapture(e.pointerId); } catch (_) { }
+      }
+      if (renderer && renderer.domElement) renderer.domElement.style.cursor = 'default';
+
       // Kết thúc kéo xoay camera
       if (isDraggingCamera) {
         isDraggingCamera = false;
-        try { renderer.domElement.releasePointerCapture(e.pointerId); } catch (_) { }
-        renderer.domElement.style.cursor = 'default';
-        if (cameraDragMoved) {
-          // Người dùng vừa xoay camera -> không kích hoạt click mở mốc hay khóa chuột
+        cameraDragMoved = false;
+        if (wasDragged) {
+          lastCameraDragEndTime = Date.now();
           lastCanvasClickTime = 0;
           return;
         }
@@ -14596,15 +14720,13 @@
         const grp = draggingMarker;
         draggingMarker = null;
         if (orbitControls) orbitControls.enabled = dragOrbitWasEnabled;
-        try { renderer.domElement.releasePointerCapture(e.pointerId); } catch (_) { }
-        renderer.domElement.style.cursor = 'default';
         const locus = lociList.find(l => l.id === grp.userData.id);
-        if (dragMoved && locus) {
+        if ((dragMoved || totalDragDist > DRAG_CLICK_THRESHOLD_PX) && locus) {
+          lastCameraDragEndTime = Date.now();
           const p = grp.position;
           locus.pos = [parseFloat(p.x.toFixed(2)), parseFloat(p.y.toFixed(2)), parseFloat(p.z.toFixed(2))];
           locus.position = { x: locus.pos[0], y: locus.pos[1], z: locus.pos[2] };
           locus.isCustomArranged = true;
-          // Backup riêng vào key đặc biệt để vĩnh viễn không bị mất khi F5
           try {
             const userKey = (EFFECTIVE_LESSON_KEY === 'bai_6' || !EFFECTIVE_LESSON_KEY) ? 'loci_user_arranged_bai6' : ('loci_user_arranged_' + EFFECTIVE_LESSON_KEY);
             const userMap = JSON.parse(localStorage.getItem(userKey) || '{}');
@@ -14618,15 +14740,27 @@
           if (isBrownDualTabsOpen && typeof updateBrownSpatialLines === 'function') updateBrownSpatialLines();
           if (typeof window.updateResetLayoutButtonUI === 'function') window.updateResetLayoutButtonUI();
           showToast(` Đã nhớ vị trí bạn xếp cho "${locus.name}" [X:${locus.pos[0]}, Z:${locus.pos[2]}]`, 'success', 2500);
-        } else if (locus) {
+        } else if (locus && (Date.now() - lastCameraDragEndTime >= POST_DRAG_COOLDOWN_MS)) {
           openLocusModal(locus);
         }
         lastCanvasClickTime = 0;
         return;
       }
 
-      // Nếu di chuyển chuột nhiều -> bỏ qua click
-      if (Math.abs(e.clientX - canvasClickStartX) > 5 || Math.abs(e.clientY - canvasClickStartY) > 5) return;
+      if (!e || e.type === 'pointercancel') return;
+
+      // Nếu đang ở chế độ OrbitControls và vừa kéo/xoay camera -> bỏ qua click
+      if (wasDragged) {
+        lastCameraDragEndTime = Date.now();
+        lastCanvasClickTime = 0;
+        return;
+      }
+
+      // Cooldown sau khi kéo camera (tránh ấn nhầm model ngay sau khi nhả vuốt)
+      if (Date.now() - lastCameraDragEndTime < POST_DRAG_COOLDOWN_MS) return;
+
+      // Chỉ xử lý click/tap trên chính canvas (hoặc khi đang PointerLock)
+      if (!isPointerLocked && e.target !== renderer.domElement) return;
 
       const now = Date.now();
       const isDoubleClick = (now - lastCanvasClickTime < 350);
@@ -14650,20 +14784,24 @@
       if (isModalOpen() || !startOverlay.classList.contains('hidden')) return;
       if (Date.now() - lastModalCloseTime < 350) return;
 
-      // Click vào mốc để mở thông tin
-      if (hoveredMarker && !isDoubleClick) {
-        if (hoveredMarker.userData && (hoveredMarker.userData.order === 1 || hoveredMarker.userData.id === 'st1')) {
+      // Click sạch (không kéo) vào mốc để mở thông tin
+      const clickedMarker = isPointerLocked ? hoveredMarker : (pickedOnDown || pickMarkerAtEvent(e));
+      if (clickedMarker && !isDoubleClick) {
+        if (clickedMarker.userData && (clickedMarker.userData.order === 1 || clickedMarker.userData.id === 'st1')) {
           playStation1ClickExplosionSound();
-        } else if (hoveredMarker.userData && (hoveredMarker.userData.order === 2 || hoveredMarker.userData.id === 'st2')) {
+        } else if (clickedMarker.userData && (clickedMarker.userData.order === 2 || clickedMarker.userData.id === 'st2')) {
           playStation2ClickSound();
-        } else if (hoveredMarker.userData && (hoveredMarker.userData.order === 3 || hoveredMarker.userData.id === 'st3')) {
+        } else if (clickedMarker.userData && (clickedMarker.userData.order === 3 || clickedMarker.userData.id === 'st3')) {
           playStation3ClickSound();
         }
-        openLocusModal(hoveredMarker.userData);
-      } else if (!isPointerLocked && isFPSMode && !isDoubleClick && e.button === 0) {
-        requestFPSLock();
+        const locus = lociList.find(l => l.id === clickedMarker.userData.id) || clickedMarker.userData;
+        openLocusModal(locus);
       }
-    });
+    }
+
+    window.addEventListener('pointerup', finishCanvasPointer);
+    window.addEventListener('pointercancel', finishCanvasPointer);
+    window.addEventListener('blur', resetStuckCanvasDrag);
 
     window.addEventListener('click', (e) => {
       // (Fallback for other UI clicks outside canvas)
@@ -18922,6 +19060,11 @@
         const k = 1 - Math.pow(1 - t, 3);
         camera.position.lerpVectors(startPos, endPos, k);
         camera.quaternion.slerpQuaternions(startQuat, endQuat, k);
+        if (typeof targetEuler !== 'undefined' && typeof currentEuler !== 'undefined' && targetEuler && currentEuler) {
+          targetEuler.setFromQuaternion(camera.quaternion);
+          currentEuler.copy(targetEuler);
+          hasInitEuler = true;
+        }
         if (!isFPSMode && orbitControls) orbitControls.target.copy(target);
         if (t < 1 && (isGlassPanelOpen || isBrownDualTabsOpen || !isFPSMode)) glassFlyAnim = requestAnimationFrame(step);
         else glassFlyAnim = null;
@@ -21050,7 +21193,14 @@
 
       if (t >= 1) {
         isGliding = false;
-        if (!vrSession) euler.setFromQuaternion(camera.quaternion);
+        if (!vrSession) {
+          euler.setFromQuaternion(camera.quaternion);
+          if (typeof targetEuler !== 'undefined' && typeof currentEuler !== 'undefined' && targetEuler && currentEuler) {
+            targetEuler.setFromQuaternion(camera.quaternion);
+            currentEuler.copy(targetEuler);
+            hasInitEuler = true;
+          }
+        }
         if (pendingLocusAfterGlide) {
           const loc = pendingLocusAfterGlide;
           pendingLocusAfterGlide = null;
@@ -21075,25 +21225,42 @@
     /* --- MOBILE JOYSTICK TOUCH CONTROLS --- */
     joystickActive = false;
     joystickVector = joystickVector || new THREE.Vector2(0, 0);
+    var joystickPointerId = null;
     const mobileControls = document.getElementById('mobile-controls');
     const joystickKnob = document.getElementById('joystick-knob');
 
     let _cachedMobileControlsRect = null;
-    mobileControls.addEventListener('pointerdown', (e) => {
-      _cachedMobileControlsRect = mobileControls.getBoundingClientRect();
-      joystickActive = true;
-      updateJoystick(e);
-    }, { passive: true });
+    if (mobileControls) {
+      mobileControls.style.touchAction = 'none';
+      mobileControls.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (joystickPointerId !== null) return;
+        joystickPointerId = e.pointerId;
+        _cachedMobileControlsRect = mobileControls.getBoundingClientRect();
+        joystickActive = true;
+        try { mobileControls.setPointerCapture(e.pointerId); } catch (_) {}
+        updateJoystick(e);
+      });
+    }
     window.addEventListener('pointermove', (e) => {
-      if (!joystickActive) return;
+      if (!joystickActive || (joystickPointerId !== null && e.pointerId !== joystickPointerId)) return;
       updateJoystick(e);
     }, { passive: true });
-    window.addEventListener('pointerup', () => {
+    function endJoystickPointer(e) {
+      if (!joystickActive) return;
+      if (e && joystickPointerId !== null && e.pointerId !== joystickPointerId) return;
+      if (mobileControls && e) {
+        try { mobileControls.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+      joystickPointerId = null;
       joystickActive = false;
       joystickVector.set(0, 0);
-      joystickKnob.style.transform = 'translate(0px, 0px)';
+      if (joystickKnob) joystickKnob.style.transform = 'translate(0px, 0px)';
       _cachedMobileControlsRect = null;
-    });
+    }
+    window.addEventListener('pointerup', endJoystickPointer);
+    window.addEventListener('pointercancel', endJoystickPointer);
+    window.addEventListener('blur', () => endJoystickPointer(null));
 
     function updateJoystick(e) {
       if (!_cachedMobileControlsRect && mobileControls) {
@@ -21108,31 +21275,9 @@
       const angle = Math.atan2(dy, dx);
       const knobX = Math.cos(angle) * dist;
       const knobY = Math.sin(angle) * dist;
-      joystickKnob.style.transform = `translate(${knobX}px, ${knobY}px)`;
+      if (joystickKnob) joystickKnob.style.transform = `translate(${knobX}px, ${knobY}px)`;
       joystickVector.set(knobX / 45, knobY / 45);
     }
-
-    // Touch look around for mobile
-    let touchStartX = 0, touchStartY = 0;
-    window.addEventListener('touchstart', (e) => {
-      if (e.touches[0].clientX > window.innerWidth / 2) {
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-      }
-    }, { passive: true });
-    window.addEventListener('touchmove', (e) => {
-      if (e.touches[0].clientX > window.innerWidth / 2 && isFPSMode) {
-        const dx = e.touches[0].clientX - touchStartX;
-        const dy = e.touches[0].clientY - touchStartY;
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-        euler.setFromQuaternion(camera.quaternion);
-        euler.y -= dx * 0.005;
-        euler.x -= dy * 0.005;
-        euler.x = Math.max(-PI_2 + 0.1, Math.min(PI_2 - 0.1, euler.x));
-        camera.quaternion.setFromEuler(euler);
-      }
-    }, { passive: true });
 
     /* --- 3D SPATIAL UI FOR META QUEST 2 (VR) --- */
     vrCardMesh = null;
@@ -23351,29 +23496,31 @@
         return;
       }
 
-      // Kích hoạt click trực tiếp vào pin tooltips để mở Tab mốc 1
-      if (!pinBombs.dataset.boundClick) {
-        pinBombs.dataset.boundClick = '1';
-        pinBombs.style.pointerEvents = 'auto';
-        pinBombs.style.cursor = 'pointer';
-        pinBombs.addEventListener('click', (e) => {
+      // Kích hoạt click trực tiếp vào pin tooltips để mở Tab mốc 1 (chặn ấn nhầm khi đang vuốt)
+      function bindPinTap(pinEl) {
+        if (!pinEl || pinEl.dataset.boundClick) return;
+        pinEl.dataset.boundClick = '1';
+        pinEl.style.pointerEvents = 'auto';
+        pinEl.style.cursor = 'pointer';
+        let pDownX = 0, pDownY = 0, pDragged = false;
+        pinEl.addEventListener('pointerdown', (e) => {
+          pDownX = e.clientX;
+          pDownY = e.clientY;
+          pDragged = false;
+        }, { passive: true });
+        pinEl.addEventListener('pointermove', (e) => {
+          if (Math.hypot(e.clientX - pDownX, e.clientY - pDownY) > 7) pDragged = true;
+        }, { passive: true });
+        pinEl.addEventListener('click', (e) => {
           e.stopPropagation();
+          if (pDragged || (typeof lastCameraDragEndTime !== 'undefined' && Date.now() - lastCameraDragEndTime < 180)) return;
           const targetLocus = lociList.find(l => l.order === 1) || lociList[0];
           if (typeof playStation1ClickExplosionSound === 'function') playStation1ClickExplosionSound();
           openLocusModal(targetLocus);
         });
       }
-      if (!pinUssr.dataset.boundClick) {
-        pinUssr.dataset.boundClick = '1';
-        pinUssr.style.pointerEvents = 'auto';
-        pinUssr.style.cursor = 'pointer';
-        pinUssr.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const targetLocus = lociList.find(l => l.order === 1) || lociList[0];
-          if (typeof playStation1ClickExplosionSound === 'function') playStation1ClickExplosionSound();
-          openLocusModal(targetLocus);
-        });
-      }
+      bindPinTap(pinBombs);
+      bindPinTap(pinUssr);
 
       function projectToScreen(vec3, el) {
         // Chỉ hiển thị pin HTML khi người học đứng gần Trạm 1 (khoảng cách <= 4.2m)
@@ -23770,6 +23917,25 @@
       }
     };
 
+    // Tự động bay tới trạm nếu URL có ?station=N
+    (function scheduleInitialStationJump() {
+      const reqStationRaw = urlParams.get('station');
+      const reqOrder = reqStationRaw ? Number(reqStationRaw) : 0;
+      if (!reqOrder || Number.isNaN(reqOrder)) return;
+      let attempts = 0;
+      const timer = setInterval(() => {
+        attempts++;
+        const list = Array.isArray(lociList) ? lociList : [];
+        const hit = list.find(l => Number(l.order) === reqOrder) || list[reqOrder - 1];
+        if (hit && typeof smoothGlideToLocus === 'function') {
+          clearInterval(timer);
+          smoothGlideToLocus(hit);
+        } else if (attempts >= 30) {
+          clearInterval(timer);
+        }
+      }, 300);
+    })();
+
     window.showVRImage = (url, caption) => {
       if (!vrImagePanelMesh) return;
       new THREE.TextureLoader().load(url, (texture) => {
@@ -23834,7 +24000,7 @@
 
       // Match [ACTION:QUIZ_START]
       if (/\[ACTION:QUIZ_START\]/i.test(text)) {
-        actionPillsHtml += `<button class="ai-action-chip" style="background:linear-gradient(135deg,rgba(0,242,254,0.25),rgba(147,51,234,0.3)); border-color:rgba(0,242,254,0.6);" onclick="window.startSpatialQuiz()"> Bắt đầu Khảo thí Không gian ➔</button>`;
+        actionPillsHtml += `<button class="ai-action-chip" style="background:linear-gradient(135deg,rgba(0,242,254,0.25),rgba(147,51,234,0.3)); border-color:rgba(0,242,254,0.6);" onclick="window.startSpatialQuiz()">⚡ Bắt đầu Khảo thí Không gian ➔</button>`;
       }
 
       // Match [ACTION:PROGRESS_OPEN]
@@ -23851,11 +24017,16 @@
 
       // Match [ACTION:MINDMAP:...]
       if (/\[ACTION:MINDMAP:[^\]]+\]/i.test(text)) {
-        actionPillsHtml += `<button class="ai-action-chip" style="background:linear-gradient(135deg,rgba(139,92,246,0.25),rgba(236,72,153,0.3)); border-color:rgba(139,92,246,0.6);" disabled> Sơ đồ tư duy đã được vẽ bên dưới ↓</button>`;
+        actionPillsHtml += `<button class="ai-action-chip" style="background:linear-gradient(135deg,rgba(139,92,246,0.25),rgba(236,72,153,0.3)); border-color:rgba(139,92,246,0.6);" disabled>🧠 Sơ đồ tư duy đã được vẽ bên dưới ↓</button>`;
       }
 
-      // Remove action tags from display text
-      text = text.replace(/\[ACTION:[^\]]+\]/gi, '').trim();
+      // Remove action tags and raw filenames/URLs from display text
+      text = text
+        .replace(/\[ACTION:[^\]]+\]/gi, '')
+        .replace(/\s*\((?:https?:\/\/[^\s)]+)?(?:\/?app\/)?(?:index|cung_dien_ky_uc|khong_gian_360|de_thi|review|portal_v2|ket_noi|arena_duel|game_duong_len_dinh_loci|chat|quan_tri)\.html(?:\?[^\s)]*)?(?:\s*\/\s*[^\)]*)?\)/gi, '')
+        .replace(/(?:https?:\/\/[^\s/]+)?(?:\/?app\/)?(?:index|cung_dien_ky_uc|khong_gian_360|de_thi|review|portal_v2|ket_noi|arena_duel|game_duong_len_dinh_loci|chat|quan_tri)\.html(?:\?[^\s,.)\]]*)?/gi, '')
+        .replace(/(?:Dạ\s+được\s+chứ!?\s*)?(?:Mình|Tôi|AI\s*Agent|Hệ\s*thống)?\s*đang\s+(?:tự\s+động\s+)?(?:đưa\s+bạn\s+(?:đến|tới)|chuyển\s+(?:bạn\s+)?(?:sang|tới|đến))[^.!?\n]*[.!]?/gi, '🤖 Đang làm...')
+        .trim();
 
       // Giữ lại block mermaid
       let mermaids = [];
@@ -23889,7 +24060,7 @@
       html = html.replace(/\[MERMAID_BLOCK_(\d+)\]/g, (match, id) => {
         return `<div class="mindmap-embed-wrapper" data-mm-index="${id}" data-mm-code="${encodeURIComponent(mermaids[id])}" data-mm-title="Sơ Đồ Lịch Sử 12">
           <div class="mindmap-loading" style="padding:16px; text-align:center; color:#a78bfa; font-size:0.82rem;">
-            <div style="font-size:24px; margin-bottom:6px;"></div>
+            <div style="font-size:24px; margin-bottom:6px;">🧠</div>
             Đang tạo sơ đồ tư duy & kết xuất hình ảnh...
           </div>
         </div>`;
@@ -23987,8 +24158,34 @@
     }
 
     /* --- INITIALIZE AI ASSISTANT --- */
+    function resolveAiNavUrl(rawInputUrl) {
+      const inApp = window.location.pathname.includes('/app/');
+      const isFile = window.location.protocol === 'file:';
+      let rawUrl = String(rawInputUrl || '').trim();
+      if (/cung_dien_ky_uc|app\/index\.html/i.test(rawUrl)) {
+        const qIdx = rawUrl.indexOf('?');
+        const sp = new URLSearchParams(qIdx !== -1 ? rawUrl.slice(qIdx + 1) : '');
+        if (!sp.get('lesson') && !sp.get('bai')) sp.set('lesson', 'bai_6');
+        if (!sp.get('skip_start')) sp.set('skip_start', '1');
+        if (!sp.get('direct')) sp.set('direct', '1');
+        rawUrl = (isFile ? (inApp ? 'index.html?' : 'app/index.html?') : '/app/index.html?') + sp.toString();
+        return rawUrl;
+      }
+      if (rawUrl.startsWith('/')) {
+        return isFile ? (inApp ? '..' + rawUrl : rawUrl.slice(1)) : rawUrl;
+      }
+      if (!rawUrl.startsWith('http') && !rawUrl.startsWith('../') && inApp) {
+        return '../' + rawUrl;
+      }
+      return rawUrl;
+    }
+
     ai = new LociAIAssistant({
-      getContext: () => ({ lociList, in3DSpace: true }),
+      getContext: () => ({
+        lociList,
+        in3DSpace: true,
+        currentLessonKey: (typeof EFFECTIVE_LESSON_KEY !== 'undefined' && EFFECTIVE_LESSON_KEY) ? EFFECTIVE_LESSON_KEY : 'bai_6'
+      }),
       onWakeWord: () => {
         showPlasmaWidget('listening');
         if (plasmaLiveTranscript) plasmaLiveTranscript.textContent = 'Đang nghe bạn... (Nói: "Đưa tôi đến Điện Biên Phủ" hoặc "Rời đi")';
@@ -24016,8 +24213,24 @@
         }
       },
       onAction: (action) => {
-        if (action.type === 'teleport' && action.locus) {
-          smoothGlideToLocus(action.locus);
+        const curLessonKey = (typeof EFFECTIVE_LESSON_KEY !== 'undefined' && EFFECTIVE_LESSON_KEY) ? EFFECTIVE_LESSON_KEY : 'bai_6';
+        if (action.type === 'teleport') {
+          if (action.lessonKey && action.lessonKey !== curLessonKey) {
+            if (typeof isPointerLocked !== 'undefined' && isPointerLocked) {
+              try { document.exitPointerLock(); } catch (_) {}
+            }
+            const stQ = action.stationOrder ? `&station=${action.stationOrder}` : '';
+            const dest = resolveAiNavUrl(`/app/index.html?lesson=${action.lessonKey}&skip_start=1&direct=1${stQ}`);
+            showToast('🤖 Đang làm...', 'info');
+            setTimeout(() => { window.location.href = dest; }, 650);
+          } else if (action.locus) {
+            smoothGlideToLocus(action.locus);
+          } else if (action.lessonKey) {
+            const stQ = action.stationOrder ? `&station=${action.stationOrder}` : '';
+            const dest = resolveAiNavUrl(`/app/index.html?lesson=${action.lessonKey}&skip_start=1&direct=1${stQ}`);
+            showToast('🤖 Đang làm...', 'info');
+            setTimeout(() => { window.location.href = dest; }, 650);
+          }
         } else if (action.type === 'quiz_start') {
           openSpatialQuizModal(action.questionData);
         } else if (action.type === 'progress_open') {
@@ -24088,24 +24301,14 @@
           // === VẼ SƠ ĐỒ TƯ DUY (Mindmap) ===
           // Sơ đồ tư duy đã được render dưới dạng mermaid code block trong chat message.
           // Ở đây ta chỉ cần hiện thông báo xác nhận.
-          showToast(` Sơ đồ tư duy "${action.topic}" đã được vẽ trong khung chat!`, 'info');
+          showToast(`🧠 Sơ đồ tư duy "${action.topic}" đã được vẽ trong khung chat!`, 'info');
         } else if (action.type === 'navigate' && action.url) {
           if (typeof isPointerLocked !== 'undefined' && isPointerLocked) {
             try { document.exitPointerLock(); } catch (_) {}
           }
-          const inApp = window.location.pathname.includes('/app/');
-          let rawUrl = String(action.url);
-          if (/cung_dien_ky_uc/i.test(rawUrl)) {
-            const qIdx = rawUrl.indexOf('?');
-            const sp = new URLSearchParams(qIdx !== -1 ? rawUrl.slice(qIdx + 1) : '');
-            if (!sp.get('lesson') && !sp.get('bai')) sp.set('lesson', 'bai_6');
-            if (!sp.get('skip_start')) sp.set('skip_start', '1');
-            if (!sp.get('direct')) sp.set('direct', '1');
-            rawUrl = '/app/index.html?' + sp.toString();
-          }
-          const dest = (inApp && !rawUrl.startsWith('/') && !rawUrl.startsWith('http') && !rawUrl.startsWith('../')) ? ('../' + rawUrl) : rawUrl;
-          showToast(`AI Agent đang tự động chuyển sang ${rawUrl}...`, 'info');
-          setTimeout(() => { window.location.href = dest; }, 750);
+          const dest = resolveAiNavUrl(action.url);
+          showToast('🤖 Đang làm...', 'info');
+          setTimeout(() => { window.location.href = dest; }, 650);
         } else if (action.type === 'snapshot') {
           try {
             if (typeof renderer !== 'undefined' && typeof scene !== 'undefined' && typeof camera !== 'undefined') {
@@ -24125,8 +24328,8 @@
         } else if (action.type === 'open_stories') {
           const inApp = window.location.pathname.includes('/app/');
           const dest = inApp ? '../chat.html' : 'chat.html';
-          showToast('AI Agent đang mở Sổ tay Câu chuyện Ký ức...', 'info');
-          setTimeout(() => { window.location.href = dest; }, 750);
+          showToast('📖 Đang làm...', 'info');
+          setTimeout(() => { window.location.href = dest; }, 650);
         } else if (action.type === 'save_story' && action.text) {
           try {
             const list = JSON.parse(localStorage.getItem('loci_saved_stories') || '[]');
@@ -24202,7 +24405,12 @@
       onMessage: (msg) => {
         removeThinkingIndicator();
         appendAIMessageRow(msg.role, msg.text);
-        const cleanText = msg.text.replace(/\[ACTION:[^\]]+\]/g, '').trim();
+        const cleanText = String(msg.text || '')
+          .replace(/\[ACTION:[^\]]+\]/gi, '')
+          .replace(/\s*\((?:https?:\/\/[^\s)]+)?(?:\/?app\/)?(?:index|cung_dien_ky_uc|khong_gian_360|de_thi|review|portal_v2|ket_noi|arena_duel|game_duong_len_dinh_loci|chat|quan_tri)\.html(?:\?[^\s)]*)?(?:\s*\/\s*[^\)]*)?\)/gi, '')
+          .replace(/(?:https?:\/\/[^\s/]+)?(?:\/?app\/)?(?:index|cung_dien_ky_uc|khong_gian_360|de_thi|review|portal_v2|ket_noi|arena_duel|game_duong_len_dinh_loci|chat|quan_tri)\.html(?:\?[^\s,.)\]]*)?/gi, '')
+          .replace(/(?:Dạ\s+được\s+chứ!?\s*)?(?:Mình|Tôi|AI\s*Agent|Hệ\s*thống)?\s*đang\s+(?:tự\s+động\s+)?(?:đưa\s+bạn\s+(?:đến|tới)|chuyển\s+(?:bạn\s+)?(?:sang|tới|đến))[^.!?\n]*[.!]?/gi, '🤖 Đang làm...')
+          .trim();
         if (msg.role === 'assistant') {
           vrAILastMessage = cleanText;
           if (plasmaLiveTranscript) {
@@ -25358,7 +25566,7 @@ ${text.substring(0, 1000)}...`;
       html = html.replace(/\[MERMAID_BLOCK_(\d+)\]/g, (match, id) => {
         return `<div class="mindmap-embed-wrapper" data-mm-index="${id}" data-mm-code="${encodeURIComponent(mermaids[id])}" data-mm-title="Tóm Tắt Lịch Sử 12">
           <div class="mindmap-loading" style="padding:16px; text-align:center; color:#a78bfa; font-size:0.82rem;">
-            <div style="font-size:24px; margin-bottom:6px;"></div>
+            <div style="font-size:24px; margin-bottom:6px;">🧠</div>
             Đang tạo sơ đồ tư duy & kết xuất hình ảnh...
           </div>
         </div>`;

@@ -51,6 +51,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <script src="loci_mobile_experience.js"></script>
+    <script src="loci_graphics_quality.js"></script>
 
     <!-- Tự động giữ nguyên cách sắp xếp chuẩn máy tính và thu nhỏ theo tỉ lệ khi mở trên điện thoại di động -->
     <script id="desktop-scale-meta-controller">
@@ -81,6 +82,9 @@ function _decodeGeminiKey(s) {
         import LociFirebase from './firebase_service.js';
         window.LociFirebase = LociFirebase;
 
+        const V_HOME_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>';
+        const AUTH_USER_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+
         LociFirebase.onAuth((user) => {
             const btn = document.getElementById('v-home');
             const authWdgBtn = document.getElementById('auth-widget-btn');
@@ -92,11 +96,10 @@ function _decodeGeminiKey(s) {
                 const finalPhoto = localPhoto || user.photoURL;
 
                 if (btn) {
-                    btn.style.backgroundImage = finalPhoto ? `url('${finalPhoto}')` : '';
-                    btn.style.backgroundSize = 'cover';
-                    btn.style.border = '2px solid #a7f3d0';
-                    btn.textContent = finalPhoto ? '' : (user.displayName || user.email || 'U')[0].toUpperCase();
-                    btn.title = `Tài khoản Cloud: ${user.displayName || user.email}`;
+                    btn.style.backgroundImage = '';
+                    btn.style.border = '1px solid rgba(226, 232, 240, 0.85)';
+                    btn.innerHTML = V_HOME_SVG;
+                    btn.title = `Trang chủ · ${user.displayName || user.email}`;
                 }
 
                 if (authWdgBtn) authWdgBtn.style.display = 'none';
@@ -104,7 +107,8 @@ function _decodeGeminiKey(s) {
                     authWdgAvatar.style.display = 'flex';
                     if (finalPhoto) {
                         authWdgAvatar.style.backgroundImage = `url('${finalPhoto}')`;
-                        authWdgAvatar.textContent = '';
+                        authWdgAvatar.style.backgroundSize = 'cover';
+                        authWdgAvatar.innerHTML = '';
                     } else {
                         authWdgAvatar.style.backgroundImage = 'linear-gradient(135deg, #0284c7, #10b981)';
                         authWdgAvatar.textContent = (user.displayName || user.email || 'U')[0].toUpperCase();
@@ -112,14 +116,10 @@ function _decodeGeminiKey(s) {
                     authWdgAvatar.title = `Tài khoản: ${user.displayName || user.email}\nBấm để Đăng xuất`;
                 }
 
-                // Hiển thị nút bật thông báo nếu Notification chưa được cấp quyền
+                // Hiển thị nút bật thông báo nếu Notification chưa được cấp quyền (chỉ khi chưa có PWA dock)
                 const notiBtn = document.getElementById('btn-request-noti');
                 if (notiBtn) {
-                    if (Notification.permission === 'granted') {
-                        notiBtn.style.display = 'none';
-                    } else {
-                        notiBtn.style.display = 'flex';
-                    }
+                    notiBtn.style.display = 'none';
                 }
 
                 // Tự động kéo danh sách không gian từ Cloud xuống local
@@ -164,12 +164,15 @@ function _decodeGeminiKey(s) {
                 // Chưa đăng nhập
                 if (btn) {
                     btn.style.backgroundImage = '';
-                    btn.style.border = 'none';
-                    btn.textContent = '';
-                    btn.title = 'Trang chủ';
+                    btn.style.border = '1px solid rgba(255,255,255,0.6)';
+                    btn.innerHTML = V_HOME_SVG;
+                    btn.title = 'Trang chủ 360°';
                 }
                 if (authWdgBtn) authWdgBtn.style.display = 'flex';
-                if (authWdgAvatar) authWdgAvatar.style.display = 'none';
+                if (authWdgAvatar) {
+                    authWdgAvatar.style.display = 'none';
+                    authWdgAvatar.innerHTML = AUTH_USER_SVG;
+                }
                 const notiBtn = document.getElementById('btn-request-noti');
                 if (notiBtn) notiBtn.style.display = 'none';
             }
@@ -350,7 +353,8 @@ function _decodeGeminiKey(s) {
         #home {
             flex-direction: column;
             overflow-y: auto;
-            padding: calc(var(--safe-top) + 20px) 20px calc(var(--safe-bottom) + 40px);
+            -webkit-overflow-scrolling: touch;
+            padding: calc(var(--safe-top) + 20px) 20px calc(var(--safe-bottom) + 120px);
             align-items: center;
         }
 
@@ -2046,7 +2050,7 @@ function _decodeGeminiKey(s) {
         #bdt-stage-wrap {
           position: absolute;
           left: 44%;
-          top: 50%;
+          top: 44%;
           transform: translateY(-50%);
           display: flex;
           align-items: center;
@@ -2212,8 +2216,10 @@ function _decodeGeminiKey(s) {
           animation: bdtZoomIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
         .bdt-kw-row { display: flex; align-items: center; gap: 8px; }
+        .bdt-kw-icon { white-space: nowrap; flex-shrink: 0; }
         .bdt-kw-input {
           flex: 1;
+          min-width: 0;
           background: rgba(241, 245, 249, 0.95) !important;
           border: 1px solid rgba(203, 213, 225, 0.9) !important;
           border-radius: 10px;
@@ -2233,6 +2239,8 @@ function _decodeGeminiKey(s) {
           font-size: 12px;
           font-weight: 700;
           color: #b45309 !important;
+          white-space: nowrap;
+          flex-shrink: 0;
         }
         .bdt-kw-btn-submit {
           background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important;
@@ -2259,7 +2267,7 @@ function _decodeGeminiKey(s) {
         #bdt-action-bar {
           position: absolute;
           left: 44%;
-          top: calc(50% + 185px);
+          top: calc(44% + 220px);
           display: flex;
           align-items: center;
           gap: 10px;
@@ -2548,7 +2556,13 @@ function _decodeGeminiKey(s) {
             }
         }
         
-        /* Ẩn triệt để các nút rườm rà của điện thoại khi ở trên máy tính */
+        /* Ẩn nút Cổng Loci nổi bị trùng/đè trên khong_gian_360 (đã có < Về trang tổng quan & #v-home) */
+        #floating-loci-home,
+        .floating-loci-home-btn {
+            display: none !important;
+        }
+
+        /* Ẩn triệt để các nút rườm rà của điện thoại khi ở trên máy tính & chống tràn thanh .vtop */
         @media (min-width: 769px) {
             #v-gyro,
             #v-ar,
@@ -2563,28 +2577,59 @@ function _decodeGeminiKey(s) {
             #joystick {
                 display: none !important;
             }
+            .vtop {
+                gap: 6px !important;
+                left: 12px !important;
+                right: 12px !important;
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                scrollbar-width: none !important;
+            }
+            .vtop::-webkit-scrollbar { display: none; }
+            .vtop > * { flex-shrink: 0; }
+            .vtop input#v-name {
+                flex: 0 1 150px !important;
+                min-width: 110px !important;
+                max-width: 160px !important;
+                padding: 7px 11px !important;
+                font-size: 13px !important;
+            }
+            .vtop .icon-btn {
+                height: 36px !important;
+                min-width: 36px !important;
+                padding: 0 10px !important;
+                font-size: 12.5px !important;
+                white-space: nowrap !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 5px !important;
+                border: 1px solid rgba(226, 232, 240, 0.85) !important;
+                color: #0f172a !important;
+            }
             .desktop-loci-tools {
                 display: flex !important;
                 align-items: center;
-                gap: 6px;
-                background: rgba(15, 23, 42, 0.65);
-                backdrop-filter: blur(8px);
-                padding: 4px 8px;
+                gap: 4px;
+                background: rgba(15, 23, 42, 0.72);
+                backdrop-filter: blur(10px);
+                padding: 3px 6px;
                 border-radius: 12px;
-                border: 1px solid rgba(255, 255, 255, 0.15);
+                border: 1px solid rgba(255, 255, 255, 0.18);
             }
             .dt-tool-btn {
                 background: rgba(255, 255, 255, 0.1);
                 color: #ffffff;
                 border: 1px solid rgba(255, 255, 255, 0.2);
                 border-radius: 8px;
-                padding: 6px 12px;
-                font-size: 12.5px;
+                padding: 5px 8px;
+                font-size: 11.5px;
                 font-weight: 600;
                 cursor: pointer;
                 display: inline-flex;
                 align-items: center;
-                gap: 5px;
+                gap: 4px;
+                white-space: nowrap;
                 transition: all 0.2s;
             }
             .dt-tool-btn:hover {
@@ -2622,6 +2667,7 @@ function _decodeGeminiKey(s) {
             </button>
             <div id="auth-widget-avatar" onclick="window.authLogout()"
                 style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); display: none; align-items: center; justify-content: center; color: #fff; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2); border: 2px solid #fff;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             </div>
         </div>
 
@@ -2639,27 +2685,27 @@ function _decodeGeminiKey(s) {
             <div class="options">
                 <button class="opt glass" id="go-capture">
                     <span class="tag">DÙNG ĐIỆN THOẠI</span>
-                    <span class="ic" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8);color:#be185d"></span>
+                    <span class="ic" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8);color:#be185d"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
                     <h3>Chụp ảnh 360° bằng camera</h3>
                     <p>Đứng yên tại chỗ, xoay người theo vòng hướng dẫn. Web tự động ghép thành ảnh toàn cảnh 360° chuẩn
                         xác.</p>
                 </button>
                 <button class="opt glass" id="go-upload">
-                    <span class="ic" style="background:linear-gradient(135deg,#e0f2fe,#bae6fd);color:#0284c7"></span>
+                    <span class="ic" style="background:linear-gradient(135deg,#e0f2fe,#bae6fd);color:#0284c7"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
                     <h3>Tải ảnh 360° có sẵn</h3>
                     <p>Chọn ảnh toàn cảnh panorama (tỉ lệ 2:1) từ máy ảnh, hoặc chụp bằng app Street View / chế độ
                         Panorama.</p>
                 </button>
                 <button class="opt glass" id="go-merge">
                     <span class="tag">NỐI 2 ẢNH</span>
-                    <span class="ic" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe);color:#6d28d9"></span>
+                    <span class="ic" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe);color:#6d28d9"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M10 22v-6l-2-2 2-5 4 2 2 3"/><path d="M14 22v-5l-2-2"/></svg></span>
                     <h3>Nối 2 ảnh 360° thành không gian đi lại</h3>
                     <p>Mỗi ảnh là một điểm đứng. Ảnh 1 sẽ có <b>mũi tên bấm được</b> dẫn sang ảnh 2, chạm vào là
                         chuyển cảnh như Google Maps.</p>
                 </button>
                 <button class="opt glass" id="go-ar-live">
                     <span class="tag">CAMERA THỰC TẾ</span>
-                    <span class="ic" style="background:linear-gradient(135deg,#fef3c7,#fde68a);color:#b45309"></span>
+                    <span class="ic" style="background:linear-gradient(135deg,#fef3c7,#fde68a);color:#b45309"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
                     <h3>Chạm đâu đặt đó — mốc thực tế</h3>
                     <p>Mở camera căn phòng thật, <b>chạm vào bất kỳ điểm nào</b> trong khung hình để ghim mốc. Hệ
                         thống nhớ vị trí: lia camera đi chỗ khác rồi quay lại, mốc vẫn nằm đúng chỗ.</p>
@@ -2672,18 +2718,18 @@ function _decodeGeminiKey(s) {
             <div
                 style="display:flex; justify-content:space-between; align-items:center; margin-top:28px; margin-bottom:14px; flex-wrap:wrap; gap:12px;">
                 <h2 style="margin:0; font-size:1.35rem; display:flex; align-items:center; gap:8px;">
-                    <span id="spaces-section-icon"></span>
+                    <span id="spaces-section-icon" style="display:inline-flex;color:#0284c7;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
                     <span id="spaces-section-title">Không gian 360° Trực tuyến (Cloud)</span>
                 </h2>
                 <div
                     style="display:flex; background:rgba(241,245,249,0.9); padding:4px; border-radius:99px; border:1px solid #e2e8f0; gap:4px;">
                     <button id="tab-btn-cloud" class="mode-tab-btn active" onclick="window.switchSpacesView('cloud')"
                         style="border:none; background:#0284c7; color:#fff; padding:6px 16px; border-radius:99px; font-weight:700; font-size:12.5px; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.2s; box-shadow:0 2px 6px rgba(2,132,199,0.3);">
-                        <span></span> Trực tuyến / Cộng đồng
+                        Trực tuyến / Cộng đồng
                     </button>
                     <button id="tab-btn-local" class="mode-tab-btn" onclick="window.switchSpacesView('local')"
                         style="border:none; background:transparent; color:#64748b; padding:6px 16px; border-radius:99px; font-weight:700; font-size:12.5px; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.2s;">
-                        <span></span> Máy này (<span id="local-count-badge">0</span>)
+                        Máy này (<span id="local-count-badge">0</span>)
                     </button>
                 </div>
             </div>
@@ -2906,22 +2952,22 @@ function _decodeGeminiKey(s) {
         </div>
 
         <div class="vtop">
-            <button class="icon-btn" id="v-home" title="Trang chủ"></button>
+            <button class="icon-btn" id="v-home" title="Trang chủ 360°"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
             <input id="v-name" aria-label="Tên không gian" placeholder="Đặt tên không gian…">
 
             <div class="desktop-loci-tools" id="desktop-loci-tools">
                 <!-- 6 CHỨC NĂNG CỐT LÕI DUY NHẤT TRÊN MÁY TÍNH -->
                 <button class="dt-tool-btn" id="dt-btn-viewphoto" onclick="window.triggerViewPhoto()" title="Xem ảnh 360 toàn cảnh">
-                    <span>Xem ảnh 360</span>
+                    <span>Ảnh 360</span>
                 </button>
                 <button class="dt-tool-btn" id="dt-btn-addmarker" onclick="window.togglePresetLessonPanel()" title="Thêm mốc từ bài học có sẵn (Bài 6, 7, 8)">
-                    <span>Thêm mốc từ bài</span>
+                    <span>+ Thêm mốc</span>
                 </button>
                 <button class="dt-tool-btn" id="dt-btn-zoomin" onclick="window.triggerDesktopZoomMarker(1.15)" title="Phóng to không gian / mốc">
-                   + <span>Phóng to</span>
+                    <span>Phóng to</span>
                 </button>
                 <button class="dt-tool-btn" id="dt-btn-zoomout" onclick="window.triggerDesktopZoomMarker(0.85)" title="Thu nhỏ không gian / mốc">
-                   - <span>Thu nhỏ</span>
+                    <span>Thu nhỏ</span>
                 </button>
                 <button class="dt-tool-btn" id="dt-btn-move" onclick="window.triggerDesktopMoveMarker()" title="Di chuyển vị trí mốc sa bàn đang chọn trong phòng">
                     <span>Di chuyển</span>
@@ -2938,23 +2984,23 @@ function _decodeGeminiKey(s) {
             </div>
   
             <button class="icon-btn" id="v-share" title="Chia sẻ không gian qua liên kết"
-                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, rgba(2, 132, 199, 0.9), rgba(16, 185, 129, 0.9)); color: #fff; border: none; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35); cursor: pointer;"><span class="icon-btn-label"> Chia sẻ</span></button>
+                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, rgba(2, 132, 199, 0.9), rgba(16, 185, 129, 0.9)); color: #fff; border: none; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35); cursor: pointer;"><span class="icon-btn-label">Chia sẻ</span></button>
             <button class="icon-btn" id="v-walk-mode" title="Chế độ đi bộ 3D (W-A-S-D)"
-                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px;"><span class="icon-btn-label"> 3D</span></button>
+                style="width: auto; padding: 0 10px; font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px;"><span class="icon-btn-label">3D</span></button>
             <button class="icon-btn" id="v-sharpen" title="Làm nét ảnh 360° (HD Clarity)"
-                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 182, 212, 0.25)); border: 1.5px solid #10b981; color: #ecfdf5;"><span class="icon-btn-label"> Nét HD</span></button>
-            <button class="icon-btn" id="v-api-key" title="Cài đặt Gemini AI"></button>
-            <button class="icon-btn" id="v-gyro" title="Bật cảm biến xoay (VR Gyro)"></button>
+                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 182, 212, 0.25)); border: 1.5px solid #10b981; color: #ecfdf5;"><span class="icon-btn-label">Nét HD</span></button>
+            <button class="icon-btn" id="v-api-key" title="Cài đặt Gemini AI"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></button>
+            <button class="icon-btn" id="v-gyro" title="Bật cảm biến xoay (VR Gyro)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></button>
             <button class="icon-btn" id="v-ar" title="Mốc trong không gian thật (AR + mã neo QR)"
-                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, rgba(79, 70, 229, 0.92), rgba(14, 165, 233, 0.92)); color: #fff; border: none; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35); cursor: pointer;"><span class="icon-btn-label"> AR</span></button>
-            <button class="icon-btn" id="v-3d-dock-btn" title="Kho Mô hình 3D Lịch Sử — Chọn mô hình & Học trực tiếp trong không gian 360" style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #10b981, #0d9488); color: #fff; border: none; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); cursor: pointer;"><span class="icon-btn-label"> Chọn 3D</span></button>
+                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, rgba(79, 70, 229, 0.92), rgba(14, 165, 233, 0.92)); color: #fff; border: none; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35); cursor: pointer;">📷<span class="icon-btn-label"> AR</span></button>
+            <button class="icon-btn" id="v-3d-dock-btn" title="Kho Mô hình 3D Lịch Sử — Chọn mô hình & Học trực tiếp trong không gian 360" style="width: auto; padding: 0 10px; font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #10b981, #0d9488); color: #fff !important; border: none !important; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); cursor: pointer;"><span class="icon-btn-label">Chọn 3D</span></button>
             <button class="icon-btn" id="v-model-ar" title="Đặt mô hình 3D vào không gian thật (world tracking)"
-                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #2563eb, #06b6d4); color: #fff; border: none; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); cursor: pointer;"><span class="icon-btn-label"> Mô hình</span></button>
+                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #2563eb, #06b6d4); color: #fff; border: none; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); cursor: pointer;"><span class="icon-btn-label">Mô hình</span></button>
             <button class="icon-btn" id="v-ar-tap" title="Chạm vào khung hình camera để đặt mốc thực tế"
-                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(217, 119, 6, 0.95)); color: #fff; border: none; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35); cursor: pointer;"><span class="icon-btn-label"> Đặt mốc</span></button>
-            <button class="icon-btn" id="v-addnode" title="Thêm điểm chụp để di chuyển trong không gian"></button>
-            <button class="icon-btn" id="v-panel-toggle" title="Danh sách mốc"></button>
-            <button class="icon-btn" id="v-minimap" title="Bản đồ lối đi — chạm một điểm để được dẫn tuyến" style="display:none"></button>
+                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(217, 119, 6, 0.95)); color: #fff; border: none; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35); cursor: pointer;">📌<span class="icon-btn-label"> Đặt mốc</span></button>
+            <button class="icon-btn" id="v-addnode" title="Thêm điểm chụp để di chuyển trong không gian"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+            <button class="icon-btn" id="v-panel-toggle" title="Danh sách mốc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span class="icon-btn-label">Mốc</span></button>
+            <button class="icon-btn" id="v-minimap" title="Bản đồ lối đi — chạm một điểm để được dẫn tuyến" style="display:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg></button>
         </div>
 
         <aside class="panel hide" id="panel" aria-label="Bảng điều khiển mốc kiến thức">
@@ -2980,7 +3026,7 @@ function _decodeGeminiKey(s) {
             </button>
             <div style="display:flex;gap:8px;margin-top:4px">
                 <button class="btn p" id="place" style="flex:1"> Đặt thủ công mốc</button>
-                <button class="btn s" id="dl" style="padding:10px 14px" title="Tải ảnh 360 về máy"></button>
+                <button class="btn s" id="dl" style="padding:10px 14px" title="Tải ảnh 360 về máy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
             </div>
             <button class="btn s" id="btn-panel-sharpen"
                 style="width:100%; margin-top:8px; padding:10px; font-weight:600; font-size:13px; display:flex; align-items:center; justify-content:center; gap:6px; background:rgba(16,185,129,0.12); border:1px solid #10b981; color:#059669; border-radius:12px; cursor:pointer;">
@@ -3737,10 +3783,7 @@ function _decodeGeminiKey(s) {
             ringMesh.position.y = 0.02;
             stationGroup.add(ringMesh);
 
-            // Đèn rọi mốc (Point light)
-            const spotLight = new THREE.PointLight(0x38bdf8, 2.0, 9);
-            spotLight.position.set(0, 2.5, 0);
-            stationGroup.add(spotLight);
+            // Bỏ PointLight riêng từng mốc để tránh 9x chi phí PBR light trên mỗi pixel (đã có Ambient+Directional + Emissive)
 
             // Tinh thể placeholder đại diện mốc
             const holoGeom = new THREE.OctahedronGeometry(0.7, 0);
@@ -3810,47 +3853,55 @@ function _decodeGeminiKey(s) {
                         : new Promise((resolve, reject) => gltfLoader.load(sub.url, resolve, undefined, reject));
 
                     loadPromise.then(gltf => {
-                        const model = gltf.scene;
-                        const bbox = new THREE.Box3().setFromObject(model);
-                        const size = bbox.getSize(new THREE.Vector3());
-                        const center = bbox.getCenter(new THREE.Vector3());
-                        const maxDim = Math.max(size.x, size.y, size.z) || 1;
-                        
-                        // Tỉ lệ vàng để các mô hình trong cụm sa bàn hiển thị vừa vặn, không che khuất nhau
-                        const baseScaleMultiplier = modelList.length > 1 ? 3.4 : 4.6;
-                        const targetScale = (sub.scale || 1.0) * (baseScaleMultiplier / maxDim);
+                        const mount360Model = () => {
+                            const model = gltf.scene;
+                            const bbox = new THREE.Box3().setFromObject(model);
+                            const size = bbox.getSize(new THREE.Vector3());
+                            const center = bbox.getCenter(new THREE.Vector3());
+                            const maxDim = Math.max(size.x, size.y, size.z) || 1;
 
-                        model.scale.setScalar(targetScale);
-                        
-                        const offX = (sub.pos && typeof sub.pos[0] === 'number') ? sub.pos[0] : 0;
-                        const offY = (sub.pos && typeof sub.pos[1] === 'number') ? sub.pos[1] : 0;
-                        const offZ = (sub.pos && typeof sub.pos[2] === 'number') ? sub.pos[2] : 0;
+                            // Tỉ lệ vàng để các mô hình trong cụm sa bàn hiển thị vừa vặn, không che khuất nhau
+                            const baseScaleMultiplier = modelList.length > 1 ? 3.4 : 4.6;
+                            const targetScale = (sub.scale || 1.0) * (baseScaleMultiplier / maxDim);
 
-                        model.position.x = -center.x * targetScale + offX;
-                        model.position.y = -bbox.min.y * targetScale + 0.08 + offY;
-                        model.position.z = -center.z * targetScale + offZ;
+                            model.scale.setScalar(targetScale);
 
-                        if (sub.rotY) model.rotation.y = sub.rotY;
+                            const offX = (sub.pos && typeof sub.pos[0] === 'number') ? sub.pos[0] : 0;
+                            const offY = (sub.pos && typeof sub.pos[1] === 'number') ? sub.pos[1] : 0;
+                            const offZ = (sub.pos && typeof sub.pos[2] === 'number') ? sub.pos[2] : 0;
 
-                        model.traverse(child => {
-                            if (child.isMesh) {
-                                child.castShadow = false;
-                                child.receiveShadow = false;
-                                child.userData = { anchorId: a.id, anchor: a };
-                                if (child.material && child.material.map) {
-                                    child.material.map.colorSpace = THREE.SRGBColorSpace;
+                            model.position.x = -center.x * targetScale + offX;
+                            model.position.y = -bbox.min.y * targetScale + 0.08 + offY;
+                            model.position.z = -center.z * targetScale + offZ;
+
+                            if (sub.rotY) model.rotation.y = sub.rotY;
+
+                            model.traverse(child => {
+                                if (child.isMesh) {
+                                    child.castShadow = false;
+                                    child.receiveShadow = false;
+                                    child.frustumCulled = true;
+                                    child.userData = { anchorId: a.id, anchor: a };
+                                    if (child.material && child.material.map) {
+                                        child.material.map.colorSpace = THREE.SRGBColorSpace;
+                                    }
                                 }
+                            });
+
+                            placeholder.visible = false;
+                            model.visible = !window._isMoveMarkerMode;
+                            stationGroup.add(model);
+
+                            if (marker3DObjects[a.id]) {
+                                if (!marker3DObjects[a.id].models) marker3DObjects[a.id].models = [];
+                                marker3DObjects[a.id].models.push(model);
+                                marker3DObjects[a.id].model = model;
                             }
-                        });
-
-                        placeholder.visible = false;
-                        model.visible = !window._isMoveMarkerMode;
-                        stationGroup.add(model);
-
-                        if (marker3DObjects[a.id]) {
-                            if (!marker3DObjects[a.id].models) marker3DObjects[a.id].models = [];
-                            marker3DObjects[a.id].models.push(model);
-                            marker3DObjects[a.id].model = model;
+                        };
+                        if (loci3DLoader360 && loci3DLoader360.scheduleFrameMount) {
+                            loci3DLoader360.scheduleFrameMount(mount360Model);
+                        } else {
+                            mount360Model();
                         }
                     }).catch(err => {
                         console.warn('[360] Lỗi nạp mô hình sa bàn 3D:', a.id, sub.url, err);
@@ -4021,7 +4072,7 @@ function _decodeGeminiKey(s) {
                 if (cloudBox) cloudBox.style.display = 'grid';
                 if (localBox) localBox.style.display = 'none';
                 if (titleEl) titleEl.textContent = 'Không gian 360° Trực tuyến (Cloud)';
-                if (iconEl) iconEl.textContent = '';
+                if (iconEl) iconEl.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
             } else {
                 if (localBtn) {
                     localBtn.style.background = '#0284c7';
@@ -4036,7 +4087,7 @@ function _decodeGeminiKey(s) {
                 if (cloudBox) cloudBox.style.display = 'none';
                 if (localBox) localBox.style.display = 'grid';
                 if (titleEl) titleEl.textContent = 'Không gian của bạn (Trên máy này)';
-                if (iconEl) iconEl.textContent = '';
+                if (iconEl) iconEl.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
             }
         };
 
@@ -4070,8 +4121,8 @@ function _decodeGeminiKey(s) {
                         <div class="sp cloud-sp" role="button" tabindex="0" data-shareid="${s.shareId}" style="cursor:pointer; border:1.5px solid #bae6fd;">
                             <div style="position:relative; width:100%; height:110px; background:#e2e8f0; overflow:hidden;">
                                 <img src="${thumbImg}" alt="" style="width:100%; height:100%; object-fit:cover;">
-                                <span style="position:absolute; top:8px; left:8px; background:rgba(2,132,199,0.92); color:#fff; font-size:10px; font-weight:800; padding:2px 8px; border-radius:99px; letter-spacing:0.4px;">ONLINE</span>
-                                <button class="btn-cloud-card-share" data-shareid="${s.shareId}" data-shareurl="${shareUrl}" title="Sao chép liên kết chia sẻ trực tuyến" style="position:absolute; top:8px; right:8px; width:28px; height:28px; border-radius:50%; background:rgba(15,23,42,0.7); color:#fff; font-size:12px; display:grid; place-items:center; border:none; cursor:pointer; transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='scale(1)'"></button>
+                                <span style="position:absolute; top:8px; left:8px; background:rgba(2,132,199,0.92); color:#fff; font-size:10px; font-weight:800; padding:2px 8px; border-radius:99px; letter-spacing:0.4px;">🌐 ONLINE</span>
+                                <button class="btn-cloud-card-share" data-shareid="${s.shareId}" data-shareurl="${shareUrl}" title="Sao chép liên kết chia sẻ trực tuyến" style="position:absolute; top:8px; right:8px; width:28px; height:28px; border-radius:50%; background:rgba(15,23,42,0.7); color:#fff; font-size:12px; display:grid; place-items:center; border:none; cursor:pointer; transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='scale(1)'"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
                             </div>
                             <div style="padding:12px;">
                                 <b style="font-size:13.5px; color:#0f172a; margin-bottom:2px;">${esc(s.name)}</b>
@@ -4138,7 +4189,7 @@ function _decodeGeminiKey(s) {
             if (!sBanner) {
                 sBanner = document.createElement('div');
                 sBanner.id = 'shared-space-banner';
-                sBanner.style.cssText = 'position:absolute; top:calc(var(--safe-top) + 60px); left:50%; transform:translateX(-50%); z-index:25; background:rgba(15,23,42,0.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1.5px solid rgba(56,189,248,0.5); border-radius:99px; padding:6px 14px 6px 16px; display:flex; align-items:center; gap:12px; box-shadow:0 12px 28px rgba(0,0,0,0.4); color:#fff; font-size:12.5px; white-space:nowrap; max-width:92vw;';
+                sBanner.style.cssText = 'position:absolute; top:calc(var(--safe-top) + 56px); left:50%; transform:translateX(-50%); z-index:25; background:rgba(15,23,42,0.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1.5px solid rgba(56,189,248,0.5); border-radius:20px; padding:6px 12px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 10px; box-shadow:0 12px 28px rgba(0,0,0,0.4); color:#fff; font-size:12px; max-width:calc(100vw - 24px); text-align:center;';
                 sBanner.innerHTML = `
                     <span style="display:flex; align-items:center; gap:6px;">
                         <span></span>
@@ -4224,8 +4275,8 @@ function _decodeGeminiKey(s) {
                 <b>${esc(s.name)}</b>
                 <small>${Object.keys(s.markers || {}).length} mốc đã gắn</small>
             </div>
-            <button class="btn-card-ar" data-ar="${s.id}" title="Mở camera thực tế — đặt mốc ngoài đời"></button>
-            <button class="btn-card-share" data-share="${s.id}" title="Chia sẻ không gian qua liên kết"></button>
+            <button class="btn-card-ar" data-ar="${s.id}" title="Mở camera thực tế — đặt mốc ngoài đời"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+            <button class="btn-card-share" data-share="${s.id}" title="Chia sẻ không gian qua liên kết"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
             <button class="del" data-del="${s.id}" aria-label="Xóa">✕</button>
         </div>
     `).join('');
@@ -7699,7 +7750,8 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                 function requestWalkPointerLock() {
                     if (!renderer || !renderer.domElement) return;
                     try {
-                        renderer.domElement.requestPointerLock();
+                        const p = renderer.domElement.requestPointerLock();
+                        if (p && typeof p.catch === 'function') p.catch(() => {});
                     } catch (e) {
                         console.warn('requestPointerLock failed:', e);
                     }
@@ -7888,6 +7940,10 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     dirL2.position.set(-10, -5, -15);
                     scene.add(dirL2);
 
+                    if (window.LociGraphics && typeof window.LociGraphics.register === 'function') {
+                        window.LociGraphics.register({ renderer, scene, camera, allowShadows: false });
+                    }
+
                     // Khởi tạo nhóm chứa các mô hình 3D mốc lịch sử
                     if (!markers3DGroup) {
                         markers3DGroup = new THREE.Group();
@@ -7900,31 +7956,48 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
 
                     window.addEventListener('resize', onViewerResize);
 
-                    // Hỗ trợ Touch & Pointer tương tác
+                    // Hỗ trợ Touch & Pointer tương tác mượt mà (chống dính chuột & chặn ấn nhầm model khi vuốt)
                     const el = renderer.domElement;
+                    el.style.touchAction = 'none';
                     const touches = new Map();
+                    const startTouches = new Map();
+                    const DRAG_CLICK_THRESHOLD_360 = 7;
+                    const POST_DRAG_COOLDOWN_360 = 180;
                     let moveDist = 0, initialPinch = 0;
+                    let joyPointerId = null;
 
-                    el.addEventListener('pointerdown', e => {
-                        if (window._isMoveMarkerMode && !window._isMarkersLocked) {
+                    function begin360CamSwipe(e, fromOverlay) {
+                        if (joyPointerId !== null && e.pointerId === joyPointerId) return;
+                        if (!fromOverlay && window._isMoveMarkerMode && !window._isMarkersLocked) {
                             const hitAnchor = pick3DMarkerAnchorAt(e.clientX, e.clientY);
                             if (hitAnchor && typeof window._start360MarkerDrag === 'function') {
                                 window._start360MarkerDrag(hitAnchor.id, e);
                                 return;
                             }
                         }
-                        el.setPointerCapture(e.pointerId);
+                        if (!fromOverlay) {
+                            try { el.setPointerCapture(e.pointerId); } catch (_) {}
+                        }
                         touches.set(e.pointerId, [e.clientX, e.clientY]);
+                        startTouches.set(e.pointerId, [e.clientX, e.clientY]);
                         moveDist = 0;
                         if (touches.size === 2) {
                             const [p1, p2] = [...touches.values()];
                             initialPinch = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]);
                         }
-                    });
+                    }
+                    window._begin360CamSwipe = begin360CamSwipe;
 
-                    el.addEventListener('pointermove', e => {
+                    el.addEventListener('pointerdown', e => begin360CamSwipe(e, false));
+
+                    const onCamPointerMove = e => {
                         if (pointerLocked) return;
+                        if (joyPointerId !== null && e.pointerId === joyPointerId) return;
                         if (!touches.has(e.pointerId)) return;
+                        if (e.pointerType === 'mouse' && e.buttons === 0) {
+                            onPointerUp(e);
+                            return;
+                        }
                         const oldPos = touches.get(e.pointerId);
                         const dx = e.clientX - oldPos[0];
                         const dy = e.clientY - oldPos[1];
@@ -7933,57 +8006,90 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         if (touches.size === 2) {
                             const [p1, p2] = [...touches.values()];
                             const d = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]);
-                            setZoom(targetFov * initialPinch / d);
-                            initialPinch = d;
+                            if (d > 10 && initialPinch > 10) {
+                                setZoom(targetFov * initialPinch / d);
+                                initialPinch = d;
+                            }
                             moveDist += 10;
                             return;
                         }
 
-                        moveDist += Math.abs(dx) + Math.abs(dy);
-                        const sens = (fovV / el.clientHeight) * D2R;
+                        moveDist += Math.hypot(dx, dy);
+                        const sp = startTouches.get(e.pointerId);
+                        if (sp) moveDist = Math.max(moveDist, Math.hypot(e.clientX - sp[0], e.clientY - sp[1]));
+                        const sens = (fovV / (el.clientHeight || window.innerHeight || 720)) * D2R * 1.15;
                         targetYaw += dx * sens;
                         targetPitch = Math.max(-1.45, Math.min(1.45, targetPitch + dy * sens));
-                    });
+                    };
+                    window.addEventListener('pointermove', onCamPointerMove);
 
                     const onPointerUp = e => {
-                        if (touches.size === 1 && moveDist < 8) {
+                        if (!touches.has(e.pointerId)) return;
+                        const sp = startTouches.get(e.pointerId);
+                        const totalDist = sp ? Math.max(moveDist, Math.hypot(e.clientX - sp[0], e.clientY - sp[1])) : moveDist;
+                        const wasSingle = (touches.size === 1);
+                        touches.delete(e.pointerId);
+                        startTouches.delete(e.pointerId);
+                        try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+
+                        if (totalDist >= DRAG_CLICK_THRESHOLD_360) {
+                            window._last360CameraDragEndTime = Date.now();
+                            return;
+                        }
+                        if (e.type === 'pointercancel') return;
+                        if (Date.now() - (window._last360CameraDragEndTime || 0) < POST_DRAG_COOLDOWN_360) return;
+                        if (window._justDragged360Marker && (Date.now() - window._justDragged360Marker < 250)) return;
+
+                        if (wasSingle && e.target === el) {
                             if (placing || linkMode) {
                                 handlePlaceClick(e.clientX, e.clientY);
                             } else {
-                                const hit3D = check3DMarkerClick(e.clientX, e.clientY);
-                                if (!hit3D && isWalkMode && !pointerLocked) {
-                                    requestWalkPointerLock();
-                                }
+                                check3DMarkerClick(e.clientX, e.clientY);
                             }
                         }
-                        touches.delete(e.pointerId);
                     };
-                    el.addEventListener('pointerup', onPointerUp);
-                    el.addEventListener('pointercancel', onPointerUp);
+                    window.addEventListener('pointerup', onPointerUp);
+                    window.addEventListener('pointercancel', onPointerUp);
+                    window.addEventListener('blur', () => {
+                        if (moveDist >= DRAG_CLICK_THRESHOLD_360) window._last360CameraDragEndTime = Date.now();
+                        touches.clear();
+                        startTouches.clear();
+                        moveDist = 0;
+                    });
 
                     el.addEventListener('wheel', e => {
                         e.preventDefault();
                         setZoom(targetFov * (1 + Math.sign(e.deltaY) * 0.08));
                     }, { passive: false });
 
-                    // Khởi tạo Joystick RPG
+                    // Khởi tạo Joystick RPG (cô lập pointerId để không xung đột khi vuốt xoay màn hình bằng tay kia)
                     const joy = $('joystick');
                     const knob = $('joy-knob');
+                    joy.style.touchAction = 'none';
                     joy.addEventListener('pointerdown', e => {
+                        e.stopPropagation();
+                        if (joyPointerId !== null) return;
+                        joyPointerId = e.pointerId;
                         joyActive = true;
-                        joy.setPointerCapture(e.pointerId);
+                        try { joy.setPointerCapture(e.pointerId); } catch (_) {}
                         updateJoy(e);
                     });
-                    joy.addEventListener('pointermove', e => {
-                        if (joyActive) updateJoy(e);
+                    window.addEventListener('pointermove', e => {
+                        if (!joyActive || (joyPointerId !== null && e.pointerId !== joyPointerId)) return;
+                        updateJoy(e);
                     });
-                    const releaseJoy = () => {
+                    const releaseJoy = (e) => {
+                        if (!joyActive) return;
+                        if (e && joyPointerId !== null && e.pointerId !== joyPointerId) return;
+                        if (e) { try { joy.releasePointerCapture(e.pointerId); } catch (_) {} }
+                        joyPointerId = null;
                         joyActive = false;
                         joyX = 0; joyY = 0;
                         knob.style.transform = `translate(0px, 0px)`;
                     };
-                    joy.addEventListener('pointerup', releaseJoy);
-                    joy.addEventListener('pointercancel', releaseJoy);
+                    window.addEventListener('pointerup', releaseJoy);
+                    window.addEventListener('pointercancel', releaseJoy);
+                    window.addEventListener('blur', () => releaseJoy(null));
 
                     function updateJoy(e) {
                         const rect = joy.getBoundingClientRect();
@@ -9192,7 +9298,23 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         if (onRoute) el.classList.add('on-route');
                         const distLab = distCm != null ? ` · ${(distCm / 100).toFixed(1)}m` : '';
                         el.innerHTML = `<div class="arr">➤</div><div class="lab">${onRoute ? 'Theo tuyến' : esc(target.name)}${distLab}</div>`;
-                        el.onclick = () => goToNode(l.to, [vx, 0, vz]);
+                        let lkDownX = 0, lkDownY = 0, lkDragged = false;
+                        el.addEventListener('pointerdown', (ev) => {
+                            lkDownX = ev.clientX;
+                            lkDownY = ev.clientY;
+                            lkDragged = false;
+                            if (typeof window._begin360CamSwipe === 'function') window._begin360CamSwipe(ev, true);
+                        });
+                        el.addEventListener('pointermove', (ev) => {
+                            if (Math.hypot(ev.clientX - lkDownX, ev.clientY - lkDownY) > 7) lkDragged = true;
+                        });
+                        el.onclick = (ev) => {
+                            if (lkDragged || (window._last360CameraDragEndTime && Date.now() - window._last360CameraDragEndTime < 180)) {
+                                ev.stopPropagation();
+                                return;
+                            }
+                            goToNode(l.to, [vx, 0, vz]);
+                        };
                         box.appendChild(el);
                         linkEls.push({ el, vec: new THREE.Vector3(vx * d, -0.24 * d, vz * d) });
                     });
@@ -9227,13 +9349,24 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
             </div>
         `;
                         el.dataset.anchorId = a.id;
+                        let mkDownX = 0, mkDownY = 0, mkDragged = false;
                         el.addEventListener('pointerdown', (ev) => {
+                            mkDownX = ev.clientX;
+                            mkDownY = ev.clientY;
+                            mkDragged = false;
                             if (!window._isMarkersLocked && typeof window._start360MarkerDrag === 'function') {
                                 window._start360MarkerDrag(a.id, ev, a);
+                            } else if (typeof window._begin360CamSwipe === 'function') {
+                                window._begin360CamSwipe(ev, true);
                             }
                         });
+                        el.addEventListener('pointermove', (ev) => {
+                            if (Math.hypot(ev.clientX - mkDownX, ev.clientY - mkDownY) > 7) mkDragged = true;
+                        });
                         el.onclick = (ev) => {
-                            if (window._justDragged360Marker && (Date.now() - window._justDragged360Marker < 350)) {
+                            if (mkDragged ||
+                                (window._last360CameraDragEndTime && Date.now() - window._last360CameraDragEndTime < 180) ||
+                                (window._justDragged360Marker && Date.now() - window._justDragged360Marker < 350)) {
                                 ev.stopPropagation();
                                 return;
                             }
@@ -10066,7 +10199,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         if (!sBanner) {
                             sBanner = document.createElement('div');
                             sBanner.id = 'shared-space-banner';
-                            sBanner.style.cssText = 'position:absolute; top:calc(var(--safe-top) + 60px); left:50%; transform:translateX(-50%); z-index:25; background:rgba(15,23,42,0.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1.5px solid rgba(56,189,248,0.5); border-radius:99px; padding:6px 14px 6px 16px; display:flex; align-items:center; gap:12px; box-shadow:0 12px 28px rgba(0,0,0,0.4); color:#fff; font-size:12.5px; white-space:nowrap; max-width:92vw;';
+                            sBanner.style.cssText = 'position:absolute; top:calc(var(--safe-top) + 56px); left:50%; transform:translateX(-50%); z-index:25; background:rgba(15,23,42,0.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1.5px solid rgba(56,189,248,0.5); border-radius:20px; padding:6px 12px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 10px; box-shadow:0 12px 28px rgba(0,0,0,0.4); color:#fff; font-size:12px; max-width:calc(100vw - 24px); text-align:center;';
                             sBanner.innerHTML = `
                         <span style="display:flex; align-items:center; gap:6px;">
                             <span></span>
@@ -10559,7 +10692,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                 window.addEventListener('pointermove', (ev) => {
                     if (!_drag360Id) return;
                     const dist = Math.hypot(ev.clientX - _drag360StartX, ev.clientY - _drag360StartY);
-                    if (!_drag360Moved && dist > 4) {
+                    if (!_drag360Moved && dist > 7) {
                         _drag360Moved = true;
                         if (!window._isMoveMarkerMode) {
                             _drag360AutoActivated = true;
@@ -10587,6 +10720,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     }
                     if (wasMoved) {
                         window._justDragged360Marker = Date.now();
+                        window._last360CameraDragEndTime = Date.now();
                         if (wasAuto) {
                             window.set360MoveOrbMode(false);
                         }
@@ -11601,36 +11735,54 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
             lmarBindPlacePointer(canvas);
             window.addEventListener('resize', lmarPlaceResize);
             lmarPlaceResize();
+            if (window.LociGraphics && typeof window.LociGraphics.register === 'function') {
+                window.LociGraphics.register({ renderer, scene, camera: cam, allowShadows: false, sizeFn: lmarPlaceResize });
+            }
         }
 
         function lmarBindPlacePointer(canvas) {
             if (!canvas || canvas.dataset.lmarBound) return;
             canvas.dataset.lmarBound = '1';
+            canvas.style.touchAction = 'none';
+            let lastDragEnd = 0;
             canvas.addEventListener('pointerdown', (e) => {
-                lmarPlace.gesture = { x: e.clientX, y: e.clientY, moved: false };
+                lmarPlace.gesture = { startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, dist: 0, moved: false, pointerId: e.pointerId };
+                try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
             });
             canvas.addEventListener('pointermove', (e) => {
                 const g = lmarPlace.gesture;
-                if (!g) return;
+                if (!g || (g.pointerId !== undefined && e.pointerId !== g.pointerId)) return;
                 const dx = e.clientX - g.x;
                 const dy = e.clientY - g.y;
-                if (Math.abs(dx) + Math.abs(dy) > 10) g.moved = true;
+                g.dist += Math.hypot(dx, dy);
+                const totalDist = Math.max(g.dist, Math.hypot(e.clientX - g.startX, e.clientY - g.startY));
+                if (totalDist > 7) g.moved = true;
                 if (g.moved && lmarPlace.dragLook && !lmarPlace.hasSensor && lmarPlace.cam) {
                     const THREE = lmarPlace.THREE;
                     lmarPlace.lookYaw -= dx * 0.005;
                     lmarPlace.lookPitch = Math.max(-1.1, Math.min(1.1, lmarPlace.lookPitch - dy * 0.005));
                     lmarPlace.cam.quaternion.setFromEuler(new THREE.Euler(lmarPlace.lookPitch, lmarPlace.lookYaw, 0, 'YXZ'));
-                    g.x = e.clientX;
-                    g.y = e.clientY;
                 }
+                g.x = e.clientX;
+                g.y = e.clientY;
             });
             canvas.addEventListener('pointerup', (e) => {
                 const g = lmarPlace.gesture;
                 lmarPlace.gesture = null;
-                if (!g || g.moved) return;
+                try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+                if (!g) return;
+                if (g.moved) {
+                    lastDragEnd = Date.now();
+                    return;
+                }
+                if (Date.now() - lastDragEnd < 180) return;
                 lmarPlaceAtScreen(e.clientX, e.clientY);
             });
-            canvas.addEventListener('pointercancel', () => { lmarPlace.gesture = null; });
+            canvas.addEventListener('pointercancel', (e) => {
+                if (lmarPlace.gesture && lmarPlace.gesture.moved) lastDragEnd = Date.now();
+                lmarPlace.gesture = null;
+                try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+            });
         }
 
         function lmarPlaceAtScreen(x, y) {

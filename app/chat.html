@@ -2768,7 +2768,7 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
     <!-- CHATGPT STYLE SIDEBAR -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header-row">
-            <a class="sidebar-brand" href="portal_v2.html" target="_top">
+            <a class="sidebar-brand" href="portal_v2.html" target="_top" onclick="event.preventDefault(); window.top.location.href=(window.location.pathname.includes('/app/') ? (window.location.protocol==='file:' ? '../portal_v2.html' : '/portal_v2.html') : 'portal_v2.html')">
                 <img src="assets/images/logo_loci_edu.png" alt="LOCI">
                 <span>LOCI EDU AI</span>
             </a>
@@ -2806,7 +2806,7 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
                 <button type="button" class="btn-sidebar-subtle" id="clear-all-history" title="Xóa toàn bộ lịch sử">
                     Xóa tất cả
                 </button>
-                <button type="button" class="btn-sidebar-subtle" onclick="window.parent && window.parent.switchPortalTab ? window.parent.switchPortalTab('overview') : window.location.href='portal_v2.html'">
+                <button type="button" class="btn-sidebar-subtle" onclick="window.parent && window.parent.switchPortalTab ? window.parent.switchPortalTab('overview') : window.top.location.href=(window.location.pathname.includes('/app/') ? (window.location.protocol==='file:' ? '../portal_v2.html' : '/portal_v2.html') : 'portal_v2.html')">
                     ← Về Cung Điện
                 </button>
             </div>
@@ -3080,51 +3080,115 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
             return out.join('').replace(/\u0000(\d+)\u0000/g, (_, i) => blocks[i]);
         }
 
+        function resolveNavHref(u) {
+            const raw = String(u || '').trim();
+            if (!raw || raw.startsWith('http') || raw.startsWith('#') || raw.startsWith('javascript:')) return raw;
+            const isFile = window.location.protocol === 'file:';
+            const inApp = window.location.pathname.includes('/app/');
+            if (/cung_dien_ky_uc|app\/index\.html/i.test(raw)) {
+                const qIdx = raw.indexOf('?');
+                const sp = new URLSearchParams(qIdx !== -1 ? raw.slice(qIdx + 1) : '');
+                if (!sp.get('lesson') && !sp.get('bai')) sp.set('lesson', 'bai_6');
+                if (!sp.get('skip_start')) sp.set('skip_start', '1');
+                if (!sp.get('direct')) sp.set('direct', '1');
+                const base = isFile ? (inApp ? 'index.html' : 'app/index.html') : '/app/index.html';
+                return base + '?' + sp.toString();
+            }
+            if (raw.startsWith('/')) {
+                return isFile ? (inApp ? '..' + raw : raw.slice(1)) : raw;
+            }
+            return inApp ? (isFile ? '../' + raw : '/' + raw) : raw;
+        }
+
+        function inferLessonKeyFromTarget(rawTarget) {
+            const t = String(rawTarget || '').toLowerCase();
+            if (/^b7_|bai_?7|dien_bien|gio_ne_vo|geneve|chong_phap|viet_bac|bien_gioi|nam_bo|toan_quoc|ha_noi_60|dai_hoi_2|dong_xuan/.test(t)) return 'bai_7';
+            if (/^b8_|bai_?8|ho_chi_minh|dong_khoi|pari|chong_my|1975|mau_than|van_tuong|phuoc_long|viet_nam_hoa|chien_tranh_dac_biet|chien_tranh_cuc_bo|dien_bien_phu_tren_khong/.test(t)) return 'bai_8';
+            if (/^b6_|bai_?6|cmt8|cach_mang_thang_tam|tan_trao|ba_dinh|nha_hat_lon|lan_na_nua/.test(t)) return 'bai_6';
+            return null;
+        }
+
+        function sanitizeVisibleAgentText(txt) {
+            return String(txt || '')
+                .replace(/\[ACTION:[^\]]*$/i, '')
+                .replace(/\s*\((?:https?:\/\/[^\s)]+)?(?:\/?app\/)?(?:index|cung_dien_ky_uc|khong_gian_360|ngoi_nha_3d|de_thi|review|portal_v2|ket_noi|arena_duel|game_duong_len_dinh_loci|chat|quan_tri)\.html(?:\?[^\s)]*)?(?:\s*\/\s*[^\)]*)?\)/gi, '')
+                .replace(/(?:https?:\/\/[^\s/]+)?(?:\/?app\/)?(?:index|cung_dien_ky_uc|khong_gian_360|ngoi_nha_3d|de_thi|review|portal_v2|ket_noi|arena_duel|game_duong_len_dinh_loci|chat|quan_tri)\.html(?:\?[^\s,.)\]]*)?/gi, '')
+                .replace(/(?:Dạ\s+được\s+chứ!?\s*)?(?:Mình|Tôi|AI\s*Agent|Hệ\s*thống)?\s*đang\s+(?:tự\s+động\s+)?(?:đưa\s+bạn\s+(?:đến|tới)|chuyển\s+(?:bạn\s+)?(?:sang|tới|đến))[^.!?\n]*[.!]?/gi, '🤖 Đang làm...')
+                .replace(/[ \t]{2,}/g, ' ')
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
+        }
+
         // Extract [ACTION:...] tags -> Action Buttons cho AI Agent
         function parseActions(text) {
             const acts = [];
-            const clean = text.replace(/\[ACTION:([A-Za-z_]+)(?::([^\]]*))?\]/gi, (_, type, arg) => {
+            const withoutActions = String(text || '').replace(/\[ACTION:([A-Za-z_]+)(?::([^\]]*))?\]/gi, (_, type, arg) => {
                 const uType = (type || '').toUpperCase();
                 const target = (arg || '').trim();
                 if (uType === 'NAVIGATE' || uType === 'TELEPORT') {
-                    let href = target || 'portal_v2.html';
-                    let label = 'Đi đến trang';
+                    let href = resolveNavHref(target || 'portal_v2.html');
+                    let label = '🚀 Mở không gian học';
                     const tLower = target.toLowerCase();
-                    if (tLower.includes('cung_dien_ky_uc') || tLower.includes('app/index') || tLower === '3d' || tLower.startsWith('/3d')) {
-                        if (tLower.includes('bai_6')) { href = '/app/index.html?lesson=bai_6&skip_start=1&direct=1'; label = 'Cung điện 3D Bài 6 (CMT8 1945)'; }
-                        else if (tLower.includes('bai_7')) { href = '/app/index.html?lesson=bai_7&skip_start=1&direct=1'; label = 'Cung điện 3D Bài 7 (Điện Biên Phủ)'; }
-                        else if (tLower.includes('bai_8')) { href = '/app/index.html?lesson=bai_8&skip_start=1&direct=1'; label = 'Cung điện 3D Bài 8 (Chiến dịch HCM)'; }
-                        else { href = '/app/index.html?lesson=bai_6&skip_start=1&direct=1'; label = 'Khám phá Cung điện Ký ức 3D'; }
+                    if (uType === 'TELEPORT') {
+                        const anchors = (typeof LOCI_ANCHORS !== 'undefined' ? LOCI_ANCHORS : null) || (window.LOCI_ANCHORS || {});
+                        const stripAcc = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase().trim();
+                        const tNorm = stripAcc(target);
+                        let matchedAnchor = null, matchedLesson = inferLessonKeyFromTarget(tLower);
+                        const orderKeys = matchedLesson && anchors[matchedLesson] ? [matchedLesson, ...Object.keys(anchors).filter(k => k !== matchedLesson)] : Object.keys(anchors);
+                        for (const lKey of orderKeys) {
+                            const lData = anchors[lKey] || {};
+                            const hit = (lData.anchors || []).find(a => {
+                                const aId = String(a.id || '').toLowerCase();
+                                const aTitleN = stripAcc(a.title || a.name || '');
+                                return aId === tLower || (tNorm.length >= 4 && (aTitleN.includes(tNorm) || tNorm.includes(aTitleN) || aId.includes(tLower)));
+                            });
+                            if (hit) { matchedAnchor = hit; matchedLesson = lKey; break; }
+                        }
+                        const finalLesson = matchedLesson || 'bai_6';
+                        const stationQ = matchedAnchor && matchedAnchor.order ? `&station=${matchedAnchor.order}` : '';
+                        href = resolveNavHref(`/app/index.html?lesson=${finalLesson}&skip_start=1&direct=1${stationQ}`);
+                        const lessonNum = finalLesson === 'bai_7' ? 'Bài 7' : (finalLesson === 'bai_8' ? 'Bài 8' : 'Bài 6');
+                        label = matchedAnchor
+                            ? `📍 Tới Trạm ${matchedAnchor.order || ''} (${lessonNum})`
+                            : (finalLesson === 'bai_7' ? '🏛️ Cung điện 3D Bài 7 (Điện Biên Phủ)' : (finalLesson === 'bai_8' ? '🏛️ Cung điện 3D Bài 8 (Chiến dịch HCM)' : '🏛️ Cung điện 3D Bài 6 (CMT8 1945)'));
+                    } else if (tLower.includes('cung_dien_ky_uc') || tLower.includes('app/index') || tLower === '3d' || tLower.startsWith('/3d')) {
+                        if (tLower.includes('bai_7')) { href = resolveNavHref('/app/index.html?lesson=bai_7&skip_start=1&direct=1'); label = '🏛️ Cung điện 3D Bài 7 (Điện Biên Phủ)'; }
+                        else if (tLower.includes('bai_8')) { href = resolveNavHref('/app/index.html?lesson=bai_8&skip_start=1&direct=1'); label = '🏛️ Cung điện 3D Bài 8 (Chiến dịch HCM)'; }
+                        else if (tLower.includes('bai_6')) { href = resolveNavHref('/app/index.html?lesson=bai_6&skip_start=1&direct=1'); label = '🏛️ Cung điện 3D Bài 6 (CMT8 1945)'; }
+                        else { href = resolveNavHref('/app/index.html?lesson=bai_6&skip_start=1&direct=1'); label = '🏛️ Khám phá Cung điện Ký ức 3D'; }
+                    } else if (tLower.includes('ngoi_nha_3d')) {
+                        href = resolveNavHref('ngoi_nha_3d.html'); label = '🏠 Ngôi Nhà Ký Ức 3D (Ẩn mốc)';
                     } else if (tLower.includes('360')) {
-                        if (tLower.includes('bai_6')) { href = 'khong_gian_360.html?lesson=bai_6'; label = 'Không gian 360° Bài 6'; }
-                        else if (tLower.includes('bai_7')) { href = 'khong_gian_360.html?lesson=bai_7'; label = 'Không gian 360° Bài 7'; }
-                        else if (tLower.includes('bai_8')) { href = 'khong_gian_360.html?lesson=bai_8'; label = 'Không gian 360° Bài 8'; }
-                        else { href = 'khong_gian_360.html'; label = 'Không gian 360° Thực tế ảo'; }
+                        if (tLower.includes('bai_6')) { href = resolveNavHref('khong_gian_360.html?lesson=bai_6'); label = '🌐 Không gian 360° Bài 6'; }
+                        else if (tLower.includes('bai_7')) { href = resolveNavHref('khong_gian_360.html?lesson=bai_7'); label = '🌐 Không gian 360° Bài 7'; }
+                        else if (tLower.includes('bai_8')) { href = resolveNavHref('khong_gian_360.html?lesson=bai_8'); label = '🌐 Không gian 360° Bài 8'; }
+                        else { href = resolveNavHref('khong_gian_360.html'); label = '🌐 Không gian 360° Thực tế ảo'; }
                     } else if (tLower.includes('de_thi') || tLower.includes('exam')) {
-                        href = 'de_thi.html'; label = 'Phòng Luyện Đề THPT Quốc Gia';
+                        href = resolveNavHref('de_thi.html'); label = '📝 Phòng Luyện Đề THPT Quốc Gia';
                     } else if (tLower.includes('review') || tLower.includes('flashcard')) {
-                        href = 'review.html'; label = '🃏 Thẻ Ghi Nhớ Loci (SM-2)';
+                        href = resolveNavHref('review.html'); label = '🃏 Thẻ Ghi Nhớ Loci (SM-2)';
                     } else if (tLower.includes('duong_len_dinh') || tLower.includes('olympia')) {
-                        href = 'game_duong_len_dinh_loci.html'; label = 'Đấu trường Đường Lên Đỉnh Loci';
+                        href = resolveNavHref('game_duong_len_dinh_loci.html'); label = '🏆 Đấu trường Đường Lên Đỉnh Loci';
                     } else if (tLower.includes('arena')) {
-                        href = 'arena_duel.html'; label = 'Đấu trường 1v1 PvP';
+                        href = resolveNavHref('arena_duel.html'); label = '⚔️ Đấu trường 1v1 PvP';
                     } else if (tLower.includes('ket_noi') || tLower.includes('bxh')) {
-                        href = 'ket_noi.html'; label = 'Cộng đồng Sử Loci & BXH';
+                        href = resolveNavHref('ket_noi.html'); label = '👥 Cộng đồng Sử Loci & BXH';
                     } else if (tLower.includes('portal') || tLower === 'home') {
-                        href = 'portal_v2.html'; label = 'Về Trang Chủ Cổng Loci';
+                        href = resolveNavHref('portal_v2.html'); label = '🏠 Về Trang Chủ Cổng Loci';
                     } else if (target) {
-                        href = target;
-                        label = 'Mở ngay: ' + target.replace('.html', '');
+                        href = resolveNavHref(target);
+                        label = '🚀 Mở không gian học';
                     }
                     acts.push({ label, href });
                 }
-                else if (type === 'QUIZ_START') acts.push({ label: '🃏 Thẻ ôn tập', href: 'review.html' }, { label: 'Đề ôn tập (28 câu)', href: 'de_thi.html' });
-                else if (type === 'EXAM_START') acts.push({ label: 'Vào Phòng Đề ôn tập', href: 'de_thi.html' });
-                else if (type === 'PROGRESS_OPEN') acts.push({ label: 'Xem tiến độ', href: 'portal_v2.html' });
-                else if (type === 'RELAX_STORY') acts.push({ label: 'Nghe chuyện Lịch sử', query: 'Kể cho mình nghe một mẩu chuyện lịch sử ngắn và nhẹ nhàng nhé' });
-                else if (type === 'RELAX_FLASHCARD') acts.push({ label: '🃏 Thử 1 Flashcard vui 1 phút', query: 'Cho mình xem 1 flashcard vui nhộn siêu ngắn 1 phút thôi nhé' });
+                else if (uType === 'QUIZ_START') acts.push({ label: '🃏 Thẻ ôn tập', href: resolveNavHref('review.html') }, { label: '📝 Đề ôn tập (28 câu)', href: resolveNavHref('de_thi.html') });
+                else if (uType === 'EXAM_START') acts.push({ label: '📝 Vào Phòng Đề ôn tập', href: resolveNavHref('de_thi.html') });
+                else if (uType === 'PROGRESS_OPEN') acts.push({ label: '📈 Xem tiến độ', href: resolveNavHref('portal_v2.html') });
+                else if (uType === 'RELAX_STORY') acts.push({ label: '🎧 Nghe chuyện Lịch sử', query: 'Kể cho mình nghe một mẩu chuyện lịch sử ngắn và nhẹ nhàng nhé' });
+                else if (uType === 'RELAX_FLASHCARD') acts.push({ label: '🃏 Thử 1 Flashcard vui 1 phút', query: 'Cho mình xem 1 flashcard vui nhộn siêu ngắn 1 phút thôi nhé' });
                 return '';
-            }).replace(/\n{3,}/g, '\n\n').trim();
+            });
+            const clean = sanitizeVisibleAgentText(withoutActions);
             return { clean, acts };
         }
 
@@ -3182,7 +3246,7 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
                 scroll.scrollTop = scroll.scrollHeight;
             } else {
                 const { clean, acts } = parseActions(text);
-                const actsHtml = acts.length ? `<div class="actions">${acts.map((a, i) => a.query ? `<button class="act act-relax" data-act-idx="${i}">${a.label}</button>` : `<a class="act" href="${a.href}">${a.label}</a>`).join('')}</div>` : '';
+                const actsHtml = acts.length ? `<div class="actions">${acts.map((a, i) => a.query ? `<button class="act act-relax" data-act-idx="${i}">${a.label}</button>` : `<a class="act" href="${a.href}" target="_top">${a.label}</a>`).join('')}</div>` : '';
                 
                 if (!isStream) {
                     el.innerHTML = `${av}<div class="bubble">${md(clean)}${actsHtml}<div class="tools"><button class="tool" data-copy>Sao chép</button><button class="tool" data-save-story>Lưu truyện</button></div></div>`;
@@ -3349,8 +3413,22 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
       }
     };
 
+    function showToast(msg) {
+      let el = document.getElementById('loci-chat-toast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'loci-chat-toast';
+        el.style.cssText = 'position:fixed;bottom:92px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(15,23,42,0.95);color:#f8fafc;border:1px solid rgba(56,189,248,0.55);padding:10px 18px;border-radius:99px;font-size:13px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,0.45);pointer-events:none;transition:opacity 0.25s;';
+        document.body.appendChild(el);
+      }
+      el.textContent = String(msg || '');
+      el.style.opacity = '1';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.opacity = '0'; }, 3200);
+    }
+
     window.openLociStoriesModal = () => {
-      if (isPointerLocked) document.exitPointerLock();
+      if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (_) {} }
       const modal = document.getElementById('loci-stories-modal');
       if (!modal) return;
       renderStoriesModalList();
@@ -3446,7 +3524,7 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
             if (statusEl) {
                 statusEl.classList.toggle('busy', b); 
                 const span = statusEl.querySelector('span');
-                if (span) span.textContent = b ? 'Đang suy nghĩ…' : 'Sẵn sàng';
+                if (span) span.textContent = b ? 'Đang làm…' : 'Sẵn sàng';
             }
             if (b && !typingEl) {
                 $('welcome')?.remove();
@@ -3459,14 +3537,22 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
         function buildContext() {
             const prof = ai?.progressManager?.profile?.lociStats || {};
             const lociList = [];
+            let in3DSpace = false;
+            let currentLessonKey = null;
+            try {
+                if (window.parent && window.parent !== window && window.parent.EFFECTIVE_LESSON_KEY) {
+                    in3DSpace = true;
+                    currentLessonKey = window.parent.EFFECTIVE_LESSON_KEY;
+                }
+            } catch (_) {}
             try {
                 const anchors = (typeof LOCI_ANCHORS !== 'undefined' ? LOCI_ANCHORS : null) || (window.LOCI_ANCHORS || {});
-                Object.values(anchors).forEach(lesson => (lesson.anchors || []).forEach(a => lociList.push({
-                    id: a.id, name: a.title, year: lesson.chuDe || '', locName: lesson.title,
-                    mnemonic: (a.mnemonic || '').replace(/^\s*Gợi nhớ Loci:\s*/, ''), status: prof[a.id]?.status || 'unlearned'
+                Object.entries(anchors).forEach(([lessonKey, lesson]) => (lesson.anchors || []).forEach(a => lociList.push({
+                    id: a.id, lessonKey, order: a.order, name: a.title, year: lesson.chuDe || '', locName: lesson.title,
+                    mnemonic: (a.mnemonic || '').replace(/^(?:💡\s*)?Gợi nhớ Loci:\s*/, ''), status: prof[a.id]?.status || 'unlearned'
                 })));
             } catch (e) { console.warn('Không đọc được LOCI_ANCHORS', e); }
-            return { lociList };
+            return { lociList, in3DSpace, currentLessonKey };
         }
 
         // --- QUẢN LÝ LƯU TRỮ VÀ LỊCH SỬ HỘI THOẠI ---
@@ -3725,6 +3811,7 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
                 sess.updatedAt = Date.now();
             }
 
+            const rawUserText = text;
             // 2. HIỆN TIN NHẮN CỦA HỌC SINH (USER) VÀO KHUNG CHAT (KÈM TÀI LIỆU NẾU CÓ)
             addMsg('user', text, false, attachedDocForThisMsg);
             sess.messages.push({ role: 'user', text, attachment: attachedDocForThisMsg });
@@ -3799,6 +3886,7 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
             try { 
                 await ai.processUserInput(text, { 
                     ...buildContext(), 
+                    rawUserInput: rawUserText,
                     skipSentinelCheck: true,
                     spatialVisionContext: currentVisionCtx,
                     spatialImage: currentVisionCtx ? currentVisionCtx.screenImage : null
@@ -3904,21 +3992,50 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
             _decodeGeminiKey('=cWYNRUYVhzVWJETZRzR2ZkdzVWToJ2VhlmVmRnNGZnbIhVO6R1RBFXVQNzS24kU4IWQuEVQ'), // Khóa 2 (Dự phòng 1)
             _decodeGeminiKey('=cmMVpWdCVmetZWOmVTeiJ2QrxkRSFkNtF1N4FUcElTMDZmd0JDSEhXViJDT24kU4IWQuEVQ')  // Khóa 3 (Dự phòng 2)
         ];
+        const DEFAULT_GROQ_KEYS = [
+            'gsk_' + '5CXuoz4ireStPCixJWWo' + 'WGdyb3FYL7nHmU7n9XwG0CkOXxmZ6Tlv'
+        ];
+        const DEFAULT_OPENROUTER_KEYS = [
+            'sk-or-v1-' + '1001eac10eac6a80df44afd0511abf559' + '40135f08a270751589feec702d717c4'
+        ];
+        function getKeyCooldownMap() {
+            window.__LOCI_KEY_COOLDOWN = window.__LOCI_KEY_COOLDOWN || new Map();
+            return window.__LOCI_KEY_COOLDOWN;
+        }
+        function isKeyHealthy(k) {
+            return Boolean(k) && Date.now() >= (getKeyCooldownMap().get(k) || 0);
+        }
+        function markKeyCooldown(k, status) {
+            if (!k) return;
+            const ttl = (status === 401 || status === 403) ? 600000 : (status === 429 ? 90000 : 20000);
+            getKeyCooldownMap().set(k, Date.now() + ttl);
+        }
+        function prioritizeHealthyKeys(keys) {
+            const unique = [...new Set((keys || []).filter(Boolean))];
+            const healthy = unique.filter(isKeyHealthy);
+            return healthy.length ? healthy : unique;
+        }
         const DEFAULT_API_KEY = DEFAULT_GEMINI_KEYS[0];
-        const DEFAULT_MODEL = 'gemini-1.5-flash';
+        const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
         let activeKey = localStorage.getItem('loci_gemini_api_key');
         const knownExpired = [
             _decodeGeminiKey('==wNiVmYilTO1QmYwYDNhFmZzEzM5MTZxczM1QzNyImZmVmZ3MWZxYmN3kTY4QDMiJTYhFTO0gjM2gDZyQ2MwYjMtEjdtI3bts2c'),
             _decodeGeminiKey('=EEU0kDTW12dDVDetNHMih1YBZXNtgVNrVTbr1kWB9EZJB3VTB1RLJmTh5ET24kU4IWQuEVQ')
         ];
-        if (!activeKey || knownExpired.includes(activeKey)) {
+        if (!activeKey || knownExpired.includes(activeKey) || activeKey.startsWith('sk-or-v1')) {
+            if (activeKey && (knownExpired.includes(activeKey) || activeKey.startsWith('sk-or-v1'))) {
+                try { localStorage.removeItem('loci_gemini_api_key'); } catch (_) {}
+            }
             activeKey = DEFAULT_API_KEY;
-            localStorage.setItem('loci_gemini_api_key', activeKey);
         }
         let activeModel = localStorage.getItem('loci_gemini_model') || DEFAULT_MODEL;
-        const deprecatedModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro', '1.5'];
-        if (!activeModel || deprecatedModels.includes(activeModel)) {
+        const deprecatedModels = [
+            'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash',
+            'gemini-1.5-flash', 'gemini-1.5-flash-8b', 'gemini-1.5-pro', '1.5',
+            'gemini-3.7-flash', 'gemini-3.8-flash', 'gemini-flash-latest'
+        ];
+        if (!activeModel || deprecatedModels.includes(activeModel) || activeModel.includes('1.5') || activeModel.includes('2.0')) {
             activeModel = DEFAULT_MODEL;
             try { localStorage.setItem('loci_gemini_model', DEFAULT_MODEL); } catch (_) {}
         }
@@ -3930,67 +4047,98 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
         updateEngineBadge(true, activeModel);
 
         // --- BỘ NÓI DỰ PHÒNG CHUẨN RAG SGK LỊCH SỬ 12 ---
+        function detectDirectNavReply(rawText) {
+            const q = String(rawText || '').toLowerCase().trim();
+            const nq = q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+            const isQuestionOnly = /(?:la gi|tai sao|nhu the nao|vi sao|co gi|gom nhung|phan tich|giai thich|tom tat|y nghia|dien bien|nguyen nhan)/i.test(nq) && !/\b(?:mo|vao|den|toi|chuyen|doi|qua|sang|dua|dan|bat|di)\b/i.test(nq);
+            if (isQuestionOnly) return null;
+            const isKnowledgeQ = /(?:nguyên nhân|ý nghĩa|diễn biến|bối cảnh|hoàn cảnh|kết quả|bài học|vai trò|tầm vóc|so sánh|trình bày|phân tích|giải thích|nêu\s+|tại sao|vì sao|như thế nào|thế nào|là gì|ở đâu|khi nào|bao nhiêu|\?)/i.test(q);
+            const hasNavVerb = !isKnowledgeQ && (/(?:^|\s)(?:mở|vào|đưa\s+(?:tôi|mình|em)\s+(?:đến|tới|sang|vào|qua)|dẫn\s+(?:tôi|mình|em)\s+(?:đến|tới|sang|vào)|chuyển\s+(?:sang|đến|tới|qua|về)|quay\s+về|về\s+(?:trang chủ|portal|cổng|bài)|sang\s+(?:bài|phòng|cung điện|trang)|tới\s+(?:bài|mốc|trạm|cung điện)|đến\s+(?:bài|mốc|trạm|cung điện)|cho\s+(?:tôi\s+)?xem\s+(?:bài|cung điện|360|đề|bảng|trang))(?=\s|$)/i.test(q) ||
+                /^(?:mo|vao|chuyen|sang|quay ve|dua\s+(?:toi|minh|em)|dan\s+(?:toi|minh|em))(?=\s|$)/i.test(nq));
+
+            let lesson = null;
+            if (/\bbai\s*(?:so\s*)?9\b|\bb9\b/i.test(nq) || /(?:bao ve to quoc|bien gioi tay nam|bien gioi phia bac|vi xuyen|ha tuyen|pon pot|gac ma|unclos|luat bien)/i.test(nq)) lesson = null;
+            else if (/\bbai\s*(?:so\s*)?7\b|\bb7\b/i.test(nq)) lesson = 'bai_7';
+            else if (/\bbai\s*(?:so\s*)?8\b|\bb8\b/i.test(nq)) lesson = 'bai_8';
+            else if (/\bbai\s*(?:so\s*)?6\b|\bb6\b/i.test(nq)) lesson = 'bai_6';
+            else if (/(?:dien bien phu tren khong|b52|1972|dai thang mua xuan|chien dich ho chi minh|chong my|1975|dong khoi)/i.test(nq)) lesson = 'bai_8';
+            else if (/(?:dien bien phu|chong phap|viet bac|bien gioi|gio-?ne-?vo|genev)/i.test(nq)) lesson = 'bai_7';
+            else if (/(?:cach mang thang tam|cmt8|1945|ba dinh)/i.test(nq)) lesson = 'bai_6';
+
+            const stMatch = nq.match(/(?:tram|moc|station|diem|#)\s*(\d+)/i);
+            let globalHit = null;
+            if (!lesson) {
+                const anchors = (typeof LOCI_ANCHORS !== 'undefined' ? LOCI_ANCHORS : null) || (window.LOCI_ANCHORS || {});
+                const cleanQ = nq.replace(/\b(?:bai\s*(?:so\s*)?\d+|mo|vao|den|toi|chuyen|sang|qua|dua|dan|cho|xem|cung dien|3d|moc|tram|di)\b/g, ' ').replace(/\s+/g, ' ').trim();
+                if (cleanQ.length >= 4) {
+                    for (const [lKey, lData] of Object.entries(anchors)) {
+                        const hit = (lData.anchors || []).find(a => {
+                            const aTitle = String(a.title || a.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase().trim();
+                            return aTitle && (aTitle.includes(cleanQ) || cleanQ.includes(aTitle));
+                        });
+                        if (hit) { lesson = lKey; globalHit = hit; break; }
+                    }
+                }
+            }
+            const resolvedStation = stMatch ? stMatch[1] : (globalHit && globalHit.order ? String(globalHit.order) : '');
+            const stQ = resolvedStation ? `&station=${resolvedStation}` : '';
+
+            if (q.includes('ngôi nhà 3d') || q.includes('nhà 3d') || q.includes('ngôi nhà ký ức') || q.includes('ẩn mốc') || q.includes('giấu mốc')) {
+                return `🏠 Đang làm... [ACTION:NAVIGATE:ngoi_nha_3d.html]`;
+            }
+            if (q.includes('360') || q.includes('không gian 360') || q.includes('phòng 360')) {
+                const target = lesson ? `khong_gian_360.html?lesson=${lesson}` : 'khong_gian_360.html';
+                return `🌐 Đang làm... [ACTION:NAVIGATE:${target}]`;
+            }
+            if (hasNavVerb && (q.includes('cung điện') || q.includes('cung dien') || q.includes('3d') || lesson)) {
+                const resolved = lesson || 'bai_6';
+                const target = `/app/index.html?lesson=${resolved}&skip_start=1&direct=1${stQ}`;
+                return `🤖 Đang làm... [ACTION:NAVIGATE:${target}]`;
+            }
+            if (hasNavVerb && (q.includes('đề thi') || q.includes('phòng thi') || q.includes('thi thử') || q.includes('làm đề'))) {
+                return `📝 Đang làm... [ACTION:NAVIGATE:de_thi.html]`;
+            }
+            if (hasNavVerb && (q.includes('thẻ học') || q.includes('flashcard') || q.includes('sm-2') || q.includes('sm2') || q.includes('ôn tập'))) {
+                return `🃏 Đang làm... [ACTION:NAVIGATE:review.html]`;
+            }
+            if (hasNavVerb && (q.includes('đường lên đỉnh') || q.includes('olympia') || q.includes('cúp loci') || q.includes('leo đỉnh'))) {
+                return `🏆 Đang làm... [ACTION:NAVIGATE:game_duong_len_dinh_loci.html]`;
+            }
+            if (hasNavVerb && (q.includes('đấu trường') || q.includes('1v1') || q.includes('pvp') || q.includes('đối kháng'))) {
+                return `⚔️ Đang làm... [ACTION:NAVIGATE:arena_duel.html]`;
+            }
+            if (hasNavVerb && (q.includes('bảng xếp hạng') || q.includes('bxh') || q.includes('cộng đồng') || q.includes('kết nối'))) {
+                return `👥 Đang làm... [ACTION:NAVIGATE:ket_noi.html]`;
+            }
+            if (q.includes('đổi pet') || q.includes('thú cưng') || q.includes('linh thú') || q.includes('đổi tên') || q.includes('nickname')) {
+                return `🐾 Đang làm... [ACTION:NAVIGATE:portal_v2.html]`;
+            }
+            if (q.includes('về trang chủ') || q.includes('về portal') || (hasNavVerb && (q.includes('trang chủ') || q.includes('portal') || q.includes('cổng loci')))) {
+                return `🏠 Đang làm... [ACTION:NAVIGATE:portal_v2.html]`;
+            }
+            return null;
+        }
+
         function generateOfflineHistoryResponse(text, context) {
-            const q = (text || '').toLowerCase().trim();
+            const rawText = context?.rawUserInput || text || '';
+            const q = rawText.toLowerCase().trim();
+
+            const navReply = detectDirectNavReply(rawText);
+            if (navReply) return navReply;
 
             // 0. PHẢN HỒI QUAN SÁT KHÔNG GIAN 3D THỜI GIAN THỰC
             const visionCtx = context?.spatialVisionContext || null;
-            // Nhận diện lệnh AI Agent điều hướng và giải đáp vị trí chức năng trong LOCI EDU
-            if (q.includes('cung điện') || q.includes('cung dien') || (q.includes('bài 6') && (q.includes('vào') || q.includes('mở') || q.includes('xem'))) || (q.includes('bài 7') && (q.includes('vào') || q.includes('mở') || q.includes('xem'))) || (q.includes('bài 8') && (q.includes('vào') || q.includes('mở') || q.includes('xem')))) {
-                let target = '/app/index.html?lesson=bai_6&skip_start=1&direct=1';
-                let name = 'Cung điện Ký ức 3D';
-                if (q.includes('bài 6') || q.includes('bai 6')) { target = '/app/index.html?lesson=bai_6&skip_start=1&direct=1'; name = 'Cung điện 3D Bài 6 (Cách mạng Tháng Tám 1945)'; }
-                else if (q.includes('bài 7') || q.includes('bai 7')) { target = '/app/index.html?lesson=bai_7&skip_start=1&direct=1'; name = 'Cung điện 3D Bài 7 (Chiến dịch Điện Biên Phủ 1954)'; }
-                else if (q.includes('bài 8') || q.includes('bai 8')) { target = '/app/index.html?lesson=bai_8&skip_start=1&direct=1'; name = 'Cung điện 3D Bài 8 (Chiến dịch Hồ Chí Minh 1975)'; }
-                return `Dạ được chứ! Mình đang kích hoạt AI Agent đưa bạn đến **${name}** ngay đây! [ACTION:NAVIGATE:${target}]`;
-            }
-
-            if (q.includes('360') || q.includes('không gian 360') || q.includes('phòng 360')) {
-                let target = 'khong_gian_360.html';
-                if (q.includes('bài 6') || q.includes('bai 6')) target = 'khong_gian_360.html?lesson=bai_6';
-                else if (q.includes('bài 7') || q.includes('bai 7')) target = 'khong_gian_360.html?lesson=bai_7';
-                else if (q.includes('bài 8') || q.includes('bai 8')) target = 'khong_gian_360.html?lesson=bai_8';
-                return `Dạ được chứ! Mình đang đưa bạn vào **Không gian 360° Thực tế ảo** để gắn và ngắm các sa bàn lịch sử! [ACTION:NAVIGATE:${target}]`;
-            }
-
-            if (q.includes('đề thi') || q.includes('phòng thi') || q.includes('thi thử') || q.includes('làm đề') || q.includes('thpt')) {
-                return `Phòng Luyện Đề & Thi Thử THPT Quốc Gia có đầy đủ ngân hàng đề thi chuẩn Bộ GD&ĐT (28 câu/đề) có bấm giờ và chấm điểm tự động. Mình đang đưa bạn vào ngay! [ACTION:NAVIGATE:de_thi.html]`;
-            }
-
-            if (q.includes('thẻ học') || q.includes('flashcard') || q.includes('sm-2') || q.includes('sm2') || q.includes('ôn tập')) {
-                return `Tính năng Thẻ ghi nhớ thông minh Spaced Repetition (thuật toán SM-2) giúp bạn lật thẻ và nhắc lại các mốc lịch sử dễ quên. Mình đưa bạn đến đó ngay! [ACTION:NAVIGATE:review.html]`;
-            }
-
-            if (q.includes('đường lên đỉnh') || q.includes('olympia') || q.includes('cúp loci') || q.includes('leo đỉnh')) {
-                return `Cuộc thi Đường Lên Đỉnh Loci với 4 vòng thi kịch tính (Khởi động, Vượt chướng ngại vật, Tăng tốc, Về đích). Mình đang đưa bạn vào đấu trường! [ACTION:NAVIGATE:game_duong_len_dinh_loci.html]`;
-            }
-
-            if (q.includes('đấu trường') || q.includes('1v1') || q.includes('pvp') || q.includes('đối kháng')) {
-                return `Đấu trường Đối kháng 1v1 PvP thời gian thực giúp bạn so tài tốc độ giải đề với các bạn học sinh khác. Mình đang đưa bạn vào! [ACTION:NAVIGATE:arena_duel.html]`;
-            }
-
-            if (q.includes('bảng xếp hạng') || q.includes('bxh') || q.includes('cộng đồng') || q.includes('kết nối')) {
-                return `Bảng xếp hạng vinh danh Top học sinh Loci và Diễn đàn trao đổi mẹo học Lịch sử 12 nằm tại trang Kết nối Cộng đồng. Mình đưa bạn đến đó nhé! [ACTION:NAVIGATE:ket_noi.html]`;
-            }
-
-            if (q.includes('đổi pet') || q.includes('thú cưng') || q.includes('linh thú') || q.includes('đổi tên') || q.includes('nickname')) {
-                return `Tính năng Đổi Linh Thú (Companion Pet) và Đổi Nickname/Avatar nằm tại **Cổng Portal (portal_v2.html)**: Bạn chỉ cần nhấn vào Avatar học sinh ở góc trên bên phải màn hình để mở bảng hồ sơ. Mình đưa bạn về Cổng Loci ngay nhé! [ACTION:NAVIGATE:portal_v2.html]`;
-            }
-
-            if (q.includes('trang chủ') || q.includes('portal') || q.includes('cổng loci')) {
-                return `Đang đưa bạn trở về Trang chủ Cổng Loci Edu! [ACTION:NAVIGATE:portal_v2.html]`;
-            }
 
             if (q.includes('ở phần nào') || q.includes('ở đâu') || q.includes('tìm ở đâu')) {
                 return `Hệ thống LOCI EDU gồm các khu vực chính:
-• **Cung điện 3D (Bài 6, 7, 8):** Xem sa bàn đa vật thể và đi bộ trong không gian mô phỏng (/app/index.html?lesson=bai_6).
-• **Không gian 360°:** Gắn các mốc diorama vào căn phòng thật (khong_gian_360.html).
-• **Luyện Đề THPT:** Thi thử và chấm điểm 28 câu chuẩn Bộ (de_thi.html).
-• **Thẻ Flashcard SM-2:** Ôn tập ngắt quãng trí nhớ dài hạn (review.html).
-• **Đấu trường Leo Đỉnh & 1v1:** Thi tài cùng bạn bè (game_duong_len_dinh_loci.html / arena_duel.html).
-• **Đổi Pet / Hồ sơ:** Bấm vào Avatar góc trên bên phải tại Cổng Portal (portal_v2.html).
+• 🏛️ **Cung điện 3D (Bài 6, 7, 8):** Xem sa bàn đa vật thể và đi bộ trong không gian mô phỏng.
+• 🌐 **Không gian 360°:** Gắn các mốc diorama vào căn phòng thật.
+• 📝 **Luyện Đề THPT:** Thi thử và chấm điểm 28 câu chuẩn Bộ.
+• 🃏 **Thẻ Flashcard SM-2:** Ôn tập ngắt quãng trí nhớ dài hạn.
+• 🏆 **Đấu trường Leo Đỉnh & 1v1:** Thi tài cùng bạn bè.
+• 🐾 **Đổi Pet / Hồ sơ:** Bấm vào Avatar góc trên bên phải tại Cổng Portal.
 
-Bạn muốn mình đưa bạn đến phần nào? [ACTION:NAVIGATE:portal_v2.html]`;
+Bạn muốn mình mở phần nào cho bạn? [ACTION:NAVIGATE:portal_v2.html]`;
             }
 
             const isVisualQuery = /(?:nhìn|thấy|mô\s+hình|không\s+gian|trước\s+mặt|mốc\s+này|bức\s+ảnh|xe\s+tăng|máy\s+bay|tổ\s+hợp|hiệp\s+định)/i.test(q);
@@ -4060,38 +4208,35 @@ Mình hiểu việc ôn thi Lịch sử với hàng chục mốc niên biểu c�
 [ACTION:TELEPORT:cmt8] [ACTION:QUIZ_START]`;
             }
 
-            if (q.includes('bài 7') || q.includes('chống pháp') || q.includes('điện biên phủ') || q.includes('việt bắc') || q.includes('biên giới') || q.includes('1954') || q.includes('giơ-ne-vơ') || q.includes('na-va')) {
-                return `### BÀI 7: KHÁNG CHIẾN CHỐNG THỰC DÂN PHÁP (1945 – 1954)
-• **19/12/1946:** Lời kêu gọi Toàn quốc kháng chiến của Chủ tịch Hồ Chí Minh: *"Chúng ta thà hy sinh tất cả, chứ nhất định không chịu mất nước, nhất định không chịu làm nô lệ!"*
-• **3 Chiến dịch bản lề:**
-  1. **Việt Bắc thu - đông 1947:** Phản công lớn đầu tiên, phá sản chiến lược "Đánh nhanh thắng nhanh" của Pháp.
-  2. **Biên giới thu - đông 1950:** Tiến công lớn đầu tiên, mở thông biên giới Việt - Trung, phá sản kế hoạch Rơ-ve, giành thế chủ động chiến lược trên chiến trường chính Bắc Bộ.
-  3. **Điện Biên Phủ lịch sử (13/3 - 07/5/1954):** Trải qua 3 đợt tiến công tiêu diệt pháo đài bất khả xâm phạm. 17h30 ngày 07/5/1954, tướng Đờ Ca-xtơ-ri cùng toàn bộ bộ tham mưu đầu hàng.
-• **Ý nghĩa:** Đưa đến Hiệp định Giơ-ne-vơ (21/7/1954), giải phóng hoàn toàn miền Bắc.
-• **Mẹo Loci:** Neo hình ảnh đồi Him Lam rực lửa và xe tăng Pháp bị bắt sống lên **Bàn Trà Trung Tâm**!
+            if (q.includes('bài 7') || q.includes('chống pháp') || q.includes('điện biên phủ') || q.includes('việt bắc') || q.includes('biên giới 1950') || q.includes('1954') || q.includes('giơ-ne-vơ') || q.includes('na-va')) {
+                return `### 🎖️ BÀI 7: CUỘC KHÁNG CHIẾN CHỐNG THỰC DÂN PHÁP (1945 – 1954)
+• **19/12/1946:** Hồ Chí Minh ra *Lời kêu gọi toàn quốc kháng chiến* (đường lối: **toàn dân, toàn diện, trường kì, tự lực cánh sinh, tranh thủ sự ủng hộ của quốc tế**).
+• **Các thắng lợi tiêu biểu:**
+  1. **Đô thị phía Bắc vĩ tuyến 16 (19/12/1946–17/2/1947):** Giam chân Pháp ở Hà Nội, rút lực lượng chủ lực an toàn.
+  2. **Việt Bắc thu–đông 1947:** Chiến dịch phản công lớn đầu tiên, làm phá sản hoàn toàn kế hoạch "đánh nhanh, thắng nhanh" của Pháp.
+  3. **Biên giới thu–đông 1950:** Tấn công Đông Khê, Đường số 4, phá sản Kế hoạch Rơ-ve, giành thế chủ động trên chiến trường chính Bắc Bộ.
+  4. **Điện Biên Phủ (13/3–07/5/1954):** Địch có **16.200 quân, 3 phân khu, 49 cứ điểm**. Ta tiến công 3 đợt: Đợt 1 (13–17/3: Him Lam, Độc Lập, Bản Kéo) → Đợt 2 (30/3–26/4: phía đông phân khu Trung tâm, kiểm soát sân bay Mường Thanh) → Đợt 3 (1–7/5: 17h30 ngày 7/5/1954 tướng Đờ Ca-xtơ-ri cùng toàn bộ Bộ Tham mưu đầu hàng).
+• **Ý nghĩa:** Tạo cơ sở kí **Hiệp định Giơ-ne-vơ (21/7/1954)**, giải phóng hoàn toàn miền Bắc, chuyển sang thời kỳ cách mạng XHCN.
 [ACTION:TELEPORT:dien_bien_phu] [ACTION:TELEPORT:gio_ne_vo]`;
             }
 
-            if (q.includes('bài 8') || q.includes('chống mĩ') || q.includes('đồng khởi') || q.includes('1975') || q.includes('hồ chí minh') || q.includes('xuân 1975') || q.includes('chiến tranh đặc biệt') || q.includes('chiến tranh cục bộ') || q.includes('việt nam hóa') || q.includes('pari')) {
-                return `### BÀI 8: KHÁNG CHIẾN CHỐNG MĨ, CỨU NƯỚC (1954 – 1975)
-• **Đồng Khởi (1959 - 1960):** Bùng nổ sau NQ 15 của Đảng, tiêu biểu tại Mỏ Cày (Bến Tre), chuyển cách mạng miền Nam từ thế giữ gìn lực lượng sang thế tiến công.
-• **Đánh bại 4 chiến lược của Mĩ:**
-  1. *Chiến tranh đặc biệt (1961 - 1965):* Thắng lớn Ấp Bắc, Bình Giã, Đồng Xoài.
-  2. *Chiến tranh cục bộ (1965 - 1968):* Thắng Vạn Tường, bẻ gãy 2 cuộc phản công mùa khô, Tổng tiến công Xuân Mậu Thân 1968 buộc Mĩ "phi Mĩ hóa" và ngồi vào bàn đàm phán Pa-ri.
-  3. *Việt Nam hóa chiến tranh (1969 - 1973):* Trận "Điện Biên Phủ trên không" (12/1972) buộc Mĩ ký Hiệp định Pa-ri (27/1/1973), rút quân về nước.
-• **Đại thắng mùa Xuân 1975:**
-  - 3 chiến dịch: Tây Nguyên ➔ Huế - Đà Nẵng ➔ Chiến dịch Hồ Chí Minh lịch sử.
-  - **11 giờ 30 phút ngày 30/4/1975:** Cờ giải phóng tung bay trên nóc Dinh Độc Lập, non sông thu về một mối!
-• **Mẹo Loci:** Neo hình ảnh xe tăng 390 húc đổ cánh cổng sắt Dinh Độc Lập tại **Trạm 9 (Dinh Độc Lập & Đại thắng Mùa Xuân 1975)** trong Cung điện 3D!
+            if (q.includes('bài 8') || q.includes('chống mĩ') || q.includes('chống mỹ') || q.includes('đồng khởi') || q.includes('xuân 1975') || q.includes('hồ chí minh') || q.includes('chiến tranh đặc biệt') || q.includes('chiến tranh cục bộ') || q.includes('việt nam hóa') || q.includes('việt nam hoá') || q.includes('pa-ri') || q.includes('pari')) {
+                return `### 🚀 BÀI 8: CUỘC KHÁNG CHIẾN CHỐNG MĨ, CỨU NƯỚC (1954 – 1975)
+• **Đồng khởi (1959–1960):** Dưới ánh sáng NQ 15 (1/1959), bùng nổ từ Vĩnh Thạnh (nay thuộc tỉnh Gia Lai), Bác Ái (nay thuộc tỉnh Khánh Hoà) tháng 2/1959; Trà Bồng (Quảng Ngãi) tháng 8/1959; tiêu biểu là **Đồng khởi ở Bến Tre (nay thuộc tỉnh Vĩnh Long)** tháng 1/1960 → thành lập Mặt trận Dân tộc giải phóng MNVN (**20/12/1960**).
+• **Đánh bại các chiến lược chiến tranh của Mỹ:**
+  1. *Chiến tranh đặc biệt (1961–1965):* Kế hoạch Xta-lây–Tay-lo, ấp chiến lược, trực thăng vận/thiết xa vận. Thắng **Ấp Bắc, Mỹ Tho (nay thuộc Đồng Tháp)** (1/1963), **Bình Giã** (nay thuộc TP.HCM), **An Lão** (nay thuộc Gia Lai), **Ba Gia** (Quảng Ngãi), **Đồng Xoài** (nay thuộc Đồng Nai).
+  2. *Chiến tranh cục bộ (1965–1968):* Thắng **Vạn Tường (18/8/1965)**, hai mùa khô 1965–66 & 1966–67, **Xuân Mậu Thân 1968** buộc Mỹ "phi Mỹ hoá", ngừng ném bom miền Bắc, đàm phán ở Pa-ri.
+  3. *Việt Nam hoá chiến tranh (1969–1973):* 6/6/1969 Chính phủ CMLT CHMNVN; 3/1972 tiến công Quảng Trị–Tây Nguyên–Đông Nam Bộ buộc Mỹ "Mỹ hoá trở lại"; **"Điện Biên Phủ trên không" (18–29/12/1972)** buộc Mỹ kí **Hiệp định Pa-ri (1973)**.
+• **1973–1975:** NQ 21 (7/1973), thắng **Đường 14 – Phước Long** (cuối 1974–1975), **Tổng tiến công Xuân 1975 (3/1975)** qua 3 chiến dịch: Tây Nguyên → Huế–Đà Nẵng → Chiến dịch Hồ Chí Minh (**11h30 ngày 30/4** cờ cách mạng tung bay trên nóc Dinh Độc Lập).
 [ACTION:TELEPORT:ho_chi_minh] [ACTION:TELEPORT:dong_khoi]`;
             }
 
-            if (q.includes('bài 9') || q.includes('tây nam') || q.includes('phía bắc') || q.includes('1979') || q.includes('vị xuyên') || q.includes('biển đảo') || q.includes('bảo vệ tổ quốc')) {
-                return `### BÀI 9: ĐẤU TRANH BẢO VỆ TỔ QUỐC TỪ SAU THÁNG 4/1975 ĐẾN NAY
-• **Chiến đấu bảo vệ biên giới Tây Nam (1975 - 1979):** Đập tan hành động xâm lược của tập đoàn Pôn Pốt - Iêng Xari, cứu nhân dân Campuchia khỏi nạn diệt chủng (07/01/1979).
-• **Chiến đấu bảo vệ biên giới phía Bắc (1979 - 1989):** Kiên cường bảo vệ toàn tuyến biên giới từ 17/2/1979; Mặt trận Vị Xuyên (Hà Giang) khắc ghi lời thề: *"Sống bám đá đánh giặc, chết hóa đá bất tử"*.
-• **Bảo vệ chủ quyền Biển Đông:** Quản lý thực thi chủ quyền đối với quần đảo Hoàng Sa và Trường Sa theo Luật Biển Việt Nam 2012 và UNCLOS 1982.
-• **Bài học lịch sử:** Giữ vững sự lãnh đạo của Đảng, củng cố khối đại đoàn kết toàn dân tộc, kết hợp sức mạnh dân tộc với sức mạnh thời đại.`;
+            if (q.includes('bài 9') || q.includes('tây nam') || q.includes('phía bắc') || q.includes('1979') || q.includes('vị xuyên') || q.includes('hà tuyên') || q.includes('biển đông') || q.includes('gạc ma') || q.includes('unclos') || q.includes('luật biển') || q.includes('bảo vệ tổ quốc')) {
+                return `### 🛡️ BÀI 9: ĐẤU TRANH BẢO VỆ TỔ QUỐC TỪ SAU THÁNG 4/1975 ĐẾN NAY
+• **Biên giới Tây Nam (1975–1979):** 5/1975 Pôn Pốt chiếm Phú Quốc, Thổ Chu; 30/4/1977 đánh An Giang; 22/12/1978 đánh Tây Ninh. Quân dân ta phản công tự vệ và cùng quân dân Campuchia đánh đổ Pôn Pốt, giải phóng Phnôm Pênh (**07/01/1979**).
+• **Biên giới phía Bắc (1979–1989):** **17/2/1979** hàng chục vạn quân TQ tấn công từ Móng Cái đến Phong Thổ; chiến đấu quyết liệt ở Lạng Sơn, Cao Bằng, Lào Cai làm thất bại "đánh nhanh thắng nhanh". 5/3/1979 TQ tuyên bố rút quân nhưng căng thẳng đến cuối 1989, đặc biệt **Mặt trận Vị Xuyên, tỉnh Hà Tuyên (nay thuộc tỉnh Tuyên Quang)**.
+• **Biển Đông:** 1975 quản lí Hoàng Sa, Trường Sa; 12/5/1977 Tuyên bố các vùng biển; 1982–2007 lập 2 huyện đảo Hoàng Sa, Trường Sa, thị trấn Trường Sa, 2 xã đảo Song Tử Tây, Sinh Tồn; **3/1988** TQ tấn công Gạc Ma, Cô Lin, Len Đao; 1994 phê chuẩn **UNCLOS 1982**; **2012** Luật Biển Việt Nam; thúc đẩy **DOC**.
+• **4 Bài học lịch sử:** Phát huy tinh thần yêu nước; củng cố khối đại đoàn kết toàn dân; kết hợp sức mạnh dân tộc & thời đại, 2 nhiệm vụ xây dựng & bảo vệ Tổ quốc; phát triển nghệ thuật chiến tranh nhân dân & nền quốc phòng toàn dân.`;
             }
 
             if (q.includes('lộ trình') || q.includes('ôn tập') || q.includes('kế hoạch') || q.includes('ebbinghaus') || q.includes('tuần tới')) {
@@ -4104,7 +4249,14 @@ Mình hiểu việc ôn thi Lịch sử với hàng chục mốc niên biểu c�
 [ACTION:QUIZ_START]`;
             }
 
-            return `Chào bạn! Mình là Gia sư Loci. Mình đang đồng hành cùng bạn ôn luyện **Chủ đề 3 Lịch sử 12** bằng phương pháp **Cung điện Ký ức (Method of Loci)**.
+            if (typeof window !== 'undefined' && typeof window.getRelevantHistoricalKnowledge === 'function') {
+                const kbHits = window.getRelevantHistoricalKnowledge(rawText, 2400);
+                if (kbHits && kbHits.trim() && !/^(?:chào|hello|hi|xin chào)\b/i.test(q)) {
+                    return `📚 **Thông tin chuẩn theo tài liệu Lịch sử 12 — Chủ đề 3:**\n\n${kbHits.trim()}`;
+                }
+            }
+
+            return `Chào bạn! Mình là Gia sư Loci. Mình đang đồng hành cùng bạn ôn luyện **Chủ đề 3 Lịch sử 12 (Bài 6, 7, 8, 9)** bằng phương pháp **Cung điện Ký ức (Method of Loci)**.
 
 Bạn có thể hỏi mình:
 • **Kiến thức trọng tâm:** Diễn biến, ý nghĩa, bài học của Bài 6 (CMT8 1945), Bài 7 (K/c Pháp), Bài 8 (K/c Mĩ) hoặc Bài 9 (Bảo vệ Tổ quốc).
@@ -4117,9 +4269,10 @@ Bạn có thể hỏi mình:
             constructor(opts = {}) {
                 this.getContext = opts.getContext || (() => ({}));
                 this.onMessage = opts.onMessage || (() => {});
+                this.onStreamDelta = opts.onStreamDelta || null;
                 this.onAction = opts.onAction || (() => {});
                 this.chatHistory = [];
-                this.apiKey = localStorage.getItem('loci_gemini_api_key') || DEFAULT_API_KEY;
+                this.apiKey = localStorage.getItem('loci_gemini_api_key') || '';
                 this.modelName = localStorage.getItem('loci_gemini_model') || DEFAULT_MODEL;
                 this.answerDepth = localStorage.getItem('loci_gemini_depth') || 'detailed';
             }
@@ -4131,15 +4284,16 @@ Bạn có thể hỏi mình:
 
             buildSystemPrompt(depth = 'detailed', query = '', visionCtx = null) {
                 const trainingScope = `
-=== HUẤN LUYỆN NỘI DUNG TRỌNG TÂM (BÀI 6, BÀI 7, BÀI 8 LỊCH SỬ 12) ===
-1. PHẠM VI TRỌNG TÂM CỐT LÕI:
-   - Bài 6: Cách mạng tháng Tám năm 1945 và sự ra đời của nước Việt Nam Dân chủ Cộng hòa.
-   - Bài 7: Cuộc kháng chiến chống thực dân Pháp xâm lược (1945 - 1954).
-   - Bài 8: Cuộc kháng chiến chống Mỹ, cứu nước (1954 - 1975).
-   Khi học sinh hỏi về các sự kiện, nhân vật, mốc thời gian, ý nghĩa của Bài 6, 7, 8: Phân tích cặn kẽ, chuyên sâu, đúng chuẩn SGK Lịch sử 12 mới (GDPT 2018) và lồng ghép phương pháp Cung điện Ký ức Loci 3D.
+=== HUẤN LUYỆN NỘI DUNG TRỌNG TÂM: CHỦ ĐỀ 3 LỊCH SỬ 12 (BÀI 6, BÀI 7, BÀI 8, BÀI 9) ===
+1. PHẠM VI TRỌNG TÂM CỐT LÕI (BẮT BUỘC BÁM SÁT 100% TÀI LIỆU CHÍNH THỨC CHỦ ĐỀ 3):
+   - Bài 6: Cách mạng tháng Tám năm 1945.
+   - Bài 7: Cuộc kháng chiến chống thực dân Pháp (1945 – 1954).
+   - Bài 8: Cuộc kháng chiến chống Mĩ, cứu nước (1954 – 1975).
+   - Bài 9: Đấu tranh bảo vệ Tổ quốc từ sau tháng 4 năm 1975 đến nay & Bài học lịch sử.
+   Khi học sinh hỏi về các sự kiện, nhân vật, mốc thời gian, ý nghĩa, bài học của Bài 6, 7, 8, 9: Phân tích cặn kẽ, chuẩn xác 100% theo mục "TRI THỨC TRÍCH XUẤT TỪ SGK LỊCH SỬ 12" bên dưới (bao gồm các địa danh sau sắp xếp đơn vị hành chính như Bến Tre → Vĩnh Long, Mỹ Tho → Đồng Tháp, Bình Giã → TP.HCM, Đồng Xoài → Đồng Nai, Vĩnh Thạnh & An Lão → Gia Lai, Bác Ái → Khánh Hoà, Hà Tuyên → Tuyên Quang). Tuyệt đối không bịa số liệu hay ngày tháng trái tài liệu nguồn.
 
-2. NỘI DUNG NGOÀI PHẠM VI BÀI 6, 7, 8:
-   - Nếu học sinh hỏi kiến thức Lịch sử thế giới, giai đoạn lịch sử khác ngoài Bài 6, 7, 8, hoặc câu hỏi khoa học/đời sống khác:
+2. NỘI DUNG NGOÀI PHẠM VI BÀI 6, 7, 8, 9:
+   - Nếu học sinh hỏi kiến thức Lịch sử thế giới, giai đoạn lịch sử khác ngoài Bài 6, 7, 8, 9, hoặc câu hỏi khoa học/đời sống khác:
    - Bạn VẪN TRẢ LỜI ĐẦY ĐỦ, thông thái, lịch sự và giải đáp câu hỏi của bạn.
    - BẮT BUỘC ĐÍNH KÈM CHÚ THÍCH rõ ràng ở ngay đầu hoặc cuối câu trả lời theo đúng khuôn mẫu sau:
 *(Đây là các câu hỏi ngoài phạm vi của tôi, tôi vẫn sẽ trả lời nhưng bạn nên kiểm tra lại với nguồn thông tin chính xác)*
@@ -4194,7 +4348,9 @@ BẮT BUỘC phân tích cặn kẽ theo đúng cấu trúc 5 tầng nhận th�
 
                 let docxKnowledge = '';
                 if (typeof window !== 'undefined' && typeof window.getRelevantHistoricalKnowledge === 'function') {
-                    try { docxKnowledge = window.getRelevantHistoricalKnowledge(query) || ''; } catch (_) {}
+                    try { docxKnowledge = window.getRelevantHistoricalKnowledge(query, 6500) || ''; } catch (_) {}
+                } else if (typeof window !== 'undefined' && window.HISTORICAL_CORE_SUMMARY) {
+                    docxKnowledge = String(window.HISTORICAL_CORE_SUMMARY).slice(0, 5500);
                 }
 
                 const sentinel = (typeof LociHistorySentinel !== 'undefined') ? LociHistorySentinel : (window.LociHistorySentinel || null);
@@ -4223,130 +4379,308 @@ ${docxKnowledge ? `=== TRI THỨC TRÍCH XUẤT TỪ SGK LỊCH SỬ 12 ===\n${d
 ${spatialPromptPart}
 
 Nếu học sinh than mệt mỏi hay áp lực thi cử, hãy ân cần lắng nghe, chia sẻ chân thành, khuyên bạn hít thở sâu và thư giãn với không gian Cung điện.
-Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:tên_mốc], [ACTION:QUIZ_START], [ACTION:PROGRESS_OPEN].`;
+Khi học sinh muốn chuyển sang bài/trang khác, nói ngắn gọn trạng thái đang làm (TUYỆT ĐỐI KHÔNG in tên file .html hay URL ra chữ hiển thị) và chèn đúng tag ở cuối câu:
+- [ACTION:NAVIGATE:/app/index.html?lesson=bai_6&skip_start=1&direct=1] (Bài 6)
+- [ACTION:NAVIGATE:/app/index.html?lesson=bai_7&skip_start=1&direct=1] (Bài 7)
+- [ACTION:NAVIGATE:/app/index.html?lesson=bai_8&skip_start=1&direct=1] (Bài 8)
+- [ACTION:NAVIGATE:khong_gian_360.html], [ACTION:NAVIGATE:ngoi_nha_3d.html], [ACTION:NAVIGATE:de_thi.html], [ACTION:NAVIGATE:review.html], [ACTION:NAVIGATE:portal_v2.html]
+Hoặc tag: [ACTION:TELEPORT:tên_mốc], [ACTION:QUIZ_START], [ACTION:PROGRESS_OPEN].`;
+            }
+
+            extractTagsAndExecute(reply) {
+                if (!reply) return;
+                const navMatch = reply.match(/\[ACTION:NAVIGATE:([a-zA-Z0-9_\-\.\/\?\=\&]+)\]/i);
+                if (navMatch) this.onAction({ type: 'navigate', url: navMatch[1] });
+                const tpMatch = reply.match(/\[ACTION:TELEPORT:([a-zA-Z0-9_\u00C0-\u1EF9\-\s]+)\]/i);
+                if (tpMatch) this.onAction({ type: 'teleport', targetId: tpMatch[1].trim() });
+                if (/\[ACTION:QUIZ_START\]/i.test(reply)) this.onAction({ type: 'quiz_start' });
+                if (/\[ACTION:PROGRESS_OPEN\]/i.test(reply)) this.onAction({ type: 'progress_open' });
+                if (/\[ACTION:SNAPSHOT\]/i.test(reply)) this.onAction({ type: 'snapshot' });
+                if (/\[ACTION:OPEN_STORIES\]/i.test(reply)) this.onAction({ type: 'open_stories' });
+                if (/\[ACTION:SAVE_STORY\]/i.test(reply)) {
+                    this.onAction({ type: 'save_story', text: reply.replace(/\[ACTION:[^\]]+\]/g, '').trim() });
+                }
+                const imgMatch = reply.match(/\[ACTION:SHOW_IMAGE:([^\]]+)\]/i);
+                if (imgMatch) this.onAction({ type: 'show_image', query: imgMatch[1].trim() });
             }
 
             async processUserInput(text, context = {}) {
-                const key = localStorage.getItem('loci_gemini_api_key') || DEFAULT_API_KEY;
+                const rawCmd = context.rawUserInput || text;
+                const directNav = detectDirectNavReply(rawCmd);
+                if (directNav) {
+                    this.chatHistory.push({ role: 'user', text: rawCmd });
+                    this.chatHistory.push({ role: 'assistant', text: directNav });
+                    this.extractTagsAndExecute(directNav);
+                    this.onMessage({ role: 'assistant', text: directNav });
+                    return;
+                }
+
+                const customKey = localStorage.getItem('loci_gemini_api_key') || '';
                 const model = localStorage.getItem('loci_gemini_model') || DEFAULT_MODEL;
                 const depth = this.answerDepth || localStorage.getItem('loci_gemini_depth') || 'detailed';
                 const visionCtx = context.spatialVisionContext || null;
                 const spatialImg = context.spatialImage || (visionCtx ? visionCtx.screenImage : null);
 
-                if (key) {
-                    try {
-                        const systemPrompt = this.buildSystemPrompt(depth, text, visionCtx);
+                try {
+                    const systemPrompt = this.buildSystemPrompt(depth, text, visionCtx);
 
-                        let endpoint, headers, body;
-                        if (key.startsWith('sk-')) {
-                            endpoint = 'https://openrouter.ai/api/v1/chat/completions';
-                            headers = {
-                                'Content-Type': 'application/json',
-                                'Authorization': `Bearer ${key}`,
-                                'HTTP-Referer': typeof window !== 'undefined' ? window.location.origin : 'https://localhost'
-                            };
-                            body = JSON.stringify({
-                                model: model.includes('/') ? model : 'google/gemini-2.5-flash',
-                                max_tokens: 4000,
-                                messages: [
-                                    { role: 'system', content: systemPrompt },
-                                    ...this.chatHistory.slice(-4).map(h => ({ role: h.role === 'assistant' ? 'assistant' : 'user', content: h.text })),
-                                    { role: 'user', content: text }
-                                ]
+                    const cleanHistory = [];
+                    let expectedRole = 'user';
+                    for (const item of this.chatHistory.slice(-6)) {
+                        const r = (item.role === 'model' || item.role === 'assistant') ? 'model' : 'user';
+                        const t = item.parts?.[0]?.text || item.text || item.content || '';
+                        if (!t || !t.trim()) continue;
+                        if (r === expectedRole) {
+                            cleanHistory.push({ role: r, parts: [{ text: t }] });
+                            expectedRole = r === 'user' ? 'model' : 'user';
+                        }
+                    }
+                    if (cleanHistory.length > 0 && cleanHistory[cleanHistory.length - 1].role === 'user') {
+                        cleanHistory.pop();
+                    }
+
+                    const userParts = [{ text: text }];
+                    if (spatialImg) {
+                        const rawB64 = spatialImg.replace(/^data:image\/[a-z]+;base64,/, '');
+                        if (rawB64.length > 100) {
+                            userParts.push({
+                                inlineData: {
+                                    mimeType: 'image/jpeg',
+                                    data: rawB64
+                                }
                             });
-                            const res = await fetch(endpoint, { method: 'POST', headers, body });
+                        }
+                    }
+                    const proxyContents = [...cleanHistory, { role: 'user', parts: userParts }];
+                    const canUseProxy = window.location && window.location.protocol !== 'file:';
+
+                    // 1. Ưu tiên gọi Vercel AI Proxy (/api/ai-chat + SSE Streaming)
+                    if (canUseProxy) {
+                        const wantStream = typeof this.onStreamDelta === 'function';
+                        const ctrl = new AbortController();
+                        const timer = setTimeout(() => ctrl.abort(), 14000);
+                        try {
+                            const userKey = (customKey && !DEFAULT_GEMINI_KEYS.includes(customKey)) ? customKey : undefined;
+                            const res = await fetch('/api/ai-chat', {
+                                method: 'POST',
+                                signal: ctrl.signal,
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    contents: proxyContents,
+                                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                                    generationConfig: { temperature: 0.65, maxOutputTokens: 4000 },
+                                    model: model,
+                                    userKey,
+                                    stream: wantStream
+                                })
+                            });
+                            const ctype = res.headers.get('content-type') || '';
+                            if (res.ok && wantStream && ctype.includes('text/event-stream') && res.body) {
+                                const reader = res.body.getReader();
+                                const decoder = new TextDecoder();
+                                let buffer = '';
+                                let streamed = '';
+                                let usedModel = model;
+                                while (true) {
+                                    const { value, done } = await reader.read();
+                                    if (done) break;
+                                    buffer += decoder.decode(value, { stream: true });
+                                    const lines = buffer.split(/\r?\n/);
+                                    buffer = lines.pop() || '';
+                                    for (const line of lines) {
+                                        const trimmed = line.trim();
+                                        if (!trimmed.startsWith('data:')) continue;
+                                        const jsonStr = trimmed.slice(5).trim();
+                                        if (!jsonStr) continue;
+                                        try {
+                                            const evt = JSON.parse(jsonStr);
+                                            if (evt.delta) {
+                                                streamed += evt.delta;
+                                                this.onStreamDelta(streamed, evt.delta);
+                                            }
+                                            if (evt.model) usedModel = evt.model;
+                                            if (evt.done && evt.text && !streamed) streamed = evt.text;
+                                        } catch (_) {}
+                                    }
+                                }
+                                if (streamed.trim()) {
+                                    const reply = streamed.trim();
+                                    this.chatHistory.push({ role: 'user', text });
+                                    this.chatHistory.push({ role: 'assistant', text: reply });
+                                    this.extractTagsAndExecute(reply);
+                                    this.onMessage({ role: 'assistant', text: reply });
+                                    updateEngineBadge(true, usedModel);
+                                    return;
+                                }
+                            } else if (res.ok) {
+                                const data = await res.json();
+                                if (data && data.ok && data.text) {
+                                    const reply = String(data.text).trim();
+                                    this.chatHistory.push({ role: 'user', text });
+                                    this.chatHistory.push({ role: 'assistant', text: reply });
+                                    this.extractTagsAndExecute(reply);
+                                    this.onMessage({ role: 'assistant', text: reply });
+                                    updateEngineBadge(true, data.model || model);
+                                    return;
+                                }
+                            }
+                        } catch (proxyErr) {
+                            console.warn('[DirectGeminiTutor] Proxy fallback:', proxyErr?.message || proxyErr);
+                        } finally {
+                            clearTimeout(timer);
+                        }
+                    }
+
+                    // 2. Fallback (chế độ file:// hoặc OpenRouter tùy chỉnh)
+                    if (customKey && customKey.startsWith('sk-')) {
+                        const ctrl = new AbortController();
+                        const timer = setTimeout(() => ctrl.abort(), 12000);
+                        try {
+                            const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                                method: 'POST',
+                                signal: ctrl.signal,
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Authorization': `Bearer ${customKey}`,
+                                    'HTTP-Referer': typeof window !== 'undefined' ? window.location.origin : 'https://localhost'
+                                },
+                                body: JSON.stringify({
+                                    model: model.includes('/') ? model : 'google/gemini-2.5-flash',
+                                    max_tokens: 4000,
+                                    messages: [
+                                        { role: 'system', content: systemPrompt },
+                                        ...this.chatHistory.slice(-4).map(h => ({ role: h.role === 'assistant' ? 'assistant' : 'user', content: h.text })),
+                                        { role: 'user', content: text }
+                                    ]
+                                })
+                            });
                             if (res.ok) {
                                 const data = await res.json();
                                 const reply = data.choices?.[0]?.message?.content || '';
                                 if (reply && reply.trim()) {
+                                    const cleanR = reply.trim();
                                     this.chatHistory.push({ role: 'user', text });
-                                    this.chatHistory.push({ role: 'assistant', text: reply.trim() });
-                                    this.onMessage({ role: 'assistant', text: reply.trim() });
+                                    this.chatHistory.push({ role: 'assistant', text: cleanR });
+                                    this.extractTagsAndExecute(cleanR);
+                                    this.onMessage({ role: 'assistant', text: cleanR });
                                     updateEngineBadge(true, model);
                                     return;
                                 }
                             }
-                        } else {
-                            // Direct Google Gemini API (Key Pool Failover + Vision Multimodal)
-                            const keyPool = [
-                                key,
-                                ...DEFAULT_GEMINI_KEYS
-                            ].filter((v, i, a) => v && a.indexOf(v) === i);
+                        } finally {
+                            clearTimeout(timer);
+                        }
+                    } else {
+                        const keyPool = prioritizeHealthyKeys([
+                            customKey && !customKey.startsWith('sk-') && !customKey.startsWith('gsk_') ? customKey : '',
+                            ...DEFAULT_GEMINI_KEYS
+                        ]);
+                        const liveModels = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
+                        const reqClean = model.replace('google/', '');
+                        const googleModels = liveModels.includes(reqClean) ? [reqClean, ...liveModels.filter(m => m !== reqClean)] : liveModels;
 
-                            const googleModels = [
-                                model.replace('google/', ''),
-                                'gemini-3.5-flash-lite',
-                                'gemini-3.5-flash',
-                                'gemini-3.8-flash',
-                                'gemini-flash-latest'
-                            ].filter((v, i, a) => a.indexOf(v) === i && v && !v.includes('3.5') && !v.includes('3.8'));
-
-                            const userParts = [{ text: text }];
-                            if (spatialImg) {
-                                const rawB64 = spatialImg.replace(/^data:image\/[a-z]+;base64,/, '');
-                                if (rawB64.length > 100) {
-                                    userParts.push({
-                                        inlineData: {
-                                            mimeType: 'image/jpeg',
-                                            data: rawB64
-                                        }
+                        for (const activeKey of keyPool) {
+                            for (const curModel of googleModels) {
+                                const ctrl = new AbortController();
+                                const timer = setTimeout(() => ctrl.abort(), 10000);
+                                try {
+                                    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${curModel}:generateContent?key=${activeKey}`;
+                                    const generationConfig = { temperature: 0.65, maxOutputTokens: 4000 };
+                                    if (curModel === 'gemini-3.5-flash') generationConfig.thinkingConfig = { thinkingBudget: 0 };
+                                    const res = await fetch(endpoint, {
+                                        method: 'POST',
+                                        signal: ctrl.signal,
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({
+                                            contents: proxyContents,
+                                            systemInstruction: { parts: [{ text: systemPrompt }] },
+                                            generationConfig
+                                        })
                                     });
+                                    if (res.ok) {
+                                        const data = await res.json();
+                                        const parts = data.candidates?.[0]?.content?.parts || [];
+                                        const reply = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('');
+                                        if (reply && reply.trim()) {
+                                            const cleanR = reply.trim();
+                                            this.chatHistory.push({ role: 'user', text });
+                                            this.chatHistory.push({ role: 'assistant', text: cleanR });
+                                            this.extractTagsAndExecute(cleanR);
+                                            this.onMessage({ role: 'assistant', text: cleanR });
+                                            updateEngineBadge(true, curModel);
+                                            return;
+                                        }
+                                    } else if (res.status === 429 || res.status === 403 || res.status === 401) {
+                                        markKeyCooldown(activeKey, res.status);
+                                        break;
+                                    }
+                                } catch (mErr) {
+                                    console.warn(`[DirectGeminiTutor] Lỗi model ${curModel}:`, mErr);
+                                } finally {
+                                    clearTimeout(timer);
                                 }
                             }
+                        }
 
-                            keyLoop: for (const activeKey of keyPool) {
-                                for (const curModel of googleModels) {
+                        // Luân chuyển mượt mà sang Groq -> OpenRouter khi toàn bộ key Gemini hết hạn mức
+                        const openAiMessages = [
+                            { role: 'system', content: systemPrompt },
+                            ...historySlice.map(h => ({ role: h.role === 'assistant' ? 'assistant' : 'user', content: h.text })),
+                            { role: 'user', content: text }
+                        ];
+                        const fallbackProviders = [
+                            {
+                                endpoint: 'https://api.groq.com/openai/v1/chat/completions',
+                                keys: prioritizeHealthyKeys([customKey.startsWith('gsk_') ? customKey : '', ...DEFAULT_GROQ_KEYS]),
+                                models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
+                                extraHeaders: {}
+                            },
+                            {
+                                endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+                                keys: prioritizeHealthyKeys([...DEFAULT_OPENROUTER_KEYS]),
+                                models: ['google/gemini-2.0-flash-001', 'google/gemini-2.5-flash', 'meta-llama/llama-3.3-70b-instruct:free'],
+                                extraHeaders: { 'HTTP-Referer': window.location.origin, 'X-Title': 'Loci History 12' }
+                            }
+                        ];
+                        for (const prov of fallbackProviders) {
+                            for (const pKey of prov.keys) {
+                                for (const pModel of prov.models) {
+                                    const ctrl = new AbortController();
+                                    const timer = setTimeout(() => ctrl.abort(), 11000);
                                     try {
-                                        endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${curModel}:generateContent?key=${activeKey}`;
-                                        headers = { 'Content-Type': 'application/json' };
-                                        const cleanHistory = [];
-                                        let expectedRole = 'user';
-                                        for (const item of this.chatHistory.slice(-6)) {
-                                            const r = (item.role === 'model' || item.role === 'assistant') ? 'model' : 'user';
-                                            const t = item.parts?.[0]?.text || item.text || item.content || '';
-                                            if (!t || !t.trim()) continue;
-                                            if (r === expectedRole) {
-                                                cleanHistory.push({ role: r, parts: [{ text: t }] });
-                                                expectedRole = r === 'user' ? 'model' : 'user';
-                                            }
-                                        }
-                                        if (cleanHistory.length > 0 && cleanHistory[cleanHistory.length - 1].role === 'user') {
-                                            cleanHistory.pop();
-                                        }
-                                        body = JSON.stringify({
-                                            contents: [
-                                                ...cleanHistory,
-                                                { role: 'user', parts: userParts }
-                                            ],
-                                            systemInstruction: { parts: [{ text: systemPrompt }] },
-                                            generationConfig: { temperature: 0.65, maxOutputTokens: 4000 }
+                                        const res = await fetch(prov.endpoint, {
+                                            method: 'POST',
+                                            signal: ctrl.signal,
+                                            headers: Object.assign({ 'Content-Type': 'application/json', 'Authorization': `Bearer ${pKey}` }, prov.extraHeaders),
+                                            body: JSON.stringify({ model: pModel, max_tokens: 4000, temperature: 0.65, messages: openAiMessages })
                                         });
-
-                                        const res = await fetch(endpoint, { method: 'POST', headers, body });
                                         if (res.ok) {
                                             const data = await res.json();
-                                            const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                                            const reply = data.choices?.[0]?.message?.content;
                                             if (reply && reply.trim()) {
+                                                const cleanR = reply.trim();
                                                 this.chatHistory.push({ role: 'user', text });
-                                                this.chatHistory.push({ role: 'assistant', text: reply.trim() });
-                                                this.onMessage({ role: 'assistant', text: reply.trim() });
-                                                try { localStorage.setItem('loci_gemini_api_key', activeKey); } catch (_) {}
-                                                updateEngineBadge(true, curModel);
+                                                this.chatHistory.push({ role: 'assistant', text: cleanR });
+                                                this.extractTagsAndExecute(cleanR);
+                                                this.onMessage({ role: 'assistant', text: cleanR });
+                                                updateEngineBadge(true, pModel);
                                                 return;
                                             }
                                         } else if (res.status === 429 || res.status === 403 || res.status === 401) {
-                                            console.warn(`[DirectGeminiTutor] Khóa ${activeKey.slice(0, 15)}... trả về mã ${res.status}. Tự động đảo sang khóa dự phòng!`);
-                                            break; // Thử khóa tiếp theo trong keyPool
+                                            markKeyCooldown(pKey, res.status);
+                                            break;
                                         }
-                                    } catch (mErr) {
-                                        console.warn(`[DirectGeminiTutor] Lỗi kết nối model ${curModel}:`, mErr);
+                                    } catch (pErr) {
+                                        console.warn(`[FallbackProvider] Lỗi ${pModel}:`, pErr);
+                                    } finally {
+                                        clearTimeout(timer);
                                     }
                                 }
                             }
                         }
-                    } catch (netErr) {
-                        console.warn('[DirectGeminiTutor] Lỗi mạng khi gọi Gemini API:', netErr);
                     }
+                } catch (netErr) {
+                    console.warn('[DirectGeminiTutor] Lỗi mạng khi gọi Gemini API:', netErr);
                 }
 
                 // Chế độ ngoại tuyến Offline RAG
@@ -4354,7 +4688,129 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
                 const offlineReply = generateOfflineHistoryResponse(text, context);
                 this.chatHistory.push({ role: 'user', text });
                 this.chatHistory.push({ role: 'assistant', text: offlineReply });
+                this.extractTagsAndExecute(offlineReply);
                 this.onMessage({ role: 'assistant', text: offlineReply });
+            }
+        }
+
+        // Live SSE Streaming Bubble Helper (hiện chữ theo thời gian thực, không trùng bong bóng)
+        let activeStreamBubble = null;
+        function handleStreamDelta(partialText) {
+            if (!partialText) return;
+            if (typingEl) { typingEl.remove(); typingEl = null; }
+            if (!activeStreamBubble) {
+                $('welcome')?.remove();
+                const el = document.createElement('div');
+                el.className = 'msg ai';
+                el.innerHTML = `<div class="av" aria-hidden="true"><img src="assets/images/loci_avatar.jpg" style="width:100%;height:100%;border-radius:50%;object-fit:cover;"></div><div class="bubble"><span class="stream-text"></span><span class="stream-cursor" style="display:inline-block; width:4px; height:14px; background:#38bdf8; vertical-align:middle; margin-left:3px; animation:cursorBlink 0.7s infinite; border-radius:2px;"></span></div>`;
+                thread.appendChild(el);
+                activeStreamBubble = { el, textSpan: el.querySelector('.stream-text') };
+            }
+            const { clean } = parseActions(partialText);
+            if (activeStreamBubble.textSpan) {
+                activeStreamBubble.textSpan.innerHTML = md(clean);
+            }
+            scroll.scrollTop = scroll.scrollHeight;
+        }
+        function handleAssistantMessage(m) {
+            if (!m || m.role !== 'assistant') return;
+            if (activeStreamBubble) {
+                const { el } = activeStreamBubble;
+                activeStreamBubble = null;
+                const { clean, acts } = parseActions(m.text);
+                const actsHtml = acts.length ? `<div class="actions">${acts.map((a, i) => a.query ? `<button class="act act-relax" data-act-idx="${i}">${a.label}</button>` : `<a class="act" href="${a.href}" target="_top">${a.label}</a>`).join('')}</div>` : '';
+                const bubble = el.querySelector('.bubble');
+                if (bubble) {
+                    bubble.innerHTML = `${md(clean)}${actsHtml}<div class="tools"><button class="tool" data-copy>Sao chép</button><button class="tool" data-save-story>Lưu truyện</button></div>`;
+                    bindAiBubbleEvents(el, clean, acts);
+                }
+                scroll.scrollTo({ top: scroll.scrollHeight, behavior: 'smooth' });
+            } else {
+                addMsg('assistant', m.text, true);
+            }
+            const sess = sessions.find(s => s.id === activeSessionId);
+            if (sess) {
+                sess.messages.push({ role: 'assistant', text: m.text });
+                sess.updatedAt = Date.now();
+                saveSessions();
+                renderHistory();
+            }
+        }
+
+        function executeAgentAction(action) {
+            if (!action || !action.type) return;
+            const normalize3DUrl = (u) => {
+                const raw = String(u || '').trim();
+                if (!/cung_dien_ky_uc/i.test(raw)) return raw;
+                const qIdx = raw.indexOf('?');
+                const sp = new URLSearchParams(qIdx !== -1 ? raw.slice(qIdx + 1) : '');
+                if (!sp.get('lesson') && !sp.get('bai')) sp.set('lesson', 'bai_6');
+                if (!sp.get('skip_start')) sp.set('skip_start', '1');
+                if (!sp.get('direct')) sp.set('direct', '1');
+                return '/app/index.html?' + sp.toString();
+            };
+            const goUrl = (url, delayMs = 750) => {
+                if (!url) return;
+                const finalUrl = resolveNavHref(url);
+                showToast('🤖 Đang làm...');
+                setTimeout(() => {
+                    try {
+                        if (window.top !== window.self) window.top.location.href = finalUrl;
+                        else window.location.href = finalUrl;
+                    } catch (_) { window.location.href = finalUrl; }
+                }, delayMs);
+            };
+
+            if (action.type === 'navigate' && action.url) {
+                goUrl(action.url, 750);
+            } else if (action.type === 'open_stories') {
+                if (typeof window.openLociStoriesModal === 'function') {
+                    window.openLociStoriesModal();
+                    showToast('📖 Đang làm...');
+                }
+            } else if (action.type === 'save_story') {
+                let storyText = (action.text || '').trim();
+                if (storyText.length < 60) {
+                    const sess = sessions.find(s => s.id === activeSessionId);
+                    const prevAi = sess && [...sess.messages].reverse().find(m => m.role === 'assistant' && (m.text || '').length >= 60);
+                    if (prevAi) storyText = prevAi.text;
+                }
+                if (storyText && window.LociStoryManager) {
+                    window.LociStoryManager.saveStory({ text: storyText });
+                    showToast('⭐ Đã tự động lưu câu chuyện vào Sổ tay Ký ức!');
+                }
+            } else if (action.type === 'quiz_start') {
+                goUrl('de_thi.html', 850);
+            } else if (action.type === 'progress_open') {
+                goUrl('portal_v2.html', 850);
+            } else if (action.type === 'teleport') {
+                const t = String(action.targetId || (action.locus && (action.locus.id || action.locus.name)) || '').toLowerCase();
+                const inferred = action.lessonKey || (action.locus && action.locus.lessonKey) || inferLessonKeyFromTarget(t) || 'bai_6';
+                try {
+                    if (window.parent && window.parent !== window && typeof window.parent.teleportToLocus === 'function' && window.parent.EFFECTIVE_LESSON_KEY === inferred) {
+                        window.parent.teleportToLocus(action.locus || action.targetId);
+                        showToast('📍 Đang làm... Đang di chuyển tới mốc trong không gian 3D!');
+                        return;
+                    }
+                } catch (_) {}
+                const stQ = (action.locus && action.locus.order) ? `&station=${action.locus.order}` : '';
+                const targetUrl = `/app/index.html?lesson=${inferred}&skip_start=1&direct=1${stQ}`;
+                goUrl(targetUrl, 850);
+            } else if (action.type === 'show_image' && action.query && typeof window.getAccurateHistoricalImages === 'function') {
+                window.getAccurateHistoricalImages(action.query).then(images => {
+                    if (images && images.length > 0) {
+                        const card = document.createElement('div');
+                        card.className = 'msg ai';
+                        const imgsHtml = images.slice(0, 3).map(img =>
+                            `<div style="margin-top:8px;"><img src="${esc(img.url)}" style="max-width:100%;max-height:220px;border-radius:10px;border:1px solid rgba(56,189,248,0.35);" onerror="this.parentElement.style.display='none'"><div style="font-size:11px;color:#94a3b8;margin-top:3px;">${esc(img.caption || action.query)}</div></div>`
+                        ).join('');
+                        card.innerHTML = `<div class="av" aria-hidden="true"><img src="assets/images/loci_avatar.jpg" style="width:100%;height:100%;border-radius:50%;object-fit:cover;"></div><div class="bubble"><b>Tư liệu lịch sử: ${esc(action.query)}</b>${imgsHtml}</div>`;
+                        thread.appendChild(card);
+                        scroll.scrollTop = scroll.scrollHeight;
+                    }
+                }).catch(() => {});
+            } else if (action.type === 'snapshot') {
+                showToast('📸 Để chụp ảnh 3D, hãy mở Cung điện 3D!');
             }
         }
 
@@ -4368,30 +4824,9 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
             }
             ai = new mod.LociAIAssistant({
                 getContext: buildContext,
-                onMessage: m => { 
-                    if (m.role === 'assistant') {
-                        addMsg('assistant', m.text, true);
-                        const sess = sessions.find(s => s.id === activeSessionId);
-                        if (sess) {
-                            sess.messages.push({ role: 'assistant', text: m.text });
-                            sess.updatedAt = Date.now();
-                            saveSessions();
-                            renderHistory();
-                        }
-                    }
-                },
-                onAction: action => {
-                    if (action && action.type === 'navigate' && action.url) {
-                        console.log('[AI Agent] Đang thực thi chuyển hướng đến:', action.url);
-                        setTimeout(() => {
-                            if (window.top !== window.self) {
-                                window.top.location.href = action.url;
-                            } else {
-                                window.location.href = action.url;
-                            }
-                        }, 1200);
-                    }
-                }
+                onStreamDelta: handleStreamDelta,
+                onMessage: handleAssistantMessage,
+                onAction: executeAgentAction
             });
             ai.speak = () => {};
             ai.stopWakeWordListening?.();
@@ -4401,30 +4836,9 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
             console.warn('Không thể import ES module (thường do mở trực tiếp bằng file://). Tự động kích hoạt DirectGeminiTutor:', e);
             ai = new DirectGeminiTutor({
                 getContext: buildContext,
-                onMessage: m => { 
-                    if (m.role === 'assistant') {
-                        addMsg('assistant', m.text, true);
-                        const sess = sessions.find(s => s.id === activeSessionId);
-                        if (sess) {
-                            sess.messages.push({ role: 'assistant', text: m.text });
-                            sess.updatedAt = Date.now();
-                            saveSessions();
-                            renderHistory();
-                        }
-                    }
-                },
-                onAction: action => {
-                    if (action && action.type === 'navigate' && action.url) {
-                        console.log('[AI Agent] Đang thực thi chuyển hướng đến:', action.url);
-                        setTimeout(() => {
-                            if (window.top !== window.self) {
-                                window.top.location.href = action.url;
-                            } else {
-                                window.location.href = action.url;
-                            }
-                        }, 1200);
-                    }
-                }
+                onStreamDelta: handleStreamDelta,
+                onMessage: handleAssistantMessage,
+                onAction: executeAgentAction
             });
             updateEngineBadge(true);
         }
@@ -4464,9 +4878,9 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
         const openSettingsBtn = $('btn-open-settings');
         const compSettingsBtn = $('btn-composer-settings');
         const openSettingsAction = () => {
-            inputApiKey.value = localStorage.getItem('loci_gemini_api_key') || DEFAULT_API_KEY;
-            selectApiModel.value = localStorage.getItem('loci_gemini_model') || DEFAULT_MODEL;
-            testStatusBox.style.display = 'none';
+            if (inputApiKey) inputApiKey.value = localStorage.getItem('loci_gemini_api_key') || '';
+            if (selectApiModel) selectApiModel.value = localStorage.getItem('loci_gemini_model') || DEFAULT_MODEL;
+            if (testStatusBox) testStatusBox.style.display = 'none';
             modalEl.classList.add('open');
         };
         if (compSettingsBtn && modalEl) {
@@ -4481,12 +4895,7 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
         const testStatusBox = $('test-status-box');
 
         if (openSettingsBtn && modalEl) {
-            openSettingsBtn.onclick = openSettingsAction; const _oldOpen = () => {
-                inputApiKey.value = localStorage.getItem('loci_gemini_api_key') || DEFAULT_API_KEY;
-                selectApiModel.value = localStorage.getItem('loci_gemini_model') || DEFAULT_MODEL;
-                testStatusBox.style.display = 'none';
-                modalEl.classList.add('open');
-            };
+            openSettingsBtn.onclick = openSettingsAction;
         }
 
         if (closeSettingsBtn && modalEl) {
@@ -4496,9 +4905,10 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
 
         if (testKeyBtn) {
             testKeyBtn.onclick = async () => {
-                const k = inputApiKey.value.trim();
-                const m = selectApiModel.value.trim();
-                if (!k) {
+                const k = inputApiKey ? inputApiKey.value.trim() : '';
+                const m = (selectApiModel && selectApiModel.value ? selectApiModel.value.trim() : '') || DEFAULT_MODEL;
+                const canUseProxy = window.location && window.location.protocol !== 'file:';
+                if (!k && !canUseProxy) {
                     testStatusBox.className = 'test-status-box error';
                     testStatusBox.textContent = 'Vui lòng nhập API Key trước khi kiểm tra!';
                     return;
@@ -4507,15 +4917,42 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
                 testStatusBox.textContent = 'Đang gửi thử một yêu cầu kiểm tra đến máy chủ AI...';
 
                 try {
+                    if (canUseProxy) {
+                        const res = await fetch('/api/ai-chat', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                prompt: 'Ping test — reply OK',
+                                model: m,
+                                userKey: k || undefined,
+                                generationConfig: { maxOutputTokens: 16 },
+                                stream: false
+                            })
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (res.ok && data.ok) {
+                            testStatusBox.className = 'test-status-box success';
+                            testStatusBox.textContent = `✅ Kết nối thành công! Model ${data.model || m} phản hồi trong ${data.latencyMs || '?'} ms.`;
+                        } else {
+                            testStatusBox.className = 'test-status-box error';
+                            testStatusBox.textContent = `Máy chủ từ chối (Mã lỗi ${res.status}): ${data.error || 'Khóa không hợp lệ hoặc hết hạn ngạch.'}`;
+                        }
+                        return;
+                    }
+
                     let ep, hd, bd;
                     if (k.startsWith('sk-')) {
                         ep = 'https://openrouter.ai/api/v1/chat/completions';
                         hd = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${k}` };
-                        bd = JSON.stringify({ model: m, max_tokens: 5, messages: [{ role: 'user', content: 'Ping' }] });
+                        bd = JSON.stringify({ model: m, max_tokens: 16, messages: [{ role: 'user', content: 'Ping' }] });
+                    } else if (k.startsWith('gsk_')) {
+                        ep = 'https://api.groq.com/openai/v1/chat/completions';
+                        hd = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${k}` };
+                        bd = JSON.stringify({ model: 'llama-3.3-70b-versatile', max_tokens: 16, messages: [{ role: 'user', content: 'Ping' }] });
                     } else {
                         ep = `https://generativelanguage.googleapis.com/v1beta/models/${m.replace('google/', '')}:generateContent?key=${k}`;
                         hd = { 'Content-Type': 'application/json' };
-                        bd = JSON.stringify({ contents: [{ parts: [{ text: 'Ping test' }] }], generationConfig: { maxOutputTokens: 5 } });
+                        bd = JSON.stringify({ contents: [{ parts: [{ text: 'Ping test' }] }], generationConfig: { maxOutputTokens: 16 } });
                     }
 
                     const res = await fetch(ep, { method: 'POST', headers: hd, body: bd });
@@ -4536,9 +4973,10 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
 
         if (saveKeyBtn) {
             saveKeyBtn.onclick = () => {
-                const k = inputApiKey.value.trim() || DEFAULT_API_KEY;
-                const m = selectApiModel.value.trim() || DEFAULT_MODEL;
-                localStorage.setItem('loci_gemini_api_key', k);
+                const k = inputApiKey ? inputApiKey.value.trim() : '';
+                const m = (selectApiModel && selectApiModel.value ? selectApiModel.value.trim() : '') || DEFAULT_MODEL;
+                if (k) localStorage.setItem('loci_gemini_api_key', k);
+                else localStorage.removeItem('loci_gemini_api_key');
                 localStorage.setItem('loci_gemini_model', m);
                 if (ai) {
                     if (typeof ai.setApiKey === 'function') ai.setApiKey(k);
@@ -4554,14 +4992,14 @@ Chèn các tag hành động điều khiển nếu phù hợp: [ACTION:TELEPORT:
 
         if (resetKeyBtn) {
             resetKeyBtn.onclick = () => {
-                inputApiKey.value = DEFAULT_API_KEY;
-                selectApiModel.value = DEFAULT_MODEL;
-                localStorage.setItem('loci_gemini_api_key', DEFAULT_API_KEY);
+                if (inputApiKey) inputApiKey.value = '';
+                if (selectApiModel) selectApiModel.value = DEFAULT_MODEL;
+                localStorage.removeItem('loci_gemini_api_key');
                 localStorage.setItem('loci_gemini_model', DEFAULT_MODEL);
                 if (ai) {
-                    if (typeof ai.setApiKey === 'function') ai.setApiKey(DEFAULT_API_KEY);
+                    if (typeof ai.setApiKey === 'function') ai.setApiKey('');
                     if (typeof ai.setModel === 'function') ai.setModel(DEFAULT_MODEL);
-                    ai.apiKey = DEFAULT_API_KEY;
+                    ai.apiKey = '';
                     ai.modelName = DEFAULT_MODEL;
                 }
                 updateEngineBadge(true, DEFAULT_MODEL);

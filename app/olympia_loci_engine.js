@@ -392,10 +392,10 @@
 
         // 4 Đồng Sử
         players: [
-            { id: 'p1', name: 'Bạn', school: 'Đồng Sử Loci', score: 0, avatar: 'assets/images/avatars/student_1.jpg', isUser: true, hopeStarUsed: false },
-            { id: 'p2', name: 'Hoàng Huyền Trân', school: 'Lớp 12A1', score: 0, avatar: 'assets/images/avatars/student_2.jpg', isUser: false, hopeStarUsed: false },
-            { id: 'p3', name: 'Trần Đức Toàn', school: 'Lớp 12A3', score: 0, avatar: 'assets/images/avatars/student_10.jpg', isUser: false, hopeStarUsed: false },
-            { id: 'p4', name: 'Má Thị Dua', school: 'Lớp 12A2', score: 0, avatar: 'assets/images/avatars/student_4.jpg', isUser: false, hopeStarUsed: false }
+            { id: 'p1', name: 'Bạn', school: 'Đồng Sử Loci', score: 0, avatar: 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp', isUser: true, hopeStarUsed: false },
+            { id: 'p2', name: 'Hoàng Huyền Trân', school: 'Lớp 12A1', score: 0, avatar: 'assets/images/avatars/04-hai-ba-trung.webp', isUser: false, hopeStarUsed: false },
+            { id: 'p3', name: 'Trần Đức Toàn', school: 'Lớp 12A3', score: 0, avatar: 'assets/images/avatars/02-tap-4-avatar-cute_2.webp', isUser: false, hopeStarUsed: false },
+            { id: 'p4', name: 'Má Thị Dua', school: 'Lớp 12A2', score: 0, avatar: 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_4.webp', isUser: false, hopeStarUsed: false }
         ],
 
         // Trạng thái các vòng thi
@@ -494,7 +494,7 @@
 
         triggerAntiCheatForfeit(reason) {
             this.clearTimer();
-            this.isExamLockActive = false;
+            this.setExamGuard(false);
             OlympiaAudio.buzzer();
 
             const me = this.players.find(p => p.isUser);
@@ -536,15 +536,152 @@
             this.renderPodium();
         },
 
+        _avatarListenersBound: false,
+
+        setExamGuard(active) {
+            const on = !!active;
+            this.isExamLockActive = on;
+            try {
+                const otherExam = (global.ArenaDuelEngine && global.ArenaDuelEngine.isExamLockActive)
+                    || (global.activePortalTab === 'exam')
+                    || (global.localStorage && global.localStorage.getItem('loci_exam_in_progress') === 'true');
+                const effective = on || !!otherExam;
+                global._lociExamActive = effective;
+                global.__LOCI_EXAM_ACTIVE = effective;
+                if (typeof document !== 'undefined' && document.documentElement) {
+                    if (effective) document.documentElement.setAttribute('data-loci-exam-active', 'true');
+                    else document.documentElement.removeAttribute('data-loci-exam-active');
+                }
+                if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+                    window.dispatchEvent(new CustomEvent(on ? 'loci:exam-started' : 'loci:exam-ended', { detail: { source: 'olympia' } }));
+                }
+            } catch (_) {}
+        },
+
+        async _dialogAlert(message, title, type = 'info') {
+            if (typeof global.showCustomDialog === 'function') {
+                return global.showCustomDialog({
+                    type,
+                    title: title || 'Thông Báo Cúp Loci',
+                    message,
+                    showCancel: false,
+                    confirmText: 'Tiếp tục',
+                    allowDuringExam: true
+                });
+            }
+            return alert(message);
+        },
+
+        async _dialogPrompt(message, defaultValue = '', title = 'Trả Lời Câu Hỏi') {
+            if (typeof global.showCustomDialog === 'function') {
+                return global.showCustomDialog({
+                    type: 'info',
+                    title,
+                    message,
+                    input: true,
+                    inputValue: defaultValue,
+                    showCancel: true,
+                    confirmText: 'Xác nhận',
+                    cancelText: 'Hủy',
+                    allowDuringExam: true
+                });
+            }
+            return prompt(message, defaultValue);
+        },
+
+        _normalizeAssetPath(url) {
+            if (!url || typeof url !== 'string') return '';
+            const s = url.trim();
+            if (!s) return '';
+            if (s.startsWith('data:') || s.startsWith('http://') || s.startsWith('https://') || s.startsWith('blob:')) return s;
+            let clean = s.replace(/^\.\//, '');
+            const inApp = typeof window !== 'undefined' && window.location && window.location.pathname.indexOf('/app/') !== -1;
+            if (inApp) {
+                if (clean.startsWith('/app/')) clean = clean.slice(5);
+                else if (clean.startsWith('app/')) clean = clean.slice(4);
+                else if (clean.startsWith('/assets/')) clean = clean.slice(1);
+                if (clean === 'assets/images/loci_avatar.jpg') {
+                    clean = 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp';
+                }
+            } else {
+                if (clean.startsWith('../assets/')) clean = clean.slice(3);
+                else if (clean.startsWith('/assets/')) clean = clean.slice(1);
+                else if (clean.startsWith('app/assets/')) clean = clean.slice(4);
+            }
+            return clean;
+        },
+
+        _isAcceptableAvatar(url) {
+            if (!url || typeof url !== 'string') return false;
+            const s = url.trim();
+            if (!s || s === 'none') return false;
+            if (s.startsWith('data:image/') || s.startsWith('http://') || s.startsWith('https://') || s.startsWith('blob:')) return true;
+            const clean = this._normalizeAssetPath(s).split('?')[0];
+            if (!clean || clean === 'assets/images/loci_avatar.jpg' || clean.endsWith('/loci_avatar.jpg')) {
+                return false;
+            }
+            if (global.LociAccountManager && typeof global.LociAccountManager.isValidAvatarFile === 'function') {
+                return global.LociAccountManager.isValidAvatarFile(clean);
+            }
+            return clean.includes('/') && /\.(webp|png|jpe?g|gif|svg|avif)$/i.test(clean);
+        },
+
+        _getDomAvatarUrl() {
+            try {
+                if (typeof document === 'undefined') return null;
+                for (const id of ['user-avatar', 'head-user-avatar', 'modal-user-avatar']) {
+                    const el = document.getElementById(id);
+                    if (!el) continue;
+                    const bg = el.style && el.style.backgroundImage ? el.style.backgroundImage : '';
+                    const m = bg.match(/^url\((['"]?)(.*?)\1\)$/i);
+                    if (m && m[2] && this._isAcceptableAvatar(m[2])) {
+                        return m[2];
+                    }
+                    const img = el.querySelector && el.querySelector('img');
+                    if (img && img.getAttribute('src') && this._isAcceptableAvatar(img.getAttribute('src'))) {
+                        return img.getAttribute('src');
+                    }
+                }
+            } catch (_) {}
+            return null;
+        },
+
+        _bindAvatarSyncListeners() {
+            if (this._avatarListenersBound || typeof window === 'undefined') return;
+            this._avatarListenersBound = true;
+            const refresh = () => {
+                this.syncMyUser();
+                const modal = document.getElementById('olympia-modal-overlay');
+                if (modal && modal.classList.contains('open')) {
+                    this.renderPodium();
+                    const matchAv = document.getElementById('olympia-match-my-avatar');
+                    if (matchAv) matchAv.src = this.players[0].avatar;
+                    const matchName = document.getElementById('olympia-match-my-name');
+                    if (matchName) matchName.textContent = this.players[0].name;
+                }
+            };
+            window.addEventListener('loci:avatar:change', refresh);
+            window.addEventListener('loci:auth:change', refresh);
+            window.addEventListener('loci_user_updated', refresh);
+            window.addEventListener('storage', (e) => {
+                if (!e || !e.key || /^(loci_user_avatar_|loci_avatar_|loci_user_custom_avatar|loci_user_profile|loci_current_user|loci_local_user|loci_active_student_uid|loci_user_custom_name)/.test(e.key)) {
+                    refresh();
+                }
+            });
+        },
+
         init() {
             this.injectStyles();
             this.ensureModal();
+            this._bindAvatarSyncListeners();
+            this.syncMyUser();
         },
 
                 // NHẢY NHANH ĐẾN VÒNG THI (HỖ TRỢ TEST & PHÍM TẮT Q1, Q2, Q3, Q4)
         jumpToRound(roundNum) {
             this.stopLobbyTheme();
-            this.isExamLockActive = true;
+            this.syncMyUser();
+            this.setExamGuard(true);
             this.bindAntiCheatLock();
             this.clearTimer();
             if (this.currentRoundIndex === 0) {
@@ -599,6 +736,7 @@
             this.bindTestShortcuts();
             OlympiaAudio.init();
             this.init();
+            this.active = true;
             this.syncMyUser();
             const modal = document.getElementById('olympia-modal-overlay');
             if (modal) {
@@ -610,6 +748,7 @@
         close() {
             this.stopLobbyTheme();
             this.clearTimer();
+            this.setExamGuard(false);
             const modal = document.getElementById('olympia-modal-overlay');
             if (modal) modal.classList.remove('open');
             this.active = false;
@@ -617,28 +756,71 @@
 
         syncMyUser() {
             try {
+                const defaultFallback = 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp';
                 const randAv = (window.LociAccountManager && typeof window.LociAccountManager.getRandomAvatar === 'function')
                     ? window.LociAccountManager.getRandomAvatar()
-                    : 'assets/images/avatars/01-tap-4-avatar-goc_1.webp';
-                let name = 'Bạn';
-                let avatar = randAv;
-                const u = window.LociAccountManager && (
+                    : defaultFallback;
+                const mgrU = window.LociAccountManager && (
                     (typeof window.LociAccountManager.getUser === 'function' && window.LociAccountManager.getUser()) ||
                     (typeof window.LociAccountManager.getCurrentUser === 'function' && window.LociAccountManager.getCurrentUser())
                 );
-                if (u) {
-                    if (u.displayName || u.username) name = u.displayName || u.username;
-                    if (u.avatarUrl || u.avatar || u.photoURL) avatar = u.avatarUrl || u.avatar || u.photoURL;
-                } else {
-                    const saved = localStorage.getItem('loci_user_profile') || localStorage.getItem('loci_local_user');
-                    if (saved) {
-                        const parsed = JSON.parse(saved);
-                        if (parsed.displayName || parsed.nickname || parsed.name) name = parsed.displayName || parsed.nickname || parsed.name;
-                        if (parsed.avatarUrl || parsed.avatar || parsed.photoURL) avatar = parsed.avatarUrl || parsed.avatar || parsed.photoURL;
+                const fbU = (window.LociFirebase && window.LociFirebase.currentUser) || null;
+                const safeParse = (k) => {
+                    try {
+                        const raw = localStorage.getItem(k);
+                        return raw ? JSON.parse(raw) : null;
+                    } catch (_) { return null; }
+                };
+                const profU = safeParse('loci_user_profile');
+                const curU = safeParse('loci_current_user');
+                const locU = safeParse('loci_local_user') || window._lociLocalUser || null;
+
+                const activeUid = (fbU && fbU.uid)
+                    || (locU && locU.uid)
+                    || (mgrU && mgrU.uid)
+                    || (curU && curU.uid)
+                    || (profU && profU.uid)
+                    || localStorage.getItem('loci_active_student_uid')
+                    || '';
+
+                const nameCandidates = [
+                    localStorage.getItem('loci_user_custom_name'),
+                    mgrU && (mgrU.displayName || mgrU.username),
+                    fbU && fbU.displayName,
+                    curU && (curU.displayName || curU.username),
+                    profU && (profU.displayName || profU.nickname || profU.username || profU.name),
+                    locU && (locU.displayName || locU.username || locU.name)
+                ];
+                let name = 'Bạn';
+                for (const n of nameCandidates) {
+                    if (n && typeof n === 'string' && n.trim()) {
+                        name = n.trim();
+                        break;
                     }
                 }
-                const customAv = localStorage.getItem('loci_user_custom_avatar');
-                if (customAv && (customAv.includes('/') || customAv.startsWith('data:') || customAv.startsWith('http'))) avatar = customAv;
+
+                const domAvatar = this._getDomAvatarUrl();
+                const avatarCandidates = [
+                    domAvatar,
+                    localStorage.getItem('loci_user_custom_avatar'),
+                    activeUid ? localStorage.getItem('loci_user_avatar_' + activeUid) : null,
+                    activeUid ? localStorage.getItem('loci_avatar_' + activeUid) : null,
+                    mgrU && (mgrU.avatarUrl || mgrU.photoURL || mgrU.avatar),
+                    fbU && fbU.photoURL,
+                    curU && (curU.photoURL || curU.avatarUrl || curU.avatar),
+                    profU && (profU.avatarUrl || profU.photoURL || profU.avatar),
+                    locU && (locU.avatarUrl || locU.photoURL || locU.avatar)
+                ];
+                let avatar = '';
+                for (const cand of avatarCandidates) {
+                    if (this._isAcceptableAvatar(cand)) {
+                        avatar = this._normalizeAssetPath(cand);
+                        break;
+                    }
+                }
+                if (!avatar) {
+                    avatar = this._normalizeAssetPath(randAv || defaultFallback);
+                }
 
                 this.players[0].name = name;
                 this.players[0].avatar = avatar;
@@ -1079,10 +1261,11 @@
         renderPodium() {
             const slot = document.getElementById('olympia-podium-slot');
             if (!slot) return;
+            const fallbackAv = this._normalizeAssetPath('assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp');
             slot.innerHTML = this.players.map((p, idx) => `
                 <div class="player-podium-card ${idx === this.state.finishTurnPlayerIdx && this.currentRoundIndex === 4 ? 'active-turn' : ''} ${p.isUser ? 'is-me' : ''}" id="podium-card-${p.id}">
                     <div class="podium-avatar-wrap">
-                        <img src="${p.avatar}" alt="${p.name}" class="podium-avatar-img" onerror="this.src='assets/images/loci_avatar.jpg'">
+                        <img src="${this._normalizeAssetPath(p.avatar) || fallbackAv}" alt="${p.name}" class="podium-avatar-img" onerror="this.onerror=null;this.src='${fallbackAv}'">
                     </div>
                     <div class="podium-pname" title="${p.name}">${p.isUser ? '' : ''}${p.name}</div>
                     <div class="podium-pschool" title="Đồng Sử Loci">Đồng Sử Loci</div>
@@ -1093,6 +1276,8 @@
 
         // 1. PHÒNG CHỜ (LOBBY): CHỌN CHẾ ĐỘ THI ĐẤU 4 NGƯỜI
         renderLobby() {
+        this.setExamGuard(false);
+        this.syncMyUser();
         this.playLobbyTheme();
             this.currentRoundIndex = 0;
             this.players.forEach(p => p.score = 0);
@@ -1146,9 +1331,11 @@
 
         startMatchmaking() {
             this.stopLobbyTheme();
+            this.syncMyUser();
             const stage = document.getElementById('olympia-main-stage');
             if (!stage) return;
 
+            const fallbackAv = this._normalizeAssetPath('assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp');
             // Nạp 3 đối thủ ảo từ danh sách học sinh
             let opponents = [];
             if (window.LociStudentBotEngine && typeof window.LociStudentBotEngine.getOlympiaOpponents === 'function') {
@@ -1159,7 +1346,7 @@
                     id: b.id || ('bot_' + i),
                     name: 'Đồng Sử ' + b.name,
                     school: 'Đồng Sử Loci',
-                    avatar: b.avatar || 'assets/images/loci_avatar.jpg',
+                    avatar: this._normalizeAssetPath(b.avatar) || fallbackAv,
                     score: 0,
                     isUser: false,
                     speed: 2.0,
@@ -1168,9 +1355,9 @@
             }
             if (!opponents || opponents.length < 3) {
                 opponents = [
-                    { id: 'bot_1', name: 'Đồng Sử Hoàng Huyền Trân', school: 'Đồng Sử Loci', avatar: 'assets/images/avatars/student_2.jpg', score: 0, isUser: false, speed: 2.2, accuracy: 0.8 },
-                    { id: 'bot_2', name: 'Đồng Sử Đặng Thùy Dương', school: 'Đồng Sử Loci', avatar: 'assets/images/avatars/student_6.jpg', score: 0, isUser: false, speed: 2.5, accuracy: 0.75 },
-                    { id: 'bot_3', name: 'Đồng Sử Lý Văn Đoàn', school: 'Đồng Sử Loci', avatar: 'assets/images/avatars/student_7.jpg', score: 0, isUser: false, speed: 2.8, accuracy: 0.7 }
+                    { id: 'bot_1', name: 'Đồng Sử Hoàng Huyền Trân', school: 'Đồng Sử Loci', avatar: 'assets/images/avatars/04-hai-ba-trung.webp', score: 0, isUser: false, speed: 2.2, accuracy: 0.8 },
+                    { id: 'bot_2', name: 'Đồng Sử Đặng Thùy Dương', school: 'Đồng Sử Loci', avatar: 'assets/images/avatars/03-tap-4-avatar-cute-khong-ten_4.webp', score: 0, isUser: false, speed: 2.5, accuracy: 0.75 },
+                    { id: 'bot_3', name: 'Đồng Sử Lý Văn Đoàn', school: 'Đồng Sử Loci', avatar: 'assets/images/avatars/02-tap-4-avatar-cute_2.webp', score: 0, isUser: false, speed: 2.8, accuracy: 0.7 }
                 ];
             }
 
@@ -1184,8 +1371,8 @@
 
                     <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px;">
                         <div style="background: rgba(2, 132, 199, 0.25); border: 2px solid #38bdf8; border-radius: 16px; padding: 14px 6px; text-align: center;">
-                            <img src="${this.players[0].avatar}" style="width: 52px; height: 52px; border-radius: 50%; object-fit: cover; margin-bottom: 8px; border: 2px solid #38bdf8;" onerror="this.src='assets/images/loci_avatar.jpg'">
-                            <div style="font-size: 13px; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${this.players[0].name}</div>
+                            <img id="olympia-match-my-avatar" src="${this._normalizeAssetPath(this.players[0].avatar) || fallbackAv}" style="width: 52px; height: 52px; border-radius: 50%; object-fit: cover; margin-bottom: 8px; border: 2px solid #38bdf8;" onerror="this.onerror=null;this.src='${fallbackAv}'">
+                            <div id="olympia-match-my-name" style="font-size: 13px; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${this.players[0].name}</div>
                             <div style="font-size: 11px; color: #38bdf8; font-weight: 700;">(Bạn - Sẵn sàng)</div>
                         </div>
                         <div id="match-slot-1" style="background: rgba(255, 255, 255, 0.05); border: 1.5px dashed rgba(255, 255, 255, 0.25); border-radius: 16px; padding: 14px 6px; text-align: center;">
@@ -1220,7 +1407,7 @@
                     s1.style.borderColor = '#10b981';
                     s1.style.background = 'rgba(16, 185, 129, 0.15)';
                     s1.innerHTML = `
-                        <img src="${opponents[0].avatar}" style="width: 52px; height: 52px; border-radius: 50%; object-fit: cover; margin-bottom: 8px; border: 2px solid #10b981;" onerror="this.src='assets/images/loci_avatar.jpg'">
+                        <img src="${this._normalizeAssetPath(opponents[0].avatar) || fallbackAv}" style="width: 52px; height: 52px; border-radius: 50%; object-fit: cover; margin-bottom: 8px; border: 2px solid #10b981;" onerror="this.onerror=null;this.src='${fallbackAv}'">
                         <div style="font-size: 13px; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${opponents[0].name}</div>
                         <div style="font-size: 11px; color: #10b981; font-weight: 700;">✓ Đã vào phòng</div>
                     `;
@@ -1235,7 +1422,7 @@
                     s2.style.borderColor = '#10b981';
                     s2.style.background = 'rgba(16, 185, 129, 0.15)';
                     s2.innerHTML = `
-                        <img src="${opponents[1].avatar}" style="width: 52px; height: 52px; border-radius: 50%; object-fit: cover; margin-bottom: 8px; border: 2px solid #10b981;" onerror="this.src='assets/images/loci_avatar.jpg'">
+                        <img src="${this._normalizeAssetPath(opponents[1].avatar) || fallbackAv}" style="width: 52px; height: 52px; border-radius: 50%; object-fit: cover; margin-bottom: 8px; border: 2px solid #10b981;" onerror="this.onerror=null;this.src='${fallbackAv}'">
                         <div style="font-size: 13px; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${opponents[1].name}</div>
                         <div style="font-size: 11px; color: #10b981; font-weight: 700;">✓ Đã vào phòng</div>
                     `;
@@ -1251,7 +1438,7 @@
                     s3.style.borderColor = '#10b981';
                     s3.style.background = 'rgba(16, 185, 129, 0.15)';
                     s3.innerHTML = `
-                        <img src="${opponents[2].avatar}" style="width: 52px; height: 52px; border-radius: 50%; object-fit: cover; margin-bottom: 8px; border: 2px solid #10b981;" onerror="this.src='assets/images/loci_avatar.jpg'">
+                        <img src="${this._normalizeAssetPath(opponents[2].avatar) || fallbackAv}" style="width: 52px; height: 52px; border-radius: 50%; object-fit: cover; margin-bottom: 8px; border: 2px solid #10b981;" onerror="this.onerror=null;this.src='${fallbackAv}'">
                         <div style="font-size: 13px; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${opponents[2].name}</div>
                         <div style="font-size: 11px; color: #10b981; font-weight: 700;">✓ Đã vào phòng</div>
                     `;
@@ -1264,7 +1451,7 @@
             }, 2400);
         },
 
-        setMode(isParty) {
+        async setMode(isParty) {
             this.partyMode = isParty;
             const bAi = document.getElementById('mode-opt-ai');
             const bParty = document.getElementById('mode-opt-party');
@@ -1273,10 +1460,10 @@
                 bParty.style.borderColor = isParty ? '#38bdf8' : 'rgba(148, 163, 184, 0.3)';
             }
             if (isParty) {
-                const n1 = prompt('Nhập tên Đồng Sử 1 (Bạn):', this.players[0].name) || this.players[0].name;
-                const n2 = prompt('Nhập tên Đồng Sử 2:', this.players[1].name) || this.players[1].name;
-                const n3 = prompt('Nhập tên Đồng Sử 3:', this.players[2].name) || this.players[2].name;
-                const n4 = prompt('Nhập tên Đồng Sử 4:', this.players[3].name) || this.players[3].name;
+                const n1 = (await this._dialogPrompt('Nhập tên Đồng Sử 1 (Bạn):', this.players[0].name, 'Thiết Lập Tên')) || this.players[0].name;
+                const n2 = (await this._dialogPrompt('Nhập tên Đồng Sử 2:', this.players[1].name, 'Thiết Lập Tên')) || this.players[1].name;
+                const n3 = (await this._dialogPrompt('Nhập tên Đồng Sử 3:', this.players[2].name, 'Thiết Lập Tên')) || this.players[2].name;
+                const n4 = (await this._dialogPrompt('Nhập tên Đồng Sử 4:', this.players[3].name, 'Thiết Lập Tên')) || this.players[3].name;
                 this.players[0].name = n1;
                 this.players[1].name = n2;
                 this.players[2].name = n3;
@@ -1290,7 +1477,7 @@
         // =========================================================================
         startRound1Warmup() {
             this.stopLobbyTheme();
-            this.isExamLockActive = true;
+            this.setExamGuard(true);
             this.bindAntiCheatLock();
             if (typeof showToast === 'function') {
                 showToast('Phòng thi đã được khóa màn hình! Không thoát tab cho đến khi kết thúc.', 'warning', 4500);
@@ -1492,27 +1679,25 @@
             `;
         },
 
-        solveRow(rowId) {
+        async solveRow(rowId) {
             const obs = this.state.obstacle;
             const row = obs.rows.find(r => r.id === rowId);
             if (!row) return;
 
-            const ans = prompt(`${row.q}
-(${row.clue})
-Nhập câu trả lời của bạn:`);
-            if (!ans) return;
+            const ans = await this._dialogPrompt(`${row.q}\n(${row.clue})\nNhập câu trả lời của bạn:`, '', `Giải Mã Hàng Ngang ${rowId}`);
+            if (!ans || typeof ans !== 'string') return;
 
             const cleanAns = ans.trim().toUpperCase();
             const correctAns = row.answer.toUpperCase();
 
             if (cleanAns === correctAns || cleanAns.replace(/[- ]/g, '') === correctAns.replace(/[- ]/g, '')) {
                 OlympiaAudio.correct();
-                alert(`CHÍNH XÁC! Bạn nhận được +10 điểm và mở miếng ghép số ${rowId}!`);
+                await this._dialogAlert(`CHÍNH XÁC! Bạn nhận được +10 điểm và mở miếng ghép số ${rowId}!`, 'Chính Xác', 'success');
                 this.players[0].score += 10;
                 this.state.obstacleRowsSolved.push(rowId);
             } else {
                 OlympiaAudio.wrong();
-                alert(`Chưa chính xác! Đáp án đúng là: ${row.answer}. Miếng ghép số ${rowId} được hé mở.`);
+                await this._dialogAlert(`Chưa chính xác! Đáp án đúng là: ${row.answer}. Miếng ghép số ${rowId} được hé mở.`, 'Chưa Chính Xác', 'warning');
                 this.state.obstacleRowsSolved.push(rowId);
             }
             this.renderPodium();
@@ -1520,22 +1705,22 @@ Nhập câu trả lời của bạn:`);
 
             // AI Đồng Sử có thể bấm chuông sau khi 2-3 hàng ngang đã mở
             if (!this.partyMode && this.state.obstacleRowsSolved.length >= 2 && Math.random() < 0.45) {
-                setTimeout(() => {
+                setTimeout(async () => {
                     const aiIdx = Math.floor(Math.random() * 3 + 1);
                     OlympiaAudio.bell();
-                    alert(`THÍ SINH ${this.players[aiIdx].name} (${this.players[aiIdx].school}) ĐÃ BẤM CHUÔNG XIN TRẢ LỜI CHƯỚNG NGẠI VẬT!`);
-                    alert(`Đồng Sử ${this.players[aiIdx].name} đưa ra đáp án: "${obs.keyword}" và CHÍNH XÁC TUYỆT ĐỐI!`);
+                    await this._dialogAlert(`🔔 THÍ SINH ${this.players[aiIdx].name} (${this.players[aiIdx].school}) ĐÃ BẤM CHUÔNG XIN TRẢ LỜI CHƯỚNG NGẠI VẬT!`, 'Tín Hiệu Chuông', 'info');
+                    await this._dialogAlert(`Đồng Sử ${this.players[aiIdx].name} đưa ra đáp án: "${obs.keyword}" và CHÍNH XÁC TUYỆT ĐỐI!`, 'Kết Quả Chướng Ngại Vật', 'info');
                     this.players[aiIdx].score += 60;
                     this.finishRound2(this.players[aiIdx].name);
                 }, 800);
             }
         },
 
-        promptGuessCNV() {
+        async promptGuessCNV() {
             OlympiaAudio.bell();
             const obs = this.state.obstacle;
-            const ans = prompt(`BẠN ĐÃ BẤM CHUÔNG! Hãy nhập từ khóa Chướng ngại vật (${obs.charCount}):`);
-            if (!ans) return;
+            const ans = await this._dialogPrompt(`BẠN ĐÃ BẤM CHUÔNG! Hãy nhập từ khóa Chướng ngại vật (${obs.charCount}):`, '', 'Giải Mã Chướng Ngại Vật');
+            if (!ans || typeof ans !== 'string') return;
 
             const cleanAns = ans.trim().toUpperCase().replace(/[- ]/g, '');
             const correctAns = obs.keyword.toUpperCase().replace(/[- ]/g, '');
@@ -1543,13 +1728,12 @@ Nhập câu trả lời của bạn:`);
             if (cleanAns === correctAns) {
                 OlympiaAudio.fanfare();
                 const bonus = 80 - (this.state.obstacleRowsSolved.length * 15);
-                alert(`XUẤT SẮC! BẠN ĐÃ GIẢI ĐƯỢC CHƯỚNG NGẠI VẬT: "${obs.keyword}"!
-Bạn nhận được +${bonus} điểm!`);
+                await this._dialogAlert(`XUẤT SẮC! BẠN ĐÃ GIẢI ĐƯỢC CHƯỚNG NGẠI VẬT: "${obs.keyword}"!\nBạn nhận được +${bonus} điểm!`, 'Giải Mã Thành Công', 'success');
                 this.players[0].score += bonus;
                 this.finishRound2(this.players[0].name);
             } else {
                 OlympiaAudio.buzzer();
-                alert(`RẤT TIẾC! Câu trả lời "${ans}" chưa chính xác. Bạn bị khóa chuông trong phần thi Vượt chướng ngại vật!`);
+                await this._dialogAlert(`RẤT TIẾC! Câu trả lời "${ans}" chưa chính xác. Bạn bị khóa chuông trong phần thi Vượt chướng ngại vật!`, 'Khóa Chuông', 'error');
                 this.state.obstacleBuzzerLocked = true;
                 this.renderRound2();
             }
@@ -1560,6 +1744,7 @@ Bạn nhận được +${bonus} điểm!`);
             const stage = document.getElementById('olympia-main-stage');
             if (!stage) return;
             const obs = this.state.obstacle;
+            const fallbackAv = this._normalizeAssetPath('assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp');
 
             stage.innerHTML = `
                 <div style="text-align: center; padding: 20px 0;">
@@ -1568,7 +1753,7 @@ Bạn nhận được +${bonus} điểm!`);
                     <p style="font-size: 14px; color: #94a3b8; margin: 0 0 20px;">${obs.imageCaption}</p>
 
                     <div style="max-width: 440px; margin: 0 auto 24px; border-radius: 18px; overflow: hidden; border: 2px solid #10b981; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
-                        <img src="${obs.hintImg}" alt="${obs.keyword}" style="width: 100%; display: block;" onerror="this.src='assets/images/loci_avatar.jpg'">
+                        <img src="${this._normalizeAssetPath(obs.hintImg)}" alt="${obs.keyword}" style="width: 100%; display: block;" onerror="this.onerror=null;this.src='${fallbackAv}'">
                     </div>
 
                     <button type="button" onclick="window.OlympiaLociEngine.startRound3Speedup()"
@@ -1785,7 +1970,7 @@ Bạn nhận được +${bonus} điểm!`);
             btn.innerHTML = '<span>ĐÃ ĐẶT NGÔI SAO HY VỌNG (x2)!</span>';
         },
 
-        answerRound4(chosen, correct, pts) {
+        async answerRound4(chosen, correct, pts) {
             const p = this.players[this.state.finishTurnPlayerIdx];
             const isCorrect = chosen === correct;
             const star = this.state.hopeStarActive;
@@ -1794,25 +1979,25 @@ Bạn nhận được +${bonus} điểm!`);
                 OlympiaAudio.correct();
                 const gained = star ? pts * 2 : pts;
                 p.score += gained;
-                alert(`CHÍNH XÁC! ${p.name} nhận được +${gained} điểm ${star ? '(Đã nhân đôi Ngôi sao hy vọng)' : ''}!`);
+                await this._dialogAlert(`CHÍNH XÁC! ${p.name} nhận được +${gained} điểm ${star ? '(Đã nhân đôi Ngôi sao hy vọng ⭐)' : ''}!`, 'Chính Xác', 'success');
             } else {
                 OlympiaAudio.wrong();
                 const lost = star ? pts : 0;
                 p.score -= lost;
-                alert(`CHƯA CHÍNH XÁC! ${p.name} bị trừ ${lost} điểm. Chuông giành quyền trả lời mở ra cho 3 Đồng Sử còn lại!`);
+                await this._dialogAlert(`CHƯA CHÍNH XÁC! ${p.name} bị trừ ${lost} điểm. Chuông giành quyền trả lời mở ra cho 3 Đồng Sử còn lại!`, 'Chưa Chính Xác', 'warning');
                 // 3 Đồng Sử còn lại bấm chuông
                 if (!this.partyMode) {
                     const stealerIdx = Math.floor(Math.random() * 3 + 1);
                     OlympiaAudio.bell();
-                    alert(`Đồng Sử ${this.players[stealerIdx].name} bấm chuông giành quyền trả lời!`);
+                    await this._dialogAlert(`🔔 Đồng Sử ${this.players[stealerIdx].name} bấm chuông giành quyền trả lời!`, 'Giành Quyền Trả Lời', 'info');
                     if (Math.random() < 0.6) {
                         OlympiaAudio.correct();
                         this.players[stealerIdx].score += pts;
-                        alert(`Đồng Sử ${this.players[stealerIdx].name} trả lời đúng và nhận được +${pts} điểm!`);
+                        await this._dialogAlert(`Đồng Sử ${this.players[stealerIdx].name} trả lời đúng và nhận được +${pts} điểm!`, 'Kết Quả Cướp Điểm', 'info');
                     } else {
                         OlympiaAudio.buzzer();
                         this.players[stealerIdx].score -= Math.floor(pts / 2);
-                        alert(`Đồng Sử ${this.players[stealerIdx].name} trả lời sai và bị trừ ${Math.floor(pts / 2)} điểm!`);
+                        await this._dialogAlert(`Đồng Sử ${this.players[stealerIdx].name} trả lời sai và bị trừ ${Math.floor(pts / 2)} điểm!`, 'Kết Quả Cướp Điểm', 'info');
                     }
                 }
             }
@@ -1834,7 +2019,8 @@ Bạn nhận được +${bonus} điểm!`);
         // =========================================================================
         renderCoronationCeremony() {
             this.currentRoundIndex = 5;
-            this.isExamLockActive = false; // Hoàn thành bài thi hợp lệ
+            this.setExamGuard(false); // Hoàn thành bài thi hợp lệ
+            this.syncMyUser();
             OlympiaAudio.fanfare();
             this.renderPodium();
 
@@ -1857,6 +2043,7 @@ Bạn nhận được +${bonus} điểm!`);
                 window.LociAccountManager.awardLociCup(myRank, xpMap[myRank] || 50, rankPointsMap[myRank] || 10);
             }
 
+            const fallbackAv = this._normalizeAssetPath('assets/images/avatars/03-tap-4-avatar-cute-khong-ten_1.webp');
             stage.innerHTML = `
                 <div style="text-align: center; padding: 20px 0;">
                     <div style="font-size: 64px; margin-bottom: 8px; animation: starGlow 1.5s infinite alternate;"></div>
@@ -1871,7 +2058,8 @@ Bạn nhận được +${bonus} điểm!`);
                     <div style="display: flex; justify-content: center; align-items: flex-end; gap: 14px; max-width: 650px; margin: 0 auto 30px; padding: 0 10px;">
                         <!-- HẠNG 2 -->
                         <div style="flex: 1; text-align: center;">
-                            <div style="font-size: 18px; margin-bottom: 4px;"></div>
+                            <div style="font-size: 18px; margin-bottom: 4px;">🥈</div>
+                            <img src="${this._normalizeAssetPath(ranking[1].avatar) || fallbackAv}" alt="${ranking[1].name}" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid #cbd5e1; margin-bottom: 4px;" onerror="this.onerror=null;this.src='${fallbackAv}'">
                             <div style="font-size: 13px; font-weight: 800; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${ranking[1].name}</div>
                             <div style="font-size: 16px; font-weight: 900; color: #cbd5e1; margin-bottom: 8px;">${ranking[1].score}đ</div>
                             <div style="background: linear-gradient(180deg, #94a3b8, #475569); height: 90px; border-radius: 12px 12px 0 0; display: grid; place-items: center; font-size: 20px; font-weight: 900; color: #fff;">2</div>
@@ -1879,7 +2067,8 @@ Bạn nhận được +${bonus} điểm!`);
 
                         <!-- HẠNG 1 (QUÁN QUÂN) -->
                         <div style="flex: 1.25; text-align: center;">
-                            <div style="font-size: 32px; margin-bottom: 4px; animation: starGlow 1s infinite alternate;"></div>
+                            <div style="font-size: 32px; margin-bottom: 4px; animation: starGlow 1s infinite alternate;">👑</div>
+                            <img src="${this._normalizeAssetPath(ranking[0].avatar) || fallbackAv}" alt="${ranking[0].name}" style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 3px solid #fde047; box-shadow: 0 0 18px rgba(250,204,21,0.55); margin-bottom: 4px;" onerror="this.onerror=null;this.src='${fallbackAv}'">
                             <div style="font-size: 15px; font-weight: 900; color: #fde047; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${ranking[0].name}</div>
                             <div style="font-size: 22px; font-weight: 900; color: #facc15; margin-bottom: 8px;">${ranking[0].score}đ</div>
                             <div style="background: linear-gradient(180deg, #eab308, #ca8a04); height: 135px; border-radius: 16px 16px 0 0; display: grid; place-items: center; font-size: 28px; font-weight: 900; color: #fff; box-shadow: 0 0 30px rgba(234, 179, 8, 0.5);">1</div>
@@ -1887,7 +2076,8 @@ Bạn nhận được +${bonus} điểm!`);
 
                         <!-- HẠNG 3 -->
                         <div style="flex: 1; text-align: center;">
-                            <div style="font-size: 18px; margin-bottom: 4px;"></div>
+                            <div style="font-size: 18px; margin-bottom: 4px;">🥉</div>
+                            <img src="${this._normalizeAssetPath(ranking[2].avatar) || fallbackAv}" alt="${ranking[2].name}" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid #d97706; margin-bottom: 4px;" onerror="this.onerror=null;this.src='${fallbackAv}'">
                             <div style="font-size: 13px; font-weight: 800; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${ranking[2].name}</div>
                             <div style="font-size: 16px; font-weight: 900; color: #cbd5e1; margin-bottom: 8px;">${ranking[2].score}đ</div>
                             <div style="background: linear-gradient(180deg, #b45309, #78350f); height: 70px; border-radius: 12px 12px 0 0; display: grid; place-items: center; font-size: 18px; font-weight: 900; color: #fff;">3</div>
