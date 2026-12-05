@@ -142,11 +142,16 @@
         var sp = new URLSearchParams(window.location.search || '');
         var lesson = (sp.get('lesson') || sp.get('bai') || '').toLowerCase();
         var customM = (sp.get('model') || '').trim();
-        var roomFile = 'trien_lam_nau.glb?v=9.0';
-        if (lesson === 'bai_7' || lesson === '7' || (customM && /commercial|building|backrooms/i.test(customM))) {
-          roomFile = 'big_square_commercial_building_opt.glb?v=9.0';
-        } else if (lesson === 'bai_8' || lesson === '8' || (customM && /city|abandoned/i.test(customM))) {
-          roomFile = 'abandoned_city_street_opt.glb?v=9.0';
+        var isTour = (sp.get('mode') || sp.get('space_mode') || '').toLowerCase() === 'tour';
+        var roomFile = 'big_room_study.glb?v=1.0';
+        if (isTour || (customM && !/big_room/i.test(customM))) {
+          if (lesson === 'bai_7' || lesson === '7' || (customM && /commercial|building|backrooms/i.test(customM))) {
+            roomFile = 'big_square_commercial_building_opt.glb?v=9.0';
+          } else if (lesson === 'bai_8' || lesson === '8' || (customM && /city|abandoned/i.test(customM))) {
+            roomFile = 'abandoned_city_street_opt.glb?v=9.0';
+          } else {
+            roomFile = 'trien_lam_nau.glb?v=9.0';
+          }
         }
         var addPreload = function (href, asType, isCors) {
           var l = document.createElement('link');
@@ -4722,6 +4727,28 @@
       <span>Ôn tập Ký ức [R]</span>
     </button>
 
+    <button id="btn-study-tour-switch" onclick="if (typeof window.toggleStudyTourSpace === 'function') window.toggleStudyTourSpace();"
+      title="Chuyển nhanh giữa Chế độ Gốc Học Tập (Big Room) và Chế độ Tham quan không gian kiến trúc" style="
+              background: linear-gradient(135deg, rgba(16, 185, 129, 0.92), rgba(5, 150, 105, 0.92));
+              border: 1.5px solid #34d399;
+              color: #ffffff;
+              padding: 6px 14px;
+              border-radius: 99px;
+              font-size: 12.5px;
+              font-weight: 800;
+              cursor: pointer;
+              display: flex;
+              align-items: center;
+              gap: 6px;
+              box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
+              transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+              white-space: nowrap;
+              user-select: none;
+            " onmouseover="this.style.transform='scale(1.06)'; this.style.filter='brightness(1.15)';"
+      onmouseout="this.style.transform='scale(1)'; this.style.filter='brightness(1)';">
+      <span id="btn-study-tour-label">🔭 Tham quan</span>
+    </button>
+
 
   </div>
 
@@ -6015,23 +6042,57 @@
       return v;
     }
     const LESSON_PARAM = normalizeLessonKey(urlParams.get('lesson') || urlParams.get('bai'));
+    const IS_TOUR_SPACE_MODE = (urlParams.get('mode') || urlParams.get('space_mode') || '').toLowerCase() === 'tour';
 
-    // Không gian 3D riêng biệt chuẩn cho Bài 7 (Commercial Building) và Bài 8 (Abandoned City Street)
-    if (LESSON_PARAM === 'bai_7' || (customModelUrl && (customModelUrl.includes('building') || customModelUrl.includes('commercial') || customModelUrl.includes('backrooms')))) {
-      customModelUrl = 'big_square_commercial_building_opt.glb';
-    } else if (LESSON_PARAM === 'bai_8' || (customModelUrl && (customModelUrl.includes('city') || customModelUrl.includes('abandoned')))) {
-      customModelUrl = 'abandoned_city_street_opt.glb';
-    } else if (!customModelUrl || customModelUrl.includes('trien_lam_nau')) {
-      customModelUrl = 'trien_lam_nau.glb';
+    // Không gian 3D: Mặc định (Chế độ Gốc Học Tập) dùng Big Room (big_room_study.glb);
+    // Khi bật Chế độ Tham quan (?mode=tour) dùng các không gian kiến trúc riêng của từng bài.
+    if (IS_TOUR_SPACE_MODE) {
+      if (LESSON_PARAM === 'bai_7' || (customModelUrl && (customModelUrl.includes('building') || customModelUrl.includes('commercial') || customModelUrl.includes('backrooms')))) {
+        customModelUrl = 'big_square_commercial_building_opt.glb';
+      } else if (LESSON_PARAM === 'bai_8' || (customModelUrl && (customModelUrl.includes('city') || customModelUrl.includes('abandoned')))) {
+        customModelUrl = 'abandoned_city_street_opt.glb';
+      } else {
+        customModelUrl = 'trien_lam_nau.glb';
+      }
+    } else if (!customModelUrl || customModelUrl.includes('big_room') || customModelUrl.includes('trien_lam_nau') || customModelUrl.includes('commercial') || customModelUrl.includes('building') || customModelUrl.includes('abandoned') || customModelUrl.includes('city')) {
+      customModelUrl = 'big_room_study.glb';
     }
 
-    // Kiểm tra nếu là không gian Loci 3D tiêu chuẩn (Bài 6, Bài 7, Bài 8 hoặc Triển lãm Nâu)
+    // Kiểm tra nếu là không gian Loci 3D tiêu chuẩn (Bài 6, Bài 7, Bài 8 hoặc Big Room Học Tập)
     const isBrownGallery = true; // Toàn bộ không gian 3D Bài 6, 7, 8 đều dùng hệ thống 3D Loci sa bàn + Dual Tabs
 
     // Chế độ bài học: ?lesson=bai_6 ... -> nạp sẵn các mốc chuẩn (khóa nội dung, chỉ cho kéo thả vị trí)
     const LESSON_KEY = LESSON_PARAM;
     const EFFECTIVE_LESSON_KEY = LESSON_KEY || (customModelUrl.includes('commercial') || customModelUrl.includes('building') ? 'bai_7' : (customModelUrl.includes('city') || customModelUrl.includes('abandoned') ? 'bai_8' : 'bai_6'));
     window.EFFECTIVE_LESSON_KEY = EFFECTIVE_LESSON_KEY;
+    window.IS_TOUR_SPACE_MODE = IS_TOUR_SPACE_MODE;
+    window.toggleStudyTourSpace = function () {
+      const sp = new URLSearchParams(window.location.search);
+      const lKey = EFFECTIVE_LESSON_KEY || 'bai_6';
+      sp.set('lesson', lKey);
+      sp.set('skip_start', '1');
+      sp.set('direct', '1');
+      if (IS_TOUR_SPACE_MODE) {
+        sp.delete('mode');
+        sp.delete('space_mode');
+        sp.delete('preview');
+        sp.set('model', 'big_room_study.glb');
+      } else {
+        const tourMap = {
+          bai_6: 'trien_lam_nau.glb',
+          bai_7: 'big_square_commercial_building_opt.glb',
+          bai_8: 'abandoned_city_street_opt.glb'
+        };
+        sp.set('mode', 'tour');
+        sp.set('preview', 'guest');
+        sp.set('model', tourMap[lKey] || 'trien_lam_nau.glb');
+      }
+      window.location.search = '?' + sp.toString();
+    };
+    const _switchLbl = document.getElementById('btn-study-tour-label');
+    if (_switchLbl) {
+      _switchLbl.textContent = IS_TOUR_SPACE_MODE ? '📚 Về Gốc Học Tập' : '🔭 Chế độ Tham quan';
+    }
     const LESSON_DATA = (EFFECTIVE_LESSON_KEY && window.LOCI_ANCHORS && window.LOCI_ANCHORS[EFFECTIVE_LESSON_KEY]) ? window.LOCI_ANCHORS[EFFECTIVE_LESSON_KEY] : null;
 
     // Tạo khóa lưu trữ riêng rẽ cho từng model (và từng bài) để các mốc không bị trùng lặp
@@ -6043,8 +6104,9 @@
     const rHud = document.getElementById('loci-route-hud');
     // rHud disabled
     if (hudSpaceTitleEl) {
-      const spaceDisplayName = urlParams.get('name') || (EFFECTIVE_LESSON_KEY === 'bai_7' ? 'Không gian Bài 7' : (EFFECTIVE_LESSON_KEY === 'bai_8' ? 'Không gian Bài 8' : (isBrownGallery ? 'Triển lãm Nâu' : 'Phòng Loft')));
-      hudSpaceTitleEl.textContent = ` ${spaceDisplayName}${LESSON_DATA ? ' · ' + LESSON_DATA.title : ''}`;
+      const modeTag = IS_TOUR_SPACE_MODE ? '🔭 Tham quan' : '📚 Gốc Học Tập (Big Room)';
+      const spaceDisplayName = urlParams.get('name') || (EFFECTIVE_LESSON_KEY === 'bai_7' ? 'Không gian Bài 7' : (EFFECTIVE_LESSON_KEY === 'bai_8' ? 'Không gian Bài 8' : 'Không gian Bài 6'));
+      hudSpaceTitleEl.textContent = ` ${modeTag} · ${spaceDisplayName}${LESSON_DATA ? ' · ' + LESSON_DATA.title : ''}`;
     }
 
     // Cập nhật nhãn và tương tác cho các nút Mốc nhanh trên HUD theo bài học hiện tại
@@ -13486,17 +13548,25 @@
     const CDN_3D_BASE = 'https://loci-3d-assets.pages.dev';
     const isOnlineHttp = typeof window !== 'undefined' && window.location && /^https?:/i.test(window.location.protocol || '');
 
-    let targetRoomFile = 'trien_lam_nau.glb';
-    if (EFFECTIVE_LESSON_KEY === 'bai_7' || (customModelUrl && (customModelUrl.includes('commercial') || customModelUrl.includes('building') || customModelUrl.includes('backrooms')))) {
-      targetRoomFile = 'big_square_commercial_building_opt.glb';
-    } else if (EFFECTIVE_LESSON_KEY === 'bai_8' || (customModelUrl && (customModelUrl.includes('city') || customModelUrl.includes('abandoned')))) {
-      targetRoomFile = 'abandoned_city_street_opt.glb';
+    let targetRoomFile = 'big_room_study.glb';
+    if (IS_TOUR_SPACE_MODE || (customModelUrl && !customModelUrl.includes('big_room'))) {
+      if (EFFECTIVE_LESSON_KEY === 'bai_7' || (customModelUrl && (customModelUrl.includes('commercial') || customModelUrl.includes('building') || customModelUrl.includes('backrooms')))) {
+        targetRoomFile = 'big_square_commercial_building_opt.glb';
+      } else if (EFFECTIVE_LESSON_KEY === 'bai_8' || (customModelUrl && (customModelUrl.includes('city') || customModelUrl.includes('abandoned')))) {
+        targetRoomFile = 'abandoned_city_street_opt.glb';
+      } else {
+        targetRoomFile = 'trien_lam_nau.glb';
+      }
     }
 
     if (isOnlineHttp) MODEL_PATHS.push('/' + targetRoomFile + cb);
     MODEL_PATHS.push('./' + targetRoomFile + cb);
     MODEL_PATHS.push('./app/' + targetRoomFile + cb);
     MODEL_PATHS.push('../' + targetRoomFile + cb);
+    if (targetRoomFile === 'big_room_study.glb') {
+      MODEL_PATHS.push('./assets/models/bai8/big_room_opt.glb' + cb);
+      MODEL_PATHS.push('../assets/models/bai8/big_room_opt.glb' + cb);
+    }
     if (isOnlineHttp) MODEL_PATHS.push(CDN_3D_BASE + '/' + targetRoomFile + cb);
 
     let roomMesh = null;
@@ -13594,7 +13664,13 @@
         const center = box.getCenter(new THREE.Vector3());
 
         // Căn giữa và điều chỉnh kích thước không gian chuẩn xác
-        if (EFFECTIVE_LESSON_KEY === 'bai_8') {
+        if (targetRoomFile.includes('big_room')) {
+          const maxHoriz = Math.max(size.x || 1, size.z || 1);
+          const s = maxHoriz > 120 ? (26 / maxHoriz) : 1.0;
+          roomMesh.scale.setScalar(s);
+          roomMesh.position.set(-center.x * s, 0, -center.z * s);
+          roomMesh.rotation.set(0, 0, 0);
+        } else if (EFFECTIVE_LESSON_KEY === 'bai_8' && IS_TOUR_SPACE_MODE) {
           // [YÊU CẦU NGƯỜI DÙNG]: Mở rộng đại lộ Bài 8 khoáng đạt, rộng rãi (tỉ lệ 1.45x)
           roomMesh.scale.set(1.45, 1.25, 1.45);
           roomMesh.position.set(-center.x * 1.45, 0, -center.z * 1.45);

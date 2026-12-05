@@ -15740,24 +15740,27 @@
         // Mỗi không gian: file (so với thư mục model), dung lượng, ảnh nền có sẵn hoặc màu + biểu tượng (Calm Blue + Soft Green + Light Neutral)
         const SPACES = [
             {
-                name: 'Triển lãm Nâu (Bài 6)',
-                note: '9 mốc 3D Loci chân thực · Cách mạng Tháng Tám (1945) · Tư liệu SGK Lịch sử 12',
-                file: 'trien_lam_nau.glb',
+                name: 'Không gian Bài 6 (Cách mạng Tháng Tám)',
+                note: '9 mốc 3D Loci chân thực · Gốc học tập Big Room nhẹ mượt · Hỗ trợ Tham quan Triển lãm Nâu',
+                file: 'big_room_study.glb',
+                tourFile: 'trien_lam_nau.glb',
                 img: 'assets/images/bai6/tram5_bac_bo_phu.jpg',
                 lesson: 'bai_6',
                 def: true
             },
             {
                 name: 'Không gian Bài 7 (Kháng chiến chống Pháp)',
-                note: '9 mốc Kháng chiến chống thực dân Pháp (1945 – 1954) · Chiến dịch Điện Biên Phủ',
-                file: 'big_square_commercial_building_opt.glb?v=7.3',
+                note: '9 mốc Kháng chiến chống thực dân Pháp (1945 – 1954) · Gốc học tập Big Room · Có Tham quan 3D',
+                file: 'big_room_study.glb',
+                tourFile: 'big_square_commercial_building_opt.glb?v=7.3',
                 img: 'assets/images/bai7/tram5.jpg',
                 lesson: 'bai_7'
             },
             {
                 name: 'Không gian Bài 8 (Kháng chiến chống Mỹ)',
-                note: '9 mốc Kháng chiến chống Mỹ cứu nước (1954 – 1975) · Chiến dịch Hồ Chí Minh',
-                file: 'abandoned_city_street_opt.glb?v=8.3',
+                note: '9 mốc Kháng chiến chống Mỹ cứu nước (1954 – 1975) · Gốc học tập Big Room · Có Tham quan 3D',
+                file: 'big_room_study.glb',
+                tourFile: 'abandoned_city_street_opt.glb?v=8.3',
                 img: 'assets/images/bai8/b8_img15.jpg',
                 lesson: 'bai_8'
             },
@@ -15772,7 +15775,7 @@
         const grid = document.getElementById('space-grid');
         grid.innerHTML = SPACES.map(s => {
             let modelPath = s.file;
-            if (modelPath && !modelPath.startsWith('Không gian chuẩn') && !modelPath.startsWith('model không gian 3d') && !modelPath.endsWith('trien_lam_nau.glb') && !modelPath.includes('commercial_building') && !modelPath.includes('abandoned_city') && !modelPath.includes('backrooms')) {
+            if (modelPath && !modelPath.startsWith('Không gian chuẩn') && !modelPath.startsWith('model không gian 3d') && !modelPath.endsWith('trien_lam_nau.glb') && !modelPath.includes('big_room') && !modelPath.includes('commercial_building') && !modelPath.includes('abandoned_city') && !modelPath.includes('backrooms')) {
                 modelPath = BASE + modelPath;
             }
             // Dùng đường dẫn phù hợp theo ngữ cảnh: nếu đang ở trong thư mục /app/ thì gọi 'index.html', nếu ở ngoài root thì gọi 'app/index.html'
@@ -15787,13 +15790,21 @@
                 }
                 href += '&skip_start=1&direct=1';
             }
+            const tourHref = s.tourFile
+                ? (appPathPrefix + 'index.html?model=' + encodeURIComponent(s.tourFile) + '&name=' + encodeURIComponent(s.name + ' (Tham quan)') + (s.lesson ? '&lesson=' + encodeURIComponent(s.lesson) : '') + '&skip_start=1&direct=1')
+                : '';
             const thumbStyle = `background: url('${s.img}') center/cover no-repeat;`;
             let badge = s.customBadge || '9 MỐC 3D • SGK MỚI';
             if (s.lesson === 'bai_6') badge = '9 MỐC 3D • CÁCH MẠNG T8';
             else if (s.lesson === 'bai_7') badge = '5 MỐC 3D • ĐIỆN BIÊN PHỦ';
             else if (s.lesson === 'bai_8') badge = '9 MỐC 3D • VĨ TUYẾN 17';
 
-            const footerActionHtml = `
+            const footerActionHtml = s.tourFile ? `
+                    <div class="space-footer-action" style="gap:6px;flex-wrap:wrap;">
+                        <span class="space-status-ready">📚 Gốc Học Tập</span>
+                        <span class="space-enter-btn" style="font-size:11.5px;padding:4px 9px;border-radius:8px;background:rgba(16,185,129,0.14);color:#047857;border:1px solid rgba(16,185,129,0.35);" onclick="event.preventDefault(); event.stopPropagation(); window.enterSpatialRoom('${tourHref}', '${s.name}', '${s.lesson}', true)" title="Tham quan không gian kiến trúc gốc">🔭 Tham quan</span>
+                        <span class="space-enter-btn">Học tập ➔</span>
+                    </div>` : `
                     <div class="space-footer-action">
                         <span class="space-status-ready">● Sẵn sàng ôn luyện</span>
                         <span class="space-enter-btn">Vào phòng ➔</span>
@@ -15818,9 +15829,9 @@
             const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
             if (conn && (conn.saveData || conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g')) return;
             const ROOM_BY_LESSON = {
-                bai_6: '/trien_lam_nau.glb?v=10.0',
-                bai_7: '/big_square_commercial_building_opt.glb?v=10.0',
-                bai_8: '/abandoned_city_street_opt.glb?v=10.0'
+                bai_6: '/big_room_study.glb?v=1.0',
+                bai_7: '/big_room_study.glb?v=1.0',
+                bai_8: '/big_room_study.glb?v=1.0'
             };
             const warmed = new Set();
             async function warmRoomGlb(url) {
