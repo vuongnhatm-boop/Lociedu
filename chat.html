@@ -2935,6 +2935,16 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
         window.submitChatForm = function() {
             const input = document.getElementById('input');
             const val = (input && input.value ? input.value : '').trim();
+            if (val && window.LociPersonalSchedule) {
+                try {
+                    window.LociPersonalSchedule.recordInteraction({
+                        type: 'ai_chat',
+                        lessonKey: /bài\s*7|điện biên/i.test(val) ? 'bai_7' : (/bài\s*8|1975|chống mỹ/i.test(val) ? 'bai_8' : 'bai_6'),
+                        quality: 4,
+                        label: 'Hỏi Gia sư AI: ' + val.slice(0, 60)
+                    });
+                } catch (_) {}
+            }
             if (typeof window.__realSubmitChatForm === 'function') {
                 window.__realSubmitChatForm();
             } else if (val || window.currentAttachment) {
@@ -5388,6 +5398,7 @@ Hoặc tag: [ACTION:TELEPORT:tên_mốc], [ACTION:QUIZ_START], [ACTION:PROGRESS_
     </div>
   </div>
 
+  <script src="loci_personal_schedule.js" onerror="this.onerror=null;this.src='app/loci_personal_schedule.js'"></script>
   <script src="loci_remote_bridge.js" onerror="this.onerror=null;this.src='app/loci_remote_bridge.js'"></script>
 </body>
 

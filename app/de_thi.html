@@ -2428,6 +2428,14 @@
                     if (window.LociProgression && exam.lessonId) {
                         window.LociProgression.recordQuizScore(exam.lessonId, totalScore * 10);
                     }
+                    if (window.LociPersonalSchedule) {
+                        window.LociPersonalSchedule.recordInteraction({
+                            type: 'exam',
+                            lessonKey: exam.lessonId || 'bai_6',
+                            score: totalScore,
+                            label: 'Hoàn thành đề ' + (exam.code || '') + ' (' + totalScore + '/10)'
+                        });
+                    }
                 } catch (_) {}
                 clearState();
 
@@ -2616,6 +2624,7 @@
             boot();
         })();
     </script>
+    <script src="loci_personal_schedule.js" onerror="this.onerror=null;this.src='../loci_personal_schedule.js'"></script>
     <script src="loci_remote_bridge.js" onerror="this.onerror=null;this.src='/loci_remote_bridge.js'"></script>
 </body>
 

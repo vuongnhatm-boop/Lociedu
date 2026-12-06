@@ -487,7 +487,7 @@
         <div class="spacer"></div>
         <div class="who" id="who">Đang kiểm tra quyền…</div>
         <button class="act" id="topbar-remote" style="display:none; background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8;">Điều khiển từ xa</button>
-        <button class="act" id="topbar-kc" style="display:none; background:#ecfdf5; border-color:#a7f3d0; color:#065f46;" onclick="window.open('kiem_chung_bai6.html','_blank')">Kiểm chứng Bài 6 (74+74)</button>
+        <button class="act" id="topbar-kc" style="display:none; background:#ecfdf5; border-color:#a7f3d0; color:#065f46;" onclick="window.open('kiem_chung_bai6.html','_blank')">Khảo sát & Kiểm chứng (87+87)</button>
         <button class="act" id="topbar-exit-hash" style="display:none">Thoát hashadmin</button>
         <button class="act" id="topbar-logout" style="display:none">Đăng xuất</button>
         <button class="act" onclick="location.href='portal_v2.html'">← Về portal</button>
@@ -508,6 +508,7 @@
 
     <script src="app/qrcode.min.js" onerror="this.onerror=null;this.src='qrcode.min.js'"></script>
     <script src="loci_remote_bridge.js" onerror="this.onerror=null;this.src='app/loci_remote_bridge.js'"></script>
+    <script src="loci_personal_schedule.js" onerror="this.onerror=null;this.src='app/loci_personal_schedule.js'"></script>
     <script type="module">
         import { LociFirebase } from './firebase_service.js';
         import { Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -835,7 +836,7 @@
                     ['posts', 'Bài viết'],
                     ['logs', 'Kiểm duyệt'],
                     ['data', 'Dữ liệu'],
-                    ['verify6', 'Kiểm chứng Bài 6 (74+74)']
+                    ['verify6', 'Khảo sát & Kiểm chứng (87+87)']
                 ].map(([id, label]) => `<button class="tab${activeTab === id ? ' active' : ''}" data-tab="${id}">${label}</button>`).join('')}
             </div>
             <div class="panel" id="tab-panel"></div>`;
@@ -1054,9 +1055,9 @@
             if (!panel) return;
             panel.innerHTML = `
                 <div class="toolbar" style="margin-bottom:12px;">
-                    <span class="sub">Khu vực chỉ dành cho Quản trị viên — So sánh 74 HS Thực nghiệm vs 74 HS Đối chứng trên cùng đề chuẩn Bài 6</span>
+                    <span class="sub">Khu vực chỉ dành cho Quản trị viên — So sánh 87 HS Thực nghiệm vs 87 HS Đối chứng (174 HS) — Đề chuẩn Bài 6 & Khảo sát Likert 20 câu</span>
                     <div style="flex:1"></div>
-                    <a class="act primary" href="kiem_chung_bai6.html" target="_blank" style="text-decoration:none;">↗ Mở toàn màn hình</a>
+                    <a class="act primary" href="kiem_chung_bai6.html" target="_blank" style="text-decoration:none;">Mở toàn màn hình</a>
                 </div>
                 <iframe src="kiem_chung_bai6.html?embed=1" style="width:100%; height:82vh; border:1px solid var(--line); border-radius:14px; background:#fff;"></iframe>
             `;
@@ -1098,32 +1099,35 @@
             ];
 
             for (let i = 0; i < 174; i++) {
-                const isExp = i < 74;
+                const isExp = i < 87;
+                const gender = isExp ? (i < 42 ? 'Nam' : 'Nữ') : ((i - 87) < 46 ? 'Nam' : 'Nữ');
                 const fullName = `${ho[Math.floor(rnd() * ho.length)]} ${dem[Math.floor(rnd() * dem.length)]} ${ten[Math.floor(rnd() * ten.length)]}`;
                 const cls = classes[i % classes.length];
                 const isMutedUser = (i === 42 || i === 118);
                 const strikes = isMutedUser ? 2 : (i === 19 || i === 88 || i === 145 ? 1 : 0);
-                const acc = isExp ? Math.round(76 + rnd() * 21) : Math.round(48 + rnd() * 28);
-                const masteredCount = isExp ? Math.round(14 + rnd() * 13) : Math.round(4 + rnd() * 9);
-                const streak = isExp ? Math.round(5 + rnd() * 20) : Math.round(1 + rnd() * 6);
+                const acc = isExp ? Math.round(78 + rnd() * 19) : Math.round(48 + rnd() * 26);
+                const masteredCount = isExp ? Math.round(16 + rnd() * 11) : Math.round(4 + rnd() * 9);
+                const streak = isExp ? Math.round(6 + rnd() * 20) : Math.round(1 + rnd() * 6);
 
                 // Dữ liệu đa nguồn phục vụ lập lịch ôn tập Lịch sử cá nhân hóa
                 const sp6 = isExp ? Math.min(9, Math.round(5 + rnd() * 4)) : Math.min(9, Math.round(1 + rnd() * 4));
                 const sp7 = isExp ? Math.min(9, Math.round(4 + rnd() * 5)) : Math.min(9, Math.round(1 + rnd() * 4));
                 const sp8 = isExp ? Math.min(9, Math.round(3 + rnd() * 6)) : Math.min(9, Math.round(rnd() * 4));
 
-                const ex6 = +(isExp ? (7.2 + rnd() * 2.6) : (4.1 + rnd() * 3.1)).toFixed(1);
-                const ex7 = +(isExp ? (6.8 + rnd() * 2.8) : (3.9 + rnd() * 3.0)).toFixed(1);
-                const ex8 = +(isExp ? (6.5 + rnd() * 3.0) : (3.5 + rnd() * 3.2)).toFixed(1);
+                const ex6 = +(isExp ? (7.15 + rnd() * 2.60) : (4.22 + rnd() * 3.20)).toFixed(1);
+                const ex7 = +(isExp ? (7.05 + rnd() * 2.65) : (4.05 + rnd() * 3.15)).toFixed(1);
+                const ex8 = +(isExp ? (6.95 + rnd() * 2.75) : (3.95 + rnd() * 3.10)).toFixed(1);
                 const exAvg = +((ex6 + ex7 + ex8) / 3).toFixed(2);
 
                 const duelMatches = isExp ? Math.round(6 + rnd() * 16) : Math.round(1 + rnd() * 7);
-                const duelWinRate = isExp ? Math.round(58 + rnd() * 36) : Math.round(25 + rnd() * 38);
+                const duelWinRate = isExp ? Math.round(60 + rnd() * 34) : Math.round(24 + rnd() * 36);
                 const duelWins = Math.round(duelMatches * duelWinRate / 100);
-                const duelReact = +(isExp ? (2.1 + rnd() * 2.1) : (4.3 + rnd() * 3.4)).toFixed(1);
+                const duelReact = +(isExp ? (2.1 + rnd() * 2.0) : (4.4 + rnd() * 3.2)).toFixed(1);
 
-                const sm2Ok = isExp ? Math.round(18 + rnd() * 34) : Math.round(4 + rnd() * 14);
-                const sm2Forget = isExp ? Math.round(2 + rnd() * 11) : Math.round(6 + rnd() * 16);
+                const sm2Ok = isExp ? Math.round(20 + rnd() * 32) : Math.round(4 + rnd() * 14);
+                const sm2Forget = isExp ? Math.round(2 + rnd() * 10) : Math.round(7 + rnd() * 16);
+                const sm2Ef = +(isExp ? (2.15 + rnd() * 0.65) : (1.38 + rnd() * 0.56)).toFixed(2);
+                const sm2Interval = isExp ? Math.round(3 + rnd() * 14) : Math.round(1 + rnd() * 4);
                 const topicPool = [
                     'Mốc thời gian 6/8–2/9/1945 (Bài 6)',
                     'Diễn biến 3 đợt Chiến dịch Điện Biên Phủ (Bài 7)',
@@ -1139,11 +1143,12 @@
                     _id: `stu_${isExp ? 'tn' : 'dc'}_${String(i + 1).padStart(3, '0')}`,
                     _fake: true,
                     displayName: fullName,
+                    gender,
                     email: `hs${String(i + 1).padStart(3, '0')}.${cls.toLowerCase()}@loci.edu.vn`,
                     role: 'student',
                     group: isExp ? 'Thực nghiệm (LOCI 3D)' : 'Đối chứng',
                     class: cls,
-                    school: 'THPT Khối 12 (NCKH)',
+                    school: 'Trường PTDTNT THPT tỉnh Lào Cai',
                     strikes,
                     muteCount: isMutedUser ? 1 : 0,
                     mutedUntil: isMutedUser ? new Date(now + 18 * 3600000).toISOString() : null,
@@ -1179,6 +1184,8 @@
                         rememberedCount: sm2Ok,
                         forgottenCount: sm2Forget,
                         totalReviews: sm2Ok + sm2Forget,
+                        ef: sm2Ef,
+                        intervalDays: sm2Interval,
                         lastReviewAt: new Date(now - Math.round(rnd() * 48) * 3600000).toISOString(),
                         byLesson: {
                             bai_6: { ok: Math.round(sm2Ok * 0.42), forget: Math.max(0, Math.round(sm2Forget * 0.35)) },
@@ -1256,6 +1263,42 @@
             } catch (_) {}
         }
 
+        function getLiveEngineScheduleMap() {
+            const out = {};
+            try {
+                if (window.LociPersonalSchedule && typeof window.LociPersonalSchedule.getAllTrackedAccounts === 'function') {
+                    const list = window.LociPersonalSchedule.getAllTrackedAccounts() || [];
+                    list.forEach(item => {
+                        if (item && item.uid) out[item.uid] = item;
+                    });
+                }
+            } catch (_) {}
+            return out;
+        }
+
+        function getStudentsWithLiveTracked(baseUsers) {
+            const students = (baseUsers || []).filter(u => u.role !== 'admin');
+            const liveMap = getLiveEngineScheduleMap();
+            const seen = new Set(students.map(u => u._id));
+            const liveExtras = [];
+            Object.values(liveMap).forEach(ls => {
+                if (ls && ls.uid && !seen.has(ls.uid)) {
+                    liveExtras.push({
+                        _id: ls.uid,
+                        _fake: false,
+                        _liveTracked: true,
+                        displayName: ls.displayName || 'Tài khoản trực tiếp',
+                        email: ls.email || '',
+                        class: ls.cls || '12A1',
+                        group: ls.group || 'Tài khoản trực tiếp',
+                        role: 'student',
+                        stats: { accuracy: 80, currentStreak: 1, masteredLoci: [] }
+                    });
+                }
+            });
+            return [...liveExtras, ...students];
+        }
+
         async function ensureAdminSnapshotLoaded() {
             const fake = buildFakeAdminDataset();
             if (!state.users.length) {
@@ -1287,8 +1330,61 @@
             }
         }
 
-        function synthesizeStudentSchedule(u, liveSm2Map = {}, overrides = {}) {
+        function synthesizeStudentSchedule(u, liveSm2Map = {}, overrides = {}, liveEngineMap = null) {
+            const liveMap = liveEngineMap || getLiveEngineScheduleMap();
+            const liveEng = liveMap[u._id] || null;
             const liveSm2 = liveSm2Map[u._id] || null;
+
+            if (liveEng) {
+                const custom = overrides[u._id] || null;
+                const weakest = liveEng.weakestLesson || (liveEng.sortedLessons && liveEng.sortedLessons[0]) || { key: 'bai_6', title: 'Bài 6: Cách mạng tháng Tám 1945', intervalDays: 1, ef: 2.3 };
+                const spDone = Array.isArray(liveEng.lessons) ? liveEng.lessons.reduce((a, l) => a + Math.min(9, Number(l.stationsDone || 0)), 0) : 0;
+                const avgExam = (Array.isArray(liveEng.lessons) && liveEng.lessons.length) ? +(liveEng.lessons.reduce((a, l) => a + Number(l.examAvg || 0), 0) / liveEng.lessons.length).toFixed(2) : 0;
+                const topLesson = liveEng.sortedLessons && liveEng.sortedLessons[0] ? liveEng.sortedLessons[0] : weakest;
+                const recentList = liveEng.recentInteractions || [];
+                const weakSignals = [];
+                if (liveEng.dueCount > 0) weakSignals.push(`${liveEng.dueCount} bài đến hạn ôn tập SM-2`);
+                if (weakest) weakSignals.push(`Môn/bài yếu nhất: ${weakest.title} (EF ${weakest.ef}, I(n)=${weakest.intervalDays} ngày)`);
+                if (recentList.length) weakSignals.push(`Tương tác gần nhất: ${recentList[0].label || recentList[0].type}`);
+                if (!weakSignals.length) weakSignals.push('Lịch cá nhân hóa đồng bộ trực tiếp qua LociPersonalSchedule');
+
+                return {
+                    uid: u._id,
+                    name: liveEng.displayName || u.displayName || u.name || 'Học sinh',
+                    email: liveEng.email || u.email || '',
+                    cls: liveEng.cls || u.class || '12A1',
+                    group: liveEng.group || u.group || 'Tài khoản trực tiếp',
+                    priority: liveEng.priority || 'reinforce',
+                    priorityLabel: liveEng.priorityLabel || 'Cần củng cố',
+                    badgeCls: liveEng.badgeCls || 'warn',
+                    focusLessonKey: weakest.key,
+                    focusLessonTitle: weakest.title,
+                    overallEF: liveEng.overallEF,
+                    intervalDays: topLesson.intervalDays || 1,
+                    cycleLabel: `EF=${liveEng.overallEF} • Chu kỳ I(n)=${topLesson.intervalDays || 1} ngày`,
+                    nextSlot: custom?.nextSlot || liveEng.nextSlot || 'Hôm nay • 19:30',
+                    weakSignals,
+                    weeklyPlan: custom && Array.isArray(custom.weeklyPlan) ? custom.weeklyPlan : (liveEng.weeklyPlan || []).map(p => ({
+                        day: p.day,
+                        channel: p.channel,
+                        task: p.task
+                    })),
+                    adminNote: custom?.adminNote || '',
+                    spatialDone: spDone || (u.spatial?.totalDone || 0),
+                    spatialTotal: 27,
+                    examAvg: avgExam || (u.exams?.avgScore || 0),
+                    duelWinRate: u.duels?.winRate || 0,
+                    duelMatches: u.duels?.matches || 0,
+                    duelReact: u.duels?.avgReactionSec || 0,
+                    sm2Ok: liveEng.totalOk || 0,
+                    sm2Forget: liveEng.totalForget || 0,
+                    sm2Total: (liveEng.totalOk || 0) + (liveEng.totalForget || 0),
+                    isLiveSm2: true,
+                    lessonsMatrix: liveEng.lessons || null,
+                    recentInteractions: recentList
+                };
+            }
+
             const sp = u.spatial || {
                 bai6: Math.min(9, Math.round((u.stats?.masteredLoci?.length || 6) * 0.4)),
                 bai7: Math.min(9, Math.round((u.stats?.masteredLoci?.length || 6) * 0.35)),
@@ -1306,12 +1402,14 @@
                 weakTopics: ['Mốc thời gian 6/8–2/9/1945 (Bài 6)']
             };
             const du = u.duels || { matches: 3, wins: 1, winRate: 40, avgReactionSec: 4.8 };
-            const sm2Base = u.sm2 || { rememberedCount: 6, forgottenCount: 4, totalReviews: 10, byLesson: {} };
+            const sm2Base = u.sm2 || { rememberedCount: 6, forgottenCount: 4, totalReviews: 10, ef: 2.1, intervalDays: 3, byLesson: {} };
             const sm2 = liveSm2 ? {
                 rememberedCount: Number(liveSm2.rememberedCount || 0) + (u._fake ? sm2Base.rememberedCount : 0),
                 forgottenCount: Number(liveSm2.forgottenCount || 0) + (u._fake ? sm2Base.forgottenCount : 0),
                 totalReviews: Number(liveSm2.totalReviews || 0) + (u._fake ? sm2Base.totalReviews : 0),
                 byLesson: liveSm2.byLesson || sm2Base.byLesson || {},
+                ef: sm2Base.ef || 2.1,
+                intervalDays: sm2Base.intervalDays || 3,
                 isLive: true
             } : { ...sm2Base, isLive: false };
 
@@ -1327,6 +1425,7 @@
             const weakest = lessons[0];
 
             const sm2ForgetRatio = sm2.totalReviews ? (sm2.forgottenCount / sm2.totalReviews) : 0.4;
+            const overallEF = sm2.ef || +Math.max(1.3, 2.5 - sm2ForgetRatio * 1.15).toFixed(2);
             const riskScore =
                 (ex.avgScore < 6.0 ? 3 : ex.avgScore < 7.5 ? 1 : 0) +
                 (totalDone < 12 ? 2 : totalDone < 20 ? 1 : 0) +
@@ -1336,19 +1435,22 @@
             let priority = 'maintain';
             let priorityLabel = 'Duy trì';
             let badgeCls = 'ok';
-            let cycleLabel = 'Chu kỳ 7–21 ngày (Duy trì)';
-            let nextSlot = 'Sau 3 ngày • 20:00';
+            let intervalDays = sm2.intervalDays || 7;
+            let cycleLabel = `EF=${overallEF} • Chu kỳ I(n)=${intervalDays} ngày`;
+            let nextSlot = `Sau ${Math.min(7, intervalDays)} ngày • 20:00`;
             if (riskScore >= 4) {
                 priority = 'urgent';
                 priorityLabel = 'Khẩn cấp';
                 badgeCls = 'bad';
-                cycleLabel = 'Chu kỳ gấp 1–3–7 ngày';
+                intervalDays = Math.min(2, sm2.intervalDays || 1);
+                cycleLabel = `EF=${overallEF} • Chu kỳ I(n)=${intervalDays} ngày`;
                 nextSlot = 'Hôm nay • 19:30';
             } else if (riskScore >= 2) {
                 priority = 'reinforce';
                 priorityLabel = 'Cần củng cố';
                 badgeCls = 'warn';
-                cycleLabel = 'Chu kỳ 3–7–14 ngày';
+                intervalDays = sm2.intervalDays || 3;
+                cycleLabel = `EF=${overallEF} • Chu kỳ I(n)=${intervalDays} ngày`;
                 nextSlot = 'Ngày mai • 20:00';
             }
 
@@ -1364,7 +1466,7 @@
                 {
                     day: 'Ngày 1 (Hôm nay / 20p)',
                     channel: 'Không gian 360° + Pop-up SM-2',
-                    task: `Vào lại ${9 - weakest.spDone > 0 ? (9 - weakest.spDone) + ' trạm còn yếu' : '9 trạm trọng tâm'} của ${weakest.title}. Gặp pop-up SM-2 chọn "Chưa nhớ → Ôn lại & gõ" với ${Math.max(3, Math.min(8, sm2.forgottenCount))} mốc hay sai.`
+                    task: `Vào lại ${9 - weakest.spDone > 0 ? (9 - weakest.spDone) + ' trạm còn yếu' : '9 trạm trọng tâm'} của ${weakest.title}. Gặp pop-up SM-2 chọn "Chưa nhớ -> Ôn lại & gõ" với ${Math.max(3, Math.min(8, sm2.forgottenCount))} mốc hay sai.`
                 },
                 {
                     day: 'Ngày 2 (15p)',
@@ -1394,6 +1496,8 @@
                 badgeCls,
                 focusLessonKey: weakest.key,
                 focusLessonTitle: weakest.title,
+                overallEF,
+                intervalDays,
                 cycleLabel,
                 nextSlot: custom?.nextSlot || nextSlot,
                 weakSignals,
@@ -1408,7 +1512,9 @@
                 sm2Ok: sm2.rememberedCount,
                 sm2Forget: sm2.forgottenCount,
                 sm2Total: sm2.totalReviews,
-                isLiveSm2: sm2.isLive
+                isLiveSm2: sm2.isLive,
+                lessonsMatrix: null,
+                recentInteractions: []
             };
         }
 
@@ -1420,10 +1526,11 @@
             await ensureAdminSnapshotLoaded();
             if (mySeq !== tabSeq || !$('#tab-panel')) return;
 
-            const students = state.users.filter(u => u.role !== 'admin');
+            const students = getStudentsWithLiveTracked(state.users);
             const liveSm2Map = getLiveSM2Map();
+            const liveEngineMap = getLiveEngineScheduleMap();
             const overrides = loadScheduleOverrides();
-            const schedules = students.map(u => synthesizeStudentSchedule(u, liveSm2Map, overrides));
+            const schedules = students.map(u => synthesizeStudentSchedule(u, liveSm2Map, overrides, liveEngineMap));
 
             const expCount = students.filter(u => String(u.group || '').includes('Thực nghiệm')).length;
             const ctrlCount = students.filter(u => String(u.group || '').includes('Đối chứng')).length;
@@ -1480,7 +1587,7 @@
                     <button class="act primary" id="ov-go-sched">Xem & lập lịch ôn từng HS</button>
                     <button class="act primary" id="ov-go-broadcast">Phát thông báo ALL học sinh</button>
                     <button class="act" id="ov-go-ai100">Xem 100 câu Test AI</button>
-                    <button class="act" id="ov-go-verify6">Kiểm chứng Bài 6 (74+74)</button>
+                    <button class="act" id="ov-go-verify6">Khảo sát & Kiểm chứng (87+87)</button>
                     <button class="act" id="ov-go-data">Soi toàn bộ Database & LocalStorage</button>
                 </div>
 
@@ -1525,7 +1632,7 @@
             $('#ov-go-data').onclick = () => switchTab('data');
             panel.querySelectorAll('tr[data-sched-uid]').forEach(tr => {
                 tr.onclick = () => {
-                    const u = state.users.find(x => x._id === tr.dataset.schedUid);
+                    const u = students.find(x => x._id === tr.dataset.schedUid) || state.users.find(x => x._id === tr.dataset.schedUid);
                     if (u) openScheduleDetail(u);
                 };
             });
@@ -1539,10 +1646,11 @@
             await ensureAdminSnapshotLoaded();
             if (mySeq !== tabSeq || !$('#tab-panel')) return;
 
-            const students = state.users.filter(u => u.role !== 'admin');
+            const students = getStudentsWithLiveTracked(state.users);
             const liveSm2Map = getLiveSM2Map();
+            const liveEngineMap = getLiveEngineScheduleMap();
             const overrides = loadScheduleOverrides();
-            const allSchedules = students.map(u => synthesizeStudentSchedule(u, liveSm2Map, overrides));
+            const allSchedules = students.map(u => synthesizeStudentSchedule(u, liveSm2Map, overrides, liveEngineMap));
 
             const urgent = allSchedules.filter(s => s.priority === 'urgent').length;
             const reinforce = allSchedules.filter(s => s.priority === 'reinforce').length;
@@ -1679,14 +1787,14 @@
 
                 body.querySelectorAll('tr[data-uid]').forEach(tr => {
                     tr.onclick = () => {
-                        const u = state.users.find(x => x._id === tr.dataset.uid);
+                        const u = students.find(x => x._id === tr.dataset.uid) || state.users.find(x => x._id === tr.dataset.uid);
                         if (u) openScheduleDetail(u);
                     };
                 });
                 body.querySelectorAll('button[data-sc-open]').forEach(btn => {
                     btn.onclick = (e) => {
                         e.stopPropagation();
-                        const u = state.users.find(x => x._id === btn.dataset.scOpen);
+                        const u = students.find(x => x._id === btn.dataset.scOpen) || state.users.find(x => x._id === btn.dataset.scOpen);
                         if (u) openScheduleDetail(u);
                     };
                 });
@@ -1726,14 +1834,43 @@
         }
 
         function openScheduleDetail(u) {
-            const s = synthesizeStudentSchedule(u, getLiveSM2Map(), loadScheduleOverrides());
+            const liveEngineMap = getLiveEngineScheduleMap();
+            const s = synthesizeStudentSchedule(u, getLiveSM2Map(), loadScheduleOverrides(), liveEngineMap);
             const host = $('#detail-host');
+            const lessonsHtml = s.lessonsMatrix ? `
+                <div style="border:1px solid var(--line); border-radius:12px; padding:12px; background:#f8fafc;">
+                    <div style="font-weight:800; font-size:13px; margin-bottom:8px;">Ma trận SM-2 trực tiếp theo từng bài học (EF & Chu kỳ I(n))</div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px;">
+                        ${Object.values(s.lessonsMatrix).map(l => `
+                            <div style="background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px;">
+                                <div style="font-weight:800; font-size:12.5px; color:#0f172a;">${esc(l.title)}</div>
+                                <div class="sub" style="margin-top:4px;">EF: <b>${l.ef}</b> • I(n): <b>${l.intervalDays} ngày</b> • Reps: <b>${l.rep}</b></div>
+                                <div class="sub">Nhớ: <b style="color:#047857">${l.ok}</b> / Quên: <b style="color:#be123c">${l.forget}</b> • 3D: <b>${l.stationsDone || 0}/9</b> • KT TB: <b>${l.examAvg}/10</b></div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : '';
+            const recentHtml = (s.recentInteractions && s.recentInteractions.length) ? `
+                <div style="border:1px solid var(--line); border-radius:12px; padding:12px; background:#fff;">
+                    <div style="font-weight:800; font-size:13px; margin-bottom:6px;">Nhật ký tương tác trực tiếp của tài khoản (${s.recentInteractions.length} gần nhất)</div>
+                    <div style="display:flex; flex-direction:column; gap:5px; max-height:140px; overflow:auto;">
+                        ${s.recentInteractions.slice(0, 8).map(ev => `
+                            <div style="display:flex; justify-content:space-between; gap:8px; font-size:12px; padding:5px 8px; border-radius:8px; background:#f8fafc;">
+                                <span><b>${esc(ev.type || 'interaction')}</b> — ${esc(ev.label || ev.lessonKey || '')}</span>
+                                <span class="sub">${esc(fmtTime(ev.at))}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : '';
+
             host.innerHTML = `<div class="detail-overlay" id="detail-overlay">
-                <div class="detail-box" style="width:min(860px,100%)">
+                <div class="detail-box" style="width:min(880px,100%)">
                     <div class="detail-head">
                         <div class="avatar">${esc((s.name || 'H')[0].toUpperCase())}</div>
                         <div style="flex:1">
-                            <div style="font-weight:800; font-size:16px;">Lịch ôn tập Lịch sử — ${esc(s.name)}</div>
+                            <div style="font-weight:800; font-size:16px;">Lịch ôn tập Lịch sử — ${esc(s.name)} ${s.isLiveSm2 ? '<span class="badge info">Live SM-2</span>' : ''}</div>
                             <div class="sub">${esc(s.cls)} • ${esc(s.group)} • UID: ${esc(s.uid)}</div>
                         </div>
                         <span class="badge ${s.badgeCls}">${esc(s.priorityLabel)}</span>
@@ -1741,23 +1878,31 @@
                     </div>
                     <div class="detail-body">
                         <div class="stat-grid" style="margin-bottom:0;">
+                            <div class="stat"><div class="k">Hệ số EF / Chu kỳ I(n)</div><div class="v" style="font-size:18px;">${s.overallEF} / ${s.intervalDays}d</div></div>
                             <div class="stat"><div class="k">Không gian 360°</div><div class="v">${s.spatialDone}/${s.spatialTotal}</div></div>
                             <div class="stat"><div class="k">Đề kiểm tra TB</div><div class="v">${s.examAvg}/10</div></div>
-                            <div class="stat"><div class="k">Giao đấu</div><div class="v">${s.duelWinRate}% <span style="font-size:12px;color:var(--muted)">(${s.duelReact}s)</span></div></div>
                             <div class="stat"><div class="k">SM-2 Tích lũy</div><div class="v" style="font-size:17px;">${s.sm2Ok} nhớ / ${s.sm2Forget} quên</div></div>
                         </div>
                         <div style="padding:11px 14px; border-radius:12px; background:#eff6ff; border:1px solid #bfdbfe; font-size:13px; color:#1e3a8a;">
                             <b>Chẩn đoán đa nguồn:</b> ${esc(s.weakSignals.join(' • '))}<br>
                             <b>Trọng tâm đề xuất:</b> ${esc(s.focusLessonTitle)} — <b>${esc(s.cycleLabel)}</b> (Buổi kế tiếp: <b>${esc(s.nextSlot)}</b>)
                         </div>
+                        ${lessonsHtml}
                         <div class="sched-timeline">
-                            ${s.weeklyPlan.map((d, idx) => `
+                            ${s.weeklyPlan.map((d) => `
                                 <div class="sched-day">
                                     <div class="sched-day-title">${esc(d.day)}</div>
                                     <div class="pill-sm" style="margin-bottom:6px;">${esc(d.channel)}</div>
                                     <div class="sched-day-body">${esc(d.task)}</div>
                                 </div>
                             `).join('')}
+                        </div>
+                        ${recentHtml}
+                        <div style="border-top:1px solid var(--line); padding-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                            <span class="sub" style="font-weight:700;">Cập nhật SM-2 trực tiếp cho tài khoản này:</span>
+                            <button class="act" id="sc-live-q5">Ghi nhận Nhớ rõ (q=5)</button>
+                            <button class="act" id="sc-live-q1">Ghi nhận Chưa nhớ (q=1)</button>
+                            <button class="act" id="sc-live-3d">Ghi nhận học 3D</button>
                         </div>
                         <div style="border-top:1px solid var(--line); padding-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
                             <input type="text" id="sc-modal-slot" value="${esc(s.nextSlot)}" placeholder="Khung giờ nhắc (vd: Hôm nay 20:00)" style="flex:1; min-width:200px; padding:9px 11px; border:1px solid var(--line); border-radius:9px; font:inherit; font-size:13px;">
@@ -1770,6 +1915,29 @@
             const close = () => { host.innerHTML = ''; };
             $('#detail-close').onclick = close;
             $('#detail-overlay').onclick = (e) => { if (e.target.id === 'detail-overlay') close(); };
+            const recordForStudent = (payload) => {
+                if (window.LociPersonalSchedule && typeof window.LociPersonalSchedule.recordInteraction === 'function') {
+                    window.LociPersonalSchedule.recordInteraction({
+                        uid: u._id,
+                        displayName: u.displayName || s.name,
+                        email: u.email || '',
+                        cls: u.class || s.cls,
+                        group: u.group || s.group,
+                        lessonKey: s.focusLessonKey || 'bai_6',
+                        ...payload
+                    });
+                    toast('Đã cập nhật lịch SM-2 trực tiếp cho ' + s.name);
+                    openScheduleDetail(u);
+                    if (state.tab === 'schedules') renderSchedules(tabSeq);
+                }
+            };
+            const btnQ5 = $('#sc-live-q5');
+            if (btnQ5) btnQ5.onclick = () => recordForStudent({ type: 'sm2_review', quality: 5, label: 'Admin/HS xác nhận Nhớ rõ (q=5)' });
+            const btnQ1 = $('#sc-live-q1');
+            if (btnQ1) btnQ1.onclick = () => recordForStudent({ type: 'sm2_review', quality: 1, label: 'Đánh dấu Chưa nhớ (q=1) — rút ngắn I(1)=1 ngày' });
+            const btn3d = $('#sc-live-3d');
+            if (btn3d) btn3d.onclick = () => recordForStudent({ type: 'spatial_3d', station: 'Trạm trọng tâm', label: 'Ôn không gian 3D 360 độ' });
+
             $('#sc-modal-save').onclick = () => {
                 const nextSlot = $('#sc-modal-slot').value.trim() || s.nextSlot;
                 saveScheduleOverride(s.uid, { nextSlot, focusLessonKey: s.focusLessonKey, priority: s.priority, weeklyPlan: s.weeklyPlan });
@@ -2944,6 +3112,25 @@
                 activateHashAdminSession();
             }
         });
+
+        // Tự động làm mới tab Lịch ôn tập HS khi có tương tác từ tab/cửa sổ khác
+        function refreshLiveSchedulesView() {
+            if (!state.isAdmin) return;
+            if (state.tab === 'schedules') renderSchedules(tabSeq);
+            else if (state.tab === 'overview') renderOverview(tabSeq);
+        }
+        window.addEventListener('loci:schedule-updated', refreshLiveSchedulesView);
+        window.addEventListener('storage', (e) => {
+            if (!e || !e.key || e.key.includes('loci_personal_schedules') || e.key.includes('loci_sm2_account_stats')) {
+                refreshLiveSchedulesView();
+            }
+        });
+        if (typeof BroadcastChannel !== 'undefined') {
+            try {
+                const bc = new BroadcastChannel('loci_schedule_live_v1');
+                bc.onmessage = () => refreshLiveSchedulesView();
+            } catch (_) {}
+        }
 
         const initAcc = getActiveAccountFallback();
         if (hasHashAdminSession(initAcc)) {

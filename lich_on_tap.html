@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch ôn tập cá nhân (SM-2 Thời gian thực) · LOCI EDU</title>
+    <script src="loci_mobile_experience.js" onerror="this.onerror=null;this.src='/loci_mobile_experience.js'"></script>
+    <script src="loci_account_manager.js" onerror="this.onerror=null;this.src='/loci_account_manager.js'"></script>
+    <script src="loci_personal_schedule.js" onerror="this.onerror=null;this.src='/loci_personal_schedule.js'"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --primary-soft: #e0f2fe;
+            --ok: #059669;
+            --ok-soft: #ecfdf5;
+            --warn: #d97706;
+            --warn-soft: #fffbeb;
+            --bad: #dc2626;
+            --bad-soft: #fef2f2;
+            --ink: #0f172a;
+            --ink-2: #334155;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --bg: #f4f7fb;
+            --card: #ffffff;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(160deg, #f0f9ff 0%, #f8fafc 50%, #ecfdf5 100%);
+            color: var(--ink);
+            line-height: 1.55;
+            min-height: 100vh;
+        }
+        .topbar {
+            position: sticky; top: 0; z-index: 40;
+            display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+            padding: 12px clamp(14px, 4vw, 32px);
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--line);
+        }
+        body.is-embedded .topbar { display: none; }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; color: var(--ink); text-decoration: none; }
+        .brand img { width: 32px; height: 32px; border-radius: 9px; object-fit: contain; }
+        .spacer { flex: 1; }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            border: 1px solid var(--line); background: #fff; color: var(--ink-2);
+            padding: 8px 14px; border-radius: 10px; font: inherit; font-size: 13px; font-weight: 700;
+            cursor: pointer; text-decoration: none; transition: all .15s ease;
+        }
+        .btn:hover { border-color: var(--primary); color: var(--primary-dark); }
+        .btn.primary { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border-color: transparent; }
+        .btn.ok { background: linear-gradient(135deg, #059669, #047857); color: #fff; border-color: transparent; }
+        .btn.warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+        .btn.bad { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+
+        main { width: min(1180px, 100% - 28px); margin: 20px auto 56px; }
+        .hero {
+            background: linear-gradient(135deg, #0f172a 0%, #0369a1 58%, #047857 100%);
+            color: #fff; border-radius: 22px; padding: clamp(20px, 3vw, 30px);
+            box-shadow: 0 18px 42px -18px rgba(15, 23, 42, 0.45);
+            margin-bottom: 18px;
+            display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+        }
+        .hero-kicker {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+            color: #7dd3fc; margin-bottom: 6px;
+        }
+        .live-dot {
+            width: 8px; height: 8px; border-radius: 50%; background: #34d399;
+            box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.25);
+        }
+        .hero h1 { font-size: clamp(20px, 3vw, 28px); font-weight: 800; line-height: 1.25; }
+        .hero-sub { font-size: 13.5px; color: #dbeafe; margin-top: 4px; max-width: 68ch; }
+        .acc-pill {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px; padding: 12px 16px; min-width: 240px;
+        }
+        .acc-name { font-size: 15px; font-weight: 800; color: #fff; }
+        .acc-meta { font-size: 12px; color: #cbd5e1; margin-top: 2px; word-break: break-all; }
+
+        .kpi-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px; margin-bottom: 18px;
+        }
+        .kpi {
+            background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 15px 16px;
+            box-shadow: 0 6px 20px -14px rgba(15, 23, 42, 0.12);
+        }
+        .kpi-lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+        .kpi-val { font-size: 25px; font-weight: 800; margin: 4px 0 2px; color: var(--ink); }
+        .kpi-note { font-size: 12px; color: var(--ink-2); }
+
+        .card {
+            background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+            padding: 18px 20px; margin-bottom: 18px;
+            box-shadow: 0 8px 24px -16px rgba(15, 23, 42, 0.12);
+        }
+        .card h2 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+        .sub { font-size: 13px; color: var(--muted); }
+
+        .lesson-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 14px; margin-top: 14px;
+        }
+        .lesson-card {
+            border: 1.5px solid var(--line); border-radius: 16px; padding: 15px;
+            background: #f8fafc; display: flex; flex-direction: column; gap: 10px;
+        }
+        .lesson-card.bad { border-color: #fecaca; background: #fef2f2; }
+        .lesson-card.warn { border-color: #fde68a; background: #fffbeb; }
+        .lesson-card.ok { border-color: #a7f3d0; background: #ecfdf5; }
+
+        .badge {
+            display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 99px;
+            font-size: 11.5px; font-weight: 700;
+        }
+        .badge.ok { background: #d1fae5; color: #065f46; }
+        .badge.warn { background: #fef3c7; color: #92400e; }
+        .badge.bad { background: #fee2e2; color: #991b1b; }
+        .badge.info { background: #e0f2fe; color: #0369a1; }
+
+        .bar-track { height: 8px; border-radius: 99px; background: rgba(15, 23, 42, 0.08); overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #0284c7, #059669); transition: width .25s ease; }
+
+        .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+        @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        .plan-list { display: grid; gap: 10px; margin-top: 12px; }
+        .plan-item {
+            border: 1px solid var(--line); border-radius: 13px; padding: 12px 14px; background: #f8fafc;
+        }
+        .plan-head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        .plan-day { font-size: 13.5px; font-weight: 800; color: var(--primary-dark); }
+        .plan-task { font-size: 13px; color: var(--ink-2); }
+
+        .sim-bar {
+            display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+            padding: 12px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--line);
+            margin-top: 12px;
+        }
+        select.field {
+            padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px;
+            font: inherit; font-size: 13px; font-weight: 600; background: #fff;
+        }
+
+        .log-list { display: grid; gap: 8px; margin-top: 12px; max-height: 360px; overflow-y: auto; }
+        .log-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 9px 12px; border: 1px solid var(--line); border-radius: 11px; background: #fff;
+            font-size: 12.5px;
+        }
+        .toast {
+            position: fixed; right: 16px; bottom: 16px; z-index: 90;
+            background: #0f172a; color: #fff; padding: 10px 15px; border-radius: 11px;
+            font-size: 13px; font-weight: 700; opacity: 0; transform: translateY(8px);
+            transition: all .18s ease; pointer-events: none;
+        }
+        .toast.show { opacity: 1; transform: none; }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <a class="brand" href="portal_v2.html">
+            <img src="assets/images/logo_loci_edu.png" alt="LOCI EDU">
+            <span>Lịch ôn tập cá nhân · LOCI EDU</span>
+        </a>
+        <div class="spacer"></div>
+        <a class="btn" href="review.html">Thẻ ôn tập SM-2</a>
+        <a class="btn" href="de_thi.html">Đề thi thử THPT</a>
+        <a class="btn primary" href="portal_v2.html">Về Trang chủ Portal</a>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div>
+                <div class="hero-kicker"><span class="live-dot"></span> ĐỒNG BỘ THỜI GIAN THỰC THEO TÀI KHOẢN · SUPERMEMO-2 (SM-2)</div>
+                <h1>Lịch Ôn Tập Lịch Sử 12 Cá Nhân Hóa</h1>
+                <p class="hero-sub">
+                    Mỗi tài khoản có một hệ số dễ nhớ (EF) và chu kỳ giãn cách I(n) riêng biệt. Lịch học tự động tính lại ngay khi bạn ôn Thẻ SM-2, làm Đề thi, khám phá Không gian 3D/360° hoặc hỏi Gia sư AI.
+                </p>
+            </div>
+            <div class="acc-pill" id="acc-card">
+                <div class="acc-name" id="acc-name">Đang nhận diện tài khoản…</div>
+                <div class="acc-meta" id="acc-meta">UID: —</div>
+                <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+                    <span class="badge info" id="acc-sync-badge">Đang bật cập nhật liên tục</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="kpi-grid" id="kpi-grid"></section>
+
+        <section class="card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+                <div>
+                    <h2>Trạng thái trí nhớ &amp; Lịch hẹn SM-2 theo từng bài học</h2>
+                    <div class="sub">Công thức: EF' = EF + [0.1 − (5 − q) × (0.08 + (5 − q) × 0.02)] (tối thiểu 1.30); I(1) = 1 ngày, I(2) = 3 ngày, I(n) = I(n−1) × EF.</div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn" id="btn-refresh-sched">Làm mới ngay</button>
+                </div>
+            </div>
+
+            <div class="sim-bar">
+                <span style="font-size:12.5px; font-weight:800; color:#334155;">Ghi nhận tương tác ôn tập tức thì:</span>
+                <select id="ix-lesson" class="field">
+                    <option value="bai_6">Bài 6: Cách mạng tháng Tám (1945)</option>
+                    <option value="bai_7">Bài 7: Kháng chiến chống Pháp (1945–1954)</option>
+                    <option value="bai_8">Bài 8: Kháng chiến chống Mỹ (1954–1975)</option>
+                </select>
+                <button type="button" class="btn ok" id="btn-q5">Đã nhớ rõ (q = 5)</button>
+                <button type="button" class="btn warn" id="btn-q3">Nhớ mơ hồ (q = 3)</button>
+                <button type="button" class="btn bad" id="btn-q1">Chưa nhớ / Quên (q = 1)</button>
+                <button type="button" class="btn" id="btn-3d-visit">Ghi nhận học Không gian 3D</button>
+            </div>
+
+            <div class="lesson-grid" id="lesson-grid"></div>
+        </section>
+
+        <section class="grid-2">
+            <div class="card">
+                <h2>Lộ trình ôn tập 7 ngày tiếp theo của riêng bạn</h2>
+                <div class="sub" id="plan-sub">Tự động sắp xếp ưu tiên từ bài có EF thấp nhất hoặc sắp đến hạn ôn.</div>
+                <div class="plan-list" id="plan-list"></div>
+            </div>
+            <div class="card">
+                <h2>Nhật ký tương tác cập nhật lịch (Thời gian thực)</h2>
+                <div class="sub">Mọi tương tác trên tài khoản hiện tại được lưu riêng và đồng bộ sang trang Quản trị.</div>
+                <div class="log-list" id="log-list"></div>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            if (location.search.includes('embed=1')) {
+                document.body.classList.add('is-embedded');
+            }
+
+            const isInApp = location.pathname.includes('/app/');
+            const prefix = isInApp ? '../' : '';
+
+            function showToast(msg) {
+                const t = document.getElementById('toast');
+                if (!t) return;
+                t.textContent = msg;
+                t.classList.add('show');
+                clearTimeout(showToast._tm);
+                showToast._tm = setTimeout(() => t.classList.remove('show'), 2600);
+            }
+
+            function fmtTime(ts) {
+                const d = new Date(ts);
+                return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' · ' + d.toLocaleDateString('vi-VN');
+            }
+
+            function esc(v) {
+                return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+
+            function render() {
+                const eng = window.LociPersonalSchedule;
+                if (!eng) return;
+                const s = eng.computeSchedule();
+
+                document.getElementById('acc-name').textContent = s.displayName || 'Học sinh LOCI';
+                document.getElementById('acc-meta').textContent = (s.email ? s.email + ' · ' : '') + 'UID: ' + s.uid + ' · Cập nhật: ' + new Date(s.updatedAt).toLocaleTimeString('vi-VN');
+                const syncBadge = document.getElementById('acc-sync-badge');
+                syncBadge.textContent = s.priorityLabel + ' · ' + (s.totalInteractions || 0) + ' tương tác mới';
+                syncBadge.className = 'badge ' + s.badgeCls;
+
+                document.getElementById('kpi-grid').innerHTML = `
+                    <div class="kpi">
+                        <div class="kpi-lbl">Hệ số dễ nhớ TB (EF)</div>
+                        <div class="kpi-val" style="color:${s.overallEF >= 2.3 ? '#059669' : (s.overallEF >= 1.9 ? '#d97706' : '#dc2626')}">${s.overallEF.toFixed(2)}</div>
+                        <div class="kpi-note">Tính riêng cho tài khoản ${esc(s.displayName)}</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-lbl">Trọng tâm cần ôn sớm</div>
+                        <div class="kpi-val" style="font-size:21px; color:#0369a1">${esc(s.weakestLesson.shortTitle)} (I = ${s.weakestLesson.intervalDays} ngày)</div>
+                        <div class="kpi-note">${esc(s.weakestLesson.dueText)} · ${esc(s.nextSlot)}</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-lbl">Mục đến hạn hôm nay</div>
+                        <div class="kpi-val" style="color:${s.dueCount > 0 ? '#dc2626' : '#059669'}">${s.dueCount} / 3 bài</div>
+                        <div class="kpi-note">Tự động cập nhật khi hoàn thành thẻ hoặc đề</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-lbl">Tích lũy trí nhớ SM-2</div>
+                        <div class="kpi-val">${s.totalOk} <span style="font-size:14px; color:#b45309;">/ ${s.totalForget} quên</span></div>
+                        <div class="kpi-note">Tổng cộng ${s.totalInteractions} lượt tương tác trực tiếp</div>
+                    </div>
+                `;
+
+                document.getElementById('lesson-grid').innerHTML = s.lessons.map(l => `
+                    <div class="lesson-card ${l.statusCls}">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                            <div>
+                                <div style="font-weight:800; font-size:15px;">${esc(l.title)}</div>
+                                <div class="sub">${esc(l.dueText)} (${esc(l.dueSlot)})</div>
+                            </div>
+                            <span class="badge ${l.statusCls}">${esc(l.statusLabel)}</span>
+                        </div>
+                        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; font-size:12.5px; background:rgba(255,255,255,0.75); padding:8px 10px; border-radius:10px;">
+                            <div><span class="sub">EF:</span> <b>${l.ef.toFixed(2)}</b></div>
+                            <div><span class="sub">Chu kỳ I(n):</span> <b>${l.intervalDays} ngày</b></div>
+                            <div><span class="sub">Lặp rep:</span> <b>${l.rep}</b></div>
+                        </div>
+                        <div>
+                            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:4px;">
+                                <span>Độ vững SM-2: ${l.masteryPct}% (${l.ok} nhớ / ${l.forget} quên)</span>
+                                <span>3D: ${l.stationsDone}/${l.totalStations} • Đề TB: ${l.examAvg}</span>
+                            </div>
+                            <div class="bar-track"><div class="bar-fill" style="width:${l.masteryPct}%"></div></div>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:2px;">
+                            <a class="btn" href="${prefix}app/index.html?lesson=${l.key}&skip_start=1&direct=1" target="_top" style="padding:6px 10px; font-size:12px;">Vào Cung điện 3D</a>
+                            <a class="btn" href="${prefix}review.html?lesson=${l.key}" style="padding:6px 10px; font-size:12px;">Ôn thẻ</a>
+                            <a class="btn" href="${prefix}de_thi.html?lesson=${l.key}" style="padding:6px 10px; font-size:12px;">Làm đề</a>
+                        </div>
+                    </div>
+                `).join('');
+
+                document.getElementById('plan-sub').textContent =
+                    'Ưu tiên cao nhất: ' + s.weakestLesson.title + ' (EF = ' + s.weakestLesson.ef.toFixed(2) + ', chu kỳ I = ' + s.weakestLesson.intervalDays + ' ngày).';
+
+                document.getElementById('plan-list').innerHTML = s.weeklyPlan.map(item => `
+                    <div class="plan-item">
+                        <div class="plan-head">
+                            <span class="plan-day">${esc(item.day)}</span>
+                            <span class="badge info">${esc(item.channel)}</span>
+                        </div>
+                        <div class="plan-task">${esc(item.task)}</div>
+                    </div>
+                `).join('');
+
+                const logs = s.recentInteractions || [];
+                document.getElementById('log-list').innerHTML = logs.length
+                    ? logs.map(ix => `
+                        <div class="log-row">
+                            <div>
+                                <div style="font-weight:700;">${esc(ix.typeLabel)} · ${esc(ix.lessonShort)}</div>
+                                <div class="sub">${esc(ix.label)} • ${esc(fmtTime(ix.at))}</div>
+                            </div>
+                            <div style="text-align:right; flex-shrink:0;">
+                                <span class="badge ${ix.quality >= 4 ? 'ok' : (ix.quality === 3 ? 'warn' : 'bad')}">q=${ix.quality} · EF ${Number(ix.efAfter).toFixed(2)}</span>
+                                <div class="sub">I = ${ix.intervalAfter} ngày</div>
+                            </div>
+                        </div>
+                    `).join('')
+                    : '<div class="sub" style="padding:18px; text-align:center; border:1px dashed var(--line); border-radius:12px;">Chưa có lượt tương tác thủ công mới trên thiết bị này. Hãy bấm một nút đánh giá phía trên hoặc ôn thẻ / thi thử để thấy lịch tự điều chỉnh ngay lập tức!</div>';
+            }
+
+            function triggerQuick(type, quality, label) {
+                const eng = window.LociPersonalSchedule;
+                if (!eng) return;
+                const lKey = document.getElementById('ix-lesson').value || 'bai_6';
+                const sched = eng.recordInteraction({ type, lessonKey: lKey, quality, label });
+                const ls = sched.lessons.find(x => x.key === lKey);
+                showToast(`Đã cập nhật lịch ${ls.shortTitle}: EF=${ls.ef.toFixed(2)}, hẹn lại sau ${ls.intervalDays} ngày`);
+                render();
+            }
+
+            document.getElementById('btn-q5').onclick = () => triggerQuick('sm2_review', 5, 'Tự đánh giá Nhớ rõ (q=5)');
+            document.getElementById('btn-q3').onclick = () => triggerQuick('sm2_review', 3, 'Tự đánh giá Nhớ mơ hồ (q=3)');
+            document.getElementById('btn-q1').onclick = () => triggerQuick('sm2_review', 1, 'Tự đánh giá Chưa nhớ (q=1)');
+            document.getElementById('btn-3d-visit').onclick = () => triggerQuick('spatial_3d', 4, 'Hoàn thành 1 trạm trong Cung điện 3D');
+            document.getElementById('btn-refresh-sched').onclick = () => {
+                render();
+                showToast('Đã đồng bộ lại lịch ôn tập mới nhất');
+            };
+
+            window.addEventListener('loci:schedule-updated', render);
+            window.addEventListener('storage', render);
+            window.addEventListener('DOMContentLoaded', render);
+            render();
+        })();
+    </script>
+</body>
+
+</html>

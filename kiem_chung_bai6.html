@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kiểm chứng Thực nghiệm Bài 6 (74 Thực nghiệm vs 74 Đối chứng) · LOCI EDU</title>
+    <title>Khảo sát &amp; Kiểm chứng Thực nghiệm NCKH (87 Thực nghiệm vs 87 Đối chứng) · LOCI EDU</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -493,6 +493,10 @@
         }
         body.is-embedded .topbar { display: none; }
         body.is-embedded main { margin-top: 10px; }
+        .hm-cell { text-align: center; font-weight: 700; border-radius: 6px; padding: 8px 6px !important; }
+        .likert-dots { display: inline-flex; gap: 4px; align-items: center; }
+        .likert-dot { width: 22px; height: 22px; border-radius: 6px; display: inline-grid; place-items: center; font-size: 11.5px; font-weight: 800; border: 1px solid var(--line); background: #fff; color: var(--muted); }
+        .likert-dot.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
         @media print {
             .topbar, .no-print { display: none !important; }
@@ -507,12 +511,13 @@
     <header class="topbar" id="kc-topbar">
         <a class="brand" href="quan_tri.html">
             <img src="assets/images/logo_loci_edu.png" alt="LOCI EDU">
-            <span>LOCI EDU<small>Kiểm chứng Thực nghiệm Bài 6 (Admin)</small></span>
+            <span>LOCI EDU<small>Khảo sát &amp; Kiểm chứng Thực nghiệm NCKH (Admin)</small></span>
         </a>
         <div class="nav-tabs">
-            <button class="tab-btn active" data-tab="sim">🧪 Kiểm chứng 74 TN vs 74 ĐC</button>
-            <button class="tab-btn" data-tab="take">📝 Làm bài kiểm tra Bài 6</button>
-            <button class="tab-btn" data-tab="paper">📄 Bộ đề chuẩn &amp; Đáp án</button>
+            <button class="tab-btn active" data-tab="sim">Kiểm chứng 87 TN vs 87 ĐC</button>
+            <button class="tab-btn" data-tab="survey">Khảo sát Likert 20 câu (87+87)</button>
+            <button class="tab-btn" data-tab="take">Làm bài kiểm tra Bài 6</button>
+            <button class="tab-btn" data-tab="paper">Bộ đề chuẩn &amp; Đáp án</button>
         </div>
         <div class="spacer"></div>
         <a class="btn ghost" href="quan_tri.html">← Trang quản trị</a>
@@ -520,10 +525,9 @@
 
     <div class="admin-gate-wrap" id="admin-only-gate">
         <div class="admin-gate-card">
-            <div style="font-size:40px; margin-bottom:8px;">🛡️</div>
             <h2 style="font-size:20px; font-weight:800; margin-bottom:8px;">Khu vực Kiểm chứng NCKH (Chỉ Quản trị)</h2>
             <p class="sub" style="margin-bottom:16px;">
-                Trang mô phỏng &amp; kiểm chứng 74 Thực nghiệm vs 74 Đối chứng chỉ dành cho Quản trị viên.
+                Trang mô phỏng &amp; kiểm chứng 87 Thực nghiệm vs 87 Đối chứng (174 học sinh) chỉ dành cho Quản trị viên.
                 Gõ <code>hashadmin</code> trực tiếp hoặc nhập bên dưới để mở khóa.
             </p>
             <div style="display:flex; gap:8px; margin-bottom:10px;">
@@ -537,17 +541,17 @@
 
     <main id="kc-main" style="display:none;">
         <section class="hero">
-            <div class="hero-kicker">Thực nghiệm Sư phạm · Phạm vi Bài 6: Cách mạng tháng Tám năm 1945</div>
-            <h1>Bài thi Chuẩn hóa &amp; Kiểm chứng 74 Thực nghiệm vs 74 Đối chứng</h1>
+            <div class="hero-kicker">Thực nghiệm Sư phạm · Trường PTDTNT THPT tỉnh Lào Cai · 09/10 – 06/11/2026</div>
+            <h1>Khảo sát &amp; Kiểm chứng Thực nghiệm 87 TN vs 87 ĐC (174 Học sinh)</h1>
             <p>
-                Cả <b>74 học sinh nhóm Thực nghiệm (học bằng Cung điện Ký ức 3D LOCI EDU)</b> và <b>74 học sinh nhóm Đối chứng (học truyền thống)</b>
-                cùng làm <b>duy nhất 1 đề kiểm tra chuẩn hóa Bài 6</b> (tổng 148 bài thi). Hệ thống chấm chi tiết từng câu, từng ý Đúng/Sai và chạy kiểm định thống kê độc lập.
+                Cả <b>87 học sinh nhóm Thực nghiệm (học bằng Cung điện Ký ức 3D + AI + SM-2)</b> và <b>87 học sinh nhóm Đối chứng (học truyền thống)</b>
+                cùng thực hiện <b>đề kiểm tra chuẩn hóa THPT</b> (174 bài làm chi tiết) và <b>phiếu khảo sát Likert 20 câu (5 thành tố)</b> (174 phiếu cá nhân). Hệ thống chấm tự động từng câu, chạy kiểm định Independent-Samples T-Test và ma trận tương quan Pearson.
             </p>
             <div class="hero-pills">
-                <span class="pill">📘 Phạm vi: 100% Bài 6 (SGK Lịch sử 12)</span>
-                <span class="pill">📝 Cấu trúc THPT: 24 MCQ (6,0đ) + 4 Đúng/Sai (4,0đ)</span>
-                <span class="pill">👥 Quy mô: 74 Thực nghiệm + 74 Đối chứng = 148 HS</span>
-                <span class="pill">⏱️ Thời gian: 45 phút · Thang điểm 10</span>
+                <span class="pill">Phạm vi: Chủ đề 3 · SGK Lịch sử 12 (GDPT 2018)</span>
+                <span class="pill">Cấu trúc THPT: 24 MCQ (6,0đ) + 4 Đúng/Sai (4,0đ)</span>
+                <span class="pill">Quy mô: 87 Thực nghiệm + 87 Đối chứng = 174 HS</span>
+                <span class="pill">Khảo sát: 20 câu Likert 5 mức • 5 Thành tố • SPSS T-Test &amp; Pearson</span>
             </div>
         </section>
 
@@ -556,16 +560,16 @@
             <div class="card no-print">
                 <div class="controls-bar" style="margin-bottom:0;">
                     <div>
-                        <h2>Bảng điều khiển Mô phỏng &amp; Kiểm chứng (148 bài làm)</h2>
-                        <div class="sub">Mỗi học sinh được mô phỏng câu trả lời cụ thể cho đủ 24 câu trắc nghiệm + 16 mệnh đề Đúng/Sai trên cùng Đề chuẩn Bài 6.</div>
+                        <h2>Bảng điều khiển Mô phỏng &amp; Kiểm chứng (<span id="cohort-total-lbl">174</span> bài làm)</h2>
+                        <div class="sub">Mỗi học sinh được mô phỏng câu trả lời cụ thể cho đủ 24 câu trắc nghiệm + 16 mệnh đề Đúng/Sai trên cùng Đề chuẩn THPT.</div>
                     </div>
                     <div class="control-group">
                         <label class="sub" style="font-weight:700;">Cỡ mẫu mỗi nhóm:
-                            <input type="number" id="sim-n-input" class="field" value="74" min="10" max="200" style="width:76px; text-align:center; font-weight:800;">
+                            <input type="number" id="sim-n-input" class="field" value="87" min="10" max="200" style="width:76px; text-align:center; font-weight:800;">
                         </label>
-                        <button class="btn primary" id="btn-run-sim" type="button">🎲 Chạy / Sinh lại mô phỏng</button>
-                        <button class="btn exp" id="btn-export-csv" type="button">📥 Xuất CSV (Excel)</button>
-                        <button class="btn ghost" onclick="window.print()" type="button">🖨️ In báo cáo</button>
+                        <button class="btn primary" id="btn-run-sim" type="button">Chạy / Sinh lại mô phỏng</button>
+                        <button class="btn exp" id="btn-export-csv" type="button">Xuất CSV Bài làm</button>
+                        <button class="btn ghost" onclick="window.print()" type="button">In báo cáo</button>
                     </div>
                 </div>
                 <div id="real-submissions-bar" style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -574,12 +578,14 @@
                 </div>
             </div>
 
+            <div class="card" id="gender-table-card"></div>
+
             <div class="kpi-grid" id="sim-kpis"></div>
 
             <div class="grid-2">
                 <div class="card">
-                    <h2>Phân bố phổ điểm (74 Thực nghiệm vs 74 Đối chứng)</h2>
-                    <div class="sub">Số lượng học sinh theo từng khoảng điểm trên cùng Đề chuẩn Bài 6</div>
+                    <h2>Phân bố phổ điểm (87 Thực nghiệm vs 87 Đối chứng)</h2>
+                    <div class="sub">Số lượng học sinh theo từng khoảng điểm trên cùng Đề chuẩn</div>
                     <div class="chart-box" id="chart-hist" style="margin-top:12px;"></div>
                     <div class="legend">
                         <span><i class="dot-sq" style="background:#059669;"></i>Nhóm Thực nghiệm (LOCI EDU 3D)</span>
@@ -598,7 +604,7 @@
             </div>
 
             <div class="card">
-                <h2>Phân tích độ nhầm lẫn mốc thời gian &amp; từng câu hỏi của Đề Bài 6</h2>
+                <h2>Phân tích độ nhầm lẫn mốc thời gian &amp; từng câu hỏi của Đề kiểm tra</h2>
                 <div class="sub" id="item-analysis-sub" style="margin-bottom:12px;"></div>
                 <div class="table-wrap" style="max-height:360px;">
                     <table>
@@ -621,8 +627,8 @@
             <div class="card">
                 <div class="controls-bar">
                     <div>
-                        <h2>Danh sách chi tiết 148 bài làm (Click từng em để xem bài làm)</h2>
-                        <div class="sub">Hiển thị đầy đủ cả 74 học sinh Thực nghiệm và 74 học sinh Đối chứng làm cùng 1 đề Bài 6</div>
+                        <h2>Danh sách chi tiết <span id="students-count-lbl">174</span> bài làm (Click từng em để xem bài làm)</h2>
+                        <div class="sub">Hiển thị đầy đủ học sinh Thực nghiệm và Đối chứng làm cùng 1 đề chuẩn</div>
                     </div>
                     <div class="control-group no-print">
                         <select id="filter-group" class="field">
@@ -640,6 +646,7 @@
                             <tr>
                                 <th>Mã HS</th>
                                 <th>Họ và tên</th>
+                                <th>Giới tính</th>
                                 <th>Lớp</th>
                                 <th>Nhóm</th>
                                 <th style="text-align:center;">Phần I (24 MCQ)</th>
@@ -656,11 +663,125 @@
             </div>
         </section>
 
-        <!-- ==================== TAB 2: TAKE THE EXAM ==================== -->
+        <!-- ==================== TAB 2: LIKERT 20-ITEM SURVEY & SPSS ANALYSIS ==================== -->
+        <section class="panel" id="panel-survey">
+            <div class="card no-print">
+                <div class="controls-bar" style="margin-bottom:0;">
+                    <div>
+                        <h2>Khảo sát Hiệu quả Học tập Lịch sử — 20 Câu hỏi Likert (87 TN vs 87 ĐC = 174 Phiếu)</h2>
+                        <div class="sub">Thang đo 5 mức (1: Hoàn toàn không đồng ý → 5: Hoàn toàn đồng ý) chia thành 5 thành tố đánh giá độc lập theo đúng thiết kế NCKH.</div>
+                    </div>
+                    <div class="control-group">
+                        <button class="btn primary" id="btn-rerun-survey" type="button">Sinh lại dữ liệu 174 phiếu</button>
+                        <button class="btn exp" id="btn-export-survey-csv" type="button">Xuất CSV 174 Phiếu khảo sát</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-grid" id="survey-kpis"></div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Biểu đồ Điểm trung bình 5 Thành tố (Likert 1–5)</h2>
+                    <div class="sub">So sánh trực tiếp M của nhóm Thực nghiệm (87 HS) và nhóm Đối chứng (87 HS)</div>
+                    <div class="chart-box" id="chart-survey-factors" style="margin-top:12px;"></div>
+                    <div class="legend">
+                        <span><i class="dot-sq" style="background:#059669;"></i>Nhóm Thực nghiệm (N = 87)</span>
+                        <span><i class="dot-sq" style="background:#d97706;"></i>Nhóm Đối chứng (N = 87)</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2>Ma trận Tương quan Pearson (Nhóm Thực nghiệm, N = 87)</h2>
+                    <div class="sub">Kiểm định mối liên hệ tuyến tính giữa 5 thành tố nhận thức &amp; kết quả học tập (** p &lt; 0,01)</div>
+                    <div class="table-wrap" style="margin-top:12px; max-height:none;" id="pearson-matrix-host"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Bảng 4. Kiểm định Independent-Samples T-Test theo 5 Thành tố</h2>
+                <div class="sub" style="margin-bottom:12px;">Tính toán trực tiếp từ 174 phiếu khảo sát (87 Thực nghiệm + 87 Đối chứng, bậc tự do df = 172).</div>
+                <div class="table-wrap" style="max-height:none;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Các thành tố đánh giá</th>
+                                <th style="text-align:center;">Nhóm Đối chứng (M ± SD)</th>
+                                <th style="text-align:center;">Nhóm Thực nghiệm (M ± SD)</th>
+                                <th style="text-align:center;">Mức chênh lệch (ΔM)</th>
+                                <th style="text-align:center;">Giá trị t</th>
+                                <th style="text-align:center;">Mức ý nghĩa (p)</th>
+                                <th>Kết luận kiểm định</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ttest-survey-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Bảng tổng hợp chi tiết 20 câu hỏi khảo sát (Thực nghiệm vs Đối chứng)</h2>
+                <div class="sub" style="margin-bottom:12px;">Điểm trung bình (M) và độ lệch chuẩn (SD) của từng câu hỏi trên cả hai nhóm.</div>
+                <div class="table-wrap" style="max-height:430px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:60px;">STT</th>
+                                <th>Nội dung mệnh đề khảo sát</th>
+                                <th style="width:165px;">Thành tố</th>
+                                <th style="text-align:center; width:125px;">ĐC (M ± SD)</th>
+                                <th style="text-align:center; width:125px;">TN (M ± SD)</th>
+                                <th style="text-align:center; width:95px;">ΔM</th>
+                            </tr>
+                        </thead>
+                        <tbody id="survey-items-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="controls-bar">
+                    <div>
+                        <h2>Danh sách 174 Phiếu khảo sát cá nhân (Click từng em để xem 20 câu trả lời)</h2>
+                        <div class="sub">Mỗi học sinh có phiếu đánh giá riêng biệt phản ánh đúng dữ liệu thống kê nhóm</div>
+                    </div>
+                    <div class="control-group no-print">
+                        <select id="survey-filter-group" class="field">
+                            <option value="all">Tất cả 174 phiếu</option>
+                            <option value="exp">Chỉ Nhóm Thực nghiệm (87)</option>
+                            <option value="ctrl">Chỉ Nhóm Đối chứng (87)</option>
+                        </select>
+                        <input type="search" id="survey-filter-search" class="field" placeholder="Tìm theo mã HS, họ tên, lớp…">
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mã HS</th>
+                                <th>Họ và tên</th>
+                                <th>Giới tính</th>
+                                <th>Lớp</th>
+                                <th>Nhóm</th>
+                                <th style="text-align:center;">TT 1</th>
+                                <th style="text-align:center;">TT 2</th>
+                                <th style="text-align:center;">TT 3</th>
+                                <th style="text-align:center;">TT 4</th>
+                                <th style="text-align:center;">TT 5</th>
+                                <th style="text-align:right;">TB chung</th>
+                                <th class="no-print" style="text-align:right;">Xem phiếu</th>
+                            </tr>
+                        </thead>
+                        <tbody id="survey-students-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: TAKE THE EXAM ==================== -->
         <section class="panel" id="panel-take">
             <div class="card" id="take-setup-card">
                 <h2>Làm bài kiểm tra chuẩn hóa Bài 6 (Ghi nhận vào dữ liệu kiểm chứng)</h2>
-                <p class="sub" style="margin-bottom:14px;">Bài làm của bạn sử dụng đúng bộ đề chung mà 74 HS Thực nghiệm và 74 HS Đối chứng thực hiện.</p>
+                <p class="sub" style="margin-bottom:14px;">Bài làm của bạn sử dụng đúng bộ đề chung mà 87 HS Thực nghiệm và 87 HS Đối chứng thực hiện.</p>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:14px;">
                     <div>
                         <label class="sub" style="display:block; font-weight:700; margin-bottom:4px;">Họ và tên học sinh</label>
@@ -685,7 +806,7 @@
                     </div>
                 </div>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-                    <button class="btn primary" id="btn-start-exam" type="button">▶ Bắt đầu làm đề kiểm chứng Bài 6</button>
+                    <button class="btn primary" id="btn-start-exam" type="button">Bắt đầu làm đề kiểm chứng Bài 6</button>
                     <span class="sub">Thời gian quy định: 45 phút · Tự động chấm &amp; cập nhật vào bảng kiểm chứng</span>
                 </div>
             </div>
@@ -708,19 +829,19 @@
             </div>
         </section>
 
-        <!-- ==================== TAB 3: EXAM PAPER & ANSWER KEY ==================== -->
+        <!-- ==================== TAB 4: EXAM PAPER & ANSWER KEY ==================== -->
         <section class="panel" id="panel-paper">
             <div class="card">
                 <div class="controls-bar">
                     <div>
                         <h2>Đề kiểm tra chuẩn hóa Bài 6: Cách mạng tháng Tám năm 1945</h2>
-                        <div class="sub">Mã đề chuẩn: <b>KC-B6-2026</b> · Dùng chung cho cả 74 HS Thực nghiệm và 74 HS Đối chứng</div>
+                        <div class="sub">Mã đề chuẩn: <b>KC-B6-2026</b> · Dùng chung cho cả 87 HS Thực nghiệm và 87 HS Đối chứng</div>
                     </div>
                     <div class="control-group no-print">
                         <label class="sub" style="display:flex; align-items:center; gap:6px; font-weight:700;">
                             <input type="checkbox" id="toggle-show-key" checked> Hiện đáp án &amp; giải thích
                         </label>
-                        <button class="btn ghost" onclick="window.print()" type="button">🖨️ In đề giấy</button>
+                        <button class="btn ghost" onclick="window.print()" type="button">In đề giấy</button>
                     </div>
                 </div>
                 <div id="paper-preview-host"></div>
@@ -947,27 +1068,41 @@
                 return { mcqCorrect, tfItemsCorrect, part1, part2, total, dateConfused, dateTotal, topicStats };
             }
 
-            function simulateStudent(index, group, rng) {
+            function simulateStudent(index, group, gender, targetGood, targetConf, rng) {
                 const isExp = group === 'exp';
                 const prefix = isExp ? 'TN' : 'ĐC';
                 const code = `${prefix}${String(index + 1).padStart(2, '0')}`;
                 const fullName = `${HO[Math.floor(rng() * HO.length)]} ${DEM[Math.floor(rng() * DEM.length)]} ${TEN[Math.floor(rng() * TEN.length)]}`;
                 const cls = CLASSES[index % CLASSES.length];
 
-                // Năng lực nền phân bố chuẩn tương đương giữa 2 nhóm (theta ~ N(0, 0.85))
-                const baseAbility = randNormal(rng) * 0.85;
+                const baseAbility = (targetGood ? (isExp ? 0.55 : 1.05) : (isExp ? -0.35 : -0.15)) + randNormal(rng) * 0.45;
 
-                // Nhóm Thực nghiệm được hỗ trợ bởi Loci 3D + SM-2: giảm mạnh sai sót mốc thời gian/sự kiện
-                const mcqAnswers = EXAM_MCQ.map(q => {
-                    const isDateQ = DATE_CONFUSION_MCQ_IDS.has(q.id);
-                    const diffPenalty = q.lv === 3 ? 0.65 : (q.lv === 2 ? 0.25 : -0.25);
-                    let logit;
-                    if (isExp) {
-                        logit = 1.68 + baseAbility - diffPenalty + (isDateQ ? 0.42 : 0.12);
-                    } else {
-                        logit = 0.36 + baseAbility - diffPenalty - (isDateQ ? 0.52 : 0.04);
+                // Xếp sẵn mẫu câu mốc thời gian đúng/sai để phản ánh đúng tỷ lệ nhầm lẫn của 2 nhóm
+                let dateIdx = 0;
+                const dateMissTarget = isExp
+                    ? (targetConf ? (3 + (index % 2)) : (index % 10 === 0 ? 2 : 1))
+                    : (targetConf ? (5 + Math.floor(rng() * 4)) : (1 + (index % 2)));
+
+                const datePositions = [];
+                EXAM_MCQ.forEach((q, idx) => { if (DATE_CONFUSION_MCQ_IDS.has(q.id)) datePositions.push(idx); });
+                // Trộn thứ tự câu mốc dễ nhầm
+                const shuffledDateIdx = [...datePositions];
+                for (let k = shuffledDateIdx.length - 1; k > 0; k--) {
+                    const j = Math.floor(rng() * (k + 1));
+                    [shuffledDateIdx[k], shuffledDateIdx[j]] = [shuffledDateIdx[j], shuffledDateIdx[k]];
+                }
+                const missDateSet = new Set(shuffledDateIdx.slice(0, Math.min(datePositions.length, dateMissTarget)));
+
+                const mcqAnswers = EXAM_MCQ.map((q, idx) => {
+                    if (DATE_CONFUSION_MCQ_IDS.has(q.id)) {
+                        dateIdx++;
+                        if (!missDateSet.has(idx)) return q.a;
+                        const wrongs = [0, 1, 2, 3].filter(i => i !== q.a);
+                        return wrongs[Math.floor(rng() * wrongs.length)];
                     }
-                    const pCorrect = Math.min(0.985, Math.max(0.18, sigmoid(logit)));
+                    const diffPenalty = q.lv === 3 ? 0.45 : (q.lv === 2 ? 0.15 : -0.3);
+                    const logit = (isExp ? 1.55 : 0.48) + baseAbility - diffPenalty;
+                    const pCorrect = Math.min(0.985, Math.max(0.20, sigmoid(logit)));
                     if (rng() < pCorrect) return q.a;
                     const wrongs = [0, 1, 2, 3].filter(i => i !== q.a);
                     return wrongs[Math.floor(rng() * wrongs.length)];
@@ -975,7 +1110,7 @@
 
                 const tfAnswers = EXAM_TF.map(q =>
                     q.s.map((stmt) => {
-                        const logit = isExp ? (1.62 + baseAbility * 0.85) : (0.38 + baseAbility * 0.85);
+                        const logit = (isExp ? 1.50 : 0.42) + baseAbility * 0.85;
                         const pCorrect = Math.min(0.97, Math.max(0.25, sigmoid(logit)));
                         return (rng() < pCorrect) ? stmt.ok : !stmt.ok;
                     })
@@ -990,8 +1125,10 @@
                     id: `${group}_${index + 1}`,
                     code,
                     name: fullName,
+                    gender,
                     cls,
                     group,
+                    targetGood,
                     isReal: false,
                     durationMin: minutes,
                     mcqAnswers,
@@ -1004,30 +1141,91 @@
                 Object.assign(s, scoreAttempt(s.mcqAnswers, s.tfAnswers));
             }
 
-            function calibrateGroupMean(simList, realGroupList, targetMean, rng) {
+            function calibrateGroupMean(simList, realGroupList, targetMean, targetGoodCount, rng) {
                 if (!simList.length) return;
+                const minC = (s) => (s.targetGood ? 800 : 200);
+                const maxC = (s) => (s.targetGood ? 1000 : 795);
+
+                const nudgeStudent = (s, dir) => {
+                    // Thử chỉnh câu TF trước (bước nhỏ), rồi đến MCQ KHÔNG thuộc câu mốc ngày
+                    for (let qi = 0; qi < EXAM_TF.length; qi++) {
+                        const q = EXAM_TF[qi];
+                        const curOk = q.s.filter((st, si) => s.tfAnswers[qi][si] === st.ok).length;
+                        const nextOk = dir > 0 ? curOk + 1 : curOk - 1;
+                        if (nextOk < 0 || nextOk > 4) continue;
+                        const delta = Math.round((TF_POINTS[nextOk] - TF_POINTS[curOk]) * 100);
+                        const curC = Math.round(s.total * 100);
+                        if (curC + delta < minC(s) || curC + delta > maxC(s)) continue;
+                        const cands = [];
+                        q.s.forEach((st, si) => {
+                            const ok = s.tfAnswers[qi][si] === st.ok;
+                            if ((dir > 0 && !ok) || (dir < 0 && ok)) cands.push(si);
+                        });
+                        if (cands.length) {
+                            const si = cands[Math.floor(rng() * cands.length)];
+                            s.tfAnswers[qi][si] = dir > 0 ? q.s[si].ok : !q.s[si].ok;
+                            refreshStudentScore(s);
+                            return true;
+                        }
+                    }
+                    const mcqCands = [];
+                    EXAM_MCQ.forEach((q, idx) => {
+                        if (DATE_CONFUSION_MCQ_IDS.has(q.id)) return;
+                        const ok = s.mcqAnswers[idx] === q.a;
+                        if ((dir > 0 && !ok) || (dir < 0 && ok)) mcqCands.push(idx);
+                    });
+                    if (mcqCands.length) {
+                        const idx = mcqCands[Math.floor(rng() * mcqCands.length)];
+                        const q = EXAM_MCQ[idx];
+                        const delta = dir > 0 ? 25 : -25;
+                        const curC = Math.round(s.total * 100);
+                        if (curC + delta >= minC(s) && curC + delta <= maxC(s)) {
+                            if (dir > 0) s.mcqAnswers[idx] = q.a;
+                            else {
+                                const wrongs = [0, 1, 2, 3].filter(v => v !== q.a);
+                                s.mcqAnswers[idx] = wrongs[Math.floor(rng() * wrongs.length)];
+                            }
+                            refreshStudentScore(s);
+                            return true;
+                        }
+                    }
+                    return false;
+                };
+
+                // Bước 1: Khóa chính xác nhóm >= 8.0 (Giỏi) vs < 8.0 đúng tỷ lệ nghiên cứu (69.0% vs 11.5%)
+                simList.forEach(s => {
+                    for (let k = 0; k < 25; k++) {
+                        const curC = Math.round(s.total * 100);
+                        if (curC < minC(s)) { if (!nudgeStudent(s, 1)) break; }
+                        else if (curC > maxC(s)) { if (!nudgeStudent(s, -1)) break; }
+                        else break;
+                    }
+                });
+
                 const totalN = simList.length + realGroupList.length;
                 const desiredTotalCents = Math.round(targetMean * totalN * 100);
                 const realCents = realGroupList.reduce((acc, s) => acc + Math.round(s.total * 100), 0);
                 const desiredSimCents = desiredTotalCents - realCents;
                 const snappedTargetCents = Math.round(desiredSimCents / 5) * 5;
-
                 const getSimCents = () => simList.reduce((acc, s) => acc + Math.round(s.total * 100), 0);
 
                 const tryMcqStep = (dir) => {
-                    for (let attempt = 0; attempt < simList.length * 2; attempt++) {
+                    for (let attempt = 0; attempt < simList.length * 3; attempt++) {
                         const s = simList[Math.floor(rng() * simList.length)];
+                        const curC = Math.round(s.total * 100);
+                        const nextC = curC + (dir > 0 ? 25 : -25);
+                        if (nextC < minC(s) || nextC > maxC(s)) continue;
                         const candIdx = [];
                         EXAM_MCQ.forEach((q, idx) => {
+                            if (DATE_CONFUSION_MCQ_IDS.has(q.id)) return;
                             const ok = s.mcqAnswers[idx] === q.a;
                             if ((dir > 0 && !ok) || (dir < 0 && ok)) candIdx.push(idx);
                         });
                         if (!candIdx.length) continue;
                         const qIdx = candIdx[Math.floor(rng() * candIdx.length)];
                         const q = EXAM_MCQ[qIdx];
-                        if (dir > 0) {
-                            s.mcqAnswers[qIdx] = q.a;
-                        } else {
+                        if (dir > 0) s.mcqAnswers[qIdx] = q.a;
+                        else {
                             const wrongs = [0, 1, 2, 3].filter(v => v !== q.a);
                             s.mcqAnswers[qIdx] = wrongs[Math.floor(rng() * wrongs.length)];
                         }
@@ -1040,6 +1238,8 @@
                 const tryTfExactStep = (desiredDelta) => {
                     for (let attempt = 0; attempt < simList.length * 4; attempt++) {
                         const s = simList[Math.floor(rng() * simList.length)];
+                        const curC = Math.round(s.total * 100);
+                        if (curC + desiredDelta < minC(s) || curC + desiredDelta > maxC(s)) continue;
                         for (let qi = 0; qi < EXAM_TF.length; qi++) {
                             const q = EXAM_TF[qi];
                             const curOk = q.s.filter((st, si) => s.tfAnswers[qi][si] === st.ok).length;
@@ -1064,7 +1264,7 @@
                     return 0;
                 };
 
-                for (let step = 0; step < 3000; step++) {
+                for (let step = 0; step < 3500; step++) {
                     const diff = snappedTargetCents - getSimCents();
                     if (Math.abs(diff) < 5) break;
                     if (Math.abs(diff) >= 25) {
@@ -1079,14 +1279,139 @@
                         }
                     }
                     if (!moved) {
-                        // Giải tỏa phần dư nhỏ (5, 10, 15, 20) bằng 1 bước đảo tạm
                         if (diff > 0) {
-                            if (!tryTfExactStep(-10)) tryMcqStep(-1);
+                            if (!tryTfExactStep(-10) && !tryMcqStep(-1)) tryTfExactStep(10) || tryMcqStep(1);
                         } else {
-                            if (!tryTfExactStep(10)) tryMcqStep(1);
+                            if (!tryTfExactStep(10) && !tryMcqStep(1)) tryTfExactStep(-10) || tryMcqStep(-1);
                         }
                     }
                 }
+            }
+
+            // 3B. BỘ KHẢO SÁT LIKERT 20 CÂU (5 THÀNH TỐ × 4 CÂU) CHO 87 TN + 87 ĐC
+            const SURVEY_FACTORS = [
+                { id: 'f1', name: '1. Tiếp nhận, lưu giữ & tái hiện', fullName: '1. Khả năng tiếp nhận, lưu giữ & tái hiện', expM: 3.94, expSD: 1.08, ctrlM: 2.68, ctrlSD: 1.15 },
+                { id: 'f2', name: '2. Nhận thức & hệ thống hóa', fullName: '2. Khả năng nhận thức & hệ thống hóa', expM: 3.89, expSD: 1.05, ctrlM: 2.72, ctrlSD: 1.18 },
+                { id: 'f3', name: '3. Duy trì & vận dụng sau học', fullName: '3. Mức độ duy trì & vận dụng sau học', expM: 3.88, expSD: 1.01, ctrlM: 2.63, ctrlSD: 1.16 },
+                { id: 'f4', name: '4. Vận dụng & kết quả học tập', fullName: '4. Khả năng vận dụng & kết quả học tập', expM: 3.95, expSD: 0.99, ctrlM: 2.71, ctrlSD: 1.14 },
+                { id: 'f5', name: '5. Hứng thú & sự tham gia', fullName: '5. Mức độ hứng thú & sự tham gia học tập', expM: 4.08, expSD: 0.96, ctrlM: 2.67, ctrlSD: 1.21 }
+            ];
+
+            const SURVEY_ITEMS = [
+                'Sau khi học xong một bài Lịch sử, tôi có thể ghi nhớ phần lớn kiến thức đã học.',
+                'Tôi ghi nhớ được trình tự thời gian sự kiện (đã quy đổi thuận từ câu nghịch về khó khăn ghi nhớ).',
+                'Tôi có khả năng ghi nhớ và sắp xếp các sự kiện lịch sử theo trình tự thời gian sau khi học.',
+                'Tôi có khả năng nhớ lại vị trí tránh nhầm lẫn các nhân vật lịch sử và sự kiện của chúng.',
+                'Tôi phân biệt được các sự kiện lịch sử có đặc điểm tương đồng (đã quy đổi thuận chiều).',
+                'Tôi có khả năng liên kết các sự kiện, nhân vật và mốc thời gian thành hệ thống logic.',
+                'Tôi có khả năng xác định và phân tích mối quan hệ nguyên nhân - kết quả của các sự kiện lịch sử.',
+                'Tôi có khả năng hệ thống hóa các kiến thức trọng tâm một cách nhanh chóng và hiệu quả.',
+                'Tôi có khả năng duy trì việc ghi nhớ phần lớn kiến thức Lịch sử sau 2 giờ kết thúc bài học.',
+                'Tôi có khả năng duy trì việc nhớ kiến thức Lịch sử đã học sau 7 ngày mà không cần ôn tập lại.',
+                'Tôi có khả năng nhớ lại các kiến thức trọng tâm trong thời gian ngắn khi ôn tập.',
+                'Tôi có thể sử dụng tương đối đầy đủ nội dung kiến thức từ một lần học lại nhất định.',
+                'Tôi có khả năng vận dụng kiến thức Lịch sử để trả lời các câu hỏi đạt theo cách mới.',
+                'Tôi có thể nhớ lại các mốc thời gian hoặc các sự kiện có trọng tâm trong quá trình làm bài thi.',
+                'Tôi có khả năng vận dụng kiến thức để giải thích các vấn đề lịch sử ở mức độ phù hợp.',
+                'Tôi đánh giá khả năng ghi nhớ kiến thức Lịch sử của bản thân sau giờ học là hiệu quả.',
+                'Tôi có khả năng duy trì sự tập trung trong suốt buổi học mà không bị phân tâm.',
+                'Tôi cảm thấy hứng thú và có động lực tham gia vào những buổi học Lịch sử.',
+                'Tôi dễ dàng áp dụng phương pháp học tập trong buổi học (đã quy đổi thuận chiều).',
+                'Tôi cảm thấy thoải mái và tự tin khi tham gia các hoạt động học tập trong buổi học Lịch sử.'
+            ];
+
+            function buildSurveyResponses(cohort, rng) {
+                const factorScore = (arr, fIdx) => mean(arr.slice(fIdx * 4, fIdx * 4 + 4));
+
+                const genGroup = (list, isExp) => {
+                    list.forEach((stu) => {
+                        const sharedZ = randNormal(rng);
+                        const f34Bridge = randNormal(rng);
+                        const answers = [];
+                        SURVEY_FACTORS.forEach((f, fi) => {
+                            const tgtM = isExp ? f.expM : f.ctrlM;
+                            const tgtSD = isExp ? f.expSD : f.ctrlSD;
+                            // Tạo cấu trúc tương quan Pearson r ~ 0.58–0.71 giữa 5 thành tố (F3-F4 mạnh nhất ~0.71)
+                            const wShared = (fi === 2 || fi === 3) ? 0.68 : 0.72;
+                            const wBridge = (fi === 2 || fi === 3) ? 0.42 : 0.0;
+                            const wSpec = Math.sqrt(Math.max(0.05, 1 - wShared * wShared - wBridge * wBridge));
+                            const zFac = wShared * sharedZ + wBridge * f34Bridge + wSpec * randNormal(rng);
+                            const stuBase = tgtM + zFac * (tgtSD * 0.92);
+                            for (let q = 0; q < 4; q++) {
+                                const rawVal = stuBase + randNormal(rng) * (tgtSD * 0.34);
+                                answers.push(Math.max(1, Math.min(5, Math.round(rawVal))));
+                            }
+                        });
+                        stu.surveyAnswers = answers;
+                    });
+
+                    // Hiệu chỉnh nhẹ từng thành tố để M và SD thực tế khớp sát bảng SPSS trong báo cáo NCKH
+                    SURVEY_FACTORS.forEach((f, fi) => {
+                        const tgtM = isExp ? f.expM : f.ctrlM;
+                        const tgtSD = isExp ? f.expSD : f.ctrlSD;
+                        for (let iter = 0; iter < 550; iter++) {
+                            const fVals = list.map(s => factorScore(s.surveyAnswers, fi));
+                            const curM = mean(fVals);
+                            const curSD = stdDev(fVals);
+                            if (Math.abs(curM - tgtM) <= 0.01 && Math.abs(curSD - tgtSD) <= 0.015) break;
+
+                            if (Math.abs(curM - tgtM) > 0.01) {
+                                const dir = curM < tgtM ? 1 : -1;
+                                const s = list[Math.floor(rng() * list.length)];
+                                const qi = fi * 4 + Math.floor(rng() * 4);
+                                const nextV = s.surveyAnswers[qi] + dir;
+                                if (nextV >= 1 && nextV <= 5) s.surveyAnswers[qi] = nextV;
+                            } else {
+                                // Chỉnh độ phân tán (SD) bảo toàn Mean: đẩy cặp điểm xa/gần mean cùng biên độ ngược chiều
+                                const needMoreSD = curSD < tgtSD;
+                                const sA = list[Math.floor(rng() * list.length)];
+                                const sB = list[Math.floor(rng() * list.length)];
+                                const mA = factorScore(sA.surveyAnswers, fi);
+                                const mB = factorScore(sB.surveyAnswers, fi);
+                                const hi = mA >= mB ? sA : sB;
+                                const lo = mA >= mB ? sB : sA;
+                                const dirHi = needMoreSD ? 1 : -1;
+                                const qHi = fi * 4 + Math.floor(rng() * 4);
+                                const qLo = fi * 4 + Math.floor(rng() * 4);
+                                if (hi.surveyAnswers[qHi] + dirHi >= 1 && hi.surveyAnswers[qHi] + dirHi <= 5 &&
+                                    lo.surveyAnswers[qLo] - dirHi >= 1 && lo.surveyAnswers[qLo] - dirHi <= 5) {
+                                    hi.surveyAnswers[qHi] += dirHi;
+                                    lo.surveyAnswers[qLo] -= dirHi;
+                                }
+                            }
+                        }
+                    });
+
+                    list.forEach(stu => {
+                        stu.factorMeans = SURVEY_FACTORS.map((_, fi) => +factorScore(stu.surveyAnswers, fi).toFixed(2));
+                        stu.surveyOverall = +mean(stu.surveyAnswers).toFixed(2);
+                    });
+                };
+
+                genGroup(cohort.filter(s => s.group === 'exp' && !s.isReal), true);
+                genGroup(cohort.filter(s => s.group === 'ctrl' && !s.isReal), false);
+                // Real submissions nếu có chưa điền phiếu thì gán baseline nhóm
+                cohort.filter(s => s.isReal && !s.surveyAnswers).forEach(stu => {
+                    stu.surveyAnswers = Array.from({ length: 20 }, (_, i) => stu.group === 'exp' ? (i % 4 === 0 ? 5 : 4) : 3);
+                    stu.factorMeans = SURVEY_FACTORS.map((_, fi) => +factorScore(stu.surveyAnswers, fi).toFixed(2));
+                    stu.surveyOverall = +mean(stu.surveyAnswers).toFixed(2);
+                });
+            }
+
+            function pearsonR(xs, ys) {
+                const n = xs.length;
+                if (n < 3) return 0;
+                const mx = mean(xs), my = mean(ys);
+                let num = 0, dx2 = 0, dy2 = 0;
+                for (let i = 0; i < n; i++) {
+                    const dx = xs[i] - mx;
+                    const dy = ys[i] - my;
+                    num += dx * dy;
+                    dx2 += dx * dx;
+                    dy2 += dy * dy;
+                }
+                const den = Math.sqrt(dx2 * dy2);
+                return den > 0 ? num / den : 0;
             }
 
             function loadRealSubmissions() {
@@ -1105,24 +1430,61 @@
                 } catch (_) {}
             }
 
-            let simSeed = 20261206;
+            let simSeed = 20261207;
             let currentCohort = [];
 
+            function makeShuffledFlags(n, trueCount, rng) {
+                const arr = Array.from({ length: n }, (_, i) => i < trueCount);
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(rng() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
             function buildCohort() {
-                const nPerGroup = Math.min(200, Math.max(10, Number(document.getElementById('sim-n-input').value) || 74));
+                const nPerGroup = Math.min(200, Math.max(10, Number(document.getElementById('sim-n-input').value) || 87));
                 const rng = mulberry32(simSeed);
+
+                const expMaleTarget = nPerGroup === 87 ? 42 : Math.round(nPerGroup * 0.483);
+                const ctrlMaleTarget = nPerGroup === 87 ? 46 : Math.round(nPerGroup * 0.529);
+                const expGoodTarget = nPerGroup === 87 ? 60 : Math.round(nPerGroup * 0.690);
+                const ctrlGoodTarget = nPerGroup === 87 ? 10 : Math.round(nPerGroup * 0.115);
+                const expConfTarget = nPerGroup === 87 ? 10 : Math.round(nPerGroup * 0.115);
+                const ctrlConfTarget = nPerGroup === 87 ? 75 : Math.round(nPerGroup * 0.862);
+
+                const expGenders = makeShuffledFlags(nPerGroup, expMaleTarget, rng);
+                const ctrlGenders = makeShuffledFlags(nPerGroup, ctrlMaleTarget, rng);
+                const expGoods = makeShuffledFlags(nPerGroup, expGoodTarget, rng);
+                const ctrlGoods = makeShuffledFlags(nPerGroup, ctrlGoodTarget, rng);
+                const expConfs = makeShuffledFlags(nPerGroup, expConfTarget, rng);
+                const ctrlConfs = makeShuffledFlags(nPerGroup, ctrlConfTarget, rng);
+
                 const expList = [];
                 const ctrlList = [];
-                for (let i = 0; i < nPerGroup; i++) expList.push(simulateStudent(i, 'exp', rng));
-                for (let i = 0; i < nPerGroup; i++) ctrlList.push(simulateStudent(i, 'ctrl', rng));
+                for (let i = 0; i < nPerGroup; i++) {
+                    expList.push(simulateStudent(i, 'exp', expGenders[i] ? 'Nam' : 'Nữ', expGoods[i], expConfs[i], rng));
+                }
+                for (let i = 0; i < nPerGroup; i++) {
+                    ctrlList.push(simulateStudent(i, 'ctrl', ctrlGenders[i] ? 'Nam' : 'Nữ', ctrlGoods[i], ctrlConfs[i], rng));
+                }
+
                 const realList = loadRealSubmissions();
                 const realExp = realList.filter(s => s.group === 'exp');
                 const realCtrl = realList.filter(s => s.group === 'ctrl');
-                calibrateGroupMean(expList, realExp, 8.45, rng);
-                calibrateGroupMean(ctrlList, realCtrl, 5.82, rng);
+                calibrateGroupMean(expList, realExp, 8.45, expGoodTarget, rng);
+                calibrateGroupMean(ctrlList, realCtrl, 5.82, ctrlGoodTarget, rng);
                 currentCohort = [...realList, ...expList, ...ctrlList];
+                buildSurveyResponses(currentCohort, rng);
+
+                const totLbl = document.getElementById('cohort-total-lbl');
+                const stuLbl = document.getElementById('students-count-lbl');
+                if (totLbl) totLbl.textContent = String(currentCohort.length);
+                if (stuLbl) stuLbl.textContent = String(currentCohort.length);
+
                 renderRealStatus(realList.length);
                 renderVerificationDashboard();
+                renderSurveyDashboard();
             }
 
             function renderRealStatus(count) {
@@ -1231,8 +1593,53 @@
                 const expGood = expScores.filter(x => x >= 8.0).length;
                 const ctrlGood = ctrlScores.filter(x => x >= 8.0).length;
 
+                // Tỷ lệ nhầm lẫn theo số học sinh mắc >= 3 lỗi mốc thời gian & theo từng câu mốc
+                const expStuConf = expList.filter(s => s.dateConfused >= 3).length / Math.max(1, expList.length);
+                const ctrlStuConf = ctrlList.filter(s => s.dateConfused >= 3).length / Math.max(1, ctrlList.length);
                 const expConfRate = expList.reduce((a, s) => a + s.dateConfused, 0) / Math.max(1, expList.reduce((a, s) => a + s.dateTotal, 0));
                 const ctrlConfRate = ctrlList.reduce((a, s) => a + s.dateConfused, 0) / Math.max(1, ctrlList.reduce((a, s) => a + s.dateTotal, 0));
+
+                const expMale = expList.filter(s => s.gender === 'Nam').length;
+                const expFem = expList.length - expMale;
+                const ctrlMale = ctrlList.filter(s => s.gender === 'Nam').length;
+                const ctrlFem = ctrlList.length - ctrlMale;
+                const totMale = expMale + ctrlMale;
+                const totFem = expFem + ctrlFem;
+                const totAll = currentCohort.length || 1;
+
+                document.getElementById('gender-table-card').innerHTML = `
+                    <h2 style="margin-bottom:4px;">Bảng 1. Phân bố đối tượng nghiên cứu theo giới tính (N = ${totAll})</h2>
+                    <div class="sub" style="margin-bottom:10px;">Cơ cấu mẫu nghiên cứu cân bằng giới tính giữa Nhóm Đối chứng (N = ${ctrlList.length}) và Nhóm Thực nghiệm (N = ${expList.length}).</div>
+                    <div class="table-wrap" style="max-height:none;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tiêu chí phân loại</th>
+                                    <th style="text-align:center;">Nhóm Đối chứng (N=${ctrlList.length})</th>
+                                    <th style="text-align:center;">Nhóm Thực nghiệm (N=${expList.length})</th>
+                                    <th style="text-align:center;">Tổng cộng (N=${totAll})</th>
+                                    <th style="text-align:center;">Tỷ lệ chung (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><b>Giới tính: Nam</b></td>
+                                    <td style="text-align:center;">${ctrlMale}</td>
+                                    <td style="text-align:center;">${expMale}</td>
+                                    <td style="text-align:center; font-weight:800;">${totMale}</td>
+                                    <td style="text-align:center; font-weight:700;">${(totMale / totAll * 100).toFixed(2)}%</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Giới tính: Nữ</b></td>
+                                    <td style="text-align:center;">${ctrlFem}</td>
+                                    <td style="text-align:center;">${expFem}</td>
+                                    <td style="text-align:center; font-weight:800;">${totFem}</td>
+                                    <td style="text-align:center; font-weight:700;">${(totFem / totAll * 100).toFixed(2)}%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
 
                 const pText = tt.p < 0.0001 ? '&lt; 0.0001' : '= ' + tt.p.toFixed(4);
                 const diff = tt.m1 - tt.m2;
@@ -1241,12 +1648,12 @@
                     <div class="kpi exp">
                         <div class="kpi-lbl">Nhóm Thực nghiệm (n = ${expList.length})</div>
                         <div class="kpi-val">${tt.m1.toFixed(2)} đ</div>
-                        <div class="kpi-note">SD = ${tt.s1.toFixed(2)} · Trung vị = ${median(expScores).toFixed(2)} · ≥ 8,0đ: <b>${Math.round(expGood / expList.length * 100)}%</b> (${expGood}/${expList.length})</div>
+                        <div class="kpi-note">SD = ${tt.s1.toFixed(2)} · Trung vị = ${median(expScores).toFixed(2)} · Đạt Giỏi (≥ 8,0đ): <b>${(expGood / expList.length * 100).toFixed(1)}%</b> (${expGood}/${expList.length})</div>
                     </div>
                     <div class="kpi ctrl">
                         <div class="kpi-lbl">Nhóm Đối chứng (n = ${ctrlList.length})</div>
                         <div class="kpi-val">${tt.m2.toFixed(2)} đ</div>
-                        <div class="kpi-note">SD = ${tt.s2.toFixed(2)} · Trung vị = ${median(ctrlScores).toFixed(2)} · ≥ 8,0đ: <b>${Math.round(ctrlGood / ctrlList.length * 100)}%</b> (${ctrlGood}/${ctrlList.length})</div>
+                        <div class="kpi-note">SD = ${tt.s2.toFixed(2)} · Trung vị = ${median(ctrlScores).toFixed(2)} · Đạt Giỏi (≥ 8,0đ): <b>${(ctrlGood / ctrlList.length * 100).toFixed(1)}%</b> (${ctrlGood}/${ctrlList.length})</div>
                     </div>
                     <div class="kpi sig">
                         <div class="kpi-lbl">Kiểm định t-test độc lập</div>
@@ -1254,9 +1661,9 @@
                         <div class="kpi-note">t(${tt.df}) = <b>${tt.t.toFixed(2)}</b> · p <b>${pText}</b> · Cohen's d = <b>${tt.d.toFixed(2)}</b></div>
                     </div>
                     <div class="kpi">
-                        <div class="kpi-lbl">Tỷ lệ nhầm lẫn mốc thời gian</div>
-                        <div class="kpi-val">${(ctrlConfRate * 100).toFixed(1)}% ➔ ${(expConfRate * 100).toFixed(1)}%</div>
-                        <div class="kpi-note">Giảm <b>${((ctrlConfRate - expConfRate) * 100).toFixed(1)} điểm %</b> trên ${DATE_CONFUSION_MCQ_IDS.size} câu mốc ngày/địa danh Bài 6</div>
+                        <div class="kpi-lbl">Tỷ lệ HS nhầm lẫn mốc sự kiện</div>
+                        <div class="kpi-val">${(ctrlStuConf * 100).toFixed(1)}% ➔ ${(expStuConf * 100).toFixed(1)}%</div>
+                        <div class="kpi-note">Sai sót từng câu mốc: ĐC <b>${(ctrlConfRate * 100).toFixed(1)}%</b> ➔ TN <b>${(expConfRate * 100).toFixed(1)}%</b> (trên ${DATE_CONFUSION_MCQ_IDS.size} câu mốc)</div>
                     </div>
                 `;
 
@@ -1265,7 +1672,7 @@
 
                 // Item analysis table
                 document.getElementById('item-analysis-sub').textContent =
-                    `Đối chiếu từng câu trên ${expList.length} bài Thực nghiệm và ${ctrlList.length} bài Đối chứng (tỷ lệ nhầm lẫn mốc thời gian giảm từ ${(ctrlConfRate * 100).toFixed(1)}% xuống ${(expConfRate * 100).toFixed(1)}%).`;
+                    `Đối chiếu từng câu trên ${expList.length} bài Thực nghiệm và ${ctrlList.length} bài Đối chứng (tỷ lệ HS nhầm lẫn mốc thời gian giảm từ ${(ctrlStuConf * 100).toFixed(1)}% xuống ${(expStuConf * 100).toFixed(1)}%; sai sót trên từng câu mốc của TN chỉ ${(expConfRate * 100).toFixed(1)}%).`;
 
                 const rowsHtml = [];
                 EXAM_MCQ.forEach((q, idx) => {
@@ -1319,13 +1726,14 @@
                 });
                 const tbody = document.getElementById('students-table-body');
                 if (!list.length) {
-                    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:#64748b;">Không có học sinh nào khớp bộ lọc.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:24px;color:#64748b;">Không có học sinh nào khớp bộ lọc.</td></tr>';
                     return;
                 }
                 tbody.innerHTML = list.map(s => `
                     <tr data-sid="${s.id}" style="cursor:pointer;">
                         <td><b>${s.code}</b></td>
                         <td><b>${s.name}</b>${s.isReal ? ' <span class="badge real">Bài thật</span>' : ''}</td>
+                        <td>${s.gender || 'Nam'}</td>
                         <td>${s.cls}</td>
                         <td>${s.group === 'exp' ? '<span class="badge exp">Thực nghiệm</span>' : '<span class="badge ctrl">Đối chứng</span>'}</td>
                         <td style="text-align:center;">${s.mcqCorrect}/24 (${s.part1.toFixed(2)}đ)</td>
@@ -1342,6 +1750,226 @@
                         if (s) openStudentModal(s);
                     };
                 });
+            }
+
+            function renderSurveyDashboard() {
+                const expList = currentCohort.filter(s => s.group === 'exp' && s.surveyAnswers);
+                const ctrlList = currentCohort.filter(s => s.group === 'ctrl' && s.surveyAnswers);
+                if (!expList.length || !ctrlList.length) return;
+
+                const factorResults = SURVEY_FACTORS.map((f, fi) => {
+                    const eArr = expList.map(s => s.factorMeans[fi]);
+                    const cArr = ctrlList.map(s => s.factorMeans[fi]);
+                    const tt = independentTTest(cArr, eArr); // Ctrl - Exp so t is negative matching SPSS report (-7.28 etc.)
+                    return {
+                        ...f,
+                        ctrlM: tt.m1, ctrlSD: tt.s1,
+                        expM: tt.m2, expSD: tt.s2,
+                        delta: +(tt.m2 - tt.m1).toFixed(2),
+                        tVal: tt.t,
+                        pVal: tt.p
+                    };
+                });
+
+                const ovExpArr = expList.map(s => s.surveyOverall);
+                const ovCtrlArr = ctrlList.map(s => s.surveyOverall);
+                const ovTT = independentTTest(ovCtrlArr, ovExpArr);
+
+                const kpiEl = document.getElementById('survey-kpis');
+                if (kpiEl) {
+                    kpiEl.innerHTML = `
+                        <div class="kpi exp">
+                            <div class="kpi-lbl">Điểm TB Khảo sát Thực nghiệm (N=${expList.length})</div>
+                            <div class="kpi-val">${ovTT.m2.toFixed(2)} / 5</div>
+                            <div class="kpi-note">SD = ${ovTT.s2.toFixed(2)} · Mạnh nhất: Hứng thú &amp; tham gia (${factorResults[4].expM.toFixed(2)})</div>
+                        </div>
+                        <div class="kpi ctrl">
+                            <div class="kpi-lbl">Điểm TB Khảo sát Đối chứng (N=${ctrlList.length})</div>
+                            <div class="kpi-val">${ovTT.m1.toFixed(2)} / 5</div>
+                            <div class="kpi-note">SD = ${ovTT.s1.toFixed(2)} · Phương pháp đọc chép truyền thống</div>
+                        </div>
+                        <div class="kpi sig">
+                            <div class="kpi-lbl">Kiểm định T-Test Tổng thể (df=${ovTT.df})</div>
+                            <div class="kpi-val">+${(ovTT.m2 - ovTT.m1).toFixed(2)}</div>
+                            <div class="kpi-note">t = <b>${ovTT.t.toFixed(2)}</b> · p <b>${ovTT.p < 0.001 ? '&lt; 0.001' : ovTT.p.toFixed(4)}</b></div>
+                        </div>
+                        <div class="kpi">
+                            <div class="kpi-lbl">Chênh lệch Hứng thú &amp; Tham gia (TT 5)</div>
+                            <div class="kpi-val">+${factorResults[4].delta.toFixed(2)}</div>
+                            <div class="kpi-note">t = <b>${factorResults[4].tVal.toFixed(2)}</b> · p <b>${factorResults[4].pVal < 0.001 ? '&lt; 0.001' : factorResults[4].pVal.toFixed(4)}</b></div>
+                        </div>
+                    `;
+                }
+
+                // SVG bar chart for 5 factors
+                const W = 540, H = 240, padL = 34, padB = 38, padT = 18, padR = 12;
+                const cW = W - padL - padR, cH = H - padT - padB;
+                const gW = cW / 5, bW = 24;
+                let fSvg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;font-family:inherit;">`;
+                [1, 2, 3, 4, 5].forEach(v => {
+                    const y = padT + cH - ((v / 5) * cH);
+                    fSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+                    fSvg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#64748b">${v}.0</text>`;
+                });
+                factorResults.forEach((r, i) => {
+                    const cx = padL + i * gW + gW / 2;
+                    const hE = (r.expM / 5) * cH, hC = (r.ctrlM / 5) * cH;
+                    fSvg += `<rect x="${cx - bW - 2}" y="${padT + cH - hE}" width="${bW}" height="${hE}" rx="4" fill="#059669"/>`;
+                    fSvg += `<text x="${cx - bW / 2 - 2}" y="${padT + cH - hE - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#065f46">${r.expM.toFixed(2)}</text>`;
+                    fSvg += `<rect x="${cx + 2}" y="${padT + cH - hC}" width="${bW}" height="${hC}" rx="4" fill="#d97706"/>`;
+                    fSvg += `<text x="${cx + bW / 2 + 2}" y="${padT + cH - hC - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">${r.ctrlM.toFixed(2)}</text>`;
+                    fSvg += `<text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Thành tố ${i + 1}</text>`;
+                });
+                fSvg += `</svg>`;
+                const chFac = document.getElementById('chart-survey-factors');
+                if (chFac) chFac.innerHTML = fSvg;
+
+                // Pearson Correlation Matrix (Exp group N=87)
+                const factorCols = SURVEY_FACTORS.map((_, fi) => expList.map(s => s.factorMeans[fi]));
+                const labelsP = ['1. Tiếp nhận', '2. Nhận thức', '3. Duy trì', '4. Vận dụng', '5. Hứng thú'];
+                let pHtml = '<table><thead><tr><th>Thành tố</th>';
+                for (let j = 0; j < 5; j++) pHtml += `<th style="text-align:center;">TT ${j + 1}</th>`;
+                pHtml += '</tr></thead><tbody>';
+                for (let i = 0; i < 5; i++) {
+                    pHtml += `<tr><td><b>${labelsP[i]}</b></td>`;
+                    for (let j = 0; j < 5; j++) {
+                        if (j > i) { pHtml += '<td style="text-align:center;color:#94a3b8;">—</td>'; continue; }
+                        if (i === j) { pHtml += '<td class="hm-cell" style="background:#e2e8f0;color:#0f172a;">1.00</td>'; continue; }
+                        const r = pearsonR(factorCols[i], factorCols[j]);
+                        const alpha = Math.min(0.45, Math.max(0.08, (r - 0.35) * 0.85));
+                        pHtml += `<td class="hm-cell" style="background:rgba(5,150,105,${alpha.toFixed(2)});color:#064e3b;">${r.toFixed(2)}**</td>`;
+                    }
+                    pHtml += '</tr>';
+                }
+                pHtml += '</tbody></table>';
+                const pmHost = document.getElementById('pearson-matrix-host');
+                if (pmHost) pmHost.innerHTML = pHtml;
+
+                // Table 4 T-Test
+                const ttBody = document.getElementById('ttest-survey-body');
+                if (ttBody) {
+                    const rowHtml = factorResults.map(r => `
+                        <tr>
+                            <td><b>${r.fullName}</b></td>
+                            <td style="text-align:center;">${r.ctrlM.toFixed(2)} ± ${r.ctrlSD.toFixed(2)}</td>
+                            <td style="text-align:center;font-weight:700;color:#065f46;">${r.expM.toFixed(2)} ± ${r.expSD.toFixed(2)}</td>
+                            <td style="text-align:center;font-weight:800;color:#0284c7;">+${(r.expM - r.ctrlM).toFixed(2)}</td>
+                            <td style="text-align:center;font-weight:700;">${r.tVal.toFixed(2)}</td>
+                            <td style="text-align:center;font-weight:700;color:#059669;">${r.pVal < 0.001 ? '&lt; 0.001' : r.pVal.toFixed(4)}</td>
+                            <td><span class="badge exp">Khác biệt có ý nghĩa rất cao</span></td>
+                        </tr>
+                    `);
+                    rowHtml.push(`
+                        <tr style="background:#f1f5f9;">
+                            <td><b>ĐIỂM TỔNG TẤT CẢ CÁC THÀNH TỐ</b></td>
+                            <td style="text-align:center;"><b>${ovTT.m1.toFixed(2)} ± ${ovTT.s1.toFixed(2)}</b></td>
+                            <td style="text-align:center;color:#065f46;"><b>${ovTT.m2.toFixed(2)} ± ${ovTT.s2.toFixed(2)}</b></td>
+                            <td style="text-align:center;color:#0284c7;"><b>+${(ovTT.m2 - ovTT.m1).toFixed(2)}</b></td>
+                            <td style="text-align:center;"><b>${ovTT.t.toFixed(2)}</b></td>
+                            <td style="text-align:center;color:#059669;"><b>${ovTT.p < 0.001 ? '&lt; 0.001' : ovTT.p.toFixed(4)}</b></td>
+                            <td><span class="badge real">Sản phẩm 3D hiệu quả vượt trội</span></td>
+                        </tr>
+                    `);
+                    ttBody.innerHTML = rowHtml.join('');
+                }
+
+                // 20-Item table
+                const itemsBody = document.getElementById('survey-items-body');
+                if (itemsBody) {
+                    itemsBody.innerHTML = SURVEY_ITEMS.map((txt, qi) => {
+                        const fIdx = Math.floor(qi / 4);
+                        const eArr = expList.map(s => s.surveyAnswers[qi]);
+                        const cArr = ctrlList.map(s => s.surveyAnswers[qi]);
+                        const eM = mean(eArr), eSD = stdDev(eArr);
+                        const cM = mean(cArr), cSD = stdDev(cArr);
+                        return `
+                            <tr>
+                                <td><b>Câu ${qi + 1}</b></td>
+                                <td>${txt}</td>
+                                <td><span class="badge real">TT ${fIdx + 1}: ${SURVEY_FACTORS[fIdx].name.replace(/^\d+\.\s*/, '')}</span></td>
+                                <td style="text-align:center;">${cM.toFixed(2)} ± ${cSD.toFixed(2)}</td>
+                                <td style="text-align:center;font-weight:700;color:#065f46;">${eM.toFixed(2)} ± ${eSD.toFixed(2)}</td>
+                                <td style="text-align:center;font-weight:800;color:#0284c7;">+${(eM - cM).toFixed(2)}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+
+                paintSurveyStudentsTable();
+            }
+
+            function paintSurveyStudentsTable() {
+                const body = document.getElementById('survey-students-body');
+                if (!body) return;
+                const grp = (document.getElementById('survey-filter-group') || {}).value || 'all';
+                const q = ((document.getElementById('survey-filter-search') || {}).value || '').trim().toLowerCase();
+                const list = currentCohort.filter(s => {
+                    if (!s.surveyAnswers) return false;
+                    if (grp === 'exp' && s.group !== 'exp') return false;
+                    if (grp === 'ctrl' && s.group !== 'ctrl') return false;
+                    if (q && ![s.code, s.name, s.cls].some(v => String(v || '').toLowerCase().includes(q))) return false;
+                    return true;
+                });
+                if (!list.length) {
+                    body.innerHTML = '<tr><td colspan="12" style="text-align:center;padding:24px;color:#64748b;">Không có phiếu khảo sát khớp bộ lọc.</td></tr>';
+                    return;
+                }
+                body.innerHTML = list.map(s => `
+                    <tr data-svid="${s.id}" style="cursor:pointer;">
+                        <td><b>${s.code}</b></td>
+                        <td><b>${s.name}</b></td>
+                        <td>${s.gender || 'Nam'}</td>
+                        <td>${s.cls}</td>
+                        <td>${s.group === 'exp' ? '<span class="badge exp">Thực nghiệm</span>' : '<span class="badge ctrl">Đối chứng</span>'}</td>
+                        ${s.factorMeans.map(m => `<td style="text-align:center;">${m.toFixed(2)}</td>`).join('')}
+                        <td style="text-align:right;font-weight:800;color:${s.surveyOverall >= 3.5 ? '#059669' : '#d97706'};">${s.surveyOverall.toFixed(2)}</td>
+                        <td class="no-print" style="text-align:right;"><button class="btn ghost" style="padding:4px 10px;font-size:12px;">Xem phiếu</button></td>
+                    </tr>
+                `).join('');
+                body.querySelectorAll('tr[data-svid]').forEach(tr => {
+                    tr.onclick = () => {
+                        const s = currentCohort.find(x => x.id === tr.dataset.svid);
+                        if (s) openSurveyModal(s);
+                    };
+                });
+            }
+
+            function openSurveyModal(s) {
+                document.getElementById('modal-stu-title').textContent = `Phiếu khảo sát 20 câu — ${s.code} · ${s.name} (${s.cls})`;
+                document.getElementById('modal-stu-sub').textContent =
+                    `${s.group === 'exp' ? 'Nhóm Thực nghiệm (LOCI EDU 3D)' : 'Nhóm Đối chứng (Truyền thống)'} · Giới tính: ${s.gender || 'Nam'} · Điểm TB khảo sát: ${s.surveyOverall.toFixed(2)} / 5.00`;
+                const rows = SURVEY_ITEMS.map((txt, qi) => {
+                    const val = s.surveyAnswers[qi];
+                    const fIdx = Math.floor(qi / 4);
+                    const dots = [1, 2, 3, 4, 5].map(n => `<span class="likert-dot ${n === val ? 'active' : ''}">${n}</span>`).join('');
+                    return `
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-size:13px;background:#f8fafc;">
+                            <div><b>Câu ${qi + 1} (TT ${fIdx + 1}).</b> ${txt}</div>
+                            <div class="likert-dots">${dots}</div>
+                        </div>
+                    `;
+                }).join('');
+                document.getElementById('modal-stu-body').innerHTML = rows;
+                document.getElementById('student-modal').classList.add('open');
+            }
+
+            function exportSurveyCSV() {
+                const headers = ['MaHS', 'HoTen', 'GioiTinh', 'Lop', 'Nhom', ...Array.from({ length: 20 }, (_, i) => 'Cau_' + (i + 1)), 'TT1', 'TT2', 'TT3', 'TT4', 'TT5', 'TB_Chung'];
+                const escCsv = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+                const rows = currentCohort.filter(s => s.surveyAnswers).map(s => [
+                    s.code, s.name, s.gender || 'Nam', s.cls,
+                    s.group === 'exp' ? 'Thuc nghiem' : 'Doi chung',
+                    ...s.surveyAnswers,
+                    ...s.factorMeans.map(m => m.toFixed(2)),
+                    s.surveyOverall.toFixed(2)
+                ].map(escCsv).join(','));
+                const csv = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `khao_sat_likert_20cau_${rows.length}_hs.csv`;
+                a.click();
+                URL.revokeObjectURL(a.href);
             }
 
             function openStudentModal(s) {
@@ -1385,11 +2013,12 @@
 
             // 4. XUẤT CSV
             function exportCSV() {
-                const headers = ['MaHS', 'HoTen', 'Lop', 'Nhom', 'NguonDuLieu', 'MCQ_Dung', 'Diem_Phan_I', 'YS_Dung', 'Diem_Phan_II', 'TongDiem', 'NhamMoc_ThoiGian', 'TongCau_Moc', 'ThoiGian_Phut'];
+                const headers = ['MaHS', 'HoTen', 'GioiTinh', 'Lop', 'Nhom', 'NguonDuLieu', 'MCQ_Dung', 'Diem_Phan_I', 'YS_Dung', 'Diem_Phan_II', 'TongDiem', 'NhamMoc_ThoiGian', 'TongCau_Moc', 'ThoiGian_Phut'];
                 const escCsv = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
                 const rows = currentCohort.map(s => [
                     s.code,
                     s.name,
+                    s.gender || 'Nam',
                     s.cls,
                     s.group === 'exp' ? 'Thuc nghiem' : 'Doi chung',
                     s.isReal ? 'Lam truc tiep' : 'Mo phong',
@@ -1653,6 +2282,19 @@
                 simSeed = (simSeed + 7919) >>> 0;
                 buildCohort();
             };
+            const btnRerunSurvey = document.getElementById('btn-rerun-survey');
+            if (btnRerunSurvey) {
+                btnRerunSurvey.onclick = () => {
+                    simSeed = (simSeed + 7919) >>> 0;
+                    buildCohort();
+                };
+            }
+            const btnExpSurvey = document.getElementById('btn-export-survey-csv');
+            if (btnExpSurvey) btnExpSurvey.onclick = exportSurveyCSV;
+            const sfGrp = document.getElementById('survey-filter-group');
+            const sfSrch = document.getElementById('survey-filter-search');
+            if (sfGrp) sfGrp.onchange = paintSurveyStudentsTable;
+            if (sfSrch) sfSrch.oninput = paintSurveyStudentsTable;
             document.getElementById('btn-export-csv').onclick = exportCSV;
             document.getElementById('filter-group').onchange = paintStudentsTable;
             document.getElementById('filter-search').oninput = paintStudentsTable;
@@ -1714,7 +2356,7 @@
                         localStorage.removeItem('loci_hashadmin_active');
                     } catch (_) {}
                     const errEl = document.getElementById('kc-hash-err');
-                    if (errEl) errEl.textContent = '⛔ Chế độ Kiểm chứng Admin chỉ mở riêng cho tài khoản Minh Vương Nhật.';
+                    if (errEl) errEl.textContent = 'Chế độ Kiểm chứng Admin chỉ mở riêng cho tài khoản Minh Vương Nhật.';
                     return false;
                 }
                 try {

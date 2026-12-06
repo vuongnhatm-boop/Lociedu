@@ -13014,6 +13014,9 @@
                         <button class="topbar-dropdown-item nav-item" data-tab="review" onclick="window.switchPortalTab('review')">
                             <span>Thẻ ôn tập</span>
                         </button>
+                        <button class="topbar-dropdown-item nav-item" data-tab="schedule" onclick="window.switchPortalTab('schedule')">
+                            <span>Lịch ôn tập cá nhân</span>
+                        </button>
                         <button class="topbar-dropdown-item nav-item" data-tab="exam" onclick="window.switchPortalTab('exam')">
                             <span>Đề ôn tập</span>
                         </button>
@@ -17534,6 +17537,7 @@
             spaces: 'khong_gian_360.html?embed=1',
             ai: 'chat.html?embed=1',
             review: 'review.html?embed=1',
+            schedule: (window.location.pathname.indexOf('/app/') !== -1 ? '../lich_on_tap.html?embed=1' : 'lich_on_tap.html?embed=1'),
             exam: 'de_thi.html?embed=1',
             connect: 'ket_noi.html?embed=1'
         };
@@ -17561,7 +17565,7 @@
                 return;
             }
 
-            const homeTabs = ['overview', 'pet', 'spaces', 'ai', 'review', 'exam', 'loci'];
+            const homeTabs = ['overview', 'pet', 'spaces', 'ai', 'review', 'schedule', 'exam', 'loci'];
             const commTabs = ['connect', 'leaderboard'];
             const btnHome = document.getElementById('topbar-btn-home');
             const btnComm = document.getElementById('topbar-btn-community');
@@ -17619,6 +17623,7 @@
                     spaces: 'Phòng 360° tự chụp',
                     ai: 'Gia sư AI Loci',
                     review: 'Thẻ ôn tập Loci (Spaced Repetition)',
+                    schedule: 'Lịch ôn tập cá nhân (SM-2 thời gian thực)',
                     exam: 'Đề ôn tập THPT Quốc gia',
                     pet: 'Linh thú Tri thức',
                     connect: 'Nhóm học tập & BXH Cộng đồng'
@@ -25327,6 +25332,7 @@
             }
         });
     </script>
+    <script src="loci_personal_schedule.js" onerror="this.onerror=null;this.src='../loci_personal_schedule.js'"></script>
     <script src="loci_hashadmin.js"></script>
     <script src="loci_remote_bridge.js" onerror="this.onerror=null;this.src='/loci_remote_bridge.js'"></script>
 </body>
