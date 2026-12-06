@@ -702,11 +702,21 @@ export const LociFirebase = {
 
     // --- 2b. ADMIN CONSOLE (trang quan_tri.html, yêu cầu role = 'admin') ---
 
+    _isAllowedAdminProfile(u) {
+        if (!u) return false;
+        const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
+        const names = [u.displayName, u.name, u.fullName, u.username].map(norm).filter(Boolean);
+        const email = norm(u.email);
+        return names.some(n => n === 'minh vuong nhat' || n === 'vuong nhat minh' || n === 'minhvuongnhat' || n === 'vuongnhatm')
+            || email.startsWith('vuongnhatm@') || email.startsWith('minhvuongnhat@');
+    },
+
     async isAdminUser(uid) {
         if (!uid) return false;
         try {
             const snap = await this._withTimeout(getDoc(doc(db, 'users', uid)), 4000);
-            return snap.exists() && snap.data().role === 'admin';
+            if (!snap.exists() || snap.data().role !== 'admin') return false;
+            return this._isAllowedAdminProfile({ ...(this.currentUser || {}), ...snap.data(), uid });
         } catch (_) {
             return false;
         }
@@ -733,7 +743,7 @@ export const LociFirebase = {
 
     // --- 2c. THÔNG BÁO TOÀN HỆ THỐNG (HASHADMIN BROADCAST) ---
 
-    async publishSystemAnnouncement({ title, content, level = 'info', pinned = true, authorName = 'Ban Quản Trị LOCI' }) {
+    async publishSystemAnnouncement({ title, content, level = 'info', pinned = true, authorName = 'Ban Quản Trị LOCI', targetUid = 'all', targetName = 'Tất cả học sinh' }) {
         const id = 'ann_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
         const payload = {
             id,
@@ -742,6 +752,8 @@ export const LociFirebase = {
             level: String(level || 'info'),
             pinned: Boolean(pinned),
             authorName: String(authorName || 'Admin LOCI'),
+            targetUid: String(targetUid || 'all'),
+            targetName: String(targetName || (targetUid === 'all' ? 'Tất cả học sinh' : targetUid)),
             createdAt: new Date().toISOString()
         };
         try {

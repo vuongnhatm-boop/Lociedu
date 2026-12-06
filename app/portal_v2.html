@@ -17665,6 +17665,9 @@
                     if (vAppFrame.src !== targetUrl) {
                         vAppFrame.src = tabUrls[tabName];
                     }
+                    if (tabName === 'spaces' || String(tabUrls[tabName]).includes('khong_gian') || String(tabUrls[tabName]).includes('360') || String(tabUrls[tabName]).includes('index.html')) {
+                        try { window.dispatchEvent(new CustomEvent('loci:entered-space')); } catch (_) {}
+                    }
                 }
             }
 
@@ -25335,6 +25338,7 @@
         });
     </script>
     <script src="loci_hashadmin.js"></script>
+    <script src="loci_remote_bridge.js" onerror="this.onerror=null;this.src='/loci_remote_bridge.js'"></script>
 </body>
 
 </html>

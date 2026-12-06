@@ -273,8 +273,20 @@
     }
 
     var dismissed = getDismissedSet();
-    var topAnn = (list || []).find(function (a) { return a && a.pinned && !dismissed.has(a.id); }) ||
-                 (list || []).find(function (a) { return a && !dismissed.has(a.id); });
+    var curUid = '';
+    try {
+      curUid = (window.LociFirebase && window.LociFirebase.currentUser && window.LociFirebase.currentUser.uid) || '';
+      if (!curUid) {
+        var cachedAcc = localStorage.getItem('loci_current_user');
+        if (cachedAcc) { var p = JSON.parse(cachedAcc); curUid = p.uid || p.id || ''; }
+      }
+    } catch (_) {}
+    var visibleList = (list || []).filter(function (a) {
+      if (!a || dismissed.has(a.id)) return false;
+      if (!a.targetUid || a.targetUid === 'all') return true;
+      return Boolean(curUid && a.targetUid === curUid);
+    });
+    var topAnn = visibleList.find(function (a) { return a && a.pinned; }) || visibleList[0];
 
     var host = document.getElementById('ha-global-banner');
     if (!host) {
@@ -297,13 +309,16 @@
     var iconMap = { info: '📢', important: '🔥', warning: '⚠️', success: '🎉' };
     var lvl = topAnn.level || 'info';
     var timeStr = topAnn.createdAt ? new Date(topAnn.createdAt).toLocaleString('vi-VN') : '';
+    var targetBadge = (topAnn.targetUid && topAnn.targetUid !== 'all')
+      ? ' <span style="font-size:10px;padding:2px 6px;border-radius:99px;background:rgba(14,165,233,0.16);color:#0369a1;margin-left:4px;">🎯 Riêng bạn</span>'
+      : ' <span style="font-size:10px;padding:2px 6px;border-radius:99px;background:rgba(16,185,129,0.14);color:#047857;margin-left:4px;">🌐 Toàn hệ thống</span>';
     host.className = 'visible';
     host.innerHTML = [
       '<div class="ha-banner-card ' + esc(lvl) + '">',
       '  <div class="ha-banner-main">',
       '    <span class="ha-banner-icon">' + (iconMap[lvl] || '📢') + '</span>',
       '    <div>',
-      '      <div class="ha-banner-title">' + esc(topAnn.title) + (topAnn.pinned ? ' <span style="font-size:10px;padding:2px 6px;border-radius:99px;background:rgba(15,23,42,0.1);margin-left:4px;">📌 GHIM</span>' : '') + '</div>',
+      '      <div class="ha-banner-title">' + esc(topAnn.title) + (topAnn.pinned ? ' <span style="font-size:10px;padding:2px 6px;border-radius:99px;background:rgba(15,23,42,0.1);margin-left:4px;">📌 GHIM</span>' : '') + targetBadge + '</div>',
       '      <div class="ha-banner-body">' + esc(topAnn.content) + '</div>',
       '      <div class="ha-banner-meta">Từ: ' + esc(topAnn.authorName || 'Ban Quản Trị') + (timeStr ? (' • ' + timeStr) : '') + '</div>',
       '    </div>',
@@ -316,14 +331,65 @@
     if (btn) btn.addEventListener('click', function () { dismissAnnouncement(topAnn.id); });
   }
 
+  function stripVnAccents(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  function getActiveSignedInAccount() {
+    if (window.LociFirebase && window.LociFirebase.currentUser) return window.LociFirebase.currentUser;
+    try {
+      var keys = ['loci_current_user', 'loci_user_profile', 'loci_local_user'];
+      for (var i = 0; i < keys.length; i++) {
+        var raw = localStorage.getItem(keys[i]);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && (parsed.uid || parsed.email || parsed.displayName || parsed.name || parsed.username)) return parsed;
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function isMinhVuongNhatAccount(u) {
+    var acc = u || getActiveSignedInAccount();
+    if (!acc) return false;
+    var uid = String(acc.uid || '');
+    if (!uid || uid === 'guest_local' || uid === 'hashadmin_local' || uid.indexOf('guest_') === 0 || uid.indexOf('loci_khach') === 0) return false;
+    var names = [acc.displayName, acc.name, acc.fullName, acc.username].map(stripVnAccents).filter(Boolean);
+    var email = stripVnAccents(acc.email);
+    return names.some(function (n) {
+      return n === 'minh vuong nhat' || n === 'vuong nhat minh' || n === 'minhvuongnhat' || n === 'vuongnhatm';
+    }) || email.indexOf('vuongnhatm@') === 0 || email.indexOf('minhvuongnhat@') === 0;
+  }
+
   function applyAdminVisualState() {
+    if (state.isAdmin && !isMinhVuongNhatAccount()) {
+      state.isAdmin = false;
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(MODE_KEY);
+      } catch (_) {}
+    }
+    var canShowAdmin = isMinhVuongNhatAccount();
     var pill = document.getElementById('ha-active-pill');
-    if (pill) pill.classList.toggle('visible', state.isAdmin);
+    if (pill) pill.classList.toggle('visible', Boolean(state.isAdmin && canShowAdmin));
     var sidebarLink = document.getElementById('sidebar-admin-link');
-    if (sidebarLink && state.isAdmin) sidebarLink.style.display = 'flex';
+    if (sidebarLink) sidebarLink.style.display = (state.isAdmin && canShowAdmin) ? 'flex' : 'none';
+    var hiddenBtn = document.getElementById('loci-hidden-admin-btn');
+    if (hiddenBtn) hiddenBtn.style.display = canShowAdmin ? '' : 'none';
   }
 
   async function enterAdminMode(openPanel) {
+    if (!isMinhVuongNhatAccount()) {
+      state.isAdmin = false;
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(MODE_KEY);
+      } catch (_) {}
+      applyAdminVisualState();
+      showToast('⛔ Chế độ Admin chỉ dành riêng cho tài khoản Minh Vương Nhật!');
+      return false;
+    }
     state.isAdmin = true;
     try {
       sessionStorage.setItem(SESSION_KEY, 'true');
@@ -442,7 +508,10 @@
         '      </div>',
         '    </div>',
         '    <div class="ha-head-actions">',
-        '      <a href="quan_tri.html" target="_blank" class="ha-hbtn">↗ Trang quản trị đầy đủ</a>',
+        '      <a href="' + (location.pathname.indexOf('/app/') !== -1 ? '../quan_tri.html?tab=remote' : 'quan_tri.html?tab=remote') + '" target="_blank" class="ha-hbtn">🕹️ Điều khiển từ xa</a>',
+        '      <a href="' + (location.pathname.indexOf('/app/') !== -1 ? '../kiem_chung_bai6.html' : 'kiem_chung_bai6.html') + '" target="_blank" class="ha-hbtn">🧪 Kiểm chứng Bài 6 (74+74)</a>',
+        '      <a href="' + (location.pathname.indexOf('/app/') !== -1 ? '../quan_tri.html?tab=ai100' : 'quan_tri.html?tab=ai100') + '" target="_blank" class="ha-hbtn">🤖 100 câu Test AI</a>',
+        '      <a href="' + (location.pathname.indexOf('/app/') !== -1 ? '../quan_tri.html' : 'quan_tri.html') + '" target="_blank" class="ha-hbtn">↗ Trang quản trị đầy đủ</a>',
         '      <button type="button" class="ha-hbtn danger" id="ha-exit-btn">🚪 Thoát Admin</button>',
         '      <button type="button" class="ha-hbtn" id="ha-close-btn">✕ Đóng</button>',
         '    </div>',
@@ -476,6 +545,10 @@
   }
 
   function openAuthModal() {
+    if (!isMinhVuongNhatAccount()) {
+      showToast('⛔ Chế độ Admin chỉ dành riêng cho tài khoản Minh Vương Nhật!');
+      return;
+    }
     ensureDOM();
     var m = document.getElementById('hashadmin-auth-modal');
     var inp = document.getElementById('ha-secret-input');

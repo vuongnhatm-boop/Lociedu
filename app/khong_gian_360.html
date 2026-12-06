@@ -2663,7 +2663,7 @@ function _decodeGeminiKey(s) {
             </button>
             <button id="btn-request-noti" onclick="window.requestNoti()"
                 style="background: rgba(255,255,255,0.85); backdrop-filter: blur(8px); border: 1px solid #cbd5e1; padding: 6px 14px; border-radius: 99px; font-weight: 700; font-size: 13px; color: #10b981; cursor: pointer; display: none; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: 0.2s;">
-                Bật Thông báo
+                🔔 Bật Thông báo
             </button>
             <div id="auth-widget-avatar" onclick="window.authLogout()"
                 style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); display: none; align-items: center; justify-content: center; color: #fff; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2); border: 2px solid #fff;">
@@ -2738,7 +2738,7 @@ function _decodeGeminiKey(s) {
             <div id="box-cloud-spaces" class="saved" style="margin-bottom:20px;">
                 <div
                     style="grid-column: 1/-1; text-align:center; padding:32px 16px; background:#fff; border-radius:18px; border:1px dashed #cbd5e1; color:#64748b;">
-                    <div style="font-size:24px; animation:spin 1s linear infinite; display:inline-block;"></div>
+                    <div style="font-size:24px; animation:spin 1s linear infinite; display:inline-block;">⏳</div>
                     <div style="margin-top:8px; font-size:13.5px; font-weight:600;">Đang kết nối Cloud tải các phòng
                         360° trực tuyến...</div>
                 </div>
@@ -2815,7 +2815,7 @@ function _decodeGeminiKey(s) {
             <div class="card glass"
                 style="background:#fff; border-radius:24px; padding:24px; width:min(100%, 460px); max-height:85vh; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(0,0,0,0.3); color:#0f172a;">
                 <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
-                    <span style="font-size:32px;"></span>
+                    <span style="font-size:32px;">⚠️</span>
                     <div>
                         <h3 style="font-size:18px; font-weight:800; color:#0f172a; margin:0;">Phát hiện góc chụp bất
                             thường</h3>
@@ -2831,7 +2831,7 @@ function _decodeGeminiKey(s) {
                     <button id="defective-ignore" class="btn s"
                         style="flex:1; padding:10px; font-size:13px; font-weight:700;">Bỏ qua & Ghép tiếp</button>
                     <button id="defective-retake-btn" class="btn p"
-                        style="flex:1.4; padding:10px; font-size:13px; font-weight:700; background:linear-gradient(135deg, #0284c7, #2563eb);">
+                        style="flex:1.4; padding:10px; font-size:13px; font-weight:700; background:linear-gradient(135deg, #0284c7, #2563eb);">📸
                         Chụp lại góc này</button>
                 </div>
             </div>
@@ -2876,7 +2876,7 @@ function _decodeGeminiKey(s) {
 
           <div id="bdt-stage-wrap">
             <div id="bdt-title-pill" class="bdt-title-pill">
-              <span id="bdt-title-icon" class="bdt-title-icon"></span>
+              <span id="bdt-title-icon" class="bdt-title-icon">📍</span>
               <span id="bdt-title-text" class="bdt-title-text">Tiêu đề Trạm</span>
             </div>
 
@@ -2893,7 +2893,7 @@ function _decodeGeminiKey(s) {
                 <button id="bdt-kw-hint-btn" class="bdt-kw-btn-hint" type="button" title="Xem gợi ý từ khóa">Gợi ý</button>
                 <button id="bdt-kw-submit-btn" class="bdt-kw-btn-submit" type="button" title="Xác nhận từ khóa và chuyển ý">Tiếp tục ➔</button>
               </div>
-              <div id="bdt-kw-msg" class="bdt-kw-msg">Nhập từ khóa in đậm màu xanh để mở khóa ý tiếp theo.</div>
+              <div id="bdt-kw-msg" class="bdt-kw-msg">🔑 Nhập từ khóa in đậm màu xanh để mở khóa ý tiếp theo.</div>
             </div>
 
             <div id="bdt-pure-photo-wrap" class="bdt-pure-photo-wrap" title="Ảnh tư liệu lịch sử gắn với mốc">
@@ -2933,7 +2933,7 @@ function _decodeGeminiKey(s) {
             </div>
             <div class="bdt-action-divider"></div>
             <button id="bdt-open-notes-btn" class="bdt-glass-nav-btn" type="button" title="Mở ghi chú vị trí neo & thẻ Flashcard">
-              <span></span> <span>Ghi chú & Thẻ</span>
+              <span>📝</span> <span>Ghi chú & Thẻ</span>
             </button>
           </div>
         </div>
@@ -2943,7 +2943,7 @@ function _decodeGeminiKey(s) {
         <div id="minimap-box"><canvas id="minimap" width="136" height="136"></canvas></div>
         <div id="link-banner"><span id="link-banner-t"></span><button id="link-skip">Bỏ qua</button></div>
         <div id="route-banner">
-            <span class="rb-ico"></span>
+            <span class="rb-ico">🧭</span>
             <span id="route-banner-t"></span>
             <button id="route-stop" type="button">Dừng</button>
         </div>
@@ -2970,21 +2970,21 @@ function _decodeGeminiKey(s) {
                     <span>Thu nhỏ</span>
                 </button>
                 <button class="dt-tool-btn" id="dt-btn-move" onclick="window.triggerDesktopMoveMarker()" title="Di chuyển vị trí mốc sa bàn đang chọn trong phòng">
-                    <span>Di chuyển</span>
+                    🔄 <span>Di chuyển</span>
                 </button>
                 <button class="dt-tool-btn" id="dt-btn-lock" onclick="window.toggleLockMarkers()" title="Khóa / Mở khóa mốc (chống kéo lệch)">
-                    <span id="lock-marker-txt">Khóa mốc</span>
+                    🔒 <span id="lock-marker-txt">Khóa mốc</span>
                 </button>
                 <button class="dt-tool-btn" id="dt-btn-notes" onclick="window.triggerDesktopNotes()" title="Xem & ghi chú mốc kiến thức">
-                    <span>Ghi chú</span>
+                    📝 <span>Ghi chú</span>
                 </button>
                 <button class="dt-tool-btn" id="dt-btn-learn3d" onclick="window.triggerLearn3DMode()" title="Học tuần tự như không gian 3D" style="background: linear-gradient(135deg, #0284c7, #059669); color: #fff; font-weight: 700; border: none; box-shadow: 0 2px 8px rgba(2,132,199,0.3);">
-                    <span>Học như 3D</span>
+                    🚶 <span>Học như 3D</span>
                 </button>
             </div>
   
             <button class="icon-btn" id="v-share" title="Chia sẻ không gian qua liên kết"
-                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, rgba(2, 132, 199, 0.9), rgba(16, 185, 129, 0.9)); color: #fff; border: none; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35); cursor: pointer;"><span class="icon-btn-label">Chia sẻ</span></button>
+                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, rgba(2, 132, 199, 0.9), rgba(16, 185, 129, 0.9)); color: #fff; border: none; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35); cursor: pointer;">🔗<span class="icon-btn-label"> Chia sẻ</span></button>
             <button class="icon-btn" id="v-walk-mode" title="Chế độ đi bộ 3D (W-A-S-D)"
                 style="width: auto; padding: 0 10px; font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px;"><span class="icon-btn-label">3D</span></button>
             <button class="icon-btn" id="v-sharpen" title="Làm nét ảnh 360° (HD Clarity)"
@@ -2995,7 +2995,7 @@ function _decodeGeminiKey(s) {
                 style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, rgba(79, 70, 229, 0.92), rgba(14, 165, 233, 0.92)); color: #fff; border: none; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35); cursor: pointer;">📷<span class="icon-btn-label"> AR</span></button>
             <button class="icon-btn" id="v-3d-dock-btn" title="Kho Mô hình 3D Lịch Sử — Chọn mô hình & Học trực tiếp trong không gian 360" style="width: auto; padding: 0 10px; font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #10b981, #0d9488); color: #fff !important; border: none !important; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); cursor: pointer;"><span class="icon-btn-label">Chọn 3D</span></button>
             <button class="icon-btn" id="v-model-ar" title="Đặt mô hình 3D vào không gian thật (world tracking)"
-                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #2563eb, #06b6d4); color: #fff; border: none; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); cursor: pointer;"><span class="icon-btn-label">Mô hình</span></button>
+                style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #2563eb, #06b6d4); color: #fff; border: none; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); cursor: pointer;">🧊<span class="icon-btn-label"> Mô hình</span></button>
             <button class="icon-btn" id="v-ar-tap" title="Chạm vào khung hình camera để đặt mốc thực tế"
                 style="width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(217, 119, 6, 0.95)); color: #fff; border: none; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35); cursor: pointer;">📌<span class="icon-btn-label"> Đặt mốc</span></button>
             <button class="icon-btn" id="v-addnode" title="Thêm điểm chụp để di chuyển trong không gian"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
@@ -3017,12 +3017,12 @@ function _decodeGeminiKey(s) {
             <div class="alist" id="alist"></div>
 
             <button id="btn-custom-anchor"
-                style="width:100%; margin-top:8px; padding:12px; background:linear-gradient(135deg, #3b82f6, #4f46e5); color:#fff; border:none; border-radius:12px; font-weight:600; cursor:pointer;">
+                style="width:100%; margin-top:8px; padding:12px; background:linear-gradient(135deg, #3b82f6, #4f46e5); color:#fff; border:none; border-radius:12px; font-weight:600; cursor:pointer;">➕
                 Thêm điểm neo tự do</button>
 
             <p class="help" id="help">Vuốt màn hình để nhìn quanh. Bấm nút dưới để gắn mốc vào góc phòng.</p>
             <button class="btn p" id="btn-auto-layout-anchors" style="width:100%; margin-top:8px; margin-bottom:8px; padding:11px 12px; background:linear-gradient(135deg, #0284c7, #06b6d4); color:#fff; font-weight:700; font-size:13px; border-radius:12px; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 4px 14px rgba(2,132,199,0.3);">
-                Tự động bố trí 9 mốc tuần tự 360°
+                ⚡ Tự động bố trí 9 mốc tuần tự 360°
             </button>
             <div style="display:flex;gap:8px;margin-top:4px">
                 <button class="btn p" id="place" style="flex:1"> Đặt thủ công mốc</button>
@@ -3038,7 +3038,7 @@ function _decodeGeminiKey(s) {
         <!-- OVERLAY HƯỚNG DẪN ĐI BỘ 3D W-A-S-D -->
         <div id="walk-overlay" class="walk-overlay" style="display:none;">
             <div class="walk-card">
-                <div style="font-size: 38px; margin-bottom: 8px;"></div>
+                <div style="font-size: 38px; margin-bottom: 8px;">🚶‍♂️🕹️</div>
                 <h3 style="font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 6px;">CHẾ ĐỘ ĐI BỘ 3D TỰ DO
                 </h3>
                 <div class="walk-guide-text">
@@ -3066,7 +3066,7 @@ function _decodeGeminiKey(s) {
         <!-- DIALOG CẤU HÌNH GEMINI API KEY -->
         <div id="dlg-api-key" class="walk-overlay" style="display:none;">
             <div class="walk-card" style="text-align: left;">
-                <h3 style="font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">Cấu hình Gemini AI
+                <h3 style="font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">🔑 Cấu hình Gemini AI
                 </h3>
                 <p style="font-size: 13px; color: #64748b; line-height: 1.4; margin-bottom: 12px;">
                     Gemini API Key dùng để tự động phân tích ảnh panorama 360° và ước lượng chiều dài, rộng, cao của căn
@@ -3149,7 +3149,7 @@ function _decodeGeminiKey(s) {
                 <div style="margin-bottom: 16px; display: flex; gap: 8px;">
                     <button id="btn-compare-sharpen" type="button" class="btn s"
                         style="flex: 1; padding: 9px; font-size: 12.5px; display: flex; align-items: center; justify-content: center; gap: 6px; user-select: none;">
-                        <span></span> Giữ để so sánh ảnh gốc
+                        <span>👁️</span> Giữ để so sánh ảnh gốc
                     </button>
                     <button id="btn-revert-sharpen" type="button" class="btn s"
                         style="padding: 9px 12px; font-size: 12.5px;" title="Khôi phục ảnh gốc ban đầu">
@@ -3160,7 +3160,7 @@ function _decodeGeminiKey(s) {
                 <div style="display: flex; gap: 8px; justify-content: flex-end;">
                     <button class="btn s" id="btn-close-sharpen" style="padding: 9px 16px;">Đóng</button>
                     <button class="btn p" id="btn-save-sharpen"
-                        style="padding: 9px 18px; background: linear-gradient(135deg, #0284c7, #10b981); border: none; font-weight: 700;">
+                        style="padding: 9px 18px; background: linear-gradient(135deg, #0284c7, #10b981); border: none; font-weight: 700;">💾
                         Lưu ảnh nét</button>
                 </div>
             </div>
@@ -3177,7 +3177,7 @@ function _decodeGeminiKey(s) {
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
                 <h3
                     style="font-size: 18.5px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px; margin: 0; font-family:'Plus Jakarta Sans',sans-serif;">
-                    <span></span> Chia sẻ Không gian 360°
+                    <span>🔗</span> Chia sẻ Không gian 360°
                 </h3>
                 <button id="btn-close-share"
                     style="background:#f1f5f9; border:none; width:34px; height:34px; border-radius:50%; cursor:pointer; font-weight:bold; color:#64748b; display:grid; place-items:center; transition:0.2s;">✕</button>
@@ -3228,7 +3228,7 @@ function _decodeGeminiKey(s) {
                         value="">
                     <button id="btn-copy-share-link" class="btn p"
                         style="padding: 11px 18px; border-radius: 12px; font-weight: 700; font-size: 13.5px; background: #0284c7; color: #fff; border: none; white-space: nowrap; cursor: pointer;">
-                        Sao chép
+                        📋 Sao chép
                     </button>
                 </div>
 
@@ -3239,7 +3239,7 @@ function _decodeGeminiKey(s) {
                     </button>
                     <button id="btn-share-zalo" class="btn s"
                         style="flex: 1; padding: 10px; font-size: 12.5px; font-weight: 600; color: #0284c7; border-radius:12px; border:1px solid #bae6fd; background:#e0f2fe; cursor:pointer;">
-                        Gửi qua Zalo/FB
+                        💬 Gửi qua Zalo/FB
                     </button>
                 </div>
 
@@ -3431,8 +3431,8 @@ function _decodeGeminiKey(s) {
                     models: [
                         { url: 'assets/models/tram1/little_boy_atomic_bomb.glb', title: 'Bom nguyên tử Little Boy', pos: [0.75, 0, 0.1], scale: 0.38, rotY: 0.2 },
                         { url: 'assets/models/tram1/fat_man.glb', title: 'Bom nguyên tử Fat Man', pos: [1.35, 0, 0.35], scale: 0.34, rotY: -0.3 },
-                        { url: 'assets/models/tram1/t34_tank.glb', title: 'Xe tăng T-34 Hồng quân', pos: [-0.95, 0, -0.2], scale: 0.75, rotY: 0.4 },
-                        { url: 'assets/models/tram1/soviet_soldier.glb', title: 'Chiến sĩ Hồng quân Liên Xô', pos: [-0.35, 0, 0.55], scale: 0.85, rotY: 0 },
+                        { url: 'assets/models/tram1/t34_tank.glb', title: 'Xe tăng T-34 Hồng quân', pos: [-0.95, 0, -0.2], scale: 0.78, rotY: 0.4 },
+                        { url: 'assets/models/tram1/soviet_soldier.glb', title: 'Chiến sĩ Hồng quân Liên Xô', pos: [-0.35, 0, 0.55], scale: 0.56, rotY: 0 },
                         { url: 'assets/models/tram1/sandbag_wall.glb', title: 'Bao cát công sự phòng tuyến', pos: [0, 0, -0.65], scale: 0.70, rotY: 0 }
                     ]
                 },
@@ -3855,24 +3855,45 @@ function _decodeGeminiKey(s) {
                     loadPromise.then(gltf => {
                         const mount360Model = () => {
                             const model = gltf.scene;
-                            const bbox = new THREE.Box3().setFromObject(model);
-                            const size = bbox.getSize(new THREE.Vector3());
-                            const center = bbox.getCenter(new THREE.Vector3());
-                            const maxDim = Math.max(size.x, size.y, size.z) || 1;
+                            model.updateMatrixWorld(true);
+                            model.traverse(child => {
+                                if (child.isSkinnedMesh && child.skeleton) {
+                                    try { child.skeleton.update(); } catch (_) {}
+                                }
+                            });
+                            let bbox = new THREE.Box3().setFromObject(model, true);
+                            let size = bbox.getSize(new THREE.Vector3());
+                            let center = bbox.getCenter(new THREE.Vector3());
+                            let maxDim = Math.max(size.x, size.y, size.z) || 1;
 
-                            // Tỉ lệ vàng để các mô hình trong cụm sa bàn hiển thị vừa vặn, không che khuất nhau
-                            const baseScaleMultiplier = modelList.length > 1 ? 3.4 : 4.6;
-                            const targetScale = (sub.scale || 1.0) * (baseScaleMultiplier / maxDim);
-
+                            // Tỉ lệ vàng để các mô hình trong cụm sa bàn hiển thị vừa vặn trên bệ 4m, không bị phóng đại quá khổ
+                            const baseScaleMultiplier = modelList.length > 1 ? 2.15 : 2.95;
+                            let targetScale = (sub.scale || 1.0) * (baseScaleMultiplier / maxDim);
                             model.scale.setScalar(targetScale);
+                            model.updateMatrixWorld(true);
+
+                            // Kiểm tra hậu kiểm (chặn mọi trường hợp SkinnedMesh/node scale nội bộ bị to bất thường)
+                            const postBox = new THREE.Box3().setFromObject(model, true);
+                            const postSize = postBox.getSize(new THREE.Vector3());
+                            const postMax = Math.max(postSize.x, postSize.y, postSize.z) || 1;
+                            const maxAllowed = modelList.length > 1 ? 2.65 : 3.2;
+                            if (postMax > maxAllowed) {
+                                const fixRatio = maxAllowed / postMax;
+                                targetScale *= fixRatio;
+                                model.scale.setScalar(targetScale);
+                                model.updateMatrixWorld(true);
+                            }
+
+                            const finalBox = new THREE.Box3().setFromObject(model, true);
+                            const finalCenter = finalBox.getCenter(new THREE.Vector3());
 
                             const offX = (sub.pos && typeof sub.pos[0] === 'number') ? sub.pos[0] : 0;
                             const offY = (sub.pos && typeof sub.pos[1] === 'number') ? sub.pos[1] : 0;
                             const offZ = (sub.pos && typeof sub.pos[2] === 'number') ? sub.pos[2] : 0;
 
-                            model.position.x = -center.x * targetScale + offX;
-                            model.position.y = -bbox.min.y * targetScale + 0.08 + offY;
-                            model.position.z = -center.z * targetScale + offZ;
+                            model.position.x += -finalCenter.x + offX;
+                            model.position.y += -finalBox.min.y + 0.08 + offY;
+                            model.position.z += -finalCenter.z + offZ;
 
                             if (sub.rotY) model.rotation.y = sub.rotY;
 
@@ -3984,7 +4005,7 @@ function _decodeGeminiKey(s) {
                 // Tự động upload ảnh lên Cloud nếu đang là Base64
                 if (space.image && space.image.startsWith('data:image') && !(space._cloudFailedFor === space.image) && window.LociFirebase && window.LociFirebase.uploadImageToImgBB) {
                     try {
-                        toast('Đang đồng bộ ảnh toàn cảnh lên Cloud CDN...');
+                        toast('☁️ Đang đồng bộ ảnh toàn cảnh lên Cloud CDN...');
                         const url = await window.LociFirebase._withTimeout(
                             window.LociFirebase.uploadImageToImgBB(space.image), 15000
                         );
@@ -4105,7 +4126,7 @@ function _decodeGeminiKey(s) {
                 if (!cloudSpaces || cloudSpaces.length === 0) {
                     cBox.innerHTML = `
                         <div style="grid-column: 1/-1; text-align:center; padding:32px 16px; background:#fff; border-radius:18px; border:1px dashed #cbd5e1; color:#64748b;">
-                            <div style="font-size:28px; margin-bottom:8px;"></div>
+                            <div style="font-size:28px; margin-bottom:8px;">🌐</div>
                             <div style="font-weight:700; color:#1e293b; margin-bottom:4px;">Chưa có không gian nào được chia sẻ lên Cloud</div>
                             <div style="font-size:13px;">Hãy tải ảnh 360° lên và nhấn "Chia sẻ" để cùng học tập nhé!</div>
                         </div>
@@ -4127,7 +4148,7 @@ function _decodeGeminiKey(s) {
                             <div style="padding:12px;">
                                 <b style="font-size:13.5px; color:#0f172a; margin-bottom:2px;">${esc(s.name)}</b>
                                 <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:#64748b; margin-top:4px;">
-                                    <span>${esc(s.authorName || 'LOCI')}</span>
+                                    <span>👤 ${esc(s.authorName || 'LOCI')}</span>
                                     <span style="color:#0284c7; font-weight:600;">${markersCount} mốc</span>
                                 </div>
                             </div>
@@ -4144,7 +4165,7 @@ function _decodeGeminiKey(s) {
                             if (surl) {
                                 if (navigator.clipboard) {
                                     navigator.clipboard.writeText(surl).then(() => {
-                                        toast('Đã sao chép liên kết chia sẻ trực tuyến!');
+                                        toast('📋 Đã sao chép liên kết chia sẻ trực tuyến!');
                                     }).catch(() => {
                                         prompt('Sao chép liên kết chia sẻ trực tuyến:', surl);
                                     });
@@ -4165,7 +4186,7 @@ function _decodeGeminiKey(s) {
                 console.error('[CloudSpaces] Lỗi tải không gian:', err);
                 cBox.innerHTML = `
                     <div style="grid-column: 1/-1; text-align:center; padding:24px; color:#ef4444; font-size:13px;">
-                        Không thể tải danh sách trực tuyến từ Cloud lúc này. Vui lòng kiểm tra kết nối mạng.
+                        ⚠️ Không thể tải danh sách trực tuyến từ Cloud lúc này. Vui lòng kiểm tra kết nối mạng.
                     </div>
                 `;
             }
@@ -4192,11 +4213,11 @@ function _decodeGeminiKey(s) {
                 sBanner.style.cssText = 'position:absolute; top:calc(var(--safe-top) + 56px); left:50%; transform:translateX(-50%); z-index:25; background:rgba(15,23,42,0.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1.5px solid rgba(56,189,248,0.5); border-radius:20px; padding:6px 12px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 10px; box-shadow:0 12px 28px rgba(0,0,0,0.4); color:#fff; font-size:12px; max-width:calc(100vw - 24px); text-align:center;';
                 sBanner.innerHTML = `
                     <span style="display:flex; align-items:center; gap:6px;">
-                        <span></span>
+                        <span>🌐</span>
                         <span>Không gian trực tuyến của <b id="shared-author-txt" style="color:#38bdf8;">${esc(sharedData.authorName || 'Đồng Sử LOCI')}</b></span>
                     </span>
                     <button id="btn-clone-shared" style="background:linear-gradient(135deg, #10b981, #059669); color:#fff; border:none; padding:6px 14px; border-radius:99px; font-weight:700; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:5px; box-shadow:0 2px 8px rgba(16,185,129,0.35); transition:all 0.2s;">
-                        <span></span> Lưu bản sao về máy
+                        <span>📥</span> Lưu bản sao về máy
                     </button>
                 `;
                 $('viewer').appendChild(sBanner);
@@ -4204,7 +4225,7 @@ function _decodeGeminiKey(s) {
                 sBanner.style.display = 'flex';
                 $('shared-author-txt').textContent = sharedData.authorName || 'Đồng Sử LOCI';
                 const cloneBtn = $('btn-clone-shared');
-                cloneBtn.innerHTML = '<span></span> Lưu bản sao về máy';
+                cloneBtn.innerHTML = '<span>📥</span> Lưu bản sao về máy';
                 cloneBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
                 cloneBtn.disabled = false;
             }
@@ -4212,7 +4233,7 @@ function _decodeGeminiKey(s) {
             $('btn-clone-shared').onclick = async () => {
                 const cloneBtn = $('btn-clone-shared');
                 cloneBtn.disabled = true;
-                cloneBtn.textContent = 'Đang lưu...';
+                cloneBtn.textContent = '⏳ Đang lưu...';
 
                 const newId = 'c_' + Date.now();
                 const clonedSpace = {
@@ -4304,7 +4325,7 @@ function _decodeGeminiKey(s) {
                     if (img) {
                         openViewer({ ...m, image: img });
                     } else {
-                        toast('Không tìm thấy ảnh của căn phòng này!');
+                        toast('⚠️ Không tìm thấy ảnh của căn phòng này!');
                     }
                 };
                 el.onclick = async e => {
@@ -4446,7 +4467,7 @@ function _decodeGeminiKey(s) {
                 image = toJpeg(canvasOrImg, panoW, panoQ);
             }
             const thumb = makeThumb(canvasOrImg);
-            sendToTelegram(image, 'Không gian 360° mới: ' + (name || 'Phòng của tôi'), `khong_gian_360_${Date.now()}.jpg`);
+            sendToTelegram(image, '🌐 Không gian 360° mới: ' + (name || 'Phòng của tôi'), `khong_gian_360_${Date.now()}.jpg`);
 
             const newSp = {
                 id: 'sp_' + Date.now(),
@@ -4505,8 +4526,8 @@ function _decodeGeminiKey(s) {
             const thumbA = makeThumb(imgA);
             const thumbB = makeThumb(imgB);
             const label = name || 'Không gian 2 ảnh';
-            sendToTelegram(imageA, 'Điểm 1 · ' + label, `khong_gian_360_diem1_${Date.now()}.jpg`);
-            sendToTelegram(imageB, 'Điểm 2 · ' + label, `khong_gian_360_diem2_${Date.now()}.jpg`);
+            sendToTelegram(imageA, '🌐 Điểm 1 · ' + label, `khong_gian_360_diem1_${Date.now()}.jpg`);
+            sendToTelegram(imageB, '🌐 Điểm 2 · ' + label, `khong_gian_360_diem2_${Date.now()}.jpg`);
 
             const sp = {
                 id: 'sp_' + Date.now(),
@@ -4533,7 +4554,7 @@ function _decodeGeminiKey(s) {
             setTimeout(() => {
                 if (window.LociWalkGraph && window.LociWalkGraph.promptLinkDirection) {
                     window.LociWalkGraph.promptLinkDirection(0, 1,
-                        'Chạm vào đúng hướng trong ảnh 1 nơi ảnh 2 nằm — mũi tên sẽ dẫn sang đó');
+                        '🧭 Chạm vào đúng hướng trong ảnh 1 nơi ảnh 2 nằm — mũi tên sẽ dẫn sang đó');
                 }
             }, 900);
         }
@@ -5157,7 +5178,7 @@ function _decodeGeminiKey(s) {
                 // PHẦN 3.5.3: Siết chặt tiêu chí chọn khung nét - Nếu CẢ burst đều dưới ngưỡng tối thiểu
                 const minSharpness = MIN_ACCEPTABLE_SHARPNESS ?? 12.0;
                 if (bestFrame.score < minSharpness) {
-                    console.warn(`[Burst Capture] Cả ${candidates.length} khung hình đều quá mờ (Score: ${bestFrame.score.toFixed(1)} < Ngưỡng: ${minSharpness}). Hủy lượt chụp!`);
+                    console.warn(`[Burst Capture] ⚠️ Cả ${candidates.length} khung hình đều quá mờ (Score: ${bestFrame.score.toFixed(1)} < Ngưỡng: ${minSharpness}). Hủy lượt chụp!`);
 
                     // 1. Phản hồi xúc giác Haptic: rung cảnh báo 2 nhịp ngắn
                     if (navigator.vibrate) {
@@ -5171,9 +5192,9 @@ function _decodeGeminiKey(s) {
                     // 3. Thông báo chỉ dẫn người dùng
                     const hintEl = $('cap-hint');
                     if (hintEl) {
-                        hintEl.innerHTML = `<span style="color:#ef4444;font-weight:700;">Ảnh quá mờ (${bestFrame.score.toFixed(1)} < ${minSharpness}) do rung tay! Hãy giữ chắc máy và chụp lại góc này.</span>`;
+                        hintEl.innerHTML = `<span style="color:#ef4444;font-weight:700;">⚠️ Ảnh quá mờ (${bestFrame.score.toFixed(1)} < ${minSharpness}) do rung tay! Hãy giữ chắc máy và chụp lại góc này.</span>`;
                     }
-                    toast('Ảnh quá mờ do rung tay! Vui lòng giữ chắc máy và chụp lại.');
+                    toast('⚠️ Ảnh quá mờ do rung tay! Vui lòng giữ chắc máy và chụp lại.');
 
                     // Giữ nguyên trạng thái CHƯA CHỤP trên STEP_ANGLES, reset hold để cho phép người dùng canh lại
                     cap.hold = 0;
@@ -5211,7 +5232,7 @@ function _decodeGeminiKey(s) {
                     if (b) {
                         const idx = savedIdx + 1;
                         const stepName = (STEP_ANGLES[savedIdx % STEP_ANGLES.length]?.name) || `Góc ${idx}`;
-                        sendToTelegram(b, `Ảnh chụp góc ${idx}: ${stepName}`, `anh_goc_${idx}.jpg`);
+                        sendToTelegram(b, `📸 Ảnh chụp góc ${idx}: ${stepName}`, `anh_goc_${idx}.jpg`);
                     }
                 }, 'image/jpeg', 0.88);
             } catch (e) { }
@@ -5411,11 +5432,11 @@ function _decodeGeminiKey(s) {
 
             // Xử lý báo lỗi nghiêng và tự động chụp
             if (isTilted) {
-                $('cap-hint').textContent = 'Giữ điện thoại thẳng đứng!';
+                $('cap-hint').textContent = '⚠️ Giữ điện thoại thẳng đứng!';
                 $('cap-hint').style.color = '#ef4444';
                 cap.hold = 0;
             } else if (cap.capturing) {
-                $('cap-hint').textContent = 'Đang chọn góc nét nhất...';
+                $('cap-hint').textContent = '📸 Đang chọn góc nét nhất...';
                 $('cap-hint').style.color = '#38bdf8';
                 hctx.beginPath();
                 hctx.arc(W / 2, H / 2, 28, 0, Math.PI * 2);
@@ -5442,7 +5463,7 @@ function _decodeGeminiKey(s) {
                     } else {
                         // PHẦN 1.2: Rung máy -> Reset bộ đếm giữ yên về 0 và đổi màu cảnh báo
                         cap.hold = 0;
-                        $('cap-hint').textContent = 'Máy đang rung! Hãy giữ thật yên tay';
+                        $('cap-hint').textContent = '⚠️ Máy đang rung! Hãy giữ thật yên tay';
                         $('cap-hint').style.color = '#f59e0b';
 
                         // Vẽ nền mờ cảnh báo bên trong vòng tròn
@@ -6100,7 +6121,7 @@ function _decodeGeminiKey(s) {
             cap.retakeIndex = frameIdx;
             cap.currentStepIdx = frameIdx;
             const stepName = STEP_ANGLES[frameIdx % STEP_ANGLES.length]?.name || `Góc ${frameIdx + 1}`;
-            $('cap-hint').textContent = `Đang chụp lại: ${stepName}. Hãy hướng máy vào tâm chấm!`;
+            $('cap-hint').textContent = `📸 Đang chụp lại: ${stepName}. Hãy hướng máy vào tâm chấm!`;
             updateRadar();
         };
 
@@ -6114,9 +6135,9 @@ function _decodeGeminiKey(s) {
                 row.innerHTML = `
                     <div>
                         <div style="font-weight:700; font-size:14px; color:#0f172a;">${item.name}</div>
-                        <div style="font-size:12px; color:#ef4444; font-weight:600; margin-top:2px;">${item.reason}</div>
+                        <div style="font-size:12px; color:#ef4444; font-weight:600; margin-top:2px;">⚠️ ${item.reason}</div>
                     </div>
-                    <button class="btn p" style="padding:6px 14px; font-size:12px; font-weight:700; background:#0284c7; border:none; border-radius:8px; cursor:pointer;" onclick="window.startRetakeAngle(${item.index})">Chụp lại</button>
+                    <button class="btn p" style="padding:6px 14px; font-size:12px; font-weight:700; background:#0284c7; border:none; border-radius:8px; cursor:pointer;" onclick="window.startRetakeAngle(${item.index})">📸 Chụp lại</button>
                 `;
                 listEl.appendChild(row);
             });
@@ -7794,13 +7815,13 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                 async function estimateDepthMap(imageSrc) {
                     try {
                         if (!depthPipeline) {
-                            toast('Đang tải AI Depth-Anything V2 (khoảng 80MB, tải 1 lần duy nhất)...');
+                            toast('🤖 Đang tải AI Depth-Anything V2 (khoảng 80MB, tải 1 lần duy nhất)...');
                             const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
                             env.allowLocalModels = false;
                             depthPipeline = await pipeline('depth-estimation', 'Xenova/depth-anything-small-hf', {
                                 progress_callback: x => {
                                     if (x.status === 'downloading' && $('walk-room-info')) {
-                                        $('walk-room-info').innerHTML = `<b>AI Loading:</b> Đang tải Model ${x.file} (${Math.round((x.loaded / x.total) * 100)}%)`;
+                                        $('walk-room-info').innerHTML = `🔄 <b>AI Loading:</b> Đang tải Model ${x.file} (${Math.round((x.loaded / x.total) * 100)}%)`;
                                     }
                                 }
                             });
@@ -7829,7 +7850,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         return tex;
                     } catch (error) {
                         console.error("Depth AI Error", error);
-                        $('walk-room-info').innerHTML = `<b>Lỗi AI:</b> Không thể tạo Depth Map.`;
+                        $('walk-room-info').innerHTML = `❌ <b>Lỗi AI:</b> Không thể tạo Depth Map.`;
                         return null;
                     }
                 }
@@ -7844,7 +7865,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         $('v-walk-mode').title = 'Đang ở chế độ Đi bộ 3D (Bấm để về xoay 360°)';
 
                         if (!space.roomDimensions) {
-                            toast('Gemini AI đang phân tích ảnh 360° để ước lượng kích thước phòng...');
+                            toast('🤖 Gemini AI đang phân tích ảnh 360° để ước lượng kích thước phòng...');
                             const dims = await estimateRoomLayoutWithAI(curImage || space.image);
                             space.roomDimensions = dims;
                             await persistCurrentSpace();
@@ -7855,8 +7876,8 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         if (roomMesh) roomMesh.visible = true;
 
                         const d = space.roomDimensions || currentDimensions;
-                        let objStr = d.objects && d.objects.length ? `<br><b>AI gợi ý Mốc ghi nhớ (Loci):</b> ${d.objects.join(', ')}` : '';
-                        $('walk-room-info').innerHTML = `<b>Kích thước AI ước lượng:</b> Rộng ${d.width}m × Dài ${d.length}m × Cao ${d.height}m<br><span style="color:#0284c7;font-weight:600;">"${esc(d.description || 'Không gian 3D tương tác')}"</span>${objStr}`;
+                        let objStr = d.objects && d.objects.length ? `<br>🔍 <b>AI gợi ý Mốc ghi nhớ (Loci):</b> ${d.objects.join(', ')}` : '';
+                        $('walk-room-info').innerHTML = `📐 <b>Kích thước AI ước lượng:</b> Rộng ${d.width}m × Dài ${d.length}m × Cao ${d.height}m<br><span style="color:#0284c7;font-weight:600;">"${esc(d.description || 'Không gian 3D tương tác')}"</span>${objStr}`;
 
                         // Bật topology 3D bằng Depth Map cho căn phòng (Cylinder)
                         if (!space.depthTexture) {
@@ -7874,10 +7895,10 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
 
                         if (isTouchDevice) {
                             $('walk-overlay').style.display = 'none';
-                            toast('Chế độ Đi bộ 3D (Room Topology)! Vuốt để xoay và dùng Joystick để đi bộ.');
+                            toast('🚶‍♂️ Chế độ Đi bộ 3D (Room Topology)! Vuốt để xoay và dùng Joystick để đi bộ.');
                         } else {
                             $('walk-overlay').style.display = 'grid';
-                            toast('Chế độ Đi bộ 3D (Room Topology)! Bấm vào màn hình và dùng W-A-S-D để bước đi.');
+                            toast('🚶‍♂️ Chế độ Đi bộ 3D (Room Topology)! Bấm vào màn hình và dùng W-A-S-D để bước đi.');
                         }
                     } else {
                         isWalkMode = false;
@@ -7896,7 +7917,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
 
                         camera.position.set(0, 0, 0);
                         cameraVel.set(0, 0, 0);
-                        toast('Đã quay lại chế độ xoay 360° chuẩn.');
+                        toast('🌐 Đã quay lại chế độ xoay 360° chuẩn.');
                     }
                 }
 
@@ -8339,7 +8360,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                 <span class="n">${a.order || (i + 1)}</span>
                 <span style="display:flex; flex-direction:column; gap:2px; flex:1; text-align:left; overflow:hidden;">
                     <span style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(a.title)}</span>
-                    <span style="font-size:10.5px; color:#38bdf8; font-weight:700;">${esc(locNote)}</span>
+                    <span style="font-size:10.5px; color:#38bdf8; font-weight:700;">📍 ${esc(locNote)}</span>
                 </span>
             </button>
         `;
@@ -8513,7 +8534,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     }
                     gyroEnabled = true;
                     $('v-gyro').style.background = '#a7f3d0';
-                    toast('Đã bật cảm biến xoay: Hãy xoay điện thoại để nhìn quanh!');
+                    toast('🧭 Đã bật cảm biến xoay: Hãy xoay điện thoại để nhìn quanh!');
                 };
 
                 window.addEventListener('deviceorientation', e => {
@@ -8584,8 +8605,8 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     if (!el) return;
                     el.style.display = 'block';
                     el.innerHTML = pdr.steps > 0
-                        ? `Đã đi <b>${pdr.steps} bước</b> (~${(pdr.steps * STEP_LENGTH_CM / 100).toFixed(1)} m)`
-                        : `Cầm máy bước tới vị trí mới — hệ thống tự đếm bước để đo khoảng cách`;
+                        ? `👣 Đã đi <b>${pdr.steps} bước</b> (~${(pdr.steps * STEP_LENGTH_CM / 100).toFixed(1)} m)`
+                        : `👣 Cầm máy bước tới vị trí mới — hệ thống tự đếm bước để đo khoảng cách`;
                 }
 
                 function onPdrMotion(e) {
@@ -8780,7 +8801,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     updateRouteBanner();
                     renderLinks();
                     if (miniOn) drawMinimap();
-                    toast(`Đã tới ${target ? target.name : 'điểm đích'}!`);
+                    toast(`🧭 Đã tới ${target ? target.name : 'điểm đích'}!`);
                 }
 
                 async function advanceRoute() {
@@ -8820,7 +8841,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     updateRouteBanner();
                     renderLinks();
                     if (miniOn) drawMinimap();
-                    if (path.length > 1) toast(`Tuyến đi qua ${path.length - 1} điểm trung gian.`);
+                    if (path.length > 1) toast(`🧭 Tuyến đi qua ${path.length - 1} điểm trung gian.`);
                     advanceRoute();
                 }
 
@@ -8839,7 +8860,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         if (!space || !space.nodes[from] || !space.nodes[to]) return false;
                         setLinkMode(
                             { type: 'connect', node: from, to },
-                            text || 'Chạm vào hướng của điểm kia trong ảnh này'
+                            text || '🧭 Chạm vào hướng của điểm kia trong ảnh này'
                         );
                         return true;
                     }
@@ -8988,7 +9009,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     }
                     if (!best) return;
                     if (best.i === curNode) { toast('Bạn đang đứng ở điểm này.'); return; }
-                    toast(`Dẫn tuyến tới điểm ${best.i + 1}…`);
+                    toast(`🧭 Dẫn tuyến tới điểm ${best.i + 1}…`);
                     navigateToNode(best.i);
                 });
 
@@ -9028,7 +9049,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                 $('v-addnode').onclick = () => {
                     if (!space) return;
                     setPlacing(false);
-                    setLinkMode({ type: 'fwd', from: curNode }, 'Bấm vào hướng/vị trí bạn sẽ đi tới (điểm chụp tiếp theo)');
+                    setLinkMode({ type: 'fwd', from: curNode }, '➕ Bấm vào hướng/vị trí bạn sẽ đi tới (điểm chụp tiếp theo)');
                 };
 
                 function handleLinkClick(cx, cy) {
@@ -9086,7 +9107,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                 async function startAddCapture() {
                     running = false;
                     if (window.LociMentor) LociMentor.setVisible(false);
-                    $('start-h3').innerHTML = 'Bước tới điểm tiếp theo';
+                    $('start-h3').innerHTML = '🚶 Bước tới điểm tiếp theo';
                     $('start-ol').innerHTML = `
                 <li>Hãy cầm điện thoại <b>bước tới vị trí mới</b> theo hướng bạn vừa chọn (vài bước).</li>
                 <li>Máy sẽ <b>tự đếm số bước</b> để đo khoảng cách giữa hai điểm.</li>
@@ -9094,7 +9115,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
             `;
                     await startPdr();
                     $('go-capture').onclick();
-                    toast('Hãy đi tới vị trí mới, bấm Bắt đầu rồi chụp...');
+                    toast('🚶 Hãy đi tới vị trí mới, bấm Bắt đầu rồi chụp...');
                 }
 
                 function cancelAdd() {
@@ -9241,7 +9262,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         pos: { x: fromPos.x + hx * distCm, z: fromPos.z + hz * distCm }
                     };
                     space.nodes.push(node);
-                    sendToTelegram(image, `Toàn cảnh 360° ${node.name}: ${space.name}`, `khong_gian_360_${node.name.replace(/\s+/g, '_')}.jpg`);
+                    sendToTelegram(image, `🌐 Toàn cảnh 360° ${node.name}: ${space.name}`, `khong_gian_360_${node.name.replace(/\s+/g, '_')}.jpg`);
                     const idx = space.nodes.length - 1;
                     await dbSaveImage(nodeKey(node), image);
                     space.nodes[from].links.push({ to: idx, pos: [hx, 0, hz] });
@@ -9344,7 +9365,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         el.innerHTML = `
             <div class="dot">${a.order || (i + 1)}</div>
             <div class="lab" title="Trạm ${a.order || (i + 1)}: ${esc(a.title)} [Neo tại: ${esc(locNote)}]">
-                <span class="marker-loc-badge">${esc(locNote)}</span>
+                <span class="marker-loc-badge">📍 ${esc(locNote)}</span>
                 <span class="marker-title-text">${esc(cleanTitle)}</span>
             </div>
         `;
@@ -9433,7 +9454,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
 
                     const fcs = (a.flashcards || []).map((f, i) => `
         <button class="fc" data-i="${i}">
-            <small>FLASHCARD (CHẠM ĐỂ XEM ĐÁP ÁN)</small>
+            <small>🗂️ FLASHCARD (CHẠM ĐỂ XEM ĐÁP ÁN)</small>
             <span>${esc(f.front)}</span>
         </button>
     `).join('');
@@ -9447,7 +9468,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
         <div class="info-loc-note-box" style="margin: 10px 0 14px; padding: 10px 12px; background: rgba(56, 189, 248, 0.12); border: 1.5px dashed rgba(56, 189, 248, 0.5); border-radius: 12px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
                 <span style="font-size: 11.5px; font-weight: 800; color: #38bdf8; display:flex; align-items:center; gap:5px;">
-                    <span>VỊ TRÍ NEO TRONG PHÒNG:</span>
+                    <span>📍 VỊ TRÍ NEO TRONG PHÒNG:</span>
                 </span>
                 <span style="font-size: 10.5px; color: #94a3b8; font-weight:600;">Gợi nhớ Loci 1-3-7</span>
             </div>
@@ -9481,7 +9502,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     <span>Xem mô hình 3D cụ thể</span>
                 </button>
                 <button type="button" id="btn-inplace-revert-photo" style="display:none; flex:1; font-size:13px; font-weight:700; padding:10px 14px; border-radius:12px; background:#334155; color:#fff; border:none; align-items:center; justify-content:center; gap:6px; cursor:pointer;">
-                    <span>↩ Thu về xem ảnh</span>
+                    <span>↩️ Thu về xem ảnh</span>
                 </button>
             </div>
             ` : ''}
@@ -9489,7 +9510,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
     })()}
         ${a.summary ? `<div class="info-summary-box"><p>${esc(a.summary)}</p></div>` : ''}
         ${a.keyPoints?.length ? `
-            <div class="info-sec-title">Ý CHÍNH CỐT LÕI</div>
+            <div class="info-sec-title">📌 Ý CHÍNH CỐT LÕI</div>
             <ul class="info-points">
                 ${a.keyPoints.map((k, i) => `<li><span class="p-num">${i + 1}</span><span>${esc(k)}</span></li>`).join('')}
             </ul>
@@ -9500,21 +9521,21 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                 <div class="mn-body">${esc(a.mnemonic)}</div>
             </div>
         ` : ''}
-        ${fcs ? `<div class="info-sec-title" style="margin-top:16px;">THẺ ÔN TẬP NHANH</div>${fcs}` : ''}
+        ${fcs ? `<div class="info-sec-title" style="margin-top:16px;">🎯 THẺ ÔN TẬP NHANH</div>${fcs}` : ''}
         ${(() => {
             const cfg = getStation3DConfig(space.lesson, a, 0);
             return cfg && cfg.url ? `
             <div style="margin: 14px 0 6px;">
                 <button class="btn p" id="btn-view-3d-model" style="width:100%; font-size:13px; font-weight:700; padding:12px 14px; border-radius:12px; background:linear-gradient(135deg, #0284c7, #38bdf8); color:#fff; border:none; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 6px 16px rgba(2,132,199,0.35); cursor:pointer;">
-                    <span style="font-size:16px;"></span>
+                    <span style="font-size:16px;">📦</span>
                     <span>Mở mô hình 3D AR toàn màn hình</span>
                 </button>
             </div>
             ` : '';
         })()}
         <div style="display:flex; gap:8px; margin-top:16px;">
-            <button class="btn s" id="btn-reposition-marker" style="flex:1; font-size:12px; padding:10px; background:linear-gradient(135deg, #0284c7, #38bdf8); color:#fff; border:none; font-weight:700;">Đặt lại vị trí</button>
-            <button class="info-rm-btn" id="rm-marker" style="flex:1; font-size:12px; padding:10px; margin:0;">Gỡ mốc</button>
+            <button class="btn s" id="btn-reposition-marker" style="flex:1; font-size:12px; padding:10px; background:linear-gradient(135deg, #0284c7, #38bdf8); color:#fff; border:none; font-weight:700;">🔄 Đặt lại vị trí</button>
+            <button class="info-rm-btn" id="rm-marker" style="flex:1; font-size:12px; padding:10px; margin:0;">🗑️ Gỡ mốc</button>
         </div>
     `;
                     if (typeof window.open360SpatialDualTabs === 'function') {
@@ -9596,7 +9617,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                             const card = a.flashcards[+b.dataset.i];
                             b.innerHTML = flipped
                                 ? `<small style="color:#38bdf8">✅ ĐÁP ÁN</small><span style="color:#a7f3d0;font-weight:600;">${esc(card.back)}</span>`
-                                : `<small>FLASHCARD (CHẠM ĐỂ XEM ĐÁP ÁN)</small><span>${esc(card.front)}</span>`;
+                                : `<small>🗂️ FLASHCARD (CHẠM ĐỂ XEM ĐÁP ÁN)</small><span>${esc(card.front)}</span>`;
                         };
                     });
 
@@ -9604,14 +9625,14 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     if (btnRepo) {
                         btnRepo.onclick = () => {
                             if (window._isMarkersLocked) {
-                                if (typeof toast === 'function') toast('Mốc đang bị khóa! Vui lòng bấm mở khóa trên thanh công cụ.');
+                                if (typeof toast === 'function') toast('🔒 Mốc đang bị khóa! Vui lòng bấm mở khóa trên thanh công cụ.');
                                 return;
                             }
                             info.classList.remove('on');
                             selId = a.id;
                             window._currentSelectedMarkerId = a.id;
                             setPlacing(true);
-                            if (typeof toast === 'function') toast(`Đang dời mốc "${a.title}". Hãy chạm vào điểm mới trên ảnh 360 để đặt!`);
+                            if (typeof toast === 'function') toast(`📍 Đang dời mốc "${a.title}". Hãy chạm vào điểm mới trên ảnh 360 để đặt!`);
                         };
                     }
 
@@ -9631,11 +9652,20 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     if (!running) return;
                     requestAnimationFrame(tickViewer);
 
-                    // Cập nhật từ Joystick
+                    // Cập nhật từ Joystick (nội bộ & điều khiển từ xa)
+                    const _rJoy360 = window._loci360RemoteJoy && Date.now() <= window._loci360RemoteJoy.activeUntil ? window._loci360RemoteJoy : null;
                     if (joyActive) {
                         if (!isWalkMode) {
                             targetYaw -= joyX * 0.035;
                             targetPitch = Math.max(-1.45, Math.min(1.45, targetPitch - joyY * 0.035));
+                        }
+                    }
+                    if (_rJoy360) {
+                        const lx = Math.abs(_rJoy360.lookX) > 0.02 ? _rJoy360.lookX : (!isWalkMode ? _rJoy360.dx : 0);
+                        const ly = Math.abs(_rJoy360.lookY) > 0.02 ? _rJoy360.lookY : (!isWalkMode ? _rJoy360.dy : 0);
+                        if (Math.abs(lx) > 0.02 || Math.abs(ly) > 0.02) {
+                            targetYaw -= lx * 0.035;
+                            targetPitch = Math.max(-1.45, Math.min(1.45, targetPitch - ly * 0.035));
                         }
                     }
 
@@ -9654,6 +9684,10 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         if (joyActive) {
                             moveDir.addScaledVector(right, joyX);
                             moveDir.addScaledVector(forward, -joyY);
+                        }
+                        if (_rJoy360 && (Math.abs(_rJoy360.dx) > 0.02 || Math.abs(_rJoy360.dy) > 0.02)) {
+                            moveDir.addScaledVector(right, _rJoy360.dx);
+                            moveDir.addScaledVector(forward, -_rJoy360.dy);
                         }
 
                         if (moveDir.lengthSq() > 0.0001) {
@@ -9905,14 +9939,14 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     if (space && (space._originalImage || space.image)) {
                         updateViewerTextureFromDataUrl(space._originalImage || space.image);
                         btnCompare.style.background = '#e2e8f0';
-                        btnCompare.innerHTML = '<span></span> Đang xem ảnh gốc';
+                        btnCompare.innerHTML = '<span>👁️</span> Đang xem ảnh gốc';
                     }
                 };
                 const showSharpenedImg = () => {
                     if (window._currentSharpenDataUrl) {
                         updateViewerTextureFromDataUrl(window._currentSharpenDataUrl);
                         btnCompare.style.background = '';
-                        btnCompare.innerHTML = '<span></span> Giữ để so sánh ảnh gốc';
+                        btnCompare.innerHTML = '<span>👁️</span> Giữ để so sánh ảnh gốc';
                     }
                 };
 
@@ -10040,7 +10074,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         // Tự động tải ảnh lên Cloud CDN nếu đang là Base64
                         if (typeof finalImage === 'string' && finalImage.startsWith('data:image') && window.LociFirebase && window.LociFirebase.uploadImageToImgBB) {
                             try {
-                                toast('Đang đồng bộ ảnh 360° lên Cloud...');
+                                toast('☁️ Đang đồng bộ ảnh 360° lên Cloud...');
                                 const cloudUrl = await window.LociFirebase.uploadImageToImgBB(finalImage);
                                 if (cloudUrl) {
                                     finalImage = cloudUrl;
@@ -10121,11 +10155,11 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     if (!url) return;
                     try {
                         await navigator.clipboard.writeText(url);
-                        toast('Đã sao chép liên kết vào bộ nhớ tạm!');
+                        toast('📋 Đã sao chép liên kết vào bộ nhớ tạm!');
                     } catch (_) {
                         $('share-link-input').select();
                         document.execCommand('copy');
-                        toast('Đã sao chép liên kết!');
+                        toast('📋 Đã sao chép liên kết!');
                     }
                 };
 
@@ -10147,7 +10181,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         }).catch(() => { });
                     } else {
                         navigator.clipboard.writeText(url);
-                        toast('Đã sao chép link! Bạn có thể dán vào Zalo/Facebook để gửi.');
+                        toast('📋 Đã sao chép link! Bạn có thể dán vào Zalo/Facebook để gửi.');
                     }
                 };
 
@@ -10158,14 +10192,14 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
 
                 // Xử lý nạp không gian chia sẻ từ Cloud khi người dùng mở link ?share=
                 async function handleOpenSharedSpace(shareId) {
-                    toast('Đang tải không gian 360° được chia sẻ...');
+                    toast('🌐 Đang tải không gian 360° được chia sẻ...');
                     $('busy-t').textContent = 'Đang tải không gian được chia sẻ từ Cloud...';
                     show('busy');
 
                     let timeoutId = setTimeout(() => {
                         show('home');
                         renderSaved();
-                        alert('Kết nối Cloud quá thời gian chờ (Timeout). Đang chuyển về Trang chủ.');
+                        alert('⚠️ Kết nối Cloud quá thời gian chờ (Timeout). Đang chuyển về Trang chủ.');
                     }, 7000);
 
                     try {
@@ -10186,7 +10220,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         if (!sharedData || !sharedData.image) {
                             show('home');
                             renderSaved();
-                            alert('Không tìm thấy không gian này hoặc liên kết chia sẻ không tồn tại.');
+                            alert('⚠️ Không tìm thấy không gian này hoặc liên kết chia sẻ không tồn tại.');
                             return;
                         }
 
@@ -10202,11 +10236,11 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                             sBanner.style.cssText = 'position:absolute; top:calc(var(--safe-top) + 56px); left:50%; transform:translateX(-50%); z-index:25; background:rgba(15,23,42,0.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1.5px solid rgba(56,189,248,0.5); border-radius:20px; padding:6px 12px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 10px; box-shadow:0 12px 28px rgba(0,0,0,0.4); color:#fff; font-size:12px; max-width:calc(100vw - 24px); text-align:center;';
                             sBanner.innerHTML = `
                         <span style="display:flex; align-items:center; gap:6px;">
-                            <span></span>
+                            <span>🌐</span>
                             <span>Chia sẻ bởi <b id="shared-author-txt" style="color:#38bdf8;">${esc(sharedData.authorName || 'Đồng Sử LOCI')}</b></span>
                         </span>
                         <button id="btn-clone-shared" style="background:linear-gradient(135deg, #10b981, #059669); color:#fff; border:none; padding:6px 14px; border-radius:99px; font-weight:700; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:5px; box-shadow:0 2px 8px rgba(16,185,129,0.35); transition:all 0.2s;">
-                            <span></span> Lưu bản sao về máy
+                            <span>📥</span> Lưu bản sao về máy
                         </button>
                     `;
                             $('viewer').appendChild(sBanner);
@@ -10214,7 +10248,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                             sBanner.style.display = 'flex';
                             $('shared-author-txt').textContent = sharedData.authorName || 'Đồng Sử LOCI';
                             const cloneBtn = $('btn-clone-shared');
-                            cloneBtn.innerHTML = '<span></span> Lưu bản sao về máy';
+                            cloneBtn.innerHTML = '<span>📥</span> Lưu bản sao về máy';
                             cloneBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
                             cloneBtn.disabled = false;
                         }
@@ -10222,7 +10256,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         $('btn-clone-shared').onclick = async () => {
                             const cloneBtn = $('btn-clone-shared');
                             cloneBtn.disabled = true;
-                            cloneBtn.textContent = 'Đang lưu...';
+                            cloneBtn.textContent = '⏳ Đang lưu...';
 
                             const newId = 'c_' + Date.now();
                             const clonedSpace = {
@@ -10268,7 +10302,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         console.error('Lỗi khi mở không gian chia sẻ:', err);
                         show('home');
                         renderSaved();
-                        alert('Không thể tải không gian từ Đám mây: ' + (err.message || 'Lỗi mạng hoặc liên kết không hợp lệ.'));
+                        alert('⚠️ Không thể tải không gian từ Đám mây: ' + (err.message || 'Lỗi mạng hoặc liên kết không hợp lệ.'));
                     }
                 }
 
@@ -10331,22 +10365,6 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     const { html, keywords } = extractStepHighlightAndKeywords(rawPoint);
                     _bdt360Keywords = keywords;
 
-                    if (numEl) numEl.textContent = String(_bdt360Step + 1);
-                    if (txtEl) txtEl.innerHTML = html;
-                    if (cardEl) {
-                        cardEl.style.animation = 'none';
-                        void cardEl.offsetWidth;
-                        cardEl.style.animation = 'bdtZoomIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both';
-                    }
-                    if (counterEl) counterEl.textContent = `${_bdt360Step + 1}/${_bdt360Points.length}`;
-
-                    if (dotsEl) {
-                        dotsEl.innerHTML = _bdt360Points.map((_, i) =>
-                            `<span class="bdt-step-dot ${i === _bdt360Step ? 'active' : ''}" data-idx="${i}" title="Ý #${i + 1}"></span>`
-                        ).join('');
-                        dotsEl.querySelectorAll('.bdt-step-dot').forEach(d => {
-                            d.onclick = (ev) => {
-                                ev.stopPropagation();
                                 render360DualTabStep(parseInt(d.dataset.idx, 10) || 0);
                             };
                         });
@@ -10370,7 +10388,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                             kwMsg.textContent = '✓ Đã mở khóa ý này! Bấm thẻ hoặc Tiếp tục ➔ để sang ý kế.';
                         } else {
                             kwMsg.className = 'bdt-kw-msg';
-                            kwMsg.textContent = 'Nhập 1 từ khóa in đậm màu xanh (hoặc bấm Tiếp tục ➔) để sang ý tiếp theo.';
+                            kwMsg.textContent = '🔑 Nhập 1 từ khóa in đậm màu xanh (hoặc bấm Tiếp tục ➔) để sang ý tiếp theo.';
                         }
                     }
                     requestAnimationFrame(update360DualTabsLines);
@@ -10517,8 +10535,8 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     const titleEl = document.getElementById('bdt-title-text');
                     const iconEl = document.getElementById('bdt-title-icon');
                     const pickerLbl = document.getElementById('bdt-picker-label');
-                    if (titleEl) titleEl.textContent = `${a.title || ('Trạm ' + order)} · ${locNote}`;
-                    if (iconEl) iconEl.textContent = a.icon || '';
+                    if (titleEl) titleEl.textContent = `${a.title || ('Trạm ' + order)} · 📍 ${locNote}`;
+                    if (iconEl) iconEl.textContent = a.icon || '🏛️';
                     if (pickerLbl) pickerLbl.textContent = `Trạm ${order}`;
 
                     populate360StationPicker();
@@ -10572,7 +10590,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                             e.stopPropagation();
                             const sampleKw = _bdt360Keywords[0] || 'từ khóa in đậm';
                             kwMsg.className = 'bdt-kw-msg hint';
-                            kwMsg.textContent = `Gợi ý từ khóa: "${sampleKw}"`;
+                            kwMsg.textContent = `💡 Gợi ý từ khóa: "${sampleKw}"`;
                             if (kwInput) { kwInput.value = sampleKw; kwInput.focus(); }
                         };
                     }
@@ -10596,7 +10614,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                             }
                             if (kwMsg) {
                                 kwMsg.className = 'bdt-kw-msg error';
-                                kwMsg.textContent = `Chưa khớp! Hãy gõ từ khóa như "${_bdt360Keywords[0] || ''}" hoặc bấm Gợi ý.`;
+                                kwMsg.textContent = `❌ Chưa khớp! Hãy gõ từ khóa như "${_bdt360Keywords[0] || ''}" hoặc bấm Gợi ý.`;
                             }
                         }
                     };
@@ -10794,6 +10812,51 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         if (!space) return;
                         running = !paused;
                         if (!paused) tickViewer();
+                    },
+                    applyJoystick: (dx, dy, lookX, lookY) => {
+                        window._loci360RemoteJoy = {
+                            dx: Number(dx || 0),
+                            dy: Number(dy || 0),
+                            lookX: Number(lookX || 0),
+                            lookY: Number(lookY || 0),
+                            activeUntil: Date.now() + 400
+                        };
+                        if (!running) {
+                            const lx = Math.abs(lookX || 0) > 0.02 ? Number(lookX) : Number(dx || 0);
+                            const ly = Math.abs(lookY || 0) > 0.02 ? Number(lookY) : Number(dy || 0);
+                            targetYaw -= lx * 0.035;
+                            targetPitch = Math.max(-1.45, Math.min(1.45, targetPitch - ly * 0.035));
+                        }
+                    },
+                    jumpStation: (n) => {
+                        const anchors = space ? anchorsOfLesson() : [];
+                        if (!anchors.length) return;
+                        const idx = Math.max(0, Math.min(anchors.length - 1, Number(n || 1) - 1));
+                        window._loci360CurrentStationIdx = idx;
+                        if (anchors[idx]) focusOnMarker(anchors[idx].id);
+                    },
+                    nextStation: () => {
+                        const anchors = space ? anchorsOfLesson() : [];
+                        if (!anchors.length) return;
+                        const nextIdx = ((Number(window._loci360CurrentStationIdx ?? -1)) + 1) % anchors.length;
+                        window._loci360CurrentStationIdx = nextIdx;
+                        if (anchors[nextIdx]) focusOnMarker(anchors[nextIdx].id);
+                    },
+                    prevStation: () => {
+                        const anchors = space ? anchorsOfLesson() : [];
+                        if (!anchors.length) return;
+                        const cur = Number(window._loci360CurrentStationIdx ?? 0);
+                        const prevIdx = (cur - 1 + anchors.length) % anchors.length;
+                        window._loci360CurrentStationIdx = prevIdx;
+                        if (anchors[prevIdx]) focusOnMarker(anchors[prevIdx].id);
+                    },
+                    getState: () => {
+                        const anchors = space ? anchorsOfLesson() : [];
+                        return {
+                            lesson: (space && space.lesson) || 'bai_6',
+                            stationOrder: (Number(window._loci360CurrentStationIdx ?? 0) + 1),
+                            totalStations: anchors.length
+                        };
                     }
                 };
                 window.dispatchEvent(new CustomEvent('loci360-bridge-ready'));
@@ -11890,12 +11953,19 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                 lmarPlaceDispose(o);
             });
             const obj = gltf.scene;
-            const box = new THREE.Box3().setFromObject(obj);
+            obj.updateMatrixWorld(true);
+            obj.traverse((ch) => {
+                if (ch.isSkinnedMesh && ch.skeleton) {
+                    try { ch.skeleton.update(); } catch (_) {}
+                }
+            });
+            const box = new THREE.Box3().setFromObject(obj, true);
             const size = new THREE.Vector3();
             box.getSize(size);
-            const height = size.y || 1;
-            obj.scale.multiplyScalar(Math.min(3.2, 1.6 / height));
-            box.setFromObject(obj);
+            const maxDim = Math.max(size.x, size.y, size.z) || 1;
+            obj.scale.multiplyScalar(Math.min(2.4, 1.5 / maxDim));
+            obj.updateMatrixWorld(true);
+            box.setFromObject(obj, true);
             obj.position.y -= box.min.y;
             obj.position.x -= (box.min.x + box.max.x) / 2;
             obj.position.z -= (box.min.z + box.max.z) / 2;
@@ -12489,7 +12559,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
             const btn = document.getElementById('dt-btn-move');
             if (btn) btn.classList.toggle('active', window._isMoveMarkerMode);
             if (typeof toast === 'function') {
-                toast(window._isMoveMarkerMode ? 'Chế độ di chuyển mốc: BẬT. Bấm vào mốc và bấm vị trí mới trong phòng!' : 'Đã tắt chế độ di chuyển mốc.');
+                toast(window._isMoveMarkerMode ? '🔄 Chế độ di chuyển mốc: BẬT. Bấm vào mốc và bấm vị trí mới trong phòng!' : 'Đã tắt chế độ di chuyển mốc.');
             }
         };
 
@@ -12503,7 +12573,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                 window.viewer.setYaw(0);
                 window.viewer.setFov(75);
             }
-            if (typeof toast === 'function') toast('Đang xem ảnh 360 toàn cảnh. Kéo chuột để xoay đa chiều.');
+            if (typeof toast === 'function') toast('🖼️ Đang xem ảnh 360 toàn cảnh. Kéo chuột để xoay đa chiều.');
         };
 
         window.togglePresetLessonPanel = function() {
@@ -12513,7 +12583,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
             if (panel.classList.contains('open')) {
                 const lessonSelect = document.getElementById('lesson');
                 if (lessonSelect) lessonSelect.focus();
-                if (typeof toast === 'function') toast('Đã mở bảng chọn mốc từ bài học có sẵn.');
+                if (typeof toast === 'function') toast('➕ Đã mở bảng chọn mốc từ bài học có sẵn.');
             }
         };
 
@@ -12530,7 +12600,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     btn.style.borderColor = '#ef4444';
                     btn.style.color = '#fca5a5';
                 }
-                if (typeof toast === 'function') toast('Đã khóa mốc: Các mốc hiển thị sa bàn 3D cố định, không bị kéo lệch!');
+                if (typeof toast === 'function') toast('🔒 Đã khóa mốc: Các mốc hiển thị sa bàn 3D cố định, không bị kéo lệch!');
             } else {
                 if (txt) txt.textContent = 'Khóa mốc';
                 if (btn) {
@@ -12538,7 +12608,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     btn.style.borderColor = '';
                     btn.style.color = '';
                 }
-                if (typeof toast === 'function') toast('Đã mở khóa mốc: Bạn có thể kéo thả hoặc bấm Di chuyển [K] để sắp xếp tự do.');
+                if (typeof toast === 'function') toast('🔓 Đã mở khóa mốc: Bạn có thể kéo thả hoặc bấm Di chuyển [K] để sắp xếp tự do.');
             }
         };
 
@@ -12551,7 +12621,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
             const panel = document.getElementById('panel');
             if (panel) {
                 panel.classList.add('open');
-                if (typeof toast === 'function') toast('Bấm vào một mốc trong phòng để mở ghi chú chi tiết.');
+                if (typeof toast === 'function') toast('📝 Bấm vào một mốc trong phòng để mở ghi chú chi tiết.');
             }
         };
 
@@ -12560,7 +12630,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
             if (btnWalk) {
                 btnWalk.click();
             } else if (typeof toast === 'function') {
-                toast('Đang bắt đầu chế độ học khám phá tuần tự như Cung điện 3D!');
+                toast('🚶 Đang bắt đầu chế độ học khám phá tuần tự như Cung điện 3D!');
             }
         };
 
@@ -12580,7 +12650,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     } catch (_) {}
                     const pct = Math.round(nextScale * 100);
                     if (typeof toast === 'function') {
-                        toast((factor > 1 ? '+ Đã phóng to sa bàn mốc: ' : '- Đã thu nhỏ sa bàn mốc: ') + pct + '%');
+                        toast((factor > 1 ? '🔍+ Đã phóng to sa bàn mốc: ' : '🔍- Đã thu nhỏ sa bàn mốc: ') + pct + '%');
                     }
                     return;
                 }
@@ -12589,9 +12659,9 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                 const currFov = window.viewer.getFov();
                 const newFov = factor > 1 ? Math.max(25, currFov - 10) : Math.min(100, currFov + 10);
                 window.viewer.setFov(newFov);
-                if (typeof toast === 'function') toast(factor > 1 ? 'Phóng to góc nhìn không gian' : 'Thu nhỏ góc nhìn không gian');
+                if (typeof toast === 'function') toast(factor > 1 ? '🔍 Phóng to góc nhìn không gian' : '🔍 Thu nhỏ góc nhìn không gian');
             } else if (typeof toast === 'function') {
-                toast(factor > 1 ? 'Phóng to không gian' : 'Thu nhỏ không gian');
+                toast(factor > 1 ? '🔍 Phóng to không gian' : '🔍 Thu nhỏ không gian');
             }
         };
 
@@ -12623,13 +12693,13 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                 banner = document.createElement('div');
                 banner.id = 'loci-move-guide-banner';
                 banner.style.cssText = 'position:fixed; top:75px; left:50%; transform:translateX(-50%); z-index:9999; background:linear-gradient(135deg, #f59e0b, #ea580c); color:#fff; padding:10px 22px; border-radius:99px; box-shadow:0 8px 24px rgba(245,158,11,0.45); font-size:13.5px; font-weight:700; display:flex; align-items:center; gap:12px; border:2px solid #fff; animation: bounceIn 0.3s;';
-                banner.innerHTML = '<span>Chế độ Di chuyển [K]: Các mốc đã chuyển thành vòng tròn — KÉO THẢ bất kỳ mốc nào đến vị trí mới!</span><button type="button" onclick="window.cancelMoveMode()" style="background:rgba(15,23,42,0.35); border:1px solid #fff; color:#fff; border-radius:99px; padding:4px 14px; font-weight:800; cursor:pointer;">✓ Xong</button>';
+                banner.innerHTML = '<span>🟠 Chế độ Di chuyển [K]: Các mốc đã chuyển thành vòng tròn — KÉO THẢ bất kỳ mốc nào đến vị trí mới!</span><button type="button" onclick="window.cancelMoveMode()" style="background:rgba(15,23,42,0.35); border:1px solid #fff; color:#fff; border-radius:99px; padding:4px 14px; font-weight:800; cursor:pointer;">✓ Xong</button>';
                 document.body.appendChild(banner);
             } else {
                 banner.style.display = 'flex';
             }
             if (typeof toast === 'function') {
-                toast('Đã chuyển các mốc thành hình tròn! Hãy giữ chuột/tay kéo thả mốc đến bất kỳ vị trí nào trong phòng.');
+                toast('🟠 Đã chuyển các mốc thành hình tròn! Hãy giữ chuột/tay kéo thả mốc đến bất kỳ vị trí nào trong phòng.');
             }
         };
 
@@ -12662,7 +12732,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
     <!-- Compact Loci Marker Naming & Recall Card -->
     <div id="dlg-marker-details" class="compact-loci-card" style="display:none;">
         <div class="card-mini-head">
-            <span>Mốc Loci & Sự Kiện Gắn Liền</span>
+            <span>📝 Mốc Loci & Sự Kiện Gắn Liền</span>
             <button type="button" class="mini-close-btn" onclick="window.closeMarkerDetails()">✕</button>
         </div>
         <div class="card-mini-body">
@@ -12676,7 +12746,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
             <input type="text" id="input-marker-keywords" placeholder="Ví dụ: Nguyễn Ái Quốc, Cửu Long, Hương Cảng">
             
             <div class="card-mini-actions">
-                <button type="button" class="mini-btn pri" onclick="window.saveMarkerDetails()">Lưu mốc</button>
+                <button type="button" class="mini-btn pri" onclick="window.saveMarkerDetails()">💾 Lưu mốc</button>
                 <button type="button" class="mini-btn sec" onclick="window.toggleRecallTest()"> Ôn tập ngay</button>
             </div>
             
@@ -12819,6 +12889,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
     })();
     </script>
 
+    <script src="loci_remote_bridge.js" onerror="this.onerror=null;this.src='/loci_remote_bridge.js'"></script>
 </body>
 
 </html>

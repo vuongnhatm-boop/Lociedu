@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" id="loci-rc-viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#090f1e">
+    <title>LOCI Remote — Điều khiển Web Laptop từ Điện thoại (LRP/1.0)</title>
+    <style>
+        :root {
+            --bg: #070c18;
+            --card: rgba(17, 25, 44, 0.9);
+            --card2: rgba(25, 36, 62, 0.88);
+            --line: rgba(148, 163, 184, 0.18);
+            --primary: #00e5ff;
+            --blue: #38bdf8;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            min-height: 100dvh;
+            max-width: 100vw;
+            overflow-x: hidden;
+            background: radial-gradient(circle at 50% 0%, #16264a 0%, #070c18 60%);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Be Vietnam Pro", sans-serif;
+            overscroll-behavior: none;
+        }
+        input, select, textarea { font-size: 16px !important; }
+        .app {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 12px 14px calc(22px + env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 10px 14px;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 14px; }
+        .brand img { width: 28px; height: 28px; border-radius: 8px; }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 99px;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: rgba(148, 163, 184, 0.15);
+            border: 1px solid var(--line);
+            color: var(--muted);
+        }
+        .status-pill.ok { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #34d399; }
+        .status-pill.warn { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: #fbbf24; }
+        .status-pill.bad { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.45); color: #fb7185; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 14px;
+        }
+        .pair-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+        .lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 4px; display: block; }
+        input, select, textarea {
+            width: 100%;
+            font: inherit;
+            font-size: 14px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: rgba(9, 15, 30, 0.88);
+            color: var(--text);
+            outline: none;
+        }
+        input:focus, textarea:focus { border-color: var(--primary); }
+        .btn {
+            border: 1px solid var(--line);
+            background: var(--card2);
+            color: var(--text);
+            font: inherit;
+            font-weight: 700;
+            font-size: 13.5px;
+            padding: 11px 14px;
+            border-radius: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform .08s ease, background .15s ease;
+            user-select: none;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn.primary { background: linear-gradient(135deg, #06b6d4, #2563eb); border-color: transparent; color: #fff; }
+        .btn.emerald { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+        .btn.danger { background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+
+        .sync-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 13px;
+            border-radius: 14px;
+            background: rgba(0, 229, 255, 0.08);
+            border: 1px solid rgba(0, 229, 255, 0.25);
+            font-size: 12.5px;
+        }
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            padding: 5px;
+        }
+        .tab {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 9px 4px;
+            border-radius: 11px;
+            cursor: pointer;
+        }
+        .tab.active { background: rgba(56, 189, 248, 0.2); color: var(--primary); }
+        .pane { display: none; flex-direction: column; gap: 12px; }
+        .pane.active { display: flex; }
+
+        /* Dual pad for 3D movement & camera */
+        .pads-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .pad-box {
+            position: relative;
+            height: 165px;
+            border-radius: 18px;
+            background: radial-gradient(circle at center, rgba(56, 189, 248, 0.14), rgba(9, 15, 30, 0.92));
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            touch-action: none;
+            user-select: none;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .pad-label {
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: var(--muted);
+            pointer-events: none;
+        }
+        .joy-knob {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #22d3ee, #2563eb);
+            box-shadow: 0 6px 22px rgba(34, 211, 238, 0.45);
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            transform: translate(0, 0);
+            pointer-events: none;
+        }
+
+        .station-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .nav-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+        .trackpad {
+            height: 220px;
+            border-radius: 18px;
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.85));
+            border: 1px dashed rgba(56, 189, 248, 0.42);
+            touch-action: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+            padding: 14px;
+            user-select: none;
+        }
+        .log-box {
+            font-family: ui-monospace, Menlo, Consolas, monospace;
+            font-size: 11px;
+            line-height: 1.5;
+            max-height: 115px;
+            overflow: auto;
+            color: #cbd5e1;
+            background: rgba(5, 8, 18, 0.85);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 8px 10px;
+        }
+        .zoom-pill {
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            background: rgba(15, 23, 42, 0.9);
+            color: #e2e8f0;
+            font: 700 11px/1.1 system-ui, sans-serif;
+            padding: 6px 9px;
+            border-radius: 99px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .zoom-pill.unlocked { border-color: rgba(16, 185, 129, 0.65); background: rgba(6, 78, 59, 0.85); color: #a7f3d0; }
+        .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; }
+        .demo-btn {
+            position: relative;
+            text-align: left;
+            padding: 11px 11px 10px;
+            border-radius: 14px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            background: rgba(15, 23, 42, 0.92);
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            transition: transform .08s ease, border-color .15s ease, box-shadow .15s ease, opacity .15s ease;
+            user-select: none;
+        }
+        .demo-btn:active { transform: scale(0.97); }
+        .demo-btn.running {
+            border-color: #22d3ee;
+            box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.35), 0 8px 20px rgba(6, 182, 212, 0.25);
+            background: linear-gradient(145deg, rgba(8, 47, 73, 0.92), rgba(15, 23, 42, 0.95));
+        }
+        .demo-btn[data-demo="palace_3d_bai6"] { border-color: rgba(34, 211, 238, 0.45); }
+        .demo-btn[data-demo="ai_tutor"] { border-color: rgba(168, 85, 247, 0.45); }
+        .demo-btn[data-demo="connect_post"] { border-color: rgba(16, 185, 129, 0.45); }
+        .demo-btn[data-demo="study_cycle"] { border-color: rgba(245, 158, 11, 0.48); }
+        .demo-btn[data-demo="stop_home"] { border-color: rgba(244, 63, 94, 0.45); }
+        .demo-btn[data-demo="admin_schedules_174"] { border-color: rgba(59, 130, 246, 0.48); }
+        .demo-title { font-size: 12.5px; font-weight: 800; line-height: 1.25; padding-right: 26px; }
+        .demo-sub { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+        .demo-pill {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 99px;
+            background: rgba(245, 158, 11, 0.2);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+        }
+        #demo-pad-card.locked .demo-grid { opacity: 0.45; pointer-events: none; }
+        @media (max-width: 400px) {
+            .app { padding: 10px 10px calc(18px + env(safe-area-inset-bottom)); }
+            .topbar { padding: 8px 10px; flex-wrap: wrap; }
+            .pad-box { height: 140px; }
+            .pad-label { font-size: 9.5px; right: 8px; }
+            .joy-knob { width: 46px; height: 46px; }
+            .trackpad { height: 185px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <div class="topbar">
+            <div class="brand">
+                <img src="assets/images/logo_loci_edu.png" alt="LOCI" onerror="this.style.display='none'">
+                <div>
+                    <div>LOCI Remote</div>
+                    <div style="font-size:10.5px; color:var(--muted); font-weight:600;">Giao thức LRP/1.0 · Cloud WSS Tự động</div>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+                <button type="button" class="zoom-pill" id="btn-zoom-lock" title="Khóa / Mở khóa phóng to thu nhỏ">🔒 Khóa zoom</button>
+                <div class="status-pill" id="conn-pill"><span class="dot"></span><span id="conn-txt">Chưa kết nối</span></div>
+            </div>
+        </div>
+
+        <div class="card" id="pair-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <b style="font-size:13.5px;">🔗 Ghép nối không cần chung Wi-Fi</b>
+                <span id="rtt-badge" style="font-size:11.5px; color:var(--primary); font-weight:800;">RTT: — ms</span>
+            </div>
+            <div class="pair-row">
+                <div>
+                    <label class="lbl">Mã phòng (6 ký tự)</label>
+                    <input type="text" id="inp-room" placeholder="VD: K7M4P9" maxlength="12" style="text-transform:uppercase; font-weight:800; letter-spacing:1px;">
+                </div>
+                <div>
+                    <label class="lbl">Mã PIN</label>
+                    <input type="text" id="inp-pin" placeholder="VD: 4821" maxlength="16" style="font-weight:800; letter-spacing:1px;">
+                </div>
+            </div>
+            <div style="margin-bottom:10px;">
+                <label class="lbl">Relay WSS URL (tùy chọn — để trống = Cloud WSS Tự động)</label>
+                <input type="text" id="inp-ws" placeholder="Để trống = Cloud WSS Tự động (4G ↔ Wi-Fi, không cần chung mạng)">
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn primary" id="btn-connect" style="flex:1;">⚡ Kết nối &amp; Giữ mã mãi mãi</button>
+                <button class="btn" id="btn-unlock-code" style="display:none;">🔄 Đổi mã</button>
+                <button class="btn danger" id="btn-shutdown-req" style="display:none;">🔒 Yêu cầu tắt</button>
+                <button class="btn" id="btn-shutdown-cancel" style="display:none;">↩️ Huỷ</button>
+            </div>
+            <div id="persist-note" style="font-size:11px; color:var(--muted); margin-top:8px; line-height:1.45;">
+                Mã sau khi ghép nối sẽ được lưu vĩnh viễn cho đến khi <b>cả Điện thoại và Laptop cùng xác nhận tắt</b>.
+            </div>
+        </div>
+
+        <div class="card" id="shutdown-alert" style="display:none; border-color:rgba(245,158,11,0.7); background:rgba(120,53,15,0.38);">
+            <div style="font-size:13px; font-weight:800; color:#fde68a; margin-bottom:4px;" id="sd-alert-title">⚠️ Xác nhận tắt mã điều khiển (2 chiều)</div>
+            <div style="font-size:12px; color:#fef3c7; margin-bottom:10px; line-height:1.45;" id="sd-alert-desc"></div>
+            <div style="display:flex; gap:8px;">
+                <button class="btn danger" id="btn-sd-confirm" style="flex:1;">✅ Xác nhận tắt</button>
+                <button class="btn" id="btn-sd-keep">Giữ kết nối</button>
+            </div>
+        </div>
+
+        <div class="sync-bar">
+            <div style="min-width:0;">
+                <div style="font-weight:800; color:var(--primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="sync-title">Laptop: Đang chờ đồng bộ…</div>
+                <div style="font-size:11px; color:var(--muted);" id="sync-sub">Bài: — • Trạm: —</div>
+            </div>
+            <button class="btn" id="btn-sync-ping" style="padding:7px 10px; font-size:11.5px;">📡 Ping</button>
+        </div>
+
+        <div class="card locked" id="demo-pad-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <b style="font-size:13.5px; color:#67e8f9;">🎬 Trình diễn tự động (6 Nút 1 Chạm)</b>
+                <span id="demo-active-status" style="font-size:10.5px; font-weight:700; color:#94a3b8;">Chờ ghép mã</span>
+            </div>
+            <div id="demo-pad-lock-hint" style="font-size:11.5px; color:#fbbf24; margin-top:6px;">
+                🔒 Nhập Mã phòng + Mã PIN phía trên để mở khóa 6 nút tự động điều khiển máy tính.
+            </div>
+            <div class="demo-grid" id="demo-grid">
+                <button type="button" class="demo-btn" data-demo="palace_3d_bai6">
+                    <span class="demo-title">🏛️ 1. Cung điện Ký ức 3D</span>
+                    <span class="demo-sub">Bài 6 · Di chuyển mượt, mở mốc &amp; tự gõ học</span>
+                </button>
+                <button type="button" class="demo-btn" data-demo="ai_tutor">
+                    <span class="demo-title">🤖 2. Gia sư AI</span>
+                    <span class="demo-sub">Tự gõ câu hỏi, trả lời &amp; tương tác tiếp</span>
+                </button>
+                <button type="button" class="demo-btn" data-demo="connect_post">
+                    <span class="demo-title">🌐 3. Mạng lưới Kết nối</span>
+                    <span class="demo-sub">Tự chuyển vào Kết nối &amp; đăng bài chia sẻ</span>
+                </button>
+                <button type="button" class="demo-btn" data-demo="study_cycle" id="btn-demo-cycle">
+                    <span class="demo-pill" id="cycle-step-pill">1/3</span>
+                    <span class="demo-title">🃏 4. Flashcard · Đề · Cúp</span>
+                    <span class="demo-sub" id="cycle-step-sub">Bấm 1: Flashcard • 2: Đề thi • 3: Cúp Loci</span>
+                </button>
+                <button type="button" class="demo-btn" data-demo="stop_home">
+                    <span class="demo-title">⏹️ 5. Dừng / Về Trang chủ</span>
+                    <span class="demo-sub">Dừng kịch bản đang chạy &amp; về Portal chính</span>
+                </button>
+                <button type="button" class="demo-btn" data-demo="admin_schedules_174">
+                    <span class="demo-title">🛡️ 6. Quản trị (174 HS)</span>
+                    <span class="demo-sub">Mở tab Quản trị · Lịch ôn tập 174 học sinh</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" data-pane="3d">🕹️ 3D/360°</button>
+            <button class="tab" data-pane="nav">🧭 Trang/Bài</button>
+            <button class="tab" data-pane="slide">🖱️ Chuột/Slide</button>
+            <button class="tab" data-pane="ai">🤖 AI/Đọc</button>
+        </div>
+
+        <!-- PANE 1: 3D & 360 CONTROLS -->
+        <section class="pane active" id="pane-3d">
+            <div class="card">
+                <div class="pads-grid">
+                    <div class="pad-box" id="pad-move">
+                        <span class="pad-label">DI CHUYỂN (TIẾN/LÙI/TRÁI/PHẢI)</span>
+                        <div class="joy-knob" id="knob-move"></div>
+                    </div>
+                    <div class="pad-box" id="pad-look">
+                        <span class="pad-label">XOAY CAMERA / NHÌN 360°</span>
+                        <div class="joy-knob" id="knob-look" style="background:linear-gradient(135deg,#a855f7,#ec4899);"></div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; margin-top:10px;">
+                    <button class="btn" style="flex:1;" data-cmd="prev_station">⬅️ Trạm trước</button>
+                    <button class="btn emerald" style="flex:1;" data-cmd="toggle_tour">✨ Auto Tour</button>
+                    <button class="btn" style="flex:1;" data-cmd="next_station">Trạm sau ➡️</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <span class="lbl" style="margin-bottom:8px;">Nhảy nhanh đến Trạm 1–9 trong Cung điện Loci</span>
+                <div class="station-grid">
+                    <button class="btn" data-cmd="jump_station" data-val="1">Trạm 1</button>
+                    <button class="btn" data-cmd="jump_station" data-val="2">Trạm 2</button>
+                    <button class="btn" data-cmd="jump_station" data-val="3">Trạm 3</button>
+                    <button class="btn" data-cmd="jump_station" data-val="4">Trạm 4</button>
+                    <button class="btn" data-cmd="jump_station" data-val="5">Trạm 5</button>
+                    <button class="btn" data-cmd="jump_station" data-val="6">Trạm 6</button>
+                    <button class="btn" data-cmd="jump_station" data-val="7">Trạm 7</button>
+                    <button class="btn" data-cmd="jump_station" data-val="8">Trạm 8</button>
+                    <button class="btn" data-cmd="jump_station" data-val="9">Trạm 9</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANE 2: PAGE & LESSON NAVIGATION -->
+        <section class="pane" id="pane-nav">
+            <div class="card">
+                <span class="lbl" style="margin-bottom:8px;">Chọn Bài học Lịch sử trên Laptop</span>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;">
+                    <button class="btn primary" data-cmd="select_lesson" data-val="bai_6">Bài 6: CMT8</button>
+                    <button class="btn primary" data-cmd="select_lesson" data-val="bai_7">Bài 7: ĐBP</button>
+                    <button class="btn primary" data-cmd="select_lesson" data-val="bai_8">Bài 8: 1975</button>
+                </div>
+
+                <span class="lbl" style="margin-bottom:8px;">Chuyển nhanh Trang Web trên Laptop</span>
+                <div class="nav-grid">
+                    <button class="btn" data-cmd="open_page" data-val="portal_v2.html">🏠 Portal chính</button>
+                    <button class="btn" data-cmd="open_page" data-val="app/index.html">🏛️ Không gian 3D</button>
+                    <button class="btn" data-cmd="open_page" data-val="khong_gian_360.html">🌐 Không gian 360°</button>
+                    <button class="btn" data-cmd="open_page" data-val="trinh_chieu_loci.html">🎞️ Trình chiếu Slide</button>
+                    <button class="btn" data-cmd="open_page" data-val="de_thi.html">📝 Đề kiểm tra</button>
+                    <button class="btn" data-cmd="open_page" data-val="review.html">🔁 Ôn tập SM-2</button>
+                    <button class="btn" data-cmd="open_page" data-val="game_duong_len_dinh_loci.html">🏆 Olympia Loci</button>
+                    <button class="btn" data-cmd="fullscreen">⛶ Toàn màn hình</button>
+                </div>
+
+                <div style="display:flex; gap:8px; margin-top:10px;">
+                    <button class="btn" style="flex:1;" data-cmd="scroll" data-val="-420">⬆️ Cuộn lên</button>
+                    <button class="btn" style="flex:1;" data-cmd="scroll" data-val="420">⬇️ Cuộn xuống</button>
+                    <button class="btn" style="flex:1;" data-cmd="reload">🔄 Tải lại</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANE 3: TRACKPAD POINTER & SLIDES -->
+        <section class="pane" id="pane-slide">
+            <div class="card">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                    <button class="btn" style="padding:16px; font-size:15px;" data-cmd="slide_prev">◀ Slide Trước</button>
+                    <button class="btn primary" style="padding:16px; font-size:15px;" data-cmd="slide_next">Slide Tiếp ▶</button>
+                </div>
+                <div class="trackpad" id="trackpad">
+                    <b style="color:var(--text); margin-bottom:4px;">🖱️ Bàn di chuột &amp; Laser thuyết trình</b>
+                    Chạm &amp; rê ngón tay để điều khiển tia Laser trên màn hình Laptop.<br>
+                    Chạm nhanh 1 cái (hoặc bấm nút dưới) để Click tại vị trí Laser.
+                </div>
+                <div style="display:flex; gap:8px; margin-top:10px;">
+                    <button class="btn emerald" id="btn-trackpad-click" style="flex:1;">👆 Click tại con trỏ</button>
+                    <button class="btn" id="btn-trackpad-hide">Ẩn tia Laser</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANE 4: AI VOICE/TEXT & LOG -->
+        <section class="pane" id="pane-ai">
+            <div class="card">
+                <span class="lbl">Gửi câu hỏi / Lệnh tới Gia sư AI trên Laptop</span>
+                <textarea id="ai-prompt-inp" rows="3" placeholder="VD: Giải thích ngắn gọn ý nghĩa Chiến thắng Điện Biên Phủ 1954..."></textarea>
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <button class="btn" id="btn-mic-voice">🎙️ Nói</button>
+                    <button class="btn primary" id="btn-send-ai" style="flex:1;">🚀 Gửi lên AI Laptop</button>
+                </div>
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <button class="btn" style="flex:1;" data-cmd="tts_toggle">🔊 Bật / Tắt giọng đọc</button>
+                    <button class="btn" style="flex:1;" data-cmd="open_quiz">⚡ Mở khảo bài nhanh</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <span class="lbl">Nhật ký gói tin thời gian thực (LRP/1.0)</span>
+                <div class="log-box" id="log-box">Sẵn sàng kết nối…</div>
+            </div>
+        </section>
+    </div>
+
+    <script src="loci_remote_bridge.js" onerror="this.onerror=null;this.src='app/loci_remote_bridge.js'"></script>
+    <script>
+        (function () {
+            'use strict';
+            const { LociRemoteClient } = window.LociRemoteBridge;
+            const $ = (s) => document.querySelector(s);
+            const logBox = $('#log-box');
+            const log = (msg) => {
+                const line = `[${new Date().toLocaleTimeString('vi-VN')}] ${msg}`;
+                if (logBox) {
+                    logBox.textContent = line + '\n' + logBox.textContent.split('\n').slice(0, 35).join('\n');
+                }
+            };
+
+            const PHONE_PERSIST_KEY = 'loci_phone_session_v1';
+            try { localStorage.removeItem('loci_phone_persistent_session_v1'); } catch (_) {}
+            const params = new URLSearchParams(location.search);
+            let phoneSession = null;
+            try {
+                const rawS = sessionStorage.getItem(PHONE_PERSIST_KEY);
+                if (rawS) phoneSession = JSON.parse(rawS);
+            } catch (_) {}
+
+            const savedWs = localStorage.getItem('loci_remote_ws_url') || '';
+            const initRoom = (params.get('room') || (phoneSession && phoneSession.room) || '').toUpperCase();
+            const initPin = params.get('pin') || (phoneSession && phoneSession.pin) || '';
+            const initWs = params.get('ws') || (phoneSession && phoneSession.wsUrl) || savedWs;
+
+            $('#inp-room').value = initRoom;
+            $('#inp-pin').value = initPin;
+            $('#inp-ws').value = initWs;
+
+            let sdState = {
+                hostConfirmedOff: Boolean(phoneSession && phoneSession.hostConfirmedOff),
+                controllerConfirmedOff: Boolean(phoneSession && phoneSession.controllerConfirmedOff)
+            };
+
+            function savePhoneSession(s) {
+                phoneSession = s;
+                try {
+                    if (!s) sessionStorage.removeItem(PHONE_PERSIST_KEY);
+                    else sessionStorage.setItem(PHONE_PERSIST_KEY, JSON.stringify(s));
+                } catch (_) {}
+            }
+
+            function refreshPhoneLockUI() {
+                const locked = Boolean(phoneSession && phoneSession.active);
+                $('#inp-room').readOnly = locked;
+                $('#inp-pin').readOnly = locked;
+                $('#btn-connect').style.display = locked ? 'none' : '';
+                $('#btn-unlock-code').style.display = locked ? '' : 'none';
+                $('#btn-shutdown-req').style.display = locked ? '' : 'none';
+                $('#btn-shutdown-cancel').style.display = (locked && (sdState.controllerConfirmedOff || sdState.hostConfirmedOff)) ? '' : 'none';
+
+                if (locked) {
+                    $('#persist-note').innerHTML = `🔒 <b>Mã ${phoneSession.room} đang giữ vĩnh viễn</b> — chỉ tắt khi cả 2 bên xác nhận. (Laptop: <b>${sdState.hostConfirmedOff ? 'Đã xác nhận tắt' : 'Đang bật'}</b> • ĐT: <b>${sdState.controllerConfirmedOff ? 'Đã xác nhận tắt' : 'Đang bật'}</b>)`;
+                } else {
+                    $('#persist-note').innerHTML = 'Mã sau khi ghép nối sẽ được lưu vĩnh viễn cho đến khi <b>cả Điện thoại và Laptop cùng xác nhận tắt</b>.';
+                }
+
+                const sdAlert = $('#shutdown-alert');
+                if (locked && sdState.hostConfirmedOff && !sdState.controllerConfirmedOff) {
+                    sdAlert.style.display = 'block';
+                    $('#sd-alert-title').textContent = '⚠️ Laptop yêu cầu TẮT mã điều khiển!';
+                    $('#sd-alert-desc').textContent = `Phía Laptop đã xác nhận tắt mã ${phoneSession.room}. Bấm "✅ Xác nhận tắt" bên dưới để kết thúc phiên vĩnh viễn ở cả 2 bên.`;
+                    $('#btn-sd-confirm').style.display = '';
+                    $('#btn-shutdown-req').textContent = '✅ Xác nhận tắt';
+                    $('#btn-shutdown-req').disabled = false;
+                } else if (locked && sdState.controllerConfirmedOff && !sdState.hostConfirmedOff) {
+                    sdAlert.style.display = 'block';
+                    $('#sd-alert-title').textContent = '⏳ Đã xác nhận tắt phía Điện thoại';
+                    $('#sd-alert-desc').textContent = `Đang chờ Laptop bấm Xác nhận tắt mới huỷ mã ${phoneSession.room}. Mã vẫn còn hiệu lực nếu bạn bấm "Giữ kết nối".`;
+                    $('#btn-sd-confirm').style.display = 'none';
+                    $('#btn-shutdown-req').textContent = '⏳ Chờ Laptop…';
+                    $('#btn-shutdown-req').disabled = true;
+                } else {
+                    sdAlert.style.display = 'none';
+                    $('#btn-shutdown-req').textContent = '🔒 Yêu cầu tắt';
+                    $('#btn-shutdown-req').disabled = false;
+                }
+
+                const demoCard = $('#demo-pad-card');
+                const demoHint = $('#demo-pad-lock-hint');
+                if (demoCard) demoCard.classList.toggle('locked', !locked);
+                if (demoHint) demoHint.style.display = locked ? 'none' : '';
+                if (!locked && $('#demo-active-status')) $('#demo-active-status').textContent = 'Chờ ghép mã';
+                if (locked && $('#demo-active-status') && $('#demo-active-status').textContent === 'Chờ ghép mã') {
+                    $('#demo-active-status').textContent = 'Sẵn sàng bấm';
+                }
+            }
+
+            function setStatus(kind, txt) {
+                const pill = $('#conn-pill');
+                const label = $('#conn-txt');
+                pill.className = 'status-pill ' + (kind === 'paired' || kind === 'connected' ? 'ok' : (kind === 'connecting' || kind === 'reconnecting' || kind === 'local-only' ? 'warn' : (kind === 'error' ? 'bad' : '')));
+                label.textContent = txt;
+            }
+
+            function terminatePhoneSession() {
+                client.disconnect();
+                sdState = { hostConfirmedOff: false, controllerConfirmedOff: false };
+                savePhoneSession(null);
+                setStatus('', 'Đã tắt bởi 2 bên');
+                refreshPhoneLockUI();
+                log('🔒 Phiên mã vĩnh viễn đã TẮT sau khi cả 2 bên xác nhận.');
+            }
+
+            const client = new LociRemoteClient({
+                role: 'controller',
+                name: 'Phone Remote',
+                onRtt: (ms) => { $('#rtt-badge').textContent = `RTT: ${ms} ms`; },
+                onStatus: (status, detail, payload) => {
+                    if (payload && typeof payload.hostConfirmedOff === 'boolean') sdState.hostConfirmedOff = payload.hostConfirmedOff;
+                    if (payload && typeof payload.controllerConfirmedOff === 'boolean') sdState.controllerConfirmedOff = payload.controllerConfirmedOff;
+                    const viaTag = (payload && payload.transportMode === 'rust-ws') ? 'Rust WSS' : 'Cloud WSS';
+                    if (status === 'paired') {
+                        setStatus('paired', `Đã nối Laptop (${viaTag})`);
+                    } else if (status === 'connected') {
+                        setStatus('connected', (payload && payload.hostOnline) ? `Đã nối Laptop (${viaTag})` : `Chờ Laptop (${viaTag})…`);
+                    } else if (status === 'local-only') {
+                        setStatus('local-only', 'Local Tab Sync');
+                    } else if (status === 'connecting' || status === 'reconnecting') {
+                        setStatus('connecting', `Đang kết nối ${viaTag}…`);
+                    } else if (status === 'error') {
+                        setStatus('error', 'Lỗi kết nối');
+                    } else {
+                        setStatus('', 'Chưa kết nối');
+                    }
+                    refreshPhoneLockUI();
+                    log(`STATUS [${status}/${viaTag}]: ${detail || ''}`);
+                },
+                onPacket: (pkt, via) => {
+                    if (pkt.type === 'STATE_SYNC' && pkt.payload) {
+                        const s = pkt.payload;
+                        $('#sync-title').textContent = `Laptop: ${s.title || s.page || 'LOCI EDU'}`;
+                        $('#sync-sub').textContent = `Bài: ${s.lesson || '—'} • Trạm: ${s.stationOrder ? s.stationOrder + '/' + (s.totalStations || 9) : '—'}`;
+                    } else if (pkt.type === 'ACK' && pkt.payload) {
+                        log(`ACK ✓ ${pkt.payload.detail || pkt.payload.refId}`);
+                    } else if (pkt.type === 'SHUTDOWN_STATE' && pkt.payload) {
+                        sdState.hostConfirmedOff = Boolean(pkt.payload.hostConfirmedOff);
+                        sdState.controllerConfirmedOff = Boolean(pkt.payload.controllerConfirmedOff);
+                        if (phoneSession) {
+                            phoneSession.hostConfirmedOff = sdState.hostConfirmedOff;
+                            phoneSession.controllerConfirmedOff = sdState.controllerConfirmedOff;
+                            savePhoneSession(phoneSession);
+                        }
+                        refreshPhoneLockUI();
+                    } else if (pkt.type === 'SESSION_TERMINATED') {
+                        terminatePhoneSession();
+                    } else if (via === 'broadcast' && phoneSession) {
+                        if (pkt.type === 'SHUTDOWN_REQUEST' || pkt.type === 'SHUTDOWN_CONFIRM') {
+                            if (pkt.from === 'host') sdState.hostConfirmedOff = true;
+                            if (pkt.from === 'controller') sdState.controllerConfirmedOff = true;
+                            savePhoneSession({ ...phoneSession, ...sdState });
+                            refreshPhoneLockUI();
+                            if (sdState.hostConfirmedOff && sdState.controllerConfirmedOff) {
+                                client.send('SESSION_TERMINATED', { reason: 'mutual_confirm' });
+                                terminatePhoneSession();
+                            }
+                        } else if (pkt.type === 'SHUTDOWN_CANCEL') {
+                            sdState = { hostConfirmedOff: false, controllerConfirmedOff: false };
+                            savePhoneSession({ ...phoneSession, ...sdState });
+                            refreshPhoneLockUI();
+                        }
+                    } else if (pkt.type === 'ERROR' && pkt.payload) {
+                        log(`ERR ✕ [${pkt.payload.code}] ${pkt.payload.message}`);
+                    }
+                }
+            });
+
+            function doConnect() {
+                const room = $('#inp-room').value.trim().toUpperCase();
+                const pin = $('#inp-pin').value.trim();
+                const wsUrl = $('#inp-ws').value.trim();
+                if (!room || !pin) {
+                    alert('Vui lòng nhập đủ Mã phòng và Mã PIN hiển thị trên Laptop.');
+                    return;
+                }
+                try {
+                    localStorage.setItem('loci_remote_last_room', room);
+                    localStorage.setItem('loci_remote_last_pin', pin);
+                    if (wsUrl) localStorage.setItem('loci_remote_ws_url', wsUrl);
+                    else localStorage.removeItem('loci_remote_ws_url');
+                } catch (_) {}
+                savePhoneSession({ room, pin, wsUrl, active: true, hostConfirmedOff: sdState.hostConfirmedOff, controllerConfirmedOff: sdState.controllerConfirmedOff });
+                refreshPhoneLockUI();
+                client.connect({ room, pin, wsUrl });
+            }
+
+            function triggerPhoneShutdownConfirm() {
+                if (!phoneSession) return;
+                sdState.controllerConfirmedOff = true;
+                savePhoneSession({ ...phoneSession, ...sdState });
+                if (sdState.hostConfirmedOff) client.confirmShutdown();
+                else client.requestShutdown();
+                refreshPhoneLockUI();
+                log('🔒 Đã gửi xác nhận tắt từ Điện thoại (chờ Laptop cùng xác nhận).');
+                if (sdState.hostConfirmedOff && sdState.controllerConfirmedOff && (!client.ws || client.ws.readyState !== 1)) {
+                    client.send('SESSION_TERMINATED', { reason: 'mutual_confirm' });
+                    terminatePhoneSession();
+                }
+            }
+
+            function triggerPhoneShutdownCancel() {
+                if (!phoneSession) return;
+                sdState = { hostConfirmedOff: false, controllerConfirmedOff: false };
+                savePhoneSession({ ...phoneSession, ...sdState });
+                client.cancelShutdown();
+                refreshPhoneLockUI();
+                log('↩️ Đã huỷ yêu cầu tắt — giữ mã vĩnh viễn.');
+            }
+
+            $('#btn-connect').onclick = doConnect;
+            $('#btn-unlock-code').onclick = () => {
+                client.disconnect();
+                sdState = { hostConfirmedOff: false, controllerConfirmedOff: false };
+                savePhoneSession(null);
+                setStatus('', 'Nhập mã mới');
+                refreshPhoneLockUI();
+                $('#inp-room').focus();
+            };
+            $('#btn-shutdown-req').onclick = triggerPhoneShutdownConfirm;
+            $('#btn-sd-confirm').onclick = triggerPhoneShutdownConfirm;
+            $('#btn-shutdown-cancel').onclick = triggerPhoneShutdownCancel;
+            $('#btn-sd-keep').onclick = triggerPhoneShutdownCancel;
+            $('#btn-sync-ping').onclick = () => client._sendPing();
+
+            // Chế độ Khóa / Mở khóa phóng to thu nhỏ trên điện thoại
+            const ZOOM_LOCK_KEY = 'loci_mobile_zoom_locked';
+            function isRcZoomLocked() {
+                try {
+                    const v = localStorage.getItem(ZOOM_LOCK_KEY);
+                    if (v === '0') return false;
+                    if (v === '1') return true;
+                } catch (_) {}
+                return true; // mặc định khóa để điều khiển joystick mượt, chạm nút để mở
+            }
+            function applyRcZoomState(locked) {
+                try { localStorage.setItem(ZOOM_LOCK_KEY, locked ? '1' : '0'); } catch (_) {}
+                const vp = document.querySelector('meta[name="viewport"]');
+                if (vp) {
+                    vp.setAttribute('content', locked
+                        ? 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover'
+                        : 'width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=4.0, user-scalable=yes, viewport-fit=cover'
+                    );
+                }
+                const zBtn = $('#btn-zoom-lock');
+                if (zBtn) {
+                    zBtn.classList.toggle('unlocked', !locked);
+                    zBtn.textContent = locked ? '🔒 Khóa zoom' : '🔓 Mở zoom';
+                }
+            }
+            const zBtnEl = $('#btn-zoom-lock');
+            if (zBtnEl) {
+                zBtnEl.onclick = () => applyRcZoomState(!isRcZoomLocked());
+            }
+            document.addEventListener('gesturestart', (e) => { if (isRcZoomLocked()) try { e.preventDefault(); } catch (_) {} }, { passive: false });
+            document.addEventListener('gesturechange', (e) => { if (isRcZoomLocked()) try { e.preventDefault(); } catch (_) {} }, { passive: false });
+            applyRcZoomState(isRcZoomLocked());
+
+            let lastBrandTap = 0;
+            const brandEl = document.querySelector('.brand');
+            if (brandEl) {
+                brandEl.addEventListener('click', () => {
+                    const now = Date.now();
+                    if (now - lastBrandTap <= 550) {
+                        lastBrandTap = 0;
+                        const pc = $('#pair-card');
+                        if (pc) {
+                            pc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            const inp = $('#inp-room');
+                            if (inp && !inp.readOnly) inp.focus();
+                        }
+                    } else {
+                        lastBrandTap = now;
+                    }
+                });
+            }
+
+            refreshPhoneLockUI();
+            if ($('#inp-room').value && $('#inp-pin').value && ((phoneSession && phoneSession.active) || params.get('room') || params.get('autoconnect') === '1')) {
+                doConnect();
+            }
+
+            // Tab switching
+            document.querySelectorAll('.tab').forEach(btn => {
+                btn.onclick = () => {
+                    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+                    document.querySelectorAll('.pane').forEach(x => x.classList.remove('active'));
+                    btn.classList.add('active');
+                    $('#pane-' + btn.dataset.pane).classList.add('active');
+                };
+            });
+
+            // Command buttons
+            document.querySelectorAll('[data-cmd]').forEach(btn => {
+                btn.onclick = () => {
+                    if (navigator.vibrate) try { navigator.vibrate(14); } catch (_) {}
+                    const act = btn.dataset.cmd;
+                    const val = btn.dataset.val !== undefined ? btn.dataset.val : null;
+                    client.sendCmd(act, val);
+                    log(`CMD → ${act}${val !== null ? ' (' + val + ')' : ''}`);
+                };
+            });
+
+            // 6 nút Trình diễn tự động 1 chạm
+            let studyCycleStep = 1;
+            function updateCycleLabel() {
+                const pill = $('#cycle-step-pill');
+                const sub = $('#cycle-step-sub');
+                if (pill) pill.textContent = `${studyCycleStep}/3`;
+                if (sub) {
+                    sub.textContent = studyCycleStep === 1
+                        ? 'Tiếp: Lần 1 → Mở Flashcard'
+                        : (studyCycleStep === 2 ? 'Tiếp: Lần 2 → Mở Đề thi thử' : 'Tiếp: Lần 3 → Mở Cúp Loci');
+                }
+            }
+            updateCycleLabel();
+
+            document.querySelectorAll('[data-demo]').forEach(btn => {
+                btn.onclick = () => {
+                    if (navigator.vibrate) try { navigator.vibrate(18); } catch (_) {}
+                    const id = btn.dataset.demo;
+                    document.querySelectorAll('.demo-btn').forEach(b => b.classList.remove('running'));
+                    const statusEl = $('#demo-active-status');
+
+                    if (id === 'study_cycle') {
+                        const step = studyCycleStep;
+                        btn.classList.add('running');
+                        client.sendCmd('run_demo', { id: 'study_cycle', step });
+                        const label = step === 1 ? 'Flashcard (1/3)' : (step === 2 ? 'Đề thi thử (2/3)' : 'Cúp Loci (3/3)');
+                        if (statusEl) statusEl.textContent = 'Đang chạy: ' + label;
+                        log(`DEMO → study_cycle bước ${step}/3 (${label})`);
+                        studyCycleStep = (step % 3) + 1;
+                        updateCycleLabel();
+                        return;
+                    }
+
+                    if (id === 'stop_home') {
+                        studyCycleStep = 1;
+                        updateCycleLabel();
+                        client.sendCmd('run_demo', { id: 'stop_home' });
+                        if (statusEl) statusEl.textContent = '⏹️ Đã dừng & về Trang chủ';
+                        log('DEMO → stop_home');
+                        return;
+                    }
+
+                    btn.classList.add('running');
+                    client.sendCmd('run_demo', { id });
+                    const titleTxt = (btn.querySelector('.demo-title') && btn.querySelector('.demo-title').textContent) || id;
+                    if (statusEl) statusEl.textContent = 'Đang chạy: ' + titleTxt;
+                    log(`DEMO → ${id}`);
+                };
+            });
+
+            // Dual Virtual Joysticks (Move + Look 20Hz)
+            const joyVec = { dx: 0, dy: 0, lookX: 0, lookY: 0 };
+            let joySendTimer = null;
+            function ensureJoyStream() {
+                if (joySendTimer) return;
+                joySendTimer = setInterval(() => {
+                    const active = Math.abs(joyVec.dx) > 0.02 || Math.abs(joyVec.dy) > 0.02 || Math.abs(joyVec.lookX) > 0.02 || Math.abs(joyVec.lookY) > 0.02;
+                    client.sendJoystick(joyVec.dx, joyVec.dy, joyVec.lookX, joyVec.lookY, false);
+                    if (!active) {
+                        clearInterval(joySendTimer);
+                        joySendTimer = null;
+                    }
+                }, 50);
+            }
+
+            function bindPad(padEl, knobEl, onVec) {
+                let activeId = null;
+                const updateFromPoint = (clientX, clientY) => {
+                    const r = padEl.getBoundingClientRect();
+                    const cx = r.left + r.width / 2;
+                    const cy = r.top + r.height / 2;
+                    const maxR = Math.min(r.width, r.height) * 0.34;
+                    let dx = clientX - cx;
+                    let dy = clientY - cy;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+                    knobEl.style.transform = `translate(${dx}px, ${dy}px)`;
+                    onVec(+(dx / maxR).toFixed(2), +(dy / maxR).toFixed(2));
+                    ensureJoyStream();
+                };
+                const reset = () => {
+                    activeId = null;
+                    knobEl.style.transform = 'translate(0, 0)';
+                    onVec(0, 0);
+                };
+                padEl.addEventListener('pointerdown', (e) => {
+                    activeId = e.pointerId;
+                    padEl.setPointerCapture(e.pointerId);
+                    updateFromPoint(e.clientX, e.clientY);
+                });
+                padEl.addEventListener('pointermove', (e) => {
+                    if (activeId !== e.pointerId) return;
+                    updateFromPoint(e.clientX, e.clientY);
+                });
+                padEl.addEventListener('pointerup', reset);
+                padEl.addEventListener('pointercancel', reset);
+            }
+
+            bindPad($('#pad-move'), $('#knob-move'), (x, y) => { joyVec.dx = x; joyVec.dy = y; });
+            bindPad($('#pad-look'), $('#knob-look'), (x, y) => { joyVec.lookX = x; joyVec.lookY = y; });
+
+            // Trackpad laser pointer
+            const tp = $('#trackpad');
+            let curNormX = 0.5, curNormY = 0.5, tpDownAt = 0, tpMoved = false, lastTpSend = 0;
+            tp.addEventListener('pointerdown', (e) => {
+                tpDownAt = Date.now();
+                tpMoved = false;
+                tp.setPointerCapture(e.pointerId);
+            });
+            tp.addEventListener('pointermove', (e) => {
+                if (e.buttons === 0 && e.pointerType === 'mouse') return;
+                tpMoved = true;
+                const r = tp.getBoundingClientRect();
+                curNormX = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+                curNormY = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+                const now = Date.now();
+                if (now - lastTpSend >= 40) {
+                    lastTpSend = now;
+                    client.sendPointer('move', +curNormX.toFixed(3), +curNormY.toFixed(3));
+                }
+            });
+            tp.addEventListener('pointerup', () => {
+                if (!tpMoved && Date.now() - tpDownAt < 260) {
+                    client.sendPointer('click', +curNormX.toFixed(3), +curNormY.toFixed(3));
+                    log('POINTER → Click');
+                }
+            });
+            $('#btn-trackpad-click').onclick = () => client.sendPointer('click', +curNormX.toFixed(3), +curNormY.toFixed(3));
+            $('#btn-trackpad-hide').onclick = () => client.sendPointer('hide', 0.5, 0.5);
+
+            // AI prompt & Phone Microphone
+            $('#btn-send-ai').onclick = () => {
+                const text = $('#ai-prompt-inp').value.trim();
+                if (!text) return;
+                client.sendCmd('ai_prompt', { text });
+                log('AI → ' + text.slice(0, 45));
+                $('#ai-prompt-inp').value = '';
+            };
+
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const micBtn = $('#btn-mic-voice');
+            if (SpeechRec && micBtn) {
+                const rec = new SpeechRec();
+                rec.lang = 'vi-VN';
+                rec.interimResults = false;
+                rec.onresult = (ev) => {
+                    const text = ev.results?.[0]?.[0]?.transcript || '';
+                    if (text) $('#ai-prompt-inp').value = text;
+                    micBtn.textContent = '🎙️ Nói';
+                };
+                rec.onerror = () => { micBtn.textContent = '🎙️ Nói'; };
+                rec.onend = () => { micBtn.textContent = '🎙️ Nói'; };
+                micBtn.onclick = () => {
+                    micBtn.textContent = '🔴 Đang nghe…';
+                    try { rec.start(); } catch (_) {}
+                };
+            } else if (micBtn) {
+                micBtn.style.display = 'none';
+            }
+        })();
+    </script>
+</body>
+
+</html>

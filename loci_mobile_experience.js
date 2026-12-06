@@ -122,9 +122,17 @@
     if (typeof refreshPwaOnboardingUI === 'function') refreshPwaOnboardingUI();
   });
 
-  // Viewport width:
-  // - Content / Portal pages on mobile use 1240px desktop viewport scaled down to fit cleanly without hiding buttons
-  // - WebGL 3D/360/Game pages keep device-width 1:1 canvas + desktop-scaled HUD CSS
+  // Chế độ Khóa / Mở khóa Phóng to & Thu nhỏ trên điện thoại
+  var ZOOM_LOCK_KEY = 'loci_mobile_zoom_locked';
+  function getZoomLocked() {
+    try {
+      var saved = localStorage.getItem(ZOOM_LOCK_KEY);
+      if (saved === '1') return true;
+      if (saved === '0') return false;
+    } catch (_) {}
+    return is3DSpaceOrGame; // Mặc định khóa zoom trong phòng 3D/Game, mở tự nhiên hoặc bật/tắt tùy ý
+  }
+
   function applyViewportMeta() {
     if (!isMobile) return;
     try {
@@ -135,17 +143,15 @@
         (document.head || document.documentElement).appendChild(vp);
       }
 
-      if (is3DSpaceOrGame) {
-        vp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
-      } else if (!isInIframe) {
-        var desktopW = 1240;
-        var availW = Math.max(window.innerWidth || 0, (window.screen && window.screen.width) || 0, 360);
-        // Prefer landscape screen dimension if larger when computing initial overview scale
-        var scale = Math.max(0.28, Math.min(1.0, +(availW / desktopW).toFixed(3)));
-        vp.setAttribute(
-          'content',
-          'width=' + desktopW + ', initial-scale=' + scale + ', minimum-scale=0.25, maximum-scale=3.0, user-scalable=yes, viewport-fit=cover'
-        );
+      var locked = getZoomLocked();
+      if (document.documentElement) {
+        document.documentElement.classList.toggle('loci-zoom-locked', locked);
+        document.documentElement.classList.toggle('loci-zoom-unlocked', !locked);
+      }
+      if (locked) {
+        vp.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
+      } else {
+        vp.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=4.0, user-scalable=yes, viewport-fit=cover');
       }
     } catch (_) {}
   }
@@ -193,19 +199,12 @@
 
     if (isMobile) {
       if (!is3DSpaceOrGame) {
-        // Content/Portal pages: guarantee desktop elements stay visible even if any CSS tries hiding them
+        // Sửa lỗi tràn ngang & vỡ layout trên màn hình điện thoại chuẩn device-width
         rules.push(
-          'html.loci-mobile-device .topbar-brand span,' +
-          'html.loci-mobile-device .auth-profile-name,' +
-          'html.loci-mobile-device .floating-ai-text,' +
-          'html.loci-mobile-device .floating-feedback-text,' +
-          'html.loci-mobile-device .hero-gate-center-pills,' +
-          'html.loci-mobile-device .vu-mon-khuevancac-art,' +
-          'html.loci-mobile-device #overview-loci-section .step-label { display: revert !important; }' +
-          'html.loci-mobile-device #loci-floating-ai-mascot { width: auto !important; height: auto !important; border-radius: 99px !important; padding: 6px 14px 6px 8px !important; bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; left: calc(16px + env(safe-area-inset-left, 0px)) !important; }' +
-          'html.loci-mobile-device #floating-feedback-btn { width: auto !important; border-radius: 99px !important; bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; right: calc(16px + env(safe-area-inset-right, 0px)) !important; }' +
-          'html.loci-mobile-device .portal-topbar { padding-left: calc(16px + env(safe-area-inset-left, 0px)) !important; padding-right: calc(16px + env(safe-area-inset-right, 0px)) !important; }' +
-          'html.loci-mobile-device #view-frame-container { height: calc(var(--loci-vh, 100dvh) - 66px) !important; }'
+          'html.loci-mobile-device, html.loci-mobile-device body { max-width: 100vw !important; overflow-x: hidden !important; }' +
+          'html.loci-mobile-device .portal-topbar { padding-left: calc(10px + env(safe-area-inset-left, 0px)) !important; padding-right: calc(10px + env(safe-area-inset-right, 0px)) !important; }' +
+          'html.loci-mobile-device #view-frame-container { height: calc(var(--loci-vh, 100dvh) - 62px) !important; }' +
+          'html.loci-mobile-device input, html.loci-mobile-device select, html.loci-mobile-device textarea { font-size: 16px !important; }'
         );
       } else {
         // 3D / 360 / Game pages: preserve ALL desktop buttons & desktop-style HUD, scaled cleanly into viewport & safe areas
@@ -312,7 +311,17 @@
         '  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5); white-space: nowrap; backdrop-filter: blur(10px);' +
         '}' +
         '#loci-mobile-fs-pill button.fs-go { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; border: none; border-radius: 99px; padding: ' + (is3DSpaceOrGame ? '4px 10px' : '6px 14px') + '; font-size: ' + (is3DSpaceOrGame ? '11.5px' : '14px') + '; font-weight: 800; cursor: pointer; }' +
-        '#loci-mobile-fs-pill button.fs-x { background: transparent; color: #94a3b8; border: none; font-size: ' + (is3DSpaceOrGame ? '14px' : '17px') + '; cursor: pointer; padding: 0 4px; }'
+        '#loci-mobile-fs-pill button.fs-x { background: transparent; color: #94a3b8; border: none; font-size: ' + (is3DSpaceOrGame ? '14px' : '17px') + '; cursor: pointer; padding: 0 4px; }' +
+        'html.loci-zoom-locked, html.loci-zoom-locked body { touch-action: pan-x pan-y; }' +
+        'html.loci-zoom-locked button, html.loci-zoom-locked a, html.loci-zoom-locked input { touch-action: manipulation; }' +
+        '#loci-zoom-lock-btn {' +
+        '  position: fixed; left: calc(10px + env(safe-area-inset-left, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px));' +
+        '  z-index: 2147483001; display: inline-flex; align-items: center; gap: 6px;' +
+        '  padding: 7px 12px; border-radius: 999px; border: 1.5px solid rgba(56, 189, 248, 0.55);' +
+        '  background: rgba(15, 23, 42, 0.9); color: #f8fafc; font: 700 12px/1.1 system-ui, sans-serif;' +
+        '  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); cursor: pointer; backdrop-filter: blur(8px);' +
+        '}' +
+        '#loci-zoom-lock-btn.unlocked { border-color: rgba(16, 185, 129, 0.65); background: rgba(6, 78, 59, 0.9); }'
       );
     }
 
@@ -435,7 +444,7 @@
     pill.id = 'loci-mobile-fs-pill';
     pill.innerHTML =
       '<span class="fs-txt">Xoay ngang & Toàn màn hình</span>' +
-      '<button type="button" class="fs-go">Bật ngay</button>' +
+      '<button type="button" class="fs-go">⛶ Bật ngay</button>' +
       '<button type="button" class="fs-x" aria-label="Đóng">✕</button>';
     pill.querySelector('.fs-go').addEventListener('click', function (e) {
       e.stopPropagation();
@@ -561,7 +570,7 @@
     }
 
     function sendWelcomeNotification() {
-      var title = 'LOCI EDU đã bật thông báo!';
+      var title = '🎉 LOCI EDU đã bật thông báo!';
       var opts = {
         body: 'Hệ thống sẽ nhắc bạn ôn tập Lịch sử 12 theo chu kỳ vàng 1-3-7.',
         icon: '/assets/images/pwa-icon-192.png?v=3',
@@ -680,10 +689,10 @@
       if (pwaShowManualGuide) {
         if (!installed) {
           hintHtml = isIOS
-            ? '<div class="lpwa-hint">Trên Safari: chạm <b>Chia sẻ</b> → <b>Thêm vào MH chính</b>, rồi mở app để bật thông báo.</div>'
+            ? '<div class="lpwa-hint">Trên Safari: chạm <b>Chia sẻ ⬆️</b> → <b>Thêm vào MH chính</b>, rồi mở app để bật thông báo.</div>'
             : '<div class="lpwa-hint">Chạm menu <b>⋮</b> trên trình duyệt → chọn <b>Thêm vào màn hình chính / Cài đặt ứng dụng</b>.</div>';
         } else if (noti === 'denied') {
-          hintHtml = '<div class="lpwa-hint">Thông báo đang bị chặn: chạm biểu tượng khóa trên thanh địa chỉ → <b>Thông báo</b> → <b>Cho phép</b>.</div>';
+          hintHtml = '<div class="lpwa-hint">Thông báo đang bị chặn: chạm 🔒 trên thanh địa chỉ → <b>Thông báo</b> → <b>Cho phép</b>.</div>';
         }
       }
 
@@ -725,15 +734,81 @@
       } catch (_) {}
     }
 
+  function setZoomLocked(locked) {
+    try { localStorage.setItem(ZOOM_LOCK_KEY, locked ? '1' : '0'); } catch (_) {}
+    applyViewportMeta();
+    updateZoomLockButtonUI();
+  }
+
+  function toggleZoomLock() {
+    var next = !getZoomLocked();
+    setZoomLocked(next);
+    return next;
+  }
+
+  function updateZoomLockButtonUI() {
+    var btn = document.getElementById('loci-zoom-lock-btn');
+    if (!btn) return;
+    var locked = getZoomLocked();
+    btn.classList.toggle('unlocked', !locked);
+    btn.textContent = locked ? '🔒 Khóa thu phóng' : '🔓 Mở thu phóng';
+    btn.setAttribute('aria-pressed', locked ? 'true' : 'false');
+  }
+
+  function createZoomLockControl() {
+    if (!isMobile && !isTouch) return;
+    if (isInIframe || !document.body) return;
+    if (!document.getElementById('loci-zoom-lock-btn')) {
+      var btn = document.createElement('button');
+      btn.id = 'loci-zoom-lock-btn';
+      btn.type = 'button';
+      btn.title = 'Chạm để khóa hoặc mở khóa phóng to / thu nhỏ trang';
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        toggleZoomLock();
+      });
+      document.body.appendChild(btn);
+    }
+    updateZoomLockButtonUI();
+
+    if (!window.__lociZoomGuardBound) {
+      window.__lociZoomGuardBound = true;
+      var guardGesture = function (ev) {
+        if (!getZoomLocked()) return;
+        try { ev.preventDefault(); } catch (_) {}
+      };
+      document.addEventListener('gesturestart', guardGesture, { passive: false });
+      document.addEventListener('gesturechange', guardGesture, { passive: false });
+      document.addEventListener('touchmove', function (ev) {
+        if (!getZoomLocked()) return;
+        if (ev.touches && ev.touches.length > 1) {
+          // Cho phép xoay camera đa điểm bên trong canvas 3D, chỉ chặn zoom trang khi ở ngoài canvas hoặc >1 ngón trên DOM
+          if (!ev.target || ev.target.tagName !== 'CANVAS') {
+            try { ev.preventDefault(); } catch (_) {}
+          }
+        }
+      }, { passive: false });
+    }
+  }
+
+  window.LociMobileZoom = {
+    isLocked: getZoomLocked,
+    setLocked: setZoomLocked,
+    toggle: toggleZoomLock
+  };
+
   function onReady() {
     applyViewportMeta();
     updateDynamicMetrics();
-    createFsPill();
-    bindAutoFullscreenOnFirstTouch();
+    createZoomLockControl();
+    if (is3DSpaceOrGame) {
+      createFsPill();
+      bindAutoFullscreenOnFirstTouch();
+    }
     startPwaOnboardingWatcher();
 
-    // Try silent orientation lock / fullscreen on load (works immediately in PWA / TWA / some WebViews)
-    if (isMobile && !isInIframe) {
+    // Chỉ auto fullscreen/xoay ngang ở không gian 3D/Game, không tự xoay trên trang Portal/nội dung thường
+    if (isMobile && is3DSpaceOrGame && !isInIframe) {
       if (isFullscreenActive()) {
         tryLockLandscape();
       } else if (document.visibilityState === 'visible') {

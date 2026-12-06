@@ -3165,7 +3165,7 @@
                     const isUnlocked = window.LociProgression ? window.LociProgression.isLessonUnlocked(k) : (k === 'bai_6');
                     return `
                         <button type="button" class="trio-tab-btn ${isActive ? 'active' : ''} ${!isUnlocked ? 'locked' : ''}" data-lesson="${k}" data-locked="${!isUnlocked}" aria-pressed="${isActive}" title="${!isUnlocked ? 'Cần hoàn thành bài học trước đó để mở khóa' : ''}">
-                            <span class="trio-tab-badge">${!isUnlocked ? '' : ''}${m.badge}</span>
+                            <span class="trio-tab-badge">${!isUnlocked ? '🔒 ' : ''}${m.badge}</span>
                             <span class="trio-tab-title">${m.short}</span>
                             <span class="trio-tab-count">${!isUnlocked ? 'Chưa mở' : `${qCount} câu`}</span>
                         </button>`;
@@ -3306,7 +3306,7 @@
                             </div>
                                                         <div class="format-subcard olympia-subcard" data-action="olympia" title="Cúp Loci - Đấu trường 4 thí sinh 4 vòng: Làm nóng, Giải mã ô chữ, Siêu tư duy, Lấy cúp" style="border: 2px solid #facc15; background: linear-gradient(135deg, #fefce8 0%, #ffffff 100%);">
                                 <span class="format-subcard-icon" style="background: linear-gradient(135deg, #eab308, #ca8a04); color: #ffffff; font-size: 18px; display: grid; place-items: center; border-radius: 12px; width: 38px; height: 38px; box-shadow: 0 4px 12px rgba(234, 179, 8, 0.35);">
-                                   
+                                    🏆
                                 </span>
                                 <span class="format-subcard-text">
                                     <span class="format-subcard-name" style="color:#b45309; font-weight: 800;">Cúp Loci</span>
@@ -3316,7 +3316,7 @@
                             </div>
 <div class="format-subcard arena-subcard" data-action="arena" title="Đấu Trường Tri Thức 1v1 - Ghép trận online trả lời câu hỏi 30s" style="border: 2px solid #38bdf8; background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);">
                                 <span class="format-subcard-icon" style="background: linear-gradient(135deg, #0284c7, #0369a1); color: #ffffff; font-size: 18px; display: grid; place-items: center; border-radius: 12px; width: 38px; height: 38px;">
-                                   
+                                    ⚔️
                                 </span>
                                 <span class="format-subcard-text">
                                     <span class="format-subcard-name" style="color:#0284c7; font-weight: 800;">Đấu Trường Tri Thức</span>
@@ -3391,7 +3391,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
                         <div>
                             <div style="display: inline-flex; align-items: center; gap: 8px; background: #fef3c7; color: #b45309; font-size: 11.5px; font-weight: 800; padding: 4px 12px; border-radius: 99px; text-transform: uppercase; margin-bottom: 6px;">
-                                <span>ĐƯỜNG ĐUA HỌC TẬP</span>
+                                <span>🏁 ĐƯỜNG ĐUA HỌC TẬP</span>
                             </div>
                             <h3 style="font-size: 21px; font-weight: 800; color: #0f172a; margin: 0;">Đường Đua Học Tập · Đấu Trí & Chinh Phục Cúp Loci</h3>
                             <p style="font-size: 13.5px; color: #64748b; margin: 4px 0 0 0;">Thi đấu đối kháng thời gian thực, leo núi Olympia 4 thí sinh và trải nghiệm các game nhập vai 3D.</p>
@@ -3407,7 +3407,7 @@
                                     <span style="background: #0284c7; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 99px;">ĐỐI KHÁNG 1V1</span>
                                     <span style="font-size: 12px; font-weight: 700; color: #0284c7;">+0.5 XP / Câu Đúng</span>
                                 </div>
-                                <h4 style="font-size: 17px; font-weight: 800; color: #0f172a; margin: 0 0 8px;">Đường Đua Tri Thức (1v1)</h4>
+                                <h4 style="font-size: 17px; font-weight: 800; color: #0f172a; margin: 0 0 8px;">⚔️ Đường Đua Tri Thức (1v1)</h4>
                                 <p style="font-size: 13px; color: #64748b; line-height: 1.5; margin: 0 0 16px;">
                                     Thử thách phản xạ tốc độ với các câu hỏi Lịch sử 12 ngẫu nhiên cùng bạn bè hoặc AI thông minh. Tích lũy chuỗi thắng nhận Huy hiệu Tri Thức.
                                 </p>
@@ -3424,7 +3424,7 @@
                                     <span style="background: #eab308; color: #713f12; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 99px;">ĐẠI HỘI 4 NGƯỜI</span>
                                     <span style="font-size: 12px; font-weight: 800; color: #ca8a04;">+70 XP Vô Địch</span>
                                 </div>
-                                <h4 style="font-size: 17px; font-weight: 800; color: #0f172a; margin: 0 0 8px;">Cúp Loci (Olympia Lịch Sử)</h4>
+                                <h4 style="font-size: 17px; font-weight: 800; color: #0f172a; margin: 0 0 8px;">🏆 Cúp Loci (Olympia Lịch Sử)</h4>
                                 <p style="font-size: 13px; color: #64748b; line-height: 1.5; margin: 0 0 16px;">
                                     Đại hội 4 vòng thi nghẹt thở: Khởi động, Vượt chướng ngại vật, Tăng tốc và Về đích. Giành Vòng nguyệt quế vinh quang và ghi tên lên Bảng Vàng.
                                 </p>
@@ -4256,6 +4256,7 @@
             home();
         })();
     </script>
+    <script src="loci_remote_bridge.js" onerror="this.onerror=null;this.src='app/loci_remote_bridge.js'"></script>
 </body>
 
 </html>

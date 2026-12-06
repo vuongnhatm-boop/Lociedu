@@ -172,6 +172,49 @@
     return false;
   }
 
+  function checkWindowInSpatialRoom(win, visited) {
+    if (!win || visited.has(win)) return false;
+    visited.add(win);
+    try {
+      const loc = win.location || {};
+      const path = String(loc.pathname || '').toLowerCase();
+      const href = String(loc.href || '').toLowerCase();
+      const spaceKeywords = ['khong_gian_360', 'cung_dien_ky_uc', 'ngoi_nha_3d', '360.html', 'builder.html', 'diorama_'];
+      if (spaceKeywords.some(k => path.includes(k) || href.includes(k))) return true;
+
+      const doc = win.document;
+      const isPortalPage = path.includes('portal') || href.includes('portal');
+      if (!isPortalPage) {
+        const isRootIndex = /(^|\/)(index\.html)?$/.test(path) || path.endsWith('/app/') || href.includes('/index.html');
+        if (isRootIndex && doc && (doc.getElementById('canvas-container') || win.roomMesh || (win.camera && win.lociList))) {
+          return true;
+        }
+        if (win.roomMesh || (win.camera && win.lociList)) return true;
+      }
+
+      if (doc) {
+        if (doc.querySelector('.nav-item.active[data-tab="spaces"], [data-tab="spaces"].active')) return true;
+        const appFrame = doc.getElementById('app-frame');
+        if (appFrame && isElementVisible(win, appFrame) && (!appFrame.parentElement || isElementVisible(win, appFrame.parentElement))) {
+          const fsrc = String(appFrame.getAttribute('src') || appFrame.src || '').toLowerCase();
+          if (spaceKeywords.some(k => fsrc.includes(k)) || fsrc.includes('index.html')) return true;
+          try {
+            if (appFrame.contentWindow && checkWindowInSpatialRoom(appFrame.contentWindow, visited)) return true;
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function isInsideSpatialEnvironment() {
+    const visited = new Set();
+    try { if (checkWindowInSpatialRoom(window, visited)) return true; } catch (_) {}
+    try { if (window.parent && window.parent !== window && checkWindowInSpatialRoom(window.parent, visited)) return true; } catch (_) {}
+    try { if (window.top && window.top !== window && checkWindowInSpatialRoom(window.top, visited)) return true; } catch (_) {}
+    return false;
+  }
+
   function isExamActive() {
     const visited = new Set();
     try { if (checkWindowExamActive(window, visited)) return true; } catch (_) {}
@@ -1159,7 +1202,9 @@
       this.autoDismissTimer = null;
 
       this.initActivityTracker();
-      this.scheduleNextCheck(45 * 1000); // Đợi ổn định trang / đăng nhập / tải phòng 3D trước khi gợi ý
+      if (!isInsideSpatialEnvironment()) {
+        this.scheduleNextCheck(45 * 1000); // Chỉ gợi ý tự động ngoài không gian 3D/360°
+      }
     }
 
     initActivityTracker() {
@@ -1341,6 +1386,16 @@
     }
 
     attemptSurprisePop(force = false, forceItem = null) {
+      // 0. KHÔNG HIỆN POP-UP TỰ ĐỘNG KHI NGƯỜI DÙNG ĐANG Ở TRONG CÁC KHÔNG GIAN 3D / 360°
+      if (!force && isInsideSpatialEnvironment()) {
+        if (this.activeCardEl) {
+          this.removeSpatialSpotlight();
+          this.dismissCard(15);
+        }
+        this.scheduleNextCheck(120 * 1000);
+        return false;
+      }
+
       // 1. NẾU ĐANG TRONG KỲ KIỂM TRA / ĐỀ THI: CHẶN TUYỆT ĐỐI KHÔNG LÀM PHIỀN HỌC SINH
       if (isExamActive()) {
         console.log('[Surprise Recall] Đang trong kỳ kiểm tra/đề thi THPT. Exam Shield chặn pop-up bảo vệ phòng thi.');
@@ -1562,7 +1617,18 @@
                 ${item.prompt}
               </div>
 
-              <div class="loci-typein-container">
+              <div id="loci-sm2-gate" style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                <button type="button" id="btn-sm2-remembered" style="flex:1; padding:10px 12px; border-radius:12px; border:1px solid rgba(16,185,129,0.5); background:linear-gradient(135deg,#059669,#10b981); color:#fff; font-weight:800; font-size:13px; cursor:pointer;">✅ Đã nhớ — Gõ luôn</button>
+                <button type="button" id="btn-sm2-forgot" style="flex:1; padding:10px 12px; border-radius:12px; border:1px solid rgba(245,158,11,0.5); background:rgba(245,158,11,0.16); color:#fbbf24; font-weight:800; font-size:13px; cursor:pointer;">🔄 Chưa nhớ — Ôn lại &amp; gõ</button>
+              </div>
+
+              <div id="loci-sm2-quick-review" style="display:none; margin-bottom:10px; padding:10px 12px; border-radius:12px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.4); font-size:12.5px; color:#fef3c7; line-height:1.45;">
+                <div style="font-weight:800; color:#fbbf24; margin-bottom:4px;">📖 Ôn lại nhanh trước khi gõ lại:</div>
+                <div><b>Đáp án chuẩn:</b> <span style="color:#38bdf8; font-weight:700;">${item.target}</span></div>
+                ${item.explanation ? `<div style="margin-top:4px; opacity:0.9;">${item.explanation}</div>` : ''}
+              </div>
+
+              <div class="loci-typein-container" id="loci-3d-typein-wrap" style="display:none;">
                 <input type="text" class="loci-typein-input" id="loci-typein-input"
                        placeholder="Gõ chính xác câu trả lời rồi nhấn Enter..."
                        autocomplete="off" spellcheck="false" />
@@ -1630,8 +1696,24 @@
 
       const inputEl = wrapper.querySelector('#loci-typein-input');
       const submitBtn = wrapper.querySelector('#loci-typein-submit');
+      const gateEl = wrapper.querySelector('#loci-sm2-gate');
+      const typeWrap = wrapper.querySelector('#loci-3d-typein-wrap');
+      const quickRevEl = wrapper.querySelector('#loci-sm2-quick-review');
+      let selfChoice3D = 'remembered';
+
+      const openTypeStep3D = (choice) => {
+        selfChoice3D = choice;
+        if (gateEl) gateEl.style.display = 'none';
+        if (quickRevEl && choice === 'forgotten') quickRevEl.style.display = 'block';
+        if (typeWrap) typeWrap.style.display = 'block';
+        if (inputEl) setTimeout(() => inputEl.focus(), 120);
+      };
+      const btnRem3D = wrapper.querySelector('#btn-sm2-remembered');
+      const btnFgt3D = wrapper.querySelector('#btn-sm2-forgot');
+      if (btnRem3D) btnRem3D.onclick = () => openTypeStep3D('remembered');
+      if (btnFgt3D) btnFgt3D.onclick = () => openTypeStep3D('forgotten');
+
       if (inputEl) {
-        setTimeout(() => inputEl.focus(), 150);
         inputEl.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
@@ -1651,7 +1733,8 @@
           submitBtn.disabled = true;
 
           const res = evaluateTypeInText(typedVal, item.target, item.accepted || [], item.hint || '');
-          const quality = (res.score >= 70 || (res.recommendedGrade && res.recommendedGrade >= 4)) ? 5 : 1;
+          const isMatch = (res.score >= 70 || (res.recommendedGrade && res.recommendedGrade >= 4));
+          const quality = (selfChoice3D === 'remembered' && isMatch) ? 5 : (isMatch ? 3 : 1);
 
           if (quality >= 4) {
             playAudioFeedback('success');
@@ -1666,11 +1749,14 @@
           const engine = window.reviewEngine || (typeof ReviewEngine !== 'undefined' ? new ReviewEngine() : null);
           this.handleEvaluatedResult({
             id: `spatial_surprise_${item.order}`,
+            lessonKey: lKey,
             lessonTitle: lessonName,
             anchorTitle: item.modelName,
             data: { fullAnswer: item.explanation }
           }, quality, engine, {
             isTypeIn: true,
+            selfChoice: selfChoice3D,
+            lessonKey: lKey,
             res: res,
             typed: typedVal,
             target: item.target,
@@ -1762,7 +1848,18 @@
 
           <div class="loci-surprise-question">${promptText}</div>
 
-          <div class="loci-surprise-action-area" id="loci-surprise-action-area">
+          <div id="loci-sm2-gate" style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+            <button type="button" id="btn-sm2-remembered" style="flex:1; padding:11px 14px; border-radius:12px; border:1px solid rgba(16,185,129,0.5); background:linear-gradient(135deg,#059669,#10b981); color:#fff; font-weight:800; font-size:13.5px; cursor:pointer;">✅ Đã nhớ — ${isQuiz ? 'Chọn đáp án' : 'Cho gõ luôn'}</button>
+            <button type="button" id="btn-sm2-forgot" style="flex:1; padding:11px 14px; border-radius:12px; border:1px solid rgba(245,158,11,0.5); background:rgba(245,158,11,0.16); color:#fbbf24; font-weight:800; font-size:13.5px; cursor:pointer;">🔄 Chưa nhớ — Ôn lại &amp; ${isQuiz ? 'làm lại' : 'gõ'}</button>
+          </div>
+
+          <div id="loci-sm2-quick-review" style="display:none; margin-bottom:12px; padding:11px 13px; border-radius:12px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.4); font-size:12.5px; color:#fef3c7; line-height:1.5;">
+            <div style="font-weight:800; color:#fbbf24; margin-bottom:4px;">📖 Ôn lại nhanh kiến thức cốt lõi:</div>
+            <div><b>Ghi nhớ:</b> <span style="color:#38bdf8; font-weight:700;">${isQuiz ? ((quizOptions[quizCorrectIdx] && (typeof quizOptions[quizCorrectIdx] === 'string' ? quizOptions[quizCorrectIdx] : quizOptions[quizCorrectIdx].text)) || '') : targetAnswer}</span></div>
+            ${(quizExplanation || (q.data && (q.data.fullAnswer || q.data.hint))) ? `<div style="margin-top:4px; opacity:0.9;">${quizExplanation || q.data.fullAnswer || q.data.hint}</div>` : ''}
+          </div>
+
+          <div class="loci-surprise-action-area" id="loci-surprise-action-area" style="display:none;">
             ${isQuiz ? `
               <div class="loci-surprise-quiz-opts">
                 ${quizOptions.map((opt, oIdx) => `
@@ -1793,6 +1890,25 @@
       if (dismissBtn) dismissBtn.onclick = () => this.dismissCard(3);
 
       const engine = window.reviewEngine || (typeof ReviewEngine !== 'undefined' ? new ReviewEngine() : null);
+      const gateEl = wrapper.querySelector('#loci-sm2-gate');
+      const actionArea = wrapper.querySelector('#loci-surprise-action-area');
+      const quickRevEl = wrapper.querySelector('#loci-sm2-quick-review');
+      let selfChoice = 'remembered';
+
+      const openActionStep = (choice) => {
+        selfChoice = choice;
+        if (gateEl) gateEl.style.display = 'none';
+        if (quickRevEl && choice === 'forgotten') quickRevEl.style.display = 'block';
+        if (actionArea) actionArea.style.display = 'block';
+        if (!isQuiz) {
+          const inp = wrapper.querySelector('#loci-typein-input');
+          if (inp) setTimeout(() => inp.focus(), 120);
+        }
+      };
+      const btnRem = wrapper.querySelector('#btn-sm2-remembered');
+      const btnFgt = wrapper.querySelector('#btn-sm2-forgot');
+      if (btnRem) btnRem.onclick = () => openActionStep('remembered');
+      if (btnFgt) btnFgt.onclick = () => openActionStep('forgotten');
 
       // XỬ LÝ MODE 1: TRẮC NGHIỆM (CHỌN ĐÁP ÁN ĐÚNG)
       if (isQuiz) {
@@ -1802,13 +1918,16 @@
             optBtns.forEach(b => b.disabled = true);
             const chosenIdx = parseInt(btn.dataset.optIdx, 10);
             const isCorrect = (chosenIdx === quizCorrectIdx);
+            const qScore = (selfChoice === 'remembered' && isCorrect) ? 5 : (isCorrect ? 3 : 1);
 
             if (isCorrect) {
               btn.classList.add('correct');
               playAudioFeedback('success');
-              this.handleEvaluatedResult(q, 5, engine, {
+              this.handleEvaluatedResult(q, qScore, engine, {
                 isCorrect: true,
-                message: 'Chính xác! Bạn đã ghi nhớ vững vàng kiến thức này.'
+                selfChoice,
+                lessonKey: q.lessonKey,
+                message: qScore >= 4 ? 'Chính xác! Bạn đã ghi nhớ vững vàng kiến thức này.' : 'Tốt! Bạn đã ôn lại và chọn đúng đáp án.'
               });
             } else {
               btn.classList.add('wrong');
@@ -1816,6 +1935,8 @@
               playAudioFeedback('wrong');
               this.handleEvaluatedResult(q, 1, engine, {
                 isCorrect: false,
+                selfChoice,
+                lessonKey: q.lessonKey,
                 explanation: quizExplanation,
                 correctLetter: String.fromCharCode(65 + quizCorrectIdx)
               });
@@ -1830,7 +1951,6 @@
         const submitBtn = wrapper.querySelector('#loci-typein-submit');
 
         if (inputEl) {
-          setTimeout(() => inputEl.focus(), 150);
           inputEl.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
@@ -1846,7 +1966,8 @@
             submitBtn.disabled = true;
 
             const res = evaluateTypeInText(typedVal, targetAnswer, q.data.accepted || [], q.data.hint || '');
-            const quality = (res.score >= 70 || (res.recommendedGrade && res.recommendedGrade >= 4)) ? 5 : 1;
+            const isMatch = (res.score >= 70 || (res.recommendedGrade && res.recommendedGrade >= 4));
+            const quality = (selfChoice === 'remembered' && isMatch) ? 5 : (isMatch ? 3 : 1);
 
             if (quality >= 4) {
               playAudioFeedback('success');
@@ -1856,6 +1977,8 @@
 
             this.handleEvaluatedResult(q, quality, engine, {
               isTypeIn: true,
+              selfChoice,
+              lessonKey: q.lessonKey,
               res: res,
               typed: typedVal,
               target: targetAnswer,
@@ -1866,10 +1989,23 @@
       }
     }
 
-    // HIỂN THỊ KẾT QUẢ CHẤM ĐIỂM TỰ ĐỘNG & CẬP NHẬT SM-2
+    // HIỂN THỊ KẾT QUẢ CHẤM ĐIỂM TỰ ĐỘNG & CẬP NHẬT SM-2 THEO TÀI KHOẢN
     handleEvaluatedResult(q, quality, engine, details = {}) {
+      const meta = {
+        lessonKey: details.lessonKey || q.lessonKey || 'bai_6',
+        selfChoice: details.selfChoice || ''
+      };
       if (engine && typeof engine.processReview === 'function') {
-        engine.processReview(q.id, quality);
+        engine.processReview(q.id, quality, meta);
+      }
+      let accStats = (engine && typeof engine.getAccountSM2Stats === 'function') ? engine.getAccountSM2Stats() : null;
+      let guide = (engine && typeof engine.getStudyGuidance === 'function') ? engine.getStudyGuidance() : null;
+      if (!accStats) {
+        try {
+          const all = JSON.parse(localStorage.getItem('loci_sm2_account_stats_v1') || '{}');
+          const keys = Object.keys(all);
+          if (keys.length) accStats = all[keys[0]];
+        } catch (_) {}
       }
 
       const toastSlot = this.activeCardEl ? this.activeCardEl.querySelector('#loci-surprise-toast-slot') : null;
@@ -1913,9 +2049,19 @@
           </div>`;
       }
 
+      const guidanceHtml = (accStats && guide) ? `
+        <div style="margin-top:8px; padding:10px 12px; border-radius:10px; background:rgba(2,132,199,0.16); border:1px solid rgba(56,189,248,0.35); font-size:12px; color:#e0f2fe; text-align:left;">
+          <div style="font-weight:800; color:#38bdf8; margin-bottom:3px;">
+            🧭 Định hướng ôn tập (${accStats.displayName || 'Tài khoản'} · ${accStats.totalReviews} lượt: ${accStats.rememberedCount} nhớ / ${accStats.forgottenCount} chưa nhớ)
+          </div>
+          <div><b>${guide.title}:</b> ${guide.advice}</div>
+        </div>
+      ` : '';
+
       toastSlot.innerHTML = `
         ${resultHtml}
         ${toastHtml}
+        ${guidanceHtml}
         <button type="button" class="loci-btn-continue" id="btn-surprise-continue">
           ${quality >= 4 ? 'Hoàn tất & Tiếp tục học' : 'Đã hiểu & Tiếp tục'}
         </button>
@@ -1937,6 +2083,16 @@
   // Khởi tạo Singleton toàn cục
   window.LociSurpriseRecall = new SurpriseRecallService();
   window.LociSurpriseRecall.isExamActive = isExamActive;
+  window.LociSurpriseRecall.isInsideSpatialEnvironment = isInsideSpatialEnvironment;
+
+  window.addEventListener('loci:entered-space', () => {
+    if (window.LociSurpriseRecall && window.LociSurpriseRecall.activeCardEl) {
+      window.LociSurpriseRecall.removeSpatialSpotlight();
+      window.LociSurpriseRecall.dismissCard(15);
+    }
+    const existing = document.getElementById('loci-surprise-wrapper');
+    if (existing) existing.remove();
+  });
 
   window.addEventListener('loci:exam-started', () => {
     if (window.LociSurpriseRecall && window.LociSurpriseRecall.activeCardEl) {

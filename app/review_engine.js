@@ -3,7 +3,154 @@
 class ReviewEngine {
     constructor() {
         this.storageKey = 'loci_sm2_progress';
+        this.accountStatsKey = 'loci_sm2_account_stats_v1';
         this.progressData = JSON.parse(localStorage.getItem(this.storageKey)) || {};
+    }
+
+    getCurrentAccountInfo() {
+        try {
+            if (window.LociAccountManager && typeof window.LociAccountManager.getUser === 'function') {
+                const u = window.LociAccountManager.getUser();
+                if (u && (u.uid || u.username)) {
+                    return { uid: u.uid || u.username, displayName: u.displayName || u.name || u.username || 'Học sinh', email: u.email || '' };
+                }
+            }
+            if (window.LociFirebase && window.LociFirebase.currentUser && window.LociFirebase.currentUser.uid) {
+                const fu = window.LociFirebase.currentUser;
+                return { uid: fu.uid, displayName: fu.displayName || fu.email || 'Học sinh', email: fu.email || '' };
+            }
+            for (const k of ['loci_user_profile', 'loci_local_user', 'loci_current_user']) {
+                const raw = localStorage.getItem(k);
+                if (!raw) continue;
+                const u = JSON.parse(raw);
+                if (u && (u.uid || u.username || u.displayName)) {
+                    return { uid: u.uid || u.username || 'guest_local', displayName: u.displayName || u.name || u.username || 'Học sinh', email: u.email || '' };
+                }
+            }
+        } catch (_) {}
+        return { uid: 'guest_local', displayName: 'Học sinh Khách', email: '' };
+    }
+
+    _inferLessonKey(questionId, meta) {
+        if (meta && meta.lessonKey) return meta.lessonKey;
+        const id = String(questionId || '').toLowerCase();
+        if (id.includes('bai_7') || id.includes('b7_') || id.includes('b7m') || id.includes('kháng chiến chống pháp')) return 'bai_7';
+        if (id.includes('bai_8') || id.includes('b8_') || id.includes('b8m') || id.includes('kháng chiến chống mỹ')) return 'bai_8';
+        return 'bai_6';
+    }
+
+    recordAccountSM2(questionId, quality, meta = {}) {
+        try {
+            const acc = this.getCurrentAccountInfo();
+            const uid = acc.uid || 'guest_local';
+            const all = JSON.parse(localStorage.getItem(this.accountStatsKey) || '{}');
+            const cur = all[uid] || {
+                uid,
+                displayName: acc.displayName,
+                email: acc.email,
+                totalReviews: 0,
+                rememberedCount: 0,
+                forgottenCount: 0,
+                selfClaimRemembered: 0,
+                selfClaimForgotten: 0,
+                byLesson: {
+                    bai_6: { ok: 0, forget: 0, lastAt: 0 },
+                    bai_7: { ok: 0, forget: 0, lastAt: 0 },
+                    bai_8: { ok: 0, forget: 0, lastAt: 0 }
+                },
+                history: []
+            };
+            cur.displayName = acc.displayName || cur.displayName;
+            if (acc.email) cur.email = acc.email;
+            cur.totalReviews = (cur.totalReviews || 0) + 1;
+            const isRemembered = Number(quality) >= 4;
+            if (isRemembered) cur.rememberedCount = (cur.rememberedCount || 0) + 1;
+            else cur.forgottenCount = (cur.forgottenCount || 0) + 1;
+
+            if (meta && meta.selfChoice === 'remembered') cur.selfClaimRemembered = (cur.selfClaimRemembered || 0) + 1;
+            if (meta && meta.selfChoice === 'forgotten') cur.selfClaimForgotten = (cur.selfClaimForgotten || 0) + 1;
+
+            const lKey = this._inferLessonKey(questionId, meta);
+            cur.byLesson = cur.byLesson || {};
+            cur.byLesson[lKey] = cur.byLesson[lKey] || { ok: 0, forget: 0, lastAt: 0 };
+            if (isRemembered) cur.byLesson[lKey].ok += 1;
+            else cur.byLesson[lKey].forget += 1;
+            cur.byLesson[lKey].lastAt = Date.now();
+            cur.lastUpdated = Date.now();
+
+            cur.history = Array.isArray(cur.history) ? cur.history : [];
+            cur.history.unshift({
+                id: questionId,
+                lessonKey: lKey,
+                quality: Number(quality),
+                selfChoice: (meta && meta.selfChoice) || '',
+                at: Date.now()
+            });
+            cur.history = cur.history.slice(0, 60);
+
+            all[uid] = cur;
+            localStorage.setItem(this.accountStatsKey, JSON.stringify(all));
+            return cur;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    getAccountSM2Stats(uid) {
+        try {
+            const targetUid = uid || this.getCurrentAccountInfo().uid;
+            const all = JSON.parse(localStorage.getItem(this.accountStatsKey) || '{}');
+            return all[targetUid] || null;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    getStudyGuidance(uid) {
+        const st = this.getAccountSM2Stats(uid);
+        if (!st || !st.totalReviews) {
+            return {
+                level: 'start',
+                rate: 0,
+                title: 'Bắt đầu tích lũy trí nhớ SM-2',
+                advice: 'Hãy luyện các mốc Bài 6 trong Không gian 3D và trả lời các thẻ SM-2 để hệ thống đo nhịp nhớ của bạn.'
+            };
+        }
+        const rate = Math.round((st.rememberedCount / Math.max(1, st.totalReviews)) * 100);
+        const lessonNames = { bai_6: 'Bài 6 (CMT8 1945)', bai_7: 'Bài 7 (Chống Pháp)', bai_8: 'Bài 8 (Chống Mỹ)' };
+        let weakest = 'bai_6', maxForget = -1;
+        Object.keys(st.byLesson || {}).forEach(k => {
+            const b = st.byLesson[k];
+            if (b && b.forget > maxForget) {
+                maxForget = b.forget;
+                weakest = k;
+            }
+        });
+        if (rate < 60 || st.forgottenCount > st.rememberedCount) {
+            return {
+                level: 'reinforce',
+                rate,
+                weakest,
+                title: `Cần củng cố gấp ${lessonNames[weakest] || 'kiến thức nền'}`,
+                advice: `Tài khoản ${st.displayName} đã ôn ${st.totalReviews} lượt (${st.rememberedCount} nhớ / ${st.forgottenCount} chưa nhớ — ${rate}%). Nên quay lại Không gian 3D ${lessonNames[weakest]} xem lại hình ảnh các trạm rồi luyện thẻ Điền khuyết & Gõ đáp án.`
+            };
+        }
+        if (rate < 82) {
+            return {
+                level: 'steady',
+                rate,
+                weakest,
+                title: `Đang tiến bộ ổn định — giữ nhịp ôn ${lessonNames[weakest]}`,
+                advice: `Tài khoản ${st.displayName} đã tích lũy ${st.totalReviews} lượt (${st.rememberedCount} nhớ / ${st.forgottenCount} chưa nhớ — ${rate}%). Tiếp tục chọn "Đã nhớ → Gõ kiểm chứng" và làm 1 đề thi thử THPT để chốt mốc ngày.`
+            };
+        }
+        return {
+            level: 'master',
+            rate,
+            weakest,
+            title: 'Ghi nhớ vững vàng — sẵn sàng thi thử & giao đấu',
+            advice: `Xuất sắc! Tài khoản ${st.displayName} đạt ${rate}% nhớ (${st.rememberedCount}/${st.totalReviews} lượt). Duy trì giãn cách SM-2 (3–7 ngày) và luyện Đề tổng hợp / Đấu trường Loci.`
+        };
     }
 
     saveProgress() {
@@ -169,7 +316,7 @@ ${contentContext}
     // --- ĐỘNG CƠ THUẬT TOÁN SM-2 CHUẨN XÁC THEO BÁO CÁO NCKH ---
     // EF' = EF + [0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)], EF >= 1.3
     // I(1) = 1 ngày; I(2) = 3 ngày; I(n) = round(I(n-1) * EF) -> chuỗi 1, 3, 7,... ngày
-    processReview(questionId, quality) {
+    processReview(questionId, quality, meta = {}) {
         if (!this.progressData[questionId]) {
             this.progressData[questionId] = {
                 repetitions: 0,
@@ -214,6 +361,7 @@ ${contentContext}
         }
 
         this.saveProgress();
+        this.recordAccountSM2(questionId, q, meta);
         return item;
     }
 
@@ -317,7 +465,7 @@ ${contentContext}
             if (currentIndex >= allQuestions.length) {
                 overlay.innerHTML = `
                     <div style="background: rgba(255,255,255,0.1); padding: 40px; border-radius: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.2);">
-                        <h2 style="font-size: 24px; color: #4ade80; margin-bottom: 20px;">Hoàn thành xuất sắc!</h2>
+                        <h2 style="font-size: 24px; color: #4ade80; margin-bottom: 20px;">🎉 Hoàn thành xuất sắc!</h2>
                         <h2 style="font-size: 24px; color: #10b981; margin-bottom: 20px;">Hoàn thành xuất sắc!</h2>
                         <p style="margin-bottom: 30px;">Bạn đã ôn tập xong các mốc kiến thức này.</p>
                         <button id="rv-close-btn" style="padding: 12px 24px; border-radius: 99px; border: none; background: #3b82f6; color: white; cursor: pointer; font-weight: bold;">Đóng</button>
@@ -336,27 +484,33 @@ ${contentContext}
 
             if (q.type === 'flashcard') {
                 contentHTML = `
-                    <div id="rv-fc-card" style="perspective: 1000px; width: 100%; height: 250px; cursor: pointer; margin-bottom: 20px;">
-                        <div id="rv-fc-inner" style="width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; position: relative;">
+                    <div id="rv-fc-card" style="perspective: 1000px; width: 100%; min-height: 210px; cursor: pointer; margin-bottom: 16px;">
+                        <div id="rv-fc-inner" style="width: 100%; min-height: 210px; transition: transform 0.55s; transform-style: preserve-3d; position: relative;">
                             <!-- Mặt trước -->
-                            <div style="position: absolute; width: 100%; height: 100%; backface-visibility: hidden; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 16px; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; font-size: 20px;">
+                            <div style="position: absolute; inset: 0; backface-visibility: hidden; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.2); border-radius: 16px; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; font-size: 19px;">
                                 <div>
-                                    <div style="font-size: 14px; opacity: 0.5; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Câu hỏi (Bấm để lật)</div>
+                                    <div style="font-size: 12px; opacity: 0.6; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px;">Thẻ SM-2 · Bạn đã nhớ câu này chưa?</div>
                                     ${q.data.front}
                                 </div>
                             </div>
-                            <!-- Mặt sau -->
-                            <div style="position: absolute; width: 100%; height: 100%; backface-visibility: hidden; background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.4); border-radius: 16px; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; font-size: 18px; transform: rotateY(180deg);">
+                            <!-- Mặt sau (Ôn lại nhanh) -->
+                            <div style="position: absolute; inset: 0; backface-visibility: hidden; background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 16px; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; font-size: 17px; transform: rotateY(180deg);">
                                 <div>
-                                    <div style="font-size: 14px; opacity: 0.5; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Đáp án</div>
+                                    <div style="font-size: 12px; color:#fbbf24; font-weight:700; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px;">📖 Ôn lại nhanh trước khi gõ</div>
                                     ${q.data.back}
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div id="rv-feedback" style="display: none; gap: 12px; justify-content: center;">
-                        <button class="rv-rate-btn" data-quality="1" style="background:#ef4444; border:none; padding:10px 20px; border-radius:8px; color:white; font-weight:600; cursor:pointer;">Chưa nhớ</button>
-                        <button class="rv-rate-btn" data-quality="5" style="background:#10b981; border:none; padding:10px 20px; border-radius:8px; color:white; font-weight:600; cursor:pointer;">Đã nhớ rõ</button>
+                    <div id="rv-fc-choice" style="display: flex; gap: 10px; justify-content: center; margin-bottom: 12px;">
+                        <button type="button" id="rv-fc-remembered-btn" style="flex:1; background:#10b981; border:none; padding:11px 14px; border-radius:10px; color:white; font-weight:700; cursor:pointer;">✅ Đã nhớ — Cho gõ luôn</button>
+                        <button type="button" id="rv-fc-forgot-btn" style="flex:1; background:#ef4444; border:none; padding:11px 14px; border-radius:10px; color:white; font-weight:700; cursor:pointer;">🔄 Chưa nhớ — Ôn lại &amp; gõ</button>
+                    </div>
+                    <div id="rv-fc-type-box" style="display:none;">
+                        <input type="text" id="rv-fc-typein" style="width:100%; box-sizing:border-box; padding:11px 14px; border-radius:10px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.28); color:#fff; font-size:15px; margin-bottom:10px; outline:none;" placeholder="Gõ lại kiến thức/từ khóa chính rồi Enter..." />
+                        <button type="button" id="rv-fc-check-btn" style="padding: 11px 20px; border-radius: 99px; border: none; background: #3b82f6; color: white; cursor: pointer; font-weight: bold; width: 100%;">Kiểm tra &amp; Lưu lượt SM-2</button>
+                        <div id="rv-fc-result" style="display:none; margin-top:10px; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.08); font-size:13.5px;"></div>
+                        <button type="button" id="rv-next-btn" style="display:none; margin-top:10px; padding:11px 20px; border-radius:99px; border:none; background:#10b981; color:white; cursor:pointer; font-weight:bold; width:100%;">Tiếp tục ➔</button>
                     </div>
                 `;
             } else if (q.type === 'quiz') {
@@ -413,28 +567,51 @@ ${contentContext}
 
             // Handle Interactions
             if (q.type === 'flashcard') {
-                let isFlipped = false;
-                const fcCard = document.getElementById('rv-fc-card');
                 const fcInner = document.getElementById('rv-fc-inner');
-                const feedbackDiv = document.getElementById('rv-feedback');
+                const choiceDiv = document.getElementById('rv-fc-choice');
+                const typeBox = document.getElementById('rv-fc-type-box');
+                const typeInput = document.getElementById('rv-fc-typein');
+                const checkBtn = document.getElementById('rv-fc-check-btn');
+                const resDiv = document.getElementById('rv-fc-result');
+                const nextBtn = document.getElementById('rv-next-btn');
+                let selfChoice = 'remembered';
 
-                fcCard.onclick = () => {
-                    if (isFlipped) return; // Only flip once
-                    isFlipped = true;
-                    fcInner.style.transform = 'rotateY(180deg)';
-                    setTimeout(() => {
-                        feedbackDiv.style.display = 'flex';
-                    }, 400);
+                const openTypeBox = (choice) => {
+                    selfChoice = choice;
+                    if (choice === 'forgotten') {
+                        fcInner.style.transform = 'rotateY(180deg)';
+                    }
+                    choiceDiv.style.display = 'none';
+                    typeBox.style.display = 'block';
+                    setTimeout(() => { if (typeInput) typeInput.focus(); }, 120);
                 };
 
-                document.querySelectorAll('.rv-rate-btn').forEach(btn => {
-                    btn.onclick = (e) => {
-                        const quality = parseInt(e.currentTarget.dataset.quality);
-                        this.processReview(q.id, quality);
-                        currentIndex++;
-                        renderCurrentQuestion();
-                    };
-                });
+                document.getElementById('rv-fc-remembered-btn').onclick = () => openTypeBox('remembered');
+                document.getElementById('rv-fc-forgot-btn').onclick = () => openTypeBox('forgotten');
+
+                const normTxt = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+                const evaluateFc = () => {
+                    const typed = normTxt(typeInput.value);
+                    const target = normTxt(q.data.back);
+                    const words = target.split(' ').filter(w => w.length >= 2);
+                    const hit = words.filter(w => typed.includes(w)).length;
+                    const ratio = words.length ? hit / words.length : 0;
+                    const isPass = typed.length >= 2 && (target.includes(typed) || ratio >= 0.45);
+                    const qScore = (selfChoice === 'remembered' && isPass) ? 5 : (isPass ? 3 : 1);
+                    this.processReview(q.id, qScore, { selfChoice });
+                    fcInner.style.transform = 'rotateY(180deg)';
+                    typeInput.disabled = true;
+                    checkBtn.style.display = 'none';
+                    const guide = this.getStudyGuidance();
+                    resDiv.style.display = 'block';
+                    resDiv.innerHTML = `<div style="font-weight:700;color:${qScore >= 4 ? '#4ade80' : '#fbbf24'};margin-bottom:4px;">${qScore >= 4 ? '✅ Đã nhớ vững!' : '📌 Đã ghi nhận lượt ôn lại!'}</div>
+                        <div>Đáp án: <b>${q.data.back}</b></div>
+                        <div style="margin-top:6px;font-size:12px;color:#cbd5e1;">🧭 <b>Định hướng (${guide.rate}% nhớ):</b> ${guide.title}</div>`;
+                    nextBtn.style.display = 'block';
+                };
+                checkBtn.onclick = evaluateFc;
+                typeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); evaluateFc(); } });
+                nextBtn.onclick = () => { currentIndex++; renderCurrentQuestion(); };
             } else if (q.type === 'quiz') {
                 const nextBtn = document.getElementById('rv-next-btn');
                 const expl = document.getElementById('rv-explanation');
@@ -500,7 +677,7 @@ ${contentContext}
                         resultDiv.innerHTML = '<span style="color:#10b981; font-weight:700;">Chính xác!</span> (' + q.data.answer + ')';
                         this.processReview(q.id, 5);
                     } else {
-                        resultDiv.innerHTML = '<span style="color:#ef4444;">Sai.</span> Đáp án đúng: <b>' + q.data.answer + '</b>';
+                        resultDiv.innerHTML = '<span style="color:#ef4444;">❌ Sai.</span> Đáp án đúng: <b>' + q.data.answer + '</b>';
                         resultDiv.innerHTML = '<span style="color:#ef4444; font-weight:700;">Sai.</span> Đáp án đúng: <b>' + q.data.answer + '</b>';
                         this.processReview(q.id, 1);
                     }

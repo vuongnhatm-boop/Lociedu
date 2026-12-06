@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <script src="loci_mobile_experience.js"></script>
     <title>Trình Chiếu Slide Cung Điện Ký Ức - LOCI EDU</title>
@@ -659,6 +660,7 @@
                 }
             }
 
+            // Fullscreen Toggle
             // Fullscreen Toggle (compatible with mobile auto-fullscreen)
             function toggleFullscreen() {
                 if (document.documentElement.classList.contains('loci-mobile-device')) {
@@ -688,6 +690,7 @@
             goToSlide(1);
         })();
     </script>
+    <script src="loci_remote_bridge.js" onerror="this.onerror=null;this.src='app/loci_remote_bridge.js'"></script>
 </body>
 </html>
 

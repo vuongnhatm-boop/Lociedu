@@ -242,9 +242,150 @@
         }
     }
 
+    function isElementVisible(win, el) {
+        if (!el) return false;
+        if (el.hidden) return false;
+        if (el.getAttribute && el.getAttribute('aria-hidden') === 'true') return false;
+        try {
+            const styleAttr = (el.style && el.style.display) ? el.style.display.toLowerCase() : '';
+            if (styleAttr === 'none') return false;
+            const cs = win.getComputedStyle ? win.getComputedStyle(el) : null;
+            if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0')) return false;
+            return true;
+        } catch (_) {
+            return true;
+        }
+    }
+
+    function checkSingleWindowExamActive(win, visited) {
+        if (!win || visited.has(win)) return false;
+        visited.add(win);
+        try {
+            const loc = win.location || {};
+            const path = String(loc.pathname || '').toLowerCase();
+            const href = String(loc.href || '').toLowerCase();
+            if (path.includes('de_thi') || href.includes('de_thi') || path.includes('giay-thi') || href.includes('giay-thi') || path.includes('kiem_tra') || href.includes('kiem_tra')) {
+                return true;
+            }
+            if (
+                win._lociExamActive === true ||
+                win.isExamActive === true ||
+                win.__LOCI_EXAM_ACTIVE === true ||
+                win.__LOCI_QUIZ_ACTIVE === true ||
+                win.activePortalTab === 'exam' ||
+                (win.OlympiaLociEngine && (win.OlympiaLociEngine.active || win.OlympiaLociEngine.isExamLockActive)) ||
+                (win.ArenaDuelEngine && win.ArenaDuelEngine.active) ||
+                (win.Model3DExamEngine && win.Model3DExamEngine.active) ||
+                (win.LociModel3DExam && win.LociModel3DExam.active) ||
+                (win.OlympiaAudio && win.OlympiaAudio.isExamLockActive)
+            ) {
+                return true;
+            }
+            try {
+                if (win.localStorage && win.localStorage.getItem('loci_exam_in_progress') === 'true') return true;
+            } catch (_) {}
+            const doc = win.document;
+            if (doc) {
+                if (doc.documentElement && doc.documentElement.getAttribute('data-loci-exam-active') === 'true') return true;
+                if (doc.body && doc.body.getAttribute('data-loci-exam-active') === 'true') return true;
+                if (doc.querySelector('.nav-item.active[data-tab="exam"], [data-tab="exam"].active')) return true;
+                const modalEls = doc.querySelectorAll(
+                    '.exam-modal, #exam-overlay, #olympia-modal, #olympia-modal-overlay, #arena-duel-modal, #surprise-recall-modal, [data-loci-exam-active="true"], .m3d-exam-wrapper'
+                );
+                for (let i = 0; i < modalEls.length; i++) {
+                    if (isElementVisible(win, modalEls[i])) return true;
+                }
+                if (path.includes('review.html') || href.includes('review.html')) {
+                    const quizEls = doc.querySelectorAll('.session-top, .flip-card-stage, #typein-input, #cloze-actions, #pauseModal');
+                    for (let i = 0; i < quizEls.length; i++) {
+                        if (isElementVisible(win, quizEls[i])) return true;
+                    }
+                }
+                const appFrame = doc.getElementById('app-frame');
+                if (appFrame && isElementVisible(win, appFrame) && (!appFrame.parentElement || isElementVisible(win, appFrame.parentElement))) {
+                    const fsrc = String(appFrame.getAttribute('src') || appFrame.src || '').toLowerCase();
+                    if (fsrc.includes('de_thi') || fsrc.includes('giay-thi') || fsrc.includes('kiem_tra')) return true;
+                    try {
+                        if (appFrame.contentWindow && checkSingleWindowExamActive(appFrame.contentWindow, visited)) return true;
+                    } catch (_) {}
+                }
+            }
+        } catch (_) {}
+        return false;
+    }
+
+    function checkSingleWindowInSpatialRoom(win, visited) {
+        if (!win || visited.has(win)) return false;
+        visited.add(win);
+        try {
+            const loc = win.location || {};
+            const path = String(loc.pathname || '').toLowerCase();
+            const href = String(loc.href || '').toLowerCase();
+            const spaceKeywords = ['khong_gian_360', 'cung_dien_ky_uc', 'ngoi_nha_3d', '360.html', 'builder.html', 'diorama_'];
+            if (spaceKeywords.some(k => path.includes(k) || href.includes(k))) return true;
+
+            const doc = win.document;
+            const isPortalPage = path.includes('portal') || href.includes('portal');
+            if (!isPortalPage) {
+                const isRootIndex = /(^|\/)(index\.html)?$/.test(path) || path.endsWith('/app/') || href.includes('/index.html');
+                if (isRootIndex && doc && (doc.getElementById('canvas-container') || win.roomMesh || (win.camera && win.lociList))) return true;
+                if (win.roomMesh || (win.camera && win.lociList)) return true;
+            }
+            if (doc) {
+                if (doc.querySelector('.nav-item.active[data-tab="spaces"], [data-tab="spaces"].active')) return true;
+                const appFrame = doc.getElementById('app-frame');
+                if (appFrame && isElementVisible(win, appFrame) && (!appFrame.parentElement || isElementVisible(win, appFrame.parentElement))) {
+                    const fsrc = String(appFrame.getAttribute('src') || appFrame.src || '').toLowerCase();
+                    if (spaceKeywords.some(k => fsrc.includes(k)) || fsrc.includes('index.html')) return true;
+                    try {
+                        if (appFrame.contentWindow && checkSingleWindowInSpatialRoom(appFrame.contentWindow, visited)) return true;
+                    } catch (_) {}
+                }
+            }
+        } catch (_) {}
+        return false;
+    }
+
+    function isInsideSpatialEnvironment() {
+        const visited = new Set();
+        try { if (checkSingleWindowInSpatialRoom(window, visited)) return true; } catch (_) {}
+        try { if (window.parent && window.parent !== window && checkSingleWindowInSpatialRoom(window.parent, visited)) return true; } catch (_) {}
+        try { if (window.top && window.top !== window && checkSingleWindowInSpatialRoom(window.top, visited)) return true; } catch (_) {}
+        return false;
+    }
+
+    function isExamOrQuizActive() {
+        if (isInsideSpatialEnvironment()) return true;
+        const visited = new Set();
+        try { if (checkSingleWindowExamActive(window, visited)) return true; } catch (_) {}
+        try { if (window.parent && window.parent !== window && checkSingleWindowExamActive(window.parent, visited)) return true; } catch (_) {}
+        try { if (window.top && window.top !== window && checkSingleWindowExamActive(window.top, visited)) return true; } catch (_) {}
+        return false;
+    }
+
+    function suppressActiveToasts() {
+        if (typeof document === 'undefined') return;
+        const container = document.getElementById('loci-toast-container');
+        if (container) container.remove();
+    }
+
+    const deferredReminders = [];
+
+    function flushDeferredReminders() {
+        if (isEmbedded || isExamOrQuizActive() || deferredReminders.length === 0) return;
+        const next = deferredReminders.shift();
+        if (next) {
+            triggerWebReminder(next.title, next.message, Object.assign({}, next.options, { skipDefer: true }));
+        }
+    }
+
     function showInAppToast(title, message, actionText, actionCallback) {
-        // Tuyệt đối không hiển thị popup toast nếu đang nhúng trong iframe (để tránh đè/lặp giao diện)
+        // Tuyệt đối không hiển thị popup toast nếu đang nhúng trong iframe hoặc đang làm đề thi / quiz
         if (isEmbedded) return;
+        if (isExamOrQuizActive()) {
+            suppressActiveToasts();
+            return;
+        }
 
         let container = document.getElementById('loci-toast-container');
         if (container && container.children.length >= 1) {
@@ -327,6 +468,16 @@
     function triggerWebReminder(title, message, options = {}) {
         // Chỉ trang cấp cao nhất (top window) mới phát chuông và thông báo, iframe không phát
         if (isEmbedded) return;
+        if (isExamOrQuizActive()) {
+            suppressActiveToasts();
+            if (!options.skipDefer && !options.isTest) {
+                const exists = deferredReminders.some(r => r.title === title);
+                if (!exists && deferredReminders.length < 3) {
+                    deferredReminders.push({ title, message, options: Object.assign({}, options, { skipDefer: true }) });
+                }
+            }
+            return false;
+        }
 
         const settings = getSettings();
         if (!settings.enabled) return;
@@ -380,6 +531,13 @@
     // 8. Trình quét kiểm tra hẹn giờ nền (Chỉ chạy ở trang cha, không chạy trong iframe)
     function checkReminders() {
         if (isEmbedded) return;
+        if (isExamOrQuizActive()) {
+            suppressActiveToasts();
+            return;
+        }
+        if (deferredReminders.length > 0) {
+            flushDeferredReminders();
+        }
 
         // TUYỆT ĐỐI CHẶN POPUP KHI CHƯA ĐĂNG NHẬP HOẶC TÀI KHOẢN CHƯA CÓ TIẾN ĐỘ HỌC THỰC TẾ
         try {
@@ -492,6 +650,11 @@
     if (!isEmbedded) {
         setInterval(checkReminders, 60000);
         setTimeout(checkReminders, 2500);
+        window.addEventListener('loci:exam-started', suppressActiveToasts);
+        window.addEventListener('loci:entered-space', suppressActiveToasts);
+        window.addEventListener('loci:exam-ended', () => {
+            setTimeout(flushDeferredReminders, 1200);
+        });
     }
 
     // 9. RENDER GIAO DIỆN TIMELINE 1-3-7
@@ -545,6 +708,7 @@
 
     // 10. MODAL CÀI ĐẶT NHẮC HẸN TRÊN WEB
     function openReminderModal() {
+        if (isExamOrQuizActive()) return;
         const existing = document.getElementById('loci-reminder-modal');
         if (existing) existing.remove();
 
@@ -757,7 +921,7 @@
             triggerWebReminder(
                 'Loci Edu - Thử nghiệm nhắc hẹn thành công!',
                 `Web đã ghi nhận giờ nhắc ${document.getElementById('cfg-reminder-time').value} và chu kỳ 1-3-7. Thông báo và âm thanh hoạt động chuẩn xác!`,
-                { actionText: 'Đã hiểu' }
+                { actionText: 'Đã hiểu', isTest: true }
             );
         };
 
@@ -796,7 +960,8 @@
         triggerWebReminder,
         checkReminders,
         renderTimelineWidget,
-        openReminderModal
+        openReminderModal,
+        isExamActive: isExamOrQuizActive
     };
 
 })(window);

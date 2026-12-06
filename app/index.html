@@ -13610,6 +13610,130 @@
     drawJourneyRoute();
     updateJourneyUI();
 
+    let _autoDemoRunId = 0;
+
+    window.Loci3DRemoteAPI = {
+      applyJoystick(dx, dy, lookX, lookY, sprint) {
+        window._lociRemoteJoy = {
+          dx: Number(dx || 0),
+          dy: Number(dy || 0),
+          lookX: Number(lookX || 0),
+          lookY: Number(lookY || 0),
+          sprint: Boolean(sprint),
+          activeUntil: Date.now() + 400
+        };
+      },
+      jumpStation(n) {
+        if (!Array.isArray(lociList) || !lociList.length) return;
+        const idx = Math.max(0, Math.min(lociList.length - 1, Number(n || 1) - 1));
+        goToJourneyStep(idx, false);
+      },
+      nextStation() {
+        nextJourneyStep(false);
+      },
+      prevStation() {
+        prevJourneyStep(false);
+      },
+      toggleTour() {
+        toggleAutoTour();
+      },
+      stopAutoStudyDemo() {
+        _autoDemoRunId++;
+        window._lociRemoteJoy = null;
+      },
+      async startAutoStudyDemo() {
+        const runId = ++_autoDemoRunId;
+        const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+        const typeSmooth = async (el, text, msPerChar) => {
+          if (!el) return;
+          try { el.focus(); } catch (_) {}
+          el.value = '';
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          const str = String(text || '');
+          for (let c = 0; c < str.length; c++) {
+            if (_autoDemoRunId !== runId) return;
+            el.value += str[c];
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            await sleep(msPerChar || 70);
+          }
+        };
+
+        // Ẩn overlay khởi động nếu còn hiện
+        const startOv = document.getElementById('start-overlay');
+        if (startOv) { startOv.classList.add('hidden'); startOv.style.display = 'none'; }
+        const loaderOv = document.getElementById('loader-overlay');
+        if (loaderOv) { loaderOv.classList.add('hidden'); loaderOv.style.display = 'none'; }
+
+        // Chờ danh sách mốc tải xong tối đa 6s
+        for (let w = 0; w < 30; w++) {
+          if (_autoDemoRunId !== runId) return;
+          if (Array.isArray(lociList) && lociList.length > 0) break;
+          await sleep(200);
+        }
+        if (!Array.isArray(lociList) || !lociList.length || _autoDemoRunId !== runId) return;
+
+        const maxStations = Math.min(3, lociList.length);
+        for (let i = 0; i < maxStations; i++) {
+          if (_autoDemoRunId !== runId) return;
+          const locus = lociList[i];
+          if (!locus) continue;
+
+          // 1. Xoay nhìn mượt nhẹ rồi lướt tới trạm i
+          window._lociRemoteJoy = { dx: 0.12, dy: -0.25, lookX: (i % 2 === 0 ? 0.35 : -0.35), lookY: 0, sprint: false, activeUntil: Date.now() + 480 };
+          await sleep(480);
+          if (_autoDemoRunId !== runId) return;
+          window._lociRemoteJoy = null;
+
+          goToJourneyStep(i, false);
+          await sleep(1500);
+          if (_autoDemoRunId !== runId) return;
+
+          // 2. Hiện vật thể 3D tại trạm (nếu đang ở Gốc Học Tập)
+          if (window.LociStudyObjects && typeof window.LociStudyObjects.revealOnMarkerClick === 'function') {
+            try { window.LociStudyObjects.revealOnMarkerClick(locus); } catch (_) {}
+          }
+          await sleep(950);
+          if (_autoDemoRunId !== runId) return;
+
+          // 3. Mở bảng học 2 tab và tự gõ từ khóa mở khóa từng ý
+          openLocusModal(locus);
+          await sleep(1100);
+          if (_autoDemoRunId !== runId) return;
+
+          const maxPoints = Math.min(2, Array.isArray(bdtCurrentPoints) ? bdtCurrentPoints.length : 0);
+          for (let k = 0; k < maxPoints; k++) {
+            if (_autoDemoRunId !== runId) return;
+            const curText = (typeof bdtCurrentPoints !== 'undefined' && bdtCurrentPoints[bdtCurrentStep]) || '';
+            let kw = 'n';
+            if (typeof extractStepKeywords === 'function') {
+              const kws = extractStepKeywords(curText) || [];
+              const picked = kws.find((x) => x && x.length >= 3) || kws[0];
+              if (picked) kw = picked;
+            }
+            const kwInp = document.getElementById('bdt-kw-input');
+            await typeSmooth(kwInp, kw, 70);
+            if (_autoDemoRunId !== runId) return;
+            await sleep(450);
+            if (_autoDemoRunId !== runId) return;
+            if (typeof submitBdtKeyword === 'function') submitBdtKeyword();
+            await sleep(1450);
+          }
+
+          if (typeof closeBrownSpatialDualTabs === 'function') {
+            closeBrownSpatialDualTabs();
+          }
+          await sleep(600);
+        }
+      },
+      getState() {
+        return {
+          lesson: typeof EFFECTIVE_LESSON_KEY !== 'undefined' ? EFFECTIVE_LESSON_KEY : 'bai_6',
+          stationOrder: (typeof currentJourneyIndex === 'number' ? currentJourneyIndex + 1 : 1),
+          totalStations: Array.isArray(lociList) ? lociList.length : 9
+        };
+      }
+    };
+
     /* --- MODEL LOADING --- */
     // gltfLoader đã được khởi tạo toàn cục kèm DracoLoader & MeshoptDecoder ở đầu file
 
@@ -14522,6 +14646,16 @@
       }
 
       // 1. Damping xoay góc nhìn chuột (loại bỏ rung giật micro-stutter, xoay nhìn siêu mượt)
+      const _rj = window._lociRemoteJoy && Date.now() <= window._lociRemoteJoy.activeUntil ? window._lociRemoteJoy : null;
+      if (_rj && (Math.abs(_rj.lookX) > 0.02 || Math.abs(_rj.lookY) > 0.02)) {
+        if (!hasInitEuler) {
+          targetEuler.setFromQuaternion(camera.quaternion);
+          currentEuler.setFromQuaternion(camera.quaternion);
+          hasInitEuler = true;
+        }
+        targetEuler.y -= (_rj.lookX || 0) * 2.1 * delta;
+        targetEuler.x = Math.max(-PI_2 + 0.05, Math.min(PI_2 - 0.05, targetEuler.x - (_rj.lookY || 0) * 1.55 * delta));
+      }
       if (hasInitEuler) {
         const lookDamp = 1.0 - Math.exp(-28.0 * delta);
         currentEuler.x += (targetEuler.x - currentEuler.x) * lookDamp;
@@ -14530,7 +14664,7 @@
       }
 
       // 2. Chuyển động lướt quán tính êm ái (WASD gliding inertia)
-      const speed = keys['ShiftLeft'] || keys['ShiftRight'] ? SPRINT_SPEED : MOVE_SPEED;
+      const speed = (keys['ShiftLeft'] || keys['ShiftRight'] || (_rj && _rj.sprint)) ? SPRINT_SPEED : MOVE_SPEED;
       camera.getWorldDirection(_fpsForward);
       _fpsForward.y = 0;
       _fpsForward.normalize();
@@ -14547,6 +14681,10 @@
       if (joystickActive) {
         _fpsMove.addScaledVector(_fpsForward, -joystickVector.y);
         _fpsMove.addScaledVector(_fpsRight, joystickVector.x);
+      }
+      if (_rj && (Math.abs(_rj.dx) > 0.02 || Math.abs(_rj.dy) > 0.02)) {
+        _fpsMove.addScaledVector(_fpsForward, -(_rj.dy || 0));
+        _fpsMove.addScaledVector(_fpsRight, (_rj.dx || 0));
       }
 
       _targetFpsVelocity.set(0, 0, 0);
@@ -27627,6 +27765,7 @@ Hỏi: ...
       if (_keyInput && !_keyInput.value) _keyInput.value = _autoKey;
     })();
   </script>
+  <script src="loci_remote_bridge.js" onerror="this.onerror=null;this.src='/loci_remote_bridge.js'"></script>
 </body>
 
 </html>
