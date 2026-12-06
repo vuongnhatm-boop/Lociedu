@@ -248,6 +248,7 @@
         }
 
         let isDragging = false;
+        let activeTouchId = null;
         let startX = 0;
         let startY = 0;
         const maxRadius = 40; // max pixels the knob can move from center
@@ -294,36 +295,58 @@
         function handleEnd() {
             if (!isDragging) return;
             isDragging = false;
+            activeTouchId = null;
             knob.style.transform = 'translate(0px, 0px)';
             releaseAllKeys();
         }
 
-        // Touch events
+        function findTouchById(touchList, id) {
+            if (!touchList || id === null) return null;
+            for (let i = 0; i < touchList.length; i++) {
+                if (touchList[i].identifier === id) return touchList[i];
+            }
+            return null;
+        }
+
+        // Touch events (multi-touch safe: track dedicated finger id and isolate from camera swipe)
         container.addEventListener('touchstart', function (e) {
             e.preventDefault();
-            const touch = e.touches[0];
+            e.stopPropagation();
+            if (activeTouchId !== null) return;
+            const touch = (e.changedTouches && e.changedTouches[0]) || e.touches[0];
+            if (!touch) return;
+            activeTouchId = touch.identifier;
             handleStart(touch.clientX, touch.clientY);
         }, { passive: false });
 
         container.addEventListener('touchmove', function (e) {
+            const touch = findTouchById(e.touches, activeTouchId);
+            if (!touch) return;
             e.preventDefault();
-            const touch = e.touches[0];
+            e.stopPropagation();
             handleMove(touch.clientX, touch.clientY);
         }, { passive: false });
 
         container.addEventListener('touchend', function (e) {
+            const ended = findTouchById(e.changedTouches, activeTouchId);
+            if (!ended) return;
             e.preventDefault();
+            e.stopPropagation();
             handleEnd();
         }, { passive: false });
 
         container.addEventListener('touchcancel', function (e) {
+            const ended = findTouchById(e.changedTouches, activeTouchId);
+            if (!ended && activeTouchId !== null) return;
             e.preventDefault();
+            e.stopPropagation();
             handleEnd();
         }, { passive: false });
 
         // Mouse events (for testing on desktop)
         container.addEventListener('mousedown', function (e) {
             e.preventDefault();
+            e.stopPropagation();
             handleStart(e.clientX, e.clientY);
 
             function onMouseMove(moveEvent) {
@@ -334,10 +357,12 @@
                 handleEnd();
                 document.removeEventListener('mousemove', onMouseMove);
                 document.removeEventListener('mouseup', onMouseUp);
+                window.removeEventListener('blur', onMouseUp);
             }
 
             document.addEventListener('mousemove', onMouseMove);
             document.addEventListener('mouseup', onMouseUp);
+            window.addEventListener('blur', onMouseUp);
         });
 
         return container;

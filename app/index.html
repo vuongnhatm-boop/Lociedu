@@ -5818,7 +5818,7 @@
     window.flushNearbyDeferredModels = flushNearbyDeferredModels;
 
     function processModelLoadQueue() {
-      const maxConcurrent = loci3DLoader.isMobile ? 4 : 6;
+      const maxConcurrent = loci3DLoader.isMobile ? 2 : 4;
       if (_modelLoadQueue.length === 0 || _activeLoadCount >= maxConcurrent) return;
 
       // Ưu tiên nạp trạm gần vị trí hiện tại của camera trước
@@ -13975,7 +13975,9 @@
             if (child.material) {
               mats.forEach(m => {
                 if (m) {
-                  m.side = THREE.FrontSide;
+                  if (targetRoomFile.includes('big_room') || targetRoomFile.includes('mersus_office') || targetRoomFile.includes('low_poly_village')) {
+                    m.side = THREE.DoubleSide;
+                  }
                   if (m.emissiveMap) {
                     m.emissive = new THREE.Color(0xffffff);
                     m.emissiveIntensity = 1.0;

@@ -1190,7 +1190,11 @@ h1{font-size:18px;margin:0 0 6px}small{color:#64748b}</style></head><body>
         el.className = 'lsa-pin';
         el.dataset.id = id;
         el.innerHTML = '<div class="dot"></div><div class="lab"></div><div class="meta"></div>';
-        el.onclick = ev => { ev.stopPropagation(); openDetail(id); };
+        el.onclick = ev => {
+            ev.stopPropagation();
+            if (S._lastDragEndTime && Date.now() - S._lastDragEndTime < 180) return;
+            openDetail(id);
+        };
         S.pinsBox.appendChild(el);
         S.pinEls[id] = el;
         return el;
@@ -1344,15 +1348,19 @@ h1{font-size:18px;margin:0 0 6px}small{color:#64748b}</style></head><body>
     const UI_SELECTOR = '.lsa-sheet,.lsa-top,.lsa-pin,.lsa-modal,.lsa-fallback,.lsa-detail,.lsa-fab,.lsa-tapbar';
 
     function onScenePointerDown(e) {
-        if (!S.placing && !S.tapPlace) return;
         if (e.target.closest(UI_SELECTOR)) return;
-        S.tapStart = { x: e.clientX, y: e.clientY, t: performance.now() };
+        S.tapStart = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, dist: 0, t: performance.now(), pointerId: e.pointerId };
         if (!S.placing) return;
         const { u, v, map } = screenToVideo(e.clientX, e.clientY);
         if (u >= 0 && u <= map.vw && v >= 0 && v <= map.vh) S.aimUv = [u, v];
     }
 
     function onScenePointerMove(e) {
+        if (S.tapStart && e.pointerId === S.tapStart.pointerId) {
+            S.tapStart.dist += Math.hypot(e.clientX - S.tapStart.lastX, e.clientY - S.tapStart.lastY);
+            S.tapStart.lastX = e.clientX;
+            S.tapStart.lastY = e.clientY;
+        }
         if (!S.placing || e.pointerType === 'mouse' && e.buttons === 0) return;
         if (e.target.closest(UI_SELECTOR)) return;
         const { u, v, map } = screenToVideo(e.clientX, e.clientY);
@@ -1360,11 +1368,17 @@ h1{font-size:18px;margin:0 0 6px}small{color:#64748b}</style></head><body>
     }
 
     function onScenePointerUp(e) {
-        if ((!S.placing && !S.tapPlace) || !S.tapStart) return;
+        if (!S.tapStart) return;
         const dx = e.clientX - S.tapStart.x, dy = e.clientY - S.tapStart.y;
+        const dragDist = Math.max(S.tapStart.dist || 0, Math.hypot(dx, dy));
         const dt = performance.now() - S.tapStart.t;
         S.tapStart = null;
-        if (dx * dx + dy * dy > 100 || dt > 900) return;
+        if (dragDist > 7) {
+            S._lastDragEndTime = Date.now();
+            return;
+        }
+        if ((!S.placing && !S.tapPlace) || dt > 900) return;
+        if (S._lastDragEndTime && Date.now() - S._lastDragEndTime < 180) return;
         if (e.target.closest(UI_SELECTOR)) return;
         if (S.tapPlace) { placeTapMarker(e.clientX, e.clientY); return; }
         placeAtScreen(e.clientX, e.clientY);
@@ -1376,6 +1390,7 @@ h1{font-size:18px;margin:0 0 6px}small{color:#64748b}</style></head><body>
         S.root.addEventListener('pointerdown', onScenePointerDown, true);
         S.root.addEventListener('pointermove', onScenePointerMove, true);
         S.root.addEventListener('pointerup', onScenePointerUp, true);
+        S.root.addEventListener('pointercancel', () => { S.tapStart = null; }, true);
     }
 
     function savePlacedPos(id, P, source) {

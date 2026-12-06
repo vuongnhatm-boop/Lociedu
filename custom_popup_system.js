@@ -464,6 +464,109 @@
     }
   }
 
+  function isElementVisible(win, el) {
+    if (!el) return false;
+    if (el.hidden) return false;
+    if (el.getAttribute && el.getAttribute('aria-hidden') === 'true') return false;
+    try {
+      const styleAttr = (el.style && el.style.display) ? el.style.display.toLowerCase() : '';
+      if (styleAttr === 'none') return false;
+      const cs = win.getComputedStyle ? win.getComputedStyle(el) : null;
+      if (cs) {
+        if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
+      }
+      return true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  function checkSingleWindowExamActive(win, visited) {
+    if (!win || visited.has(win)) return false;
+    visited.add(win);
+    try {
+      const loc = win.location || {};
+      const path = String(loc.pathname || '').toLowerCase();
+      const href = String(loc.href || '').toLowerCase();
+
+      if (path.includes('de_thi') || href.includes('de_thi') || path.includes('giay-thi') || href.includes('giay-thi') || path.includes('kiem_tra') || href.includes('kiem_tra')) {
+        return true;
+      }
+
+      if (
+        win._lociExamActive === true ||
+        win.isExamActive === true ||
+        win.__LOCI_EXAM_ACTIVE === true ||
+        win.__LOCI_QUIZ_ACTIVE === true ||
+        win.activePortalTab === 'exam' ||
+        (win.OlympiaLociEngine && (win.OlympiaLociEngine.active || win.OlympiaLociEngine.isExamLockActive)) ||
+        (win.ArenaDuelEngine && win.ArenaDuelEngine.active) ||
+        (win.Model3DExamEngine && win.Model3DExamEngine.active) ||
+        (win.LociModel3DExam && win.LociModel3DExam.active) ||
+        (win.OlympiaAudio && win.OlympiaAudio.isExamLockActive)
+      ) {
+        return true;
+      }
+
+      try {
+        if (win.localStorage && win.localStorage.getItem('loci_exam_in_progress') === 'true') {
+          return true;
+        }
+      } catch (_) {}
+
+      const doc = win.document;
+      if (doc) {
+        if (doc.documentElement && doc.documentElement.getAttribute('data-loci-exam-active') === 'true') return true;
+        if (doc.body && doc.body.getAttribute('data-loci-exam-active') === 'true') return true;
+
+        const examNavActive = doc.querySelector('.nav-item.active[data-tab="exam"], [data-tab="exam"].active');
+        if (examNavActive) return true;
+
+        const modalEls = doc.querySelectorAll(
+          '.exam-modal, #exam-overlay, #olympia-modal, #olympia-modal-overlay, #arena-duel-modal, #surprise-recall-modal, [data-loci-exam-active="true"], .m3d-exam-wrapper'
+        );
+        for (let i = 0; i < modalEls.length; i++) {
+          if (isElementVisible(win, modalEls[i])) return true;
+        }
+
+        if (path.includes('review.html') || href.includes('review.html')) {
+          const quizEls = doc.querySelectorAll('.session-top, .flip-card-stage, #typein-input, #cloze-actions, #pauseModal');
+          for (let i = 0; i < quizEls.length; i++) {
+            if (isElementVisible(win, quizEls[i])) return true;
+          }
+        }
+
+        const appFrame = doc.getElementById('app-frame');
+        if (appFrame && isElementVisible(win, appFrame) && (!appFrame.parentElement || isElementVisible(win, appFrame.parentElement))) {
+          const fsrc = String(appFrame.getAttribute('src') || appFrame.src || '').toLowerCase();
+          if (fsrc.includes('de_thi') || fsrc.includes('giay-thi') || fsrc.includes('kiem_tra')) {
+            return true;
+          }
+          try {
+            if (appFrame.contentWindow && checkSingleWindowExamActive(appFrame.contentWindow, visited)) {
+              return true;
+            }
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function isExamOrQuizActive() {
+    const visited = new Set();
+    try {
+      if (checkSingleWindowExamActive(window, visited)) return true;
+    } catch (_) {}
+    try {
+      if (window.parent && window.parent !== window && checkSingleWindowExamActive(window.parent, visited)) return true;
+    } catch (_) {}
+    try {
+      if (window.top && window.top !== window && checkSingleWindowExamActive(window.top, visited)) return true;
+    } catch (_) {}
+    return false;
+  }
+
   function cleanEmojiText(text) {
     if (!text) return '';
     return String(text).replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '').trim();
@@ -473,14 +576,21 @@
    * HÀM MỞ CUSTOM DIALOG CHÍNH
    */
   function showCustomDialog(options) {
-    initPopupDOM();
-
     let opts = {};
     if (typeof options === 'string') {
       opts = parseRawMessageToOptions(options);
     } else {
       opts = Object.assign({}, options);
     }
+
+    if (!opts.allowDuringExam && isExamOrQuizActive()) {
+      if (overlayEl && overlayEl.classList.contains('active') && !(currentOpts && currentOpts.allowDuringExam)) {
+        closePopup(currentOpts?.input ? null : false);
+      }
+      return Promise.resolve(opts.input ? null : false);
+    }
+
+    initPopupDOM();
 
     currentOpts = opts;
 
@@ -689,6 +799,7 @@
   window.LociCustomPopup = {
     show: showCustomDialog,
     close: closePopup,
+    isExamActive: isExamOrQuizActive,
     alert: window.lociAlert,
     confirm: window.lociConfirm,
     prompt: window.lociPrompt,
@@ -746,6 +857,12 @@
   window.prompt = function (message, defaultValue) {
     return window.lociPrompt(message, defaultValue);
   };
+
+  window.addEventListener('loci:exam-started', () => {
+    if (overlayEl && overlayEl.classList.contains('active') && !(currentOpts && currentOpts.allowDuringExam)) {
+      closePopup(currentOpts?.input ? null : false);
+    }
+  });
 
   console.log('[CustomPopupSystem] Đã kích hoạt hệ thống Popup riêng Liquid Glass iOS 18 (Thay thế toàn bộ Alert/Confirm hệ thống)!');
 })();

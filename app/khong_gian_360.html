@@ -10365,6 +10365,22 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     const { html, keywords } = extractStepHighlightAndKeywords(rawPoint);
                     _bdt360Keywords = keywords;
 
+                    if (numEl) numEl.textContent = String(_bdt360Step + 1);
+                    if (txtEl) txtEl.innerHTML = html;
+                    if (cardEl) {
+                        cardEl.style.animation = 'none';
+                        void cardEl.offsetWidth;
+                        cardEl.style.animation = 'bdtZoomIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both';
+                    }
+                    if (counterEl) counterEl.textContent = `${_bdt360Step + 1}/${_bdt360Points.length}`;
+
+                    if (dotsEl) {
+                        dotsEl.innerHTML = _bdt360Points.map((_, i) =>
+                            `<span class="bdt-step-dot ${i === _bdt360Step ? 'active' : ''}" data-idx="${i}" title="Ý #${i + 1}"></span>`
+                        ).join('');
+                        dotsEl.querySelectorAll('.bdt-step-dot').forEach(d => {
+                            d.onclick = (ev) => {
+                                ev.stopPropagation();
                                 render360DualTabStep(parseInt(d.dataset.idx, 10) || 0);
                             };
                         });

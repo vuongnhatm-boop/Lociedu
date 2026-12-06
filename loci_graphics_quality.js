@@ -355,6 +355,7 @@
   var uiRoot = null;
 
   function shouldShowFloatingUI() {
+    if (window.LOCI_HIDE_GFX_WIDGET) return false;
     var p = (window.location && window.location.pathname || '').toLowerCase();
     if (p.indexOf('game_') !== -1) return false;
     return state.targets.length > 0 ||

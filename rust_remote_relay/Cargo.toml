@@ -1,0 +1,17 @@
+[package]
+name = "loci-remote-relay"
+version = "1.0.0"
+edition = "2021"
+description = "LOCI Remote Control Protocol (LRP/1.0) real-time cross-network WebSocket relay server in Rust"
+
+[dependencies]
+axum = { version = "0.7", features = ["ws"] }
+dashmap = "6"
+futures-util = "0.3"
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.5", features = ["cors"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }

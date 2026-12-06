@@ -3156,8 +3156,6 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
                         else if (tLower.includes('bai_8')) { href = resolveNavHref('/app/index.html?lesson=bai_8&skip_start=1&direct=1'); label = '🏛️ Cung điện 3D Bài 8 (Chiến dịch HCM)'; }
                         else if (tLower.includes('bai_6')) { href = resolveNavHref('/app/index.html?lesson=bai_6&skip_start=1&direct=1'); label = '🏛️ Cung điện 3D Bài 6 (CMT8 1945)'; }
                         else { href = resolveNavHref('/app/index.html?lesson=bai_6&skip_start=1&direct=1'); label = '🏛️ Khám phá Cung điện Ký ức 3D'; }
-                    } else if (tLower.includes('ngoi_nha_3d')) {
-                        href = resolveNavHref('ngoi_nha_3d.html'); label = '🏠 Ngôi Nhà Ký Ức 3D (Ẩn mốc)';
                     } else if (tLower.includes('360')) {
                         if (tLower.includes('bai_6')) { href = resolveNavHref('khong_gian_360.html?lesson=bai_6'); label = '🌐 Không gian 360° Bài 6'; }
                         else if (tLower.includes('bai_7')) { href = resolveNavHref('khong_gian_360.html?lesson=bai_7'); label = '🌐 Không gian 360° Bài 7'; }
@@ -4083,9 +4081,6 @@ html.is-embedded .sidebar, body.is-embedded .sidebar { display: flex !important;
             const resolvedStation = stMatch ? stMatch[1] : (globalHit && globalHit.order ? String(globalHit.order) : '');
             const stQ = resolvedStation ? `&station=${resolvedStation}` : '';
 
-            if (q.includes('ngôi nhà 3d') || q.includes('nhà 3d') || q.includes('ngôi nhà ký ức') || q.includes('ẩn mốc') || q.includes('giấu mốc')) {
-                return `🏠 Đang làm... [ACTION:NAVIGATE:ngoi_nha_3d.html]`;
-            }
             if (q.includes('360') || q.includes('không gian 360') || q.includes('phòng 360')) {
                 const target = lesson ? `khong_gian_360.html?lesson=${lesson}` : 'khong_gian_360.html';
                 return `🌐 Đang làm... [ACTION:NAVIGATE:${target}]`;
@@ -4383,7 +4378,7 @@ Khi học sinh muốn chuyển sang bài/trang khác, nói ngắn gọn trạng 
 - [ACTION:NAVIGATE:/app/index.html?lesson=bai_6&skip_start=1&direct=1] (Bài 6)
 - [ACTION:NAVIGATE:/app/index.html?lesson=bai_7&skip_start=1&direct=1] (Bài 7)
 - [ACTION:NAVIGATE:/app/index.html?lesson=bai_8&skip_start=1&direct=1] (Bài 8)
-- [ACTION:NAVIGATE:khong_gian_360.html], [ACTION:NAVIGATE:ngoi_nha_3d.html], [ACTION:NAVIGATE:de_thi.html], [ACTION:NAVIGATE:review.html], [ACTION:NAVIGATE:portal_v2.html]
+- [ACTION:NAVIGATE:khong_gian_360.html], [ACTION:NAVIGATE:de_thi.html], [ACTION:NAVIGATE:review.html], [ACTION:NAVIGATE:portal_v2.html]
 Hoặc tag: [ACTION:TELEPORT:tên_mốc], [ACTION:QUIZ_START], [ACTION:PROGRESS_OPEN].`;
             }
 

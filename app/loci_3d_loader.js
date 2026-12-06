@@ -16,6 +16,21 @@ export function detectMobileDevice() {
 
 export const LOCI_3D_CDN_BASE = 'https://loci-3d-assets.pages.dev';
 
+export function isValidGltfBuffer(buf, url = '') {
+  if (!buf || buf.byteLength < 12) return false;
+  const cleanUrl = String(url || '').split('?')[0].trim().toLowerCase();
+  const bytes = new Uint8Array(buf);
+  if (cleanUrl.endsWith('.gltf')) {
+    for (let i = 0; i < Math.min(bytes.length, 64); i++) {
+      const ch = bytes[i];
+      if (ch === 32 || ch === 9 || ch === 10 || ch === 13) continue;
+      return ch === 0x7B;
+    }
+    return false;
+  }
+  return new DataView(buf).getUint32(0, true) === 0x46546C67;
+}
+
 export function resolveAssetUrlCandidates(relPath, preferSameDir = false) {
   if (!relPath) return [];
   const raw = String(relPath).trim();
@@ -28,17 +43,18 @@ export function resolveAssetUrlCandidates(relPath, preferSameDir = false) {
   const isInApp = pName.indexOf('/app/') !== -1;
 
   const list = [];
-  if (isHttp) {
-    // Same-origin Vercel Edge CDN first (works identically from /, /app, /3d, /cung_dien_ky_uc, /khong_gian_360)
-    list.push('/' + cdnClean);
-  }
   if (preferSameDir) {
     list.push('./' + clean);
-    if (!isInApp) list.push('./app/' + clean);
     if (isInApp) list.push('../' + clean);
+    else list.push('./app/' + clean);
+    if (isHttp) list.push('/' + cdnClean);
     list.push('/' + clean);
     list.push(clean);
   } else {
+    if (isHttp) {
+      // Same-origin Edge CDN first when not preferring same-dir
+      list.push('/' + cdnClean);
+    }
     if (isInApp) {
       list.push('../' + clean);
       list.push('./' + clean);
@@ -139,7 +155,7 @@ export function scheduleFrameMount(fn) {
 
 export function createLociGltfLoaders() {
   const isMobile = detectMobileDevice();
-  const workerLimit = isMobile ? 2 : 4;
+  const workerLimit = isMobile ? 1 : 3;
 
   function makeLoader(decoderPath, decoderType) {
     const loader = new GLTFLoader();
@@ -180,11 +196,11 @@ export function createLociGltfLoaders() {
   const sceneCache = new Map();
   const inflightMap = new Map();
   const bufferInflightMap = new Map();
-  const GLB_CACHE_NAME = 'loci-glb-bin-v6';
+  const GLB_CACHE_NAME = 'loci-glb-bin-v7';
 
-  // Purge legacy v3/v4/v5 GLB caches so returning users immediately receive the newly compressed v6 models
+  // Purge legacy GLB caches so returning users immediately receive validated models
   if (typeof window !== 'undefined' && window.caches && typeof window.caches.delete === 'function') {
-    ['loci-glb-bin-v3', 'loci-glb-bin-v4', 'loci-glb-bin-v5'].forEach((oldCache) => {
+    ['loci-glb-bin-v3', 'loci-glb-bin-v4', 'loci-glb-bin-v5', 'loci-glb-bin-v6'].forEach((oldCache) => {
       window.caches.delete(oldCache).catch(() => {});
     });
   }
@@ -221,13 +237,15 @@ export function createLociGltfLoaders() {
           cache = await window.caches.open(GLB_CACHE_NAME);
           const cachedResp = await cache.match(url);
           if (cachedResp && cachedResp.ok) {
+            const cType = (cachedResp.headers && cachedResp.headers.get('content-type')) || '';
             const buf = await cachedResp.arrayBuffer();
-            if (buf && buf.byteLength > 64) {
+            if (!/text\/html/i.test(cType) && isValidGltfBuffer(buf, url)) {
               if (onProgress) {
                 try { onProgress({ lengthComputable: true, loaded: buf.byteLength, total: buf.byteLength }); } catch (_) {}
               }
               return buf;
             }
+            cache.delete(url).catch(() => {});
           }
         } catch (_) {
           cache = null;
@@ -244,14 +262,14 @@ export function createLociGltfLoaders() {
       const resetStallTimer = () => {
         if (stallTimeoutId) clearTimeout(stallTimeoutId);
         if (controller) {
-          stallTimeoutId = setTimeout(() => controller.abort(new Error('Stream stall timeout: ' + url)), 10000);
+          stallTimeoutId = setTimeout(() => controller.abort(new Error('Stream stall timeout: ' + url)), 30000);
         }
       };
 
       let finalBuf;
       try {
         if (controller) {
-          timeoutId = setTimeout(() => controller.abort(new Error('Response timeout: ' + url)), 12000);
+          timeoutId = setTimeout(() => controller.abort(new Error('Response timeout: ' + url)), 45000);
         }
         const fetchOpts = { mode: 'cors', credentials: 'same-origin' };
         if (controller) fetchOpts.signal = controller.signal;
@@ -259,6 +277,10 @@ export function createLociGltfLoaders() {
         if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
         if (!resp.ok) {
           throw new Error('HTTP ' + resp.status + ' loading ' + url);
+        }
+        const contentType = (resp.headers && resp.headers.get('content-type')) || '';
+        if (/text\/html/i.test(contentType)) {
+          throw new Error('HTML response instead of GLB: ' + url);
         }
 
         const contentLenHeader = resp.headers ? resp.headers.get('content-length') : null;
@@ -299,6 +321,10 @@ export function createLociGltfLoaders() {
         }
       } finally {
         clearTimers();
+      }
+
+      if (!isValidGltfBuffer(finalBuf, url)) {
+        throw new Error('Invalid GLB binary header: ' + url);
       }
 
       if (cache && finalBuf && finalBuf.byteLength > 64) {
@@ -420,7 +446,7 @@ export function createLociGltfLoaders() {
   let activeCount = 0;
 
   function drainQueue() {
-    const maxConcurrent = isMobile ? 4 : 6;
+    const maxConcurrent = isMobile ? 2 : 4;
     while (activeCount < maxConcurrent && queue.length > 0) {
       const task = queue.shift();
       activeCount++;

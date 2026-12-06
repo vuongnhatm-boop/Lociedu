@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: loci-remote-relay
+    runtime: docker
+    rootDir: rust_remote_relay
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8787"

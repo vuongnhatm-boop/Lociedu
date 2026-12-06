@@ -1679,7 +1679,7 @@
     if (typeof document === 'undefined' || typeof global.location === 'undefined') return;
     if (global.__LOCI_INTEGRATED_REMOTE_INIT) return;
     const p = String(global.location.pathname || '').toLowerCase();
-    if (p.includes('remote_control') || p.includes('remote_host')) return;
+    if (p.includes('remote_control')) return;
 
     // Cả trang cha lẫn iframe con (#app-frame) đều tự kiểm tra chạy tiếp kịch bản demo đang chờ
     if (document.readyState === 'loading') {

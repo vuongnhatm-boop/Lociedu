@@ -194,7 +194,24 @@
             console.log(`[LociProgression] Đã ghi nhận điểm kiểm tra cho ${lessonId}: ${score}% (Đạt: ${prog[lessonId].quizPassed})`);
         },
 
+        isExamOrQuizActive() {
+            try {
+                if (window.LociCustomPopup && typeof window.LociCustomPopup.isExamActive === 'function' && window.LociCustomPopup.isExamActive()) return true;
+                if (window.LociReminder137 && typeof window.LociReminder137.isExamActive === 'function' && window.LociReminder137.isExamActive()) return true;
+                if (window.LociSurpriseRecall && typeof window.LociSurpriseRecall.isExamActive === 'function' && window.LociSurpriseRecall.isExamActive()) return true;
+                const path = (window.location.pathname || '').toLowerCase();
+                if (path.includes('de_thi') || window._lociExamActive || window.isExamActive || window.__LOCI_EXAM_ACTIVE || window.__LOCI_QUIZ_ACTIVE) return true;
+                if (document.documentElement.getAttribute('data-loci-exam-active') === 'true') return true;
+                if (window.OlympiaLociEngine?.active || window.ArenaDuelEngine?.active || window.Model3DExamEngine?.active || window.LociModel3DExam?.active || window.OlympiaAudio?.isExamLockActive) return true;
+                if (window.parent && window.parent !== window) {
+                    if (window.parent._lociExamActive || window.parent.isExamActive || window.parent.OlympiaLociEngine?.active || window.parent.ArenaDuelEngine?.active || window.parent.Model3DExamEngine?.active || window.parent.OlympiaAudio?.isExamLockActive) return true;
+                }
+            } catch (_) {}
+            return false;
+        },
+
         showLockedModal(targetLessonId, onContinue) {
+            if (this.isExamOrQuizActive()) return;
             const existing = document.getElementById('loci-progression-lock-modal');
             if (existing) existing.remove();
 
@@ -220,7 +237,7 @@
                 <div style="background: rgba(255, 255, 255, 0.95); border: 1.5px solid rgba(255,255,255,0.8); border-radius: 24px; max-width: 500px; width: 100%; padding: 26px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); text-align: left; color: #0f172a;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
                         <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 99px; color: #dc2626; font-size: 12px; font-weight: 800;">
-                            <span></span> BÀI HỌC CHƯA MỞ KHÓA
+                            <span>🔒</span> BÀI HỌC CHƯA MỞ KHÓA
                         </span>
                         <button id="lock-modal-close" style="background:none; border:none; color:#94a3b8; font-size:18px; cursor:pointer; padding:4px;">✕</button>
                     </div>
@@ -236,7 +253,7 @@
                         <!-- ĐIỀU KIỆN 1: TRẠM 3D -->
                         <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: ${reqStatus.isStationsDone ? '#f0fdf4' : '#f8fafc'}; border: 1px solid ${reqStatus.isStationsDone ? '#bbf7d0' : '#e2e8f0'}; border-radius: 14px;">
                             <div style="display: flex; align-items: center; gap: 10px;">
-                                <span style="font-size: 16px;">${reqStatus.isStationsDone ? '✅' : ''}</span>
+                                <span style="font-size: 16px;">${reqStatus.isStationsDone ? '✅' : '⏳'}</span>
                                 <div>
                                     <div style="font-size: 13px; font-weight: 700; color: #0f172a;">Khám phá các trạm không gian 3D/360</div>
                                     <div style="font-size: 11.5px; color: #64748b;">Đã khám phá ${reqStatus.stationsCount}/9 trạm (Yêu cầu tối thiểu: 7/9)</div>
@@ -250,7 +267,7 @@
                         <!-- ĐIỀU KIỆN 2: THẺ FLASHCARD -->
                         <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: ${reqStatus.isFlashcardsDone ? '#f0fdf4' : '#f8fafc'}; border: 1px solid ${reqStatus.isFlashcardsDone ? '#bbf7d0' : '#e2e8f0'}; border-radius: 14px;">
                             <div style="display: flex; align-items: center; gap: 10px;">
-                                <span style="font-size: 16px;">${reqStatus.isFlashcardsDone ? '✅' : ''}</span>
+                                <span style="font-size: 16px;">${reqStatus.isFlashcardsDone ? '✅' : '⏳'}</span>
                                 <div>
                                     <div style="font-size: 13px; font-weight: 700; color: #0f172a;">Ôn luyện thẻ nhớ Flashcard</div>
                                     <div style="font-size: 11.5px; color: #64748b;">Hoàn thành tối thiểu 1 phiên luyện tập theo SM-2</div>
@@ -264,7 +281,7 @@
                         <!-- ĐIỀU KIỆN 3: BÀI TẬP TRẮC NGHIỆM -->
                         <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: ${reqStatus.isQuizDone ? '#f0fdf4' : '#f8fafc'}; border: 1px solid ${reqStatus.isQuizDone ? '#bbf7d0' : '#e2e8f0'}; border-radius: 14px;">
                             <div style="display: flex; align-items: center; gap: 10px;">
-                                <span style="font-size: 16px;">${reqStatus.isQuizDone ? '✅' : ''}</span>
+                                <span style="font-size: 16px;">${reqStatus.isQuizDone ? '✅' : '⏳'}</span>
                                 <div>
                                     <div style="font-size: 13px; font-weight: 700; color: #0f172a;">Làm bài tập / đề thi trắc nghiệm</div>
                                     <div style="font-size: 11.5px; color: #64748b;">Điểm số đạt từ 70% trở lên (Hiện tại: ${reqStatus.quizScore != null ? reqStatus.quizScore + '%' : 'Chưa thi'})</div>
@@ -278,7 +295,7 @@
 
                     <div style="display: flex; gap: 10px;">
                         <button id="lock-modal-btn-action" style="flex: 1; padding: 12px 18px; border-radius: 12px; background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; font-size: 13.5px; font-weight: 800; border: none; cursor: pointer; box-shadow: 0 4px 14px rgba(2,132,199,0.35);">
-                            Vào hoàn thành ${reqTitle.split(':')[0]} ngay
+                            👉 Vào hoàn thành ${reqTitle.split(':')[0]} ngay
                         </button>
                     </div>
                 </div>

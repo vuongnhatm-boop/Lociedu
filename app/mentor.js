@@ -101,7 +101,7 @@ function _decodeGeminiKey(s) {
   const chatMessages = [
     {
       role: 'ai',
-      text: 'Chào bạn! Mình là **Gia sư AI Loci**. Mình đang đồng hành cùng bạn trong không gian học tập này để biến mọi sự kiện Lịch sử 12 thành những hình ảnh sống động, dễ nhớ. Bạn muốn tìm hiểu mốc nào hay cần mẹo ghi nhớ gì thì hỏi mình ngay nhé!'
+      text: 'Chào bạn! Mình là **Gia sư AI Loci**. Mình đang đồng hành cùng bạn trong không gian học tập này để biến mọi sự kiện Lịch sử 12 thành những hình ảnh sống động, dễ nhớ. Bạn muốn tìm hiểu mốc nào hay cần mẹo ghi nhớ gì thì hỏi mình ngay nhé! ✨'
     }
   ];
 
@@ -144,7 +144,7 @@ function _decodeGeminiKey(s) {
 
     if (!breakNudged && session.active >= 25 * 60) {
       breakNudged = true;
-      say(`Bạn đã học tập trung ${fmtMin(session.active)} rồi đó Nghỉ 5 phút, uống nước rồi quay lại nhé — não cần nghỉ để "cất" kiến thức vào trí nhớ dài hạn.`, { mood: 'care' });
+      say(`Bạn đã học tập trung ${fmtMin(session.active)} rồi đó 👏 Nghỉ 5 phút, uống nước rồi quay lại nhé — não cần nghỉ để "cất" kiến thức vào trí nhớ dài hạn.`, { mood: 'care' });
       return;
     }
 
@@ -158,7 +158,7 @@ function _decodeGeminiKey(s) {
         ]);
       } else {
         msg = pick([
-          'Bạn đã gắn đủ mốc rồi Chạm vào mình để mình đố bạn 1 câu trắc nghiệm kiểm tra trí nhớ nhé!',
+          'Bạn đã gắn đủ mốc rồi 🎯 Chạm vào mình để mình đố bạn 1 câu trắc nghiệm kiểm tra trí nhớ nhé!',
           'Mở thử một mốc bất kỳ và tự trả lời flashcard trước khi lật — tự kiểm tra giúp nhớ lâu gấp đôi đọc lại đấy.'
         ]);
       }
@@ -197,10 +197,10 @@ function _decodeGeminiKey(s) {
       session.placed++;
       const ctx = getCtx();
       if (ctx.total && ctx.placed >= ctx.total) {
-        say(`Tuyệt vời! Bạn đã gắn đủ <b>${ctx.total}/${ctx.total}</b> mốc${ctx.lessonTitle ? ` của <b>${esc(ctx.lessonTitle)}</b>` : ''}. Bấm vào mình để nghe mẹo xâu chuỗi toàn bộ mốc nhé!`, { mood: 'cheer', force: true });
+        say(`🎉 Tuyệt vời! Bạn đã gắn đủ <b>${ctx.total}/${ctx.total}</b> mốc${ctx.lessonTitle ? ` của <b>${esc(ctx.lessonTitle)}</b>` : ''}. Bấm vào mình để nghe mẹo xâu chuỗi toàn bộ mốc nhé!`, { mood: 'cheer', force: true });
       } else if (session.placed % 3 === 0 && lv !== 'quiet') {
         say(pick([
-          `Đã gắn thêm ${session.placed} mốc trong buổi này rồi, nhịp rất tốt${ctx.total ? ` (còn ${ctx.total - ctx.placed} mốc)` : ''}`,
+          `Đã gắn thêm ${session.placed} mốc trong buổi này rồi, nhịp rất tốt 👍${ctx.total ? ` (còn ${ctx.total - ctx.placed} mốc)` : ''}`,
           `Giỏi lắm! Nhớ liên tưởng hình ảnh thật "lạ" với chỗ vừa đặt nhé — ví dụ tưởng tượng sự kiện đang diễn ra ngay trên đồ vật đó.`
         ]), { mood: 'cheer' });
       }
@@ -209,7 +209,7 @@ function _decodeGeminiKey(s) {
     else if (type === 'marker_remove') {
       session.removed++;
       if (session.removed === 3 && lv !== 'quiet') {
-        say('Bạn đang đổi chỗ mốc nhiều lần — không sao cả! Chỉ cần chọn vị trí có thứ tự rõ ràng là được, đừng cầu toàn quá nha', { mood: 'care' });
+        say('Bạn đang đổi chỗ mốc nhiều lần — không sao cả! Chỉ cần chọn vị trí có thứ tự rõ ràng là được, đừng cầu toàn quá nha 😊', { mood: 'care' });
       }
     }
 
@@ -223,7 +223,7 @@ function _decodeGeminiKey(s) {
       if ((rec.wrong || 0) >= 2 && rec.wrong >= (rec.right || 0)) {
         say(`Mốc <b>"${esc(rec.title)}"</b> bạn từng nhầm ${rec.wrong} lần. Bấm vào mình để nghe mẹo nhớ độc quyền nhé!`, { mood: 'hint', force: true });
       } else {
-        say(`Bạn đang xem <b>${esc(rec.title)}</b>. Chạm vào mình để hỏi bất cứ điều gì hoặc nghe giải thích nhé!`, { mood: 'info', duration: 7000 });
+        say(`✨ Bạn đang xem <b>${esc(rec.title)}</b>. Chạm vào mình để hỏi bất cứ điều gì hoặc nghe giải thích nhé!`, { mood: 'info', duration: 7000 });
       }
       save();
     }
@@ -236,11 +236,11 @@ function _decodeGeminiKey(s) {
       if (data.review) session.reviewed++;
       if (data.correct) {
         rec.right++; session.right++; rightRow++; wrongRow = 0;
-        if (rightRow === 3 || rightRow === 7) say(pick([`Chuỗi ${rightRow} câu đúng liên tiếp Bạn đang vào guồng rồi đấy!`, `${rightRow} câu đúng liền! Cung điện ký ức của bạn bắt đầu "vững móng" rồi.`]), { mood: 'cheer' });
+        if (rightRow === 3 || rightRow === 7) say(pick([`Chuỗi ${rightRow} câu đúng liên tiếp 🔥 Bạn đang vào guồng rồi đấy!`, `${rightRow} câu đúng liền! Cung điện ký ức của bạn bắt đầu "vững móng" rồi.`]), { mood: 'cheer' });
       } else {
         rec.wrong++; session.wrong++; wrongRow++; rightRow = 0;
         if (wrongRow === 2) {
-          say(`Sai 2 câu liền cũng bình thường thôi Thử chạm vào mình để cùng ôn lại từ khóa cốt lõi nhé.`, { mood: 'care', force: true });
+          say(`Sai 2 câu liền cũng bình thường thôi 💪 Thử chạm vào mình để cùng ôn lại từ khóa cốt lõi nhé.`, { mood: 'care', force: true });
         }
       }
       rec.last = t;
@@ -261,14 +261,14 @@ function _decodeGeminiKey(s) {
 
     let msg = `${hello}! Mình là <b>Gia sư AI Loci</b>, sẵn sàng đồng hành cùng bạn trong <b>${esc(opts.spaceName)}</b>.`;
     if (days >= 2) {
-      msg += ` Đã ${days} ngày rồi mới gặp lại bạn đó Chạm vào mình để ôn lại chút cho khỏi quên nhé.`;
+      msg += ` Đã ${days} ngày rồi mới gặp lại bạn đó 🥺 Chạm vào mình để ôn lại chút cho khỏi quên nhé.`;
     } else if (prev && prev.opened && prev.opened.length) {
       msg += ` Lần trước bạn dừng ở mốc <b>"${esc(prev.opened[prev.opened.length - 1])}"</b> — bấm vào mình để tiếp tục nhé!`;
     } else {
-      msg += ' Cứ khám phá thoải mái, chạm vào mình bất cứ lúc nào bạn cần giải thích bài nhé';
+      msg += ' Cứ khám phá thoải mái, chạm vào mình bất cứ lúc nào bạn cần giải thích bài nhé ✨';
     }
-    if (weak) msg += `<br>Mốc cần chú ý: <b>${esc(weak.title)}</b>.`;
-    if (due > 0) msg += `<br>Có <b>${due}</b> thẻ đến hạn ôn.`;
+    if (weak) msg += `<br>📌 Mốc cần chú ý: <b>${esc(weak.title)}</b>.`;
+    if (due > 0) msg += `<br>🧠 Có <b>${due}</b> thẻ đến hạn ôn.`;
     say(msg, { mood: 'hello', force: true, duration: 10000 });
   }
 
@@ -288,13 +288,13 @@ function _decodeGeminiKey(s) {
         <div><b>${s.opened.length}</b><span>Mốc đã xem</span></div>
         <div><b>${acc === null ? '—' : acc + '%'}</b><span>Đúng (${s.right}/${total})</span></div>
       </div>
-      <p class="lm-advice">${advice}</p>`;
+      <p class="lm-advice">💬 ${advice}</p>`;
   }
 
   function leave() {
     if (!session) return;
     commitSession();
-    openModal('Tóm tắt buổi học', summaryHTML(session) + `<button class="lm-btn lm-primary" id="lm-ai-eval2">Nhờ Gia sư nhận xét chi tiết</button><div id="lm-ai-out2"></div>`);
+    openModal('📋 Tóm tắt buổi học', summaryHTML(session) + `<button class="lm-btn lm-primary" id="lm-ai-eval2">🧠 Nhờ Gia sư nhận xét chi tiết</button><div id="lm-ai-out2"></div>`);
     const b = document.getElementById('lm-ai-eval2');
     if (b) b.onclick = () => runAIEval(document.getElementById('lm-ai-out2'), b);
     session = null;
@@ -876,14 +876,14 @@ function _decodeGeminiKey(s) {
           </div>
         </div>
         <div class="lm-p-actions">
-          <button class="lm-p-btn-icon ${state.settings.voice ? 'active' : ''}" id="lm-voice-btn" title="Bật/Tắt đọc giọng nói"></button>
+          <button class="lm-p-btn-icon ${state.settings.voice ? 'active' : ''}" id="lm-voice-btn" title="Bật/Tắt đọc giọng nói">🔊</button>
           <button class="lm-p-btn-icon" id="lm-close-panel" title="Đóng bảng">✕</button>
         </div>
       </div>
 
       <div class="lm-tabs">
-        <button class="lm-tab ${tab === 'chat' ? 'active' : ''}" data-target="chat">Trò chuyện AI</button>
-        <button class="lm-tab ${tab === 'stats' ? 'active' : ''}" data-target="stats">Tiến độ & Thống kê</button>
+        <button class="lm-tab ${tab === 'chat' ? 'active' : ''}" data-target="chat">💬 Trò chuyện AI</button>
+        <button class="lm-tab ${tab === 'stats' ? 'active' : ''}" data-target="stats">📊 Tiến độ & Thống kê</button>
       </div>
 
       <!-- TAB 1: CHAT VỚI AI THẬT -->
@@ -896,7 +896,7 @@ function _decodeGeminiKey(s) {
                 <div>${mdLite(m.text)}</div>
                 ${m.role === 'ai' ? `
                   <div class="lm-msg-actions">
-                    <button type="button" class="lm-msg-btn-tts" onclick="window.LociMentor && window.LociMentor.speakMsg(this)">Nghe đọc</button>
+                    <button type="button" class="lm-msg-btn-tts" onclick="window.LociMentor && window.LociMentor.speakMsg(this)">🔊 Nghe đọc</button>
                   </div>
                 ` : ''}
               </div>
@@ -905,16 +905,16 @@ function _decodeGeminiKey(s) {
         </div>
 
         <div class="lm-chips-wrap">
-          <button class="lm-chip" data-prompt="Giải thích mốc này">Giải thích mốc này</button>
-          <button class="lm-chip" data-prompt="Mẹo ghi nhớ Loci">Mẹo nhớ bằng Loci</button>
-          <button class="lm-chip" data-prompt="Tóm tắt diễn biến">Tóm tắt diễn biến</button>
-          <button class="lm-chip" data-prompt="Đố 1 câu trắc nghiệm">Đố em 1 câu trắc nghiệm</button>
-          <button class="lm-chip" data-prompt="Trọng tâm thi THPT">Trọng tâm thi THPT</button>
+          <button class="lm-chip" data-prompt="Giải thích mốc này">💡 Giải thích mốc này</button>
+          <button class="lm-chip" data-prompt="Mẹo ghi nhớ Loci">🧠 Mẹo nhớ bằng Loci</button>
+          <button class="lm-chip" data-prompt="Tóm tắt diễn biến">📜 Tóm tắt diễn biến</button>
+          <button class="lm-chip" data-prompt="Đố 1 câu trắc nghiệm">❓ Đố em 1 câu trắc nghiệm</button>
+          <button class="lm-chip" data-prompt="Trọng tâm thi THPT">🎯 Trọng tâm thi THPT</button>
         </div>
 
         <div class="lm-chat-input-bar">
           <input type="text" id="lm-chat-input" class="lm-chat-inp" placeholder="Hỏi Gia sư AI về mốc này, ngày tháng..." />
-          <button type="button" id="lm-mic-btn" class="lm-chat-btn mic" title="Nói để đặt câu hỏi"></button>
+          <button type="button" id="lm-mic-btn" class="lm-chat-btn mic" title="Nói để đặt câu hỏi">🎙️</button>
           <button type="button" id="lm-send-btn" class="lm-chat-btn" title="Gửi câu hỏi">➤</button>
         </div>
       </div>
@@ -924,14 +924,14 @@ function _decodeGeminiKey(s) {
         <div class="lm-stats-pane">
           <div class="lm-sec" style="margin-top:0">Buổi học hiện tại</div>
           ${summaryHTML(s).replace(/<p class="lm-advice">[\s\S]*<\/p>/, '')}
-          <div class="lm-row"><span>Chuỗi ngày học</span><b>${rep.streak} ngày</b></div>
-          <div class="lm-row"><span>Hôm nay</span><b>${rep.todayMin} phút</b></div>
-          <div class="lm-row"><span>Thẻ đến hạn ôn</span><b>${rep.due}</b></div>
+          <div class="lm-row"><span>🔥 Chuỗi ngày học</span><b>${rep.streak} ngày</b></div>
+          <div class="lm-row"><span>⏱️ Hôm nay</span><b>${rep.todayMin} phút</b></div>
+          <div class="lm-row"><span>🧠 Thẻ đến hạn ôn</span><b>${rep.due}</b></div>
 
           <div class="lm-sec">Mốc cần củng cố</div>
-          ${weak.length ? `<div class="lm-weak">${weak.map(w => `<div><span>${esc(w.title)}</span><em>sai ${w.wrong} · đúng ${w.right}</em></div>`).join('')}</div>` : '<div class="lm-empty">Chưa phát hiện mốc yếu — tiếp tục phát huy nhé!</div>'}
+          ${weak.length ? `<div class="lm-weak">${weak.map(w => `<div><span>${esc(w.title)}</span><em>sai ${w.wrong} · đúng ${w.right}</em></div>`).join('')}</div>` : '<div class="lm-empty">Chưa phát hiện mốc yếu — tiếp tục phát huy nhé! 🌱</div>'}
 
-          <button class="lm-btn lm-primary" id="lm-ai-eval">Nhận xét buổi học bằng AI</button>
+          <button class="lm-btn lm-primary" id="lm-ai-eval">🧠 Nhận xét buổi học bằng AI</button>
           <div id="lm-ai-out"></div>
         </div>
       </div>
@@ -1079,8 +1079,7 @@ function _decodeGeminiKey(s) {
       const stQ = stNum ? `&station=${stNum}` : '';
 
       let targetUrl = null, targetName = '';
-      if (/(?:ngoi nha 3d|nha 3d|ngoi nha ky uc|an moc|giau moc)/i.test(nq)) { targetUrl = 'ngoi_nha_3d.html'; targetName = 'Ngôi Nhà Ký Ức 3D'; }
-      else if (/(?:luyen de|phong thi|de thi|thi thu)/i.test(nq)) { targetUrl = 'de_thi.html'; targetName = 'Phòng Luyện Đề THPT'; }
+      if (/(?:luyen de|phong thi|de thi|thi thu)/i.test(nq)) { targetUrl = 'de_thi.html'; targetName = 'Phòng Luyện Đề THPT'; }
       else if (/(?:flashcard|the ghi nho|sm-?2)/i.test(nq)) { targetUrl = 'review.html'; targetName = 'Thẻ Ghi Nhớ SM-2'; }
       else if (/(?:360|phong 360|khong gian 360)/i.test(nq)) {
         targetUrl = lesson ? `khong_gian_360.html?lesson=${lesson}` : 'khong_gian_360.html';
@@ -1123,7 +1122,7 @@ function _decodeGeminiKey(s) {
 
     // 0. TRẢ LỜI NGAY LẬP TỨC CHO CÁC CÂU HỎI VỊ TRÍ, ĐIỀU KHIỂN & HỎI ĐƯỜNG (KHÔNG ĐỂ USER CHỜ TREO)
     if (q.includes('ở đâu') || q.includes('đang ở đâu') || q.includes('đây là đâu') || q.includes('chỗ nào')) {
-      const whereReply = `**Bạn đang ở trong Không gian 360° Thực tế ảo (Cung điện Ký ức Loci)!**\n\nTại đây, bạn có thể ngắm các cụm sa bàn lịch sử 3D sống động (Bài 6, 7, 8) được neo trực tiếp vào không gian căn phòng thực tế của bạn.\n• **Khám phá:** Giữ chuột trái kéo để xoay góc nhìn 360°, bấm vào các đĩa hologram để mở bài học.\n• **Phóng to/Thu nhỏ:** Bấm vào mốc rồi dùng nút **[+ Phóng to]** / **[- Thu nhỏ]** trên thanh công cụ.\n• **Di chuyển mốc:** Bấm vào mốc rồi chọn nút **[Di chuyển]** hoặc kéo thả trực tiếp mốc đến vị trí bạn muốn!`;
+      const whereReply = `🏛️ **Bạn đang ở trong Không gian 360° Thực tế ảo (Cung điện Ký ức Loci)!**\n\nTại đây, bạn có thể ngắm các cụm sa bàn lịch sử 3D sống động (Bài 6, 7, 8) được neo trực tiếp vào không gian căn phòng thực tế của bạn.\n• **Khám phá:** Giữ chuột trái kéo để xoay góc nhìn 360°, bấm vào các đĩa hologram để mở bài học.\n• **Phóng to/Thu nhỏ:** Bấm vào mốc rồi dùng nút **[🔍+ Phóng to]** / **[🔍- Thu nhỏ]** trên thanh công cụ.\n• **Di chuyển mốc:** Bấm vào mốc rồi chọn nút **[🔄 Di chuyển]** hoặc kéo thả trực tiếp mốc đến vị trí bạn muốn!`;
       chatMessages.push({ role: 'ai', text: whereReply });
       renderPanel('chat');
       if (state.settings.voice) speak(whereReply);
@@ -1131,7 +1130,7 @@ function _decodeGeminiKey(s) {
     }
 
     if (q.includes('di chuyển') || q.includes('di chuyen') || q.includes('dời mốc') || q.includes('chuyển mốc') || q.includes('kéo mốc')) {
-      const moveReply = `**Cách di chuyển mốc sa bàn 3D trong phòng 360° cực kỳ dễ dàng:**\n\n**Cách 1 (Kéo thả trực tiếp):** Nhấp giữ chuột trái vào mốc sa bàn trong phòng, rê chuột đến chỗ mới rồi thả tay ra!\n\n**Cách 2 (Dùng thanh công cụ):**\n1. Nhấp chuột vào mốc sa bàn muốn chuyển (vòng tròn sẽ sáng màu **Vàng**).\n2. Bấm nút **[Di chuyển]** trên thanh công cụ phía trên (hoặc nút *'Đặt lại vị trí'* trong bảng mốc).\n3. Nhấp chuột vào bất kỳ vị trí nào trên tường, sàn hoặc bàn trong phòng, sa bàn sẽ bay ngay đến đó!`;
+      const moveReply = `📍 **Cách di chuyển mốc sa bàn 3D trong phòng 360° cực kỳ dễ dàng:**\n\n👉 **Cách 1 (Kéo thả trực tiếp):** Nhấp giữ chuột trái vào mốc sa bàn trong phòng, rê chuột đến chỗ mới rồi thả tay ra!\n\n👉 **Cách 2 (Dùng thanh công cụ):**\n1. Nhấp chuột vào mốc sa bàn muốn chuyển (vòng tròn sẽ sáng màu **Vàng**).\n2. Bấm nút **[🔄 Di chuyển]** trên thanh công cụ phía trên (hoặc nút *'Đặt lại vị trí'* trong bảng mốc).\n3. Nhấp chuột vào bất kỳ vị trí nào trên tường, sàn hoặc bàn trong phòng, sa bàn sẽ bay ngay đến đó!`;
       chatMessages.push({ role: 'ai', text: moveReply });
       renderPanel('chat');
       if (state.settings.voice) speak(moveReply);
@@ -1139,7 +1138,7 @@ function _decodeGeminiKey(s) {
     }
 
     if (q.includes('phóng to') || q.includes('thu nhỏ') || q.includes('kích thước') || q.includes('scale')) {
-      const zoomReply = `**Cách phóng to / thu nhỏ sa bàn 3D:**\n1. Nhấp chuột vào mốc sa bàn bạn muốn chỉnh kích thước.\n2. Bấm nút **[+ Phóng to]** hoặc **[- Thu nhỏ]** trên thanh công cụ phía trên để tăng/giảm kích thước sa bàn theo ý muốn (hệ thống sẽ tự động lưu lại tỉ lệ này).`;
+      const zoomReply = `🔍 **Cách phóng to / thu nhỏ sa bàn 3D:**\n1. Nhấp chuột vào mốc sa bàn bạn muốn chỉnh kích thước.\n2. Bấm nút **[🔍+ Phóng to]** hoặc **[🔍- Thu nhỏ]** trên thanh công cụ phía trên để tăng/giảm kích thước sa bàn theo ý muốn (hệ thống sẽ tự động lưu lại tỉ lệ này).`;
       chatMessages.push({ role: 'ai', text: zoomReply });
       renderPanel('chat');
       if (state.settings.voice) speak(zoomReply);
@@ -1191,13 +1190,13 @@ Nhiệm vụ:
     if (!aiReply) {
       const fb = getLocalStationKnowledge(curOrder);
       if (userText.includes('Đố') || userText.includes('trắc nghiệm')) {
-        aiReply = `**Câu đố trắc nghiệm cho bạn:**\n${fb.quiz.q}\n\n${fb.quiz.options.join('\n')}\n\n**Đáp án đúng:** ${fb.quiz.options[fb.quiz.answer]}\n**Giải thích:** ${fb.quiz.explain}`;
+        aiReply = `**Câu đố trắc nghiệm cho bạn:**\n${fb.quiz.q}\n\n${fb.quiz.options.join('\n')}\n\n👉 **Đáp án đúng:** ${fb.quiz.options[fb.quiz.answer]}\n💡 **Giải thích:** ${fb.quiz.explain}`;
       } else if (userText.includes('mẹo') || userText.includes('Loci') || userText.includes('nhớ')) {
         aiReply = `🧠 **Mẹo ghi nhớ Loci cho mốc này:**\n${fb.loci_tip}\n\n📌 **Bí quyết:** Hãy nhắm mắt lại 3 giây, tưởng tượng vật thể đó phóng đại gấp 10 lần và gắn liền với mốc thời gian, não bộ sẽ ghi nhớ vĩnh viễn vào trí nhớ dài hạn!`;
       } else if (kbExcerpt) {
         aiReply = `📚 **Thông tin chuẩn theo tài liệu Chủ đề 3:**\n${kbExcerpt}`;
       } else {
-        aiReply = `**${fb.title}:**\n${fb.summary}\n\n**Mẹo nhớ Loci:** ${fb.loci_tip}`;
+        aiReply = `🏛️ **${fb.title}:**\n${fb.summary}\n\n🧠 **Mẹo nhớ Loci:** ${fb.loci_tip}`;
       }
     }
 
@@ -1319,10 +1318,10 @@ Cố gắng lên nhé, hồi hải mã của bạn đang ghi nhớ rất tốt �
 
     let message;
     if (daysAway < 0) message = 'Chào bạn mới! Hãy chọn một không gian bên dưới để bắt đầu — mình sẽ theo dõi và nhắc bạn trong lúc học nhé.';
-    else if (daysAway >= 2) message = `Đã ${daysAway} ngày bạn chưa vào cung điện Chỉ cần 10 phút hôm nay để giữ kiến thức không bị phai nhé!`;
+    else if (daysAway >= 2) message = `Đã ${daysAway} ngày bạn chưa vào cung điện 🥺 Chỉ cần 10 phút hôm nay để giữ kiến thức không bị phai nhé!`;
     else if (due > 0) message = `Hôm nay có ${due} thẻ đến hạn ôn. Làm xong trước khi gắn mốc mới là chuẩn bài luôn!`;
     else if (weak.length) message = `Mốc "${weak[0].title}" đang là điểm yếu nhất. Vào lại không gian và đứng "tại chỗ" mốc đó để ôn nhé.`;
-    else if (streak >= 3) message = `Chuỗi ${streak} ngày liên tục, quá đỉnh Giữ nhịp này thêm vài ngày nữa nhé!`;
+    else if (streak >= 3) message = `Chuỗi ${streak} ngày liên tục, quá đỉnh 🔥 Giữ nhịp này thêm vài ngày nữa nhé!`;
     else message = 'Mọi thứ đang đi đúng hướng. Hôm nay thử gắn thêm vài mốc mới nhé!';
 
     return {
@@ -1377,12 +1376,12 @@ Cố gắng lên nhé, hồi hải mã của bạn đang ghi nhớ rất tốt �
 
   function switchRelax(type) {
     if (type === 'story') {
-      say('Đang chuẩn bị một mẩu chuyện Lịch sử thú vị cho bạn đây. Hãy tựa lưng vào ghế, thư giãn và lắng nghe nhé...', { mood: 'hello', force: true });
+      say('🎧 Đang chuẩn bị một mẩu chuyện Lịch sử thú vị cho bạn đây. Hãy tựa lưng vào ghế, thư giãn và lắng nghe nhé... ✨', { mood: 'hello', force: true });
       if (typeof window !== 'undefined' && window.dispatchEvent) {
         window.dispatchEvent(new CustomEvent('loci:relax', { detail: { mode: 'story' } }));
       }
     } else if (type === 'walk') {
-      say('Thả lỏng nào! Hãy cùng ngắm nhìn không gian xung quanh một chút để não bộ hạ nhiệt nhé.', { mood: 'care', force: true });
+      say('🌿 Thả lỏng nào! Hãy cùng ngắm nhìn không gian xung quanh một chút để não bộ hạ nhiệt nhé.', { mood: 'care', force: true });
       if (typeof window !== 'undefined' && window.dispatchEvent) {
         window.dispatchEvent(new CustomEvent('loci:relax', { detail: { mode: 'walk' } }));
       }

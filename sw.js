@@ -1,5 +1,5 @@
 // LOCI EDU Service Worker — Enables PWA Installability ("Add to Home Screen"), Push Notifications & 3D Asset Cache
-const ASSETS_CACHE = 'loci-3d-assets-v11';
+const ASSETS_CACHE = 'loci-3d-assets-v12';
 const examActiveClientIds = new Set();
 
 self.addEventListener('message', (event) => {
@@ -21,7 +21,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
       keys
-        .filter((k) => (/^loci-(3d-assets|glb-bin)-v/i.test(k) && k !== ASSETS_CACHE && k !== 'loci-glb-bin-v6'))
+        .filter((k) => (/^loci-(3d-assets|glb-bin)-v/i.test(k) && k !== ASSETS_CACHE && k !== 'loci-glb-bin-v7'))
         .map((k) => caches.delete(k))
     )).then(() => self.clients.claim())
   );
@@ -43,15 +43,20 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.open(ASSETS_CACHE).then((cache) =>
       cache.match(event.request).then((cached) => {
-        if (cached) return cached;
+        if (cached) {
+          const cachedCt = (cached.headers && cached.headers.get('content-type')) || '';
+          if (!/text\/html/i.test(cachedCt)) return cached;
+          cache.delete(event.request).catch(() => {});
+        }
         return fetch(event.request).then((resp) => {
-          if (resp && resp.ok && resp.status === 200) {
+          const respCt = (resp && resp.headers && resp.headers.get('content-type')) || '';
+          if (resp && resp.ok && resp.status === 200 && !/text\/html/i.test(respCt)) {
             cache.put(event.request, resp.clone()).catch(() => {});
           }
           return resp;
         });
       })
-    )
+    ).catch(() => new Response('3D asset fetch failed', { status: 503, statusText: 'Service Unavailable' }))
   );
 });
 
