@@ -79,10 +79,10 @@
             id: 'turtle',
             name: 'Huyền Vũ Lam Thủy',
             subName: 'Huyền Vũ Thông Thái · Ký Ức Biển Sâu',
-            desc: 'Linh thú trấn thủ biển sâu, bảo vệ bền vững kiến thức dài hạn, kiên trì và bền bỉ trong chu kỳ ôn tập ngắt quãng 1-3-7.',
+            desc: 'Linh thú trấn thủ biển sâu, bảo vệ bền vững kiến thức dài hạn, kiên trì và bền bỉ theo thuật toán ôn tập ngắt quãng SM-2.',
             color: '#0284c7',
             colorGrad: 'linear-gradient(135deg, #0284c7, #06b6d4)',
-            badge: 'THỦY HỆ · CỦNG CỐ TRÍ NHỚ 1-3-7',
+            badge: 'THỦY HỆ · CỦNG CỐ TRÍ NHỚ SM-2',
             image: 'assets/images/pets/turtle_tier1.png'
         },
         fox: {

@@ -96,8 +96,53 @@
         return item;
     }
 
-    // 4. Lấy trạng thái chi tiết chu kỳ 1-3-7 của một bài
+    // 4. Lấy trạng thái chi tiết lịch ôn tập SM-2 của một bài
     function getLessonCycleStatus(lessonId) {
+        if (window.LociPersonalSchedule && typeof window.LociPersonalSchedule.computeSchedule === 'function') {
+            try {
+                const sched = window.LociPersonalSchedule.computeSchedule();
+                const ls = sched && Array.isArray(sched.lessons) ? sched.lessons.find(x => x.key === lessonId) : null;
+                if (ls) {
+                    const m1 = {
+                        label: 'Lần 1 · I(1) = 1 ngày',
+                        desc: 'Củng cố trí nhớ ban đầu',
+                        status: ls.rep >= 1 ? 'done' : (ls.isDue ? 'due' : 'pending'),
+                        text: ls.rep >= 1 ? 'Đã hoàn thành' : ls.dueText,
+                        dueAt: ls.nextReviewAt,
+                        isDone: ls.rep >= 1,
+                        isDue: ls.rep < 1 && ls.isDue
+                    };
+                    const m3 = {
+                        label: 'Lần 2 · I(2) = 3 ngày',
+                        desc: 'Ngăn sụt giảm trí nhớ',
+                        status: ls.rep >= 2 ? 'done' : (ls.rep === 1 && ls.isDue ? 'due' : 'waiting'),
+                        text: ls.rep >= 2 ? 'Đã hoàn thành' : (ls.rep === 1 ? ls.dueText : 'Chờ lần 1'),
+                        dueAt: ls.nextReviewAt,
+                        isDone: ls.rep >= 2,
+                        isDue: ls.rep === 1 && ls.isDue
+                    };
+                    const m7 = {
+                        label: `Lần ${Math.max(3, ls.rep)} · I(n) = ${ls.intervalDays} ngày`,
+                        desc: `Hệ số EF = ${Number(ls.ef).toFixed(2)}`,
+                        status: ls.rep >= 3 && !ls.isDue ? 'done' : (ls.isDue ? 'due' : 'waiting'),
+                        text: ls.isDue ? ls.dueText : `Hẹn sau ${ls.intervalDays} ngày`,
+                        dueAt: ls.nextReviewAt,
+                        isDone: ls.rep >= 3 && !ls.isDue,
+                        isDue: ls.rep >= 2 && ls.isDue
+                    };
+                    return {
+                        lessonId,
+                        hasStarted: true,
+                        currentMilestone: Math.min(3, Math.max(1, ls.rep || 1)),
+                        lastCompletedAt: ls.nextReviewAt,
+                        isAnyDue: !!ls.isDue,
+                        overallText: ls.isDue ? `Đến hạn SM-2 (${ls.dueSlot})` : `EF=${Number(ls.ef).toFixed(2)} · Hẹn sau ${ls.intervalDays} ngày`,
+                        milestones: { cycle1: m1, cycle3: m3, cycle7: m7 }
+                    };
+                }
+            } catch (_) {}
+        }
+
         const data = getCycleData();
         const item = data[lessonId];
         const now = Date.now();
@@ -107,11 +152,11 @@
                 lessonId,
                 hasStarted: false,
                 currentMilestone: 1,
-                overallText: 'Chưa bắt đầu chu kỳ 1-3-7',
+                overallText: 'Chưa bắt đầu lịch ôn SM-2',
                 milestones: {
-                    cycle1: { label: 'Ngày 1 (+24h)', desc: 'Củng cố trí nhớ ban đầu', status: 'pending', text: 'Chưa làm bài', dueAt: null },
-                    cycle3: { label: 'Ngày 3 (+72h)', desc: 'Ngăn sụt giảm trí nhớ', status: 'pending', text: 'Chờ ngày 1', dueAt: null },
-                    cycle7: { label: 'Ngày 7 (+168h)', desc: 'Khắc sâu trí nhớ dài hạn', status: 'pending', text: 'Chờ ngày 3', dueAt: null }
+                    cycle1: { label: 'Lần 1 · I(1) = 1 ngày', desc: 'Củng cố trí nhớ ban đầu', status: 'pending', text: 'Chưa làm bài', dueAt: null },
+                    cycle3: { label: 'Lần 2 · I(2) = 3 ngày', desc: 'Ngăn sụt giảm trí nhớ', status: 'pending', text: 'Chờ lần 1', dueAt: null },
+                    cycle7: { label: 'Lần n · I(n) = I(n-1)×EF', desc: 'Khắc sâu trí nhớ dài hạn', status: 'pending', text: 'Chờ lần 2', dueAt: null }
                 }
             };
         }
@@ -126,7 +171,7 @@
                 return { label, desc, status: 'done', text: 'Đã hoàn thành', dueAt: dueTime, isDone: true };
             }
             if (!prevDone) {
-                return { label, desc, status: 'pending', text: 'Chờ mốc trước', dueAt: dueTime };
+                return { label, desc, status: 'pending', text: 'Chờ lần trước', dueAt: dueTime };
             }
             const diff = dueTime - now;
             if (diff <= 0) {
@@ -140,16 +185,16 @@
             return { label, desc, status: 'waiting', text: `Còn ${days} ngày`, dueAt: dueTime };
         }
 
-        const m1 = calcMilestone(item.cycle1Done, due1, true, 'Ngày 1 (+24h)', 'Củng cố trí nhớ ban đầu');
-        const m3 = calcMilestone(item.cycle3Done, due3, item.cycle1Done, 'Ngày 3 (+72h)', 'Ngăn sụt giảm trí nhớ');
-        const m7 = calcMilestone(item.cycle7Done, due7, item.cycle3Done, 'Ngày 7 (+168h)', 'Khắc sâu trí nhớ dài hạn');
+        const m1 = calcMilestone(item.cycle1Done, due1, true, 'Lần 1 · I(1) = 1 ngày', 'Củng cố trí nhớ ban đầu');
+        const m3 = calcMilestone(item.cycle3Done, due3, item.cycle1Done, 'Lần 2 · I(2) = 3 ngày', 'Ngăn sụt giảm trí nhớ');
+        const m7 = calcMilestone(item.cycle7Done, due7, item.cycle3Done, 'Lần n · I(n) = I(n-1)×EF', 'Khắc sâu trí nhớ dài hạn');
 
-        let overallText = 'Đang trong lộ trình 1-3-7';
+        let overallText = 'Đang theo lịch ôn SM-2';
         let isAnyDue = m1.isDue || m3.isDue || m7.isDue;
-        if (m1.isDue) overallText = 'Đến hạn ôn Ngày 1 (+24h)';
-        else if (m3.isDue) overallText = 'Đến hạn ôn Ngày 3 (+72h)';
-        else if (m7.isDue) overallText = 'Đến hạn ôn Ngày 7 (+168h)';
-        else if (item.cycle7Done) overallText = 'Đã hoàn thành trọn vẹn chu kỳ 1-3-7';
+        if (m1.isDue) overallText = 'Đến hạn ôn SM-2 (Lần 1)';
+        else if (m3.isDue) overallText = 'Đến hạn ôn SM-2 (Lần 2)';
+        else if (m7.isDue) overallText = 'Đến hạn ôn SM-2 (Lần n)';
+        else if (item.cycle7Done) overallText = 'Đã củng cố vững theo SM-2';
 
         return {
             lessonId,
@@ -666,7 +711,7 @@
         <div class="cycle-137-widget">
             <div class="cycle-137-head">
                 <div class="cycle-137-title">
-                    Chu kỳ Ôn tập Ngắt quãng 1-3-7 (Ebbinghaus)
+                    Lịch Ôn tập Ngắt quãng theo Thuật toán SM-2
                 </div>
                 <div class="cycle-137-status-badge ${stat.isAnyDue ? 'is-due' : ''}">
                     ${stat.overallText}
@@ -847,11 +892,11 @@
                             </div>
                         </div>
 
-                        <!-- TÙY CHỌN 1-3-7 VÀ ÂM THANH -->
+                        <!-- TÙY CHỌN NHẮC NHỞ SM-2 VÀ ÂM THANH -->
                         <div style="display: flex; flex-direction: column; gap: 8px; padding: 2px 4px;">
                             <label style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: inherit; cursor: pointer;">
                                 <input type="checkbox" id="cfg-reminder-137" ${settings.notify137 ? 'checked' : ''} style="accent-color: #0284c7; width: 16px; height: 16px;">
-                                <span>Tự động nhắc khi có bài đến hạn chu kỳ 1-3-7</span>
+                                <span>Tự động nhắc nhở khi có bài đến hạn ôn tập (SM-2)</span>
                             </label>
                             <label style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: inherit; cursor: pointer;">
                                 <input type="checkbox" id="cfg-reminder-sound" ${settings.sound ? 'checked' : ''} style="accent-color: #0284c7; width: 16px; height: 16px;">
@@ -866,12 +911,12 @@
                         </button>
                     </div>
 
-                    <!-- CỘT PHẢI (LỘ TRÌNH 1-3-7 & NGUYÊN LÝ EBBINGHAUS) -->
+                    <!-- CỘT PHẢI (LỊCH ÔN TẬP SM-2) -->
                     <div style="display: flex; flex-direction: column; gap: 12px;">
                         <div class="loci-rem-row-card" style="padding: 13px 15px !important; flex: 1; display: flex; flex-direction: column;">
                             <div style="font-size: 11.5px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; display: flex; justify-content: space-between; align-items: center;">
-                                <span>Tình trạng chu kỳ 1-3-7 hiện tại:</span>
-                                <span style="font-size: 10px; color: #0284c7; font-weight: 700; text-transform: none;">Khoa học trí nhớ</span>
+                                <span>Tình trạng lịch ôn tập SM-2 hiện tại:</span>
+                                <span style="font-size: 10px; color: #0284c7; font-weight: 700; text-transform: none;">Thuật toán SM-2</span>
                             </div>
                             <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px;">
                                 ${lessons.map(l => {
@@ -885,7 +930,7 @@
                                 }).join('')}
                             </div>
                             <div style="background: rgba(2, 132, 199, 0.06); border: 1px solid rgba(2, 132, 199, 0.16); border-radius: 12px; padding: 10px 12px; font-size: 11.5px; color: #0369a1; line-height: 1.5; margin-top: auto;">
-                                <b>Thuật toán Ebbinghaus:</b> Ôn lại sau <b>24h</b>, <b>3 ngày</b> và <b>7 ngày</b> giúp khắc phục 80% độ dốc lãng quên tự nhiên, neo giữ kiến thức Lịch sử vào trí nhớ dài hạn.
+                                <b>Thuật toán SM-2:</b> Hệ thống tự động tính hệ số dễ nhớ (EF) và khoảng giãn cách I(n) riêng cho từng tài khoản để nhắc nhở bạn ôn tập đúng lúc trước khi quên.
                             </div>
                         </div>
                     </div>
@@ -920,7 +965,7 @@
             playChime();
             triggerWebReminder(
                 'Loci Edu - Thử nghiệm nhắc hẹn thành công!',
-                `Web đã ghi nhận giờ nhắc ${document.getElementById('cfg-reminder-time').value} và chu kỳ 1-3-7. Thông báo và âm thanh hoạt động chuẩn xác!`,
+                `Web đã ghi nhận giờ nhắc ${document.getElementById('cfg-reminder-time').value}. Hệ thống sẽ nhắc nhở bạn ôn tập đúng hạn theo thuật toán SM-2.`,
                 { actionText: 'Đã hiểu', isTest: true }
             );
         };
@@ -945,7 +990,7 @@
             if (pillTime) pillTime.textContent = enabled ? time : 'Đang tắt';
 
             closeModal();
-            showInAppToast('Đã lưu thành công!', `Web sẽ tự động nhắc bạn lúc ${time} và khi đến mốc 1-3-7.`, 'Đóng');
+            showInAppToast('Đã lưu thành công!', `Hệ thống sẽ tự động nhắc nhở bạn ôn tập lúc ${time} khi có nội dung đến hạn.`, 'Đóng');
         };
     }
 

@@ -13383,7 +13383,7 @@
             <!-- LỘ TRÌNH ÔN TẬP EBBINGHAUS (SPACED REPETITION) -->
             <div
                 style="display: flex; justify-content: space-between; align-items: center; margin-top: 40px; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
-                <h2 class="section-title" style="margin-bottom: 0;">Lộ trình Ôn tập 1-3-7</h2>
+                <h2 class="section-title" style="margin-bottom: 0;">Lộ trình Ôn tập SM-2</h2>
                 <div class="sr-date-picker">
                     <input type="date" id="sr-date-from" class="sr-date-input">
                     <span style="color: #94a3b8; font-weight: 700;">➔</span>
@@ -17480,7 +17480,7 @@
                         type: 'success',
                         badge: 'THÔNG BÁO HOẠT ĐỘNG',
                         title: 'Đã Bật Nhận Thông Báo Thành Công',
-                        message: 'Thiết bị của bạn đã được kích hoạt nhận thông báo học tập và gợi nhớ kiến thức 1-3-7 từ LOCI EDU.',
+                        message: 'Thiết bị của bạn đã được kích hoạt — LOCI EDU sẽ nhắc nhở bạn ôn tập đúng hạn.',
                         confirmText: 'Đã hiểu'
                     });
                 } else {
@@ -17619,7 +17619,7 @@
             try {
                 sessionStorage.setItem('loci_active_portal_tab', tabName);
                 const tabTitles = {
-                    overview: 'Trang chủ - Tổng quan tiến độ & Lộ trình 1-3-7',
+                    overview: 'Trang chủ - Tổng quan tiến độ & Lịch ôn tập SM-2',
                     spaces: 'Phòng 360° tự chụp',
                     ai: 'Gia sư AI Loci',
                     review: 'Thẻ ôn tập Loci (Spaced Repetition)',
@@ -17767,7 +17767,7 @@
                 if (window.LociReminder137 && typeof window.LociReminder137.openReminderModal === 'function') {
                     window.LociReminder137.openReminderModal();
                 } else {
-                    alert('Hệ thống nhắc hẹn ôn tập 1-3-7 (Ebbinghaus) đang hoạt động!');
+                    alert('Hệ thống nhắc nhở ôn tập theo thuật toán SM-2 đang hoạt động!');
                 }
             });
         }
@@ -17844,21 +17844,28 @@
                 { id: 'bai_8', name: 'Bài 8: Kháng chiến chống Mỹ (1954 - 1975) — 10 trạm Loci' }
             ];
 
+            const liveSched = (window.LociPersonalSchedule && typeof window.LociPersonalSchedule.computeSchedule === 'function')
+                ? window.LociPersonalSchedule.computeSchedule() : null;
+
             availableLessons.forEach(l => {
-                if (isLessonLearned(l.id)) {
+                const sm2Ls = liveSched && Array.isArray(liveSched.lessons) ? liveSched.lessons.find(x => x.key === l.id) : null;
+                if (isLessonLearned(l.id) || sm2Ls) {
                     let stat = null;
                     if (window.LociReminder137 && typeof window.LociReminder137.getLessonCycleStatus === 'function') {
                         stat = window.LociReminder137.getLessonCycleStatus(l.id);
                     }
-                    const isDue = stat ? stat.isAnyDue : false;
+                    const isDue = sm2Ls ? sm2Ls.isDue : (stat ? stat.isAnyDue : false);
+                    const dueTs = sm2Ls ? new Date(sm2Ls.nextReviewAt) : (isDue ? new Date(today) : new Date(today.getTime() + 86400000 * 2));
                     tasks.push({
                         id: 'sr_' + l.id,
                         lessonId: l.id,
                         name: l.name,
-                        dueDate: isDue ? new Date(today) : new Date(today.getTime() + 86400000 * 2),
+                        dueDate: dueTs,
+                        ef: sm2Ls ? Number(sm2Ls.ef).toFixed(2) : '2.50',
+                        intervalDays: sm2Ls ? sm2Ls.intervalDays : 1,
                         level: stat ? stat.currentMilestone : 1,
                         status: isDue ? 'today' : 'upcoming',
-                        memory: isDue ? 60 : 100
+                        memory: sm2Ls ? sm2Ls.masteryPct : (isDue ? 60 : 100)
                     });
                 }
             });
@@ -17925,7 +17932,9 @@
             listEl.innerHTML = filteredTasks.map(t => {
                 const isOver = t.status === 'overdue';
                 const isToday = t.status === 'today';
-                const levelStr = t.level === 1 ? 'Mốc 1 ngày' : (t.level === 2 ? 'Mốc 3 ngày' : 'Mốc 7 ngày');
+                const levelStr = t.ef
+                    ? `Thuật toán SM-2 · EF ${t.ef} · Chu kỳ I=${t.intervalDays || 1} ngày`
+                    : `Thuật toán SM-2 · Lần ${t.level || 1}`;
                 const badgeClass = t.status;
                 const badgeText = isOver ? 'Quá hạn' : (isToday ? 'Đến hạn hôm nay' : 'Sắp tới');
 
@@ -17958,7 +17967,7 @@
                 if (typeof window.LociMentor !== 'undefined') {
                     const overCount = filteredTasks.filter(t => t.status === 'overdue' || t.status === 'today').length;
                     if (overCount > 0) {
-                        window.LociMentor.say(`Theo Ebbinghaus, bạn đang có ${overCount} bài Loci đến hạn ôn tập trong tuần này. Hãy làm bài kiểm tra để đẩy trí nhớ lên dài hạn nhé!`, 'warning');
+                        window.LociMentor.say(`Theo thuật toán SM-2, bạn đang có ${overCount} bài Loci đến hạn ôn tập. Hãy ôn tập ngay để củng cố trí nhớ dài hạn nhé!`, 'warning');
                     }
                 }
             }, 1000);
@@ -24211,7 +24220,7 @@
                                 khoản</span>
                         </div>
                         <p style="font-size: 13px; color: #64748b; margin: 3px 0 0 0;">Cảnh báo phòng thi, thư xin lỗi
-                            từ BQT &amp; Lịch nhắc ôn tập 1-3-7</p>
+                            từ BQT &amp; Lịch nhắc nhở ôn tập SM-2</p>
                     </div>
                 </div>
                 <button type="button" class="sys-notice-close-btn" onclick="window.closeAccountNotificationsModal()"
@@ -24284,10 +24293,10 @@
                     {
                         id: 'notif_ebbinghaus_1',
                         type: 'reminder',
-                        title: '⏰ Lịch nhắc ôn tập chu kỳ 1-3-7 (Ebbinghaus)',
-                        desc: 'Đã đến hạn củng cố Bài 6: Cách mạng tháng Tám (1945). Ôn tập 5 phút ngay bây giờ để giữ tỷ lệ ghi nhớ dài hạn trên 92%.',
+                        title: 'Lịch nhắc nhở ôn tập (Thuật toán SM-2)',
+                        desc: 'Đã đến hạn củng cố Bài 6: Cách mạng tháng Tám (1945) theo lịch SM-2. Ôn tập 5 phút ngay bây giờ để giữ tỷ lệ ghi nhớ dài hạn trên 92%.',
                         time: 'Đến hạn hôm nay',
-                        badgeText: 'ÔN TẬP 1-3-7',
+                        badgeText: 'NHẮC ÔN SM-2',
                         badgeClass: 'badge-info',
                         isRead: false,
                         actionText: '🧠 Ôn tập ngay',
@@ -24602,7 +24611,7 @@
                 badgeBg: '#e0f2fe',
                 badgeColor: '#0369a1',
                 badgeBorder: '#bae6fd',
-                desc: 'Linh thú trấn thủ biển sâu, bảo vệ bền vững kiến thức dài hạn, kiên trì và bền bỉ trong chu kỳ ôn tập ngắt quãng 1-3-7.',
+                desc: 'Linh thú trấn thủ biển sâu, bảo vệ bền vững kiến thức dài hạn, kiên trì và bền bỉ theo thuật toán ôn tập ngắt quãng SM-2.',
                 perk: 'Củng cố trí nhớ dài hạn Spaced Repetition vững chắc',
                 tiers: [
                     { level: 1, name: 'Cấp 1: Sơ sinh', sub: 'Trứng thần lam thủy nứt vỏ', minXp: 0, img: 'assets/images/pets/turtle_tier1.png' },
@@ -24662,8 +24671,8 @@
                 badgeBg: '#ffedd5',
                 badgeColor: '#ea580c',
                 badgeBorder: '#fed7aa',
-                desc: 'Biểu trưng cho ý chí kiên định và ngọn lửa nhiệt huyết tri thức lịch sử, giúp củng cố ký ức dài hạn theo chu kỳ 1-3-7.',
-                perk: 'Hồi sinh câu hỏi sai & Củng cố ký ức 1-3-7',
+                desc: 'Biểu trưng cho ý chí kiên định và ngọn lửa nhiệt huyết tri thức lịch sử, giúp củng cố ký ức dài hạn theo thuật toán SM-2.',
+                perk: 'Hồi sinh câu hỏi sai & Củng cố ký ức SM-2',
                 tiers: [
                     { level: 1, name: 'Cấp 1: Sơ sinh', sub: 'Trứng phượng hoàng lửa', minXp: 0, img: 'assets/images/pets/phoenix_tier1.png' },
                     { level: 2, name: 'Cấp 2: Tập đi / Ấu thơ', sub: 'Vỗ cánh ngọn lửa nhỏ', minXp: 50, img: 'assets/images/pets/phoenix_tier2.png' },

@@ -587,9 +587,9 @@
     }
 
     function sendWelcomeNotification() {
-      var title = '🎉 LOCI EDU đã bật thông báo!';
+      var title = 'LOCI EDU đã bật thông báo';
       var opts = {
-        body: 'Hệ thống sẽ nhắc bạn ôn tập Lịch sử 12 theo chu kỳ vàng 1-3-7.',
+        body: 'Hệ thống sẽ nhắc nhở bạn ôn tập Lịch sử 12 theo thuật toán SM-2.',
         icon: '/assets/images/pwa-icon-192.png?v=3',
         badge: '/assets/images/pwa-icon-192.png?v=3',
         tag: 'loci-edu-welcome'
