@@ -12887,7 +12887,7 @@
         }
     </style>
     <script src="app/loci_account_manager.js"></script>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit" async defer></script>
+    <!-- Turnstile được tải theo nhu cầu khi mở cửa sổ Đăng nhập / Đăng ký để không làm chậm trang chủ -->
     <style>
         /* Responsive mascot dashboard matching user screenshot */
         .mascot-dash-grid {
@@ -15145,6 +15145,16 @@
                     notice.innerHTML = '<span style="color:#b45309;">(Chế độ mở tệp file:// — Google Chrome chặn iframe Cloudflare do CORS tệp cục bộ. Để nạp widget Cloudflare máy chủ thật, vui lòng mở qua http://localhost:8080)</span>';
                 }
                 return;
+            }
+
+            if (!window.turnstile && !window._turnstileScriptLoading) {
+                window._turnstileScriptLoading = true;
+                const ts = document.createElement('script');
+                ts.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit';
+                ts.async = true;
+                ts.defer = true;
+                ts.onerror = () => { window._turnstileLoadFailed = true; };
+                document.head.appendChild(ts);
             }
 
             setTimeout(() => {

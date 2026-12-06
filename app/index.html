@@ -169,10 +169,7 @@
           if (isCors) l.crossOrigin = 'anonymous';
           document.head.appendChild(l);
         };
-        addPreload('/' + roomFile, 'fetch', false);
-        addPreload('/libs/meshopt/meshopt_decoder.module.js', 'script', false);
-        addPreload('/libs/draco/draco_wasm_wrapper.js', 'script', false);
-        addPreload('/libs/draco/draco_decoder.wasm', 'fetch', false);
+        addPreload('/' + roomFile, 'fetch', true);
       } catch (_) {}
     })();
   </script>
@@ -7014,7 +7011,8 @@
         group.position.set(locus.pos[0], 0, locus.pos[2]);
 
         const isBai6 = (!EFFECTIVE_LESSON_KEY || EFFECTIVE_LESSON_KEY === 'bai_6');
-        let sObj = null;
+        const buildStationSObj = () => {
+          let sObj = null;
         
         if (isBai6) {
           if (realOrder === 1 && typeof buildTrueLociStation1 === 'function') {
@@ -7086,9 +7084,13 @@
             sObj = buildCleanEmptyStation(locus, realOrder);
           }
         }
-        
+        return sObj;
+        };
 
-        if (sObj) {
+        const attachStationObj = () => {
+          if (group.userData.stationRoot) return group.userData.stationRoot;
+          const sObj = buildStationSObj();
+          if (!sObj) return null;
           group.add(sObj);
           group.userData.stationArtefact = sObj;
           group.stationArtefact = sObj;
@@ -7115,26 +7117,45 @@
           }
           group.userData.modelsGroup = mGroup;
           group.userData.stationRoot = sObj;
-          group.userData.id = locus.id;
-          group.userData.order = realOrder;
-          group.userData.name = locus.name;
-          group.userData._fixedPos = new THREE.Vector3(group.position.x, 0, group.position.z);
-
-          const isStudyOnly = (typeof IS_TOUR_SPACE_MODE !== 'undefined' && !IS_TOUR_SPACE_MODE);
-          let studyBadgeSprite = null;
-          if (isStudyOnly) {
-            const isRev = Boolean(window.LociStudyObjects && typeof window.LociStudyObjects.isRevealed === 'function' && window.LociStudyObjects.isRevealed(locus.id));
-            sObj.visible = isRev;
-            if (mGroup) mGroup.visible = isRev;
-            studyBadgeSprite = createNumberBadgeSprite(realOrder, markerColorStr, 1.12, isRev ? 0.52 : 0.74);
-            studyBadgeSprite.userData = { id: locus.id, order: realOrder, name: locus.name, status: locus.status };
-            group.add(studyBadgeSprite);
-            group.userData.numberBadge = studyBadgeSprite;
-          }
 
           // Đăng ký nhóm mô hình trạm vào registry chống rò rỉ VRAM (tự dispose bản cũ nếu trùng id)
           if (typeof registerStationModel === 'function' && mGroup) {
             registerStationModel(locus.id, mGroup);
+          }
+
+          if (group.userData.modelHitbox) {
+            group.userData.modelHitbox.position.set(sObj.position.x, 1.25, sObj.position.z);
+          }
+          return sObj;
+        };
+
+        const isStudyOnly = (typeof IS_TOUR_SPACE_MODE !== 'undefined' && !IS_TOUR_SPACE_MODE);
+        const isRev = Boolean(isStudyOnly && window.LociStudyObjects && typeof window.LociStudyObjects.isRevealed === 'function' && window.LociStudyObjects.isRevealed(locus.id));
+
+        group.userData.id = locus.id;
+        group.userData.order = realOrder;
+        group.userData.name = locus.name;
+        group.userData._fixedPos = new THREE.Vector3(group.position.x, 0, group.position.z);
+
+        // Chế độ Học tập: KHÔNG tải/dựng sẵn toàn bộ ~25 GLB các trạm ẩn lúc khởi động;
+        // Chỉ tạo số hiệu + hitbox nhẹ, và chỉ dựng model trạm khi học sinh ấn vào số mốc đó!
+        if (!isStudyOnly || isRev) {
+          const builtObj = attachStationObj();
+          if (builtObj && isStudyOnly) {
+            builtObj.visible = isRev;
+            if (group.userData.modelsGroup) group.userData.modelsGroup.visible = isRev;
+          }
+        } else {
+          group.userData._buildStationFn = attachStationObj;
+        }
+
+        if (group.userData.stationRoot || group.userData._buildStationFn) {
+          let studyBadgeSprite = null;
+          if (isStudyOnly) {
+            studyBadgeSprite = createNumberBadgeSprite(realOrder, markerColorStr, 1.12, isRev ? 0.52 : 0.74);
+            studyBadgeSprite.userData = { id: locus.id, order: realOrder, name: locus.name, status: locus.status };
+            group.add(studyBadgeSprite);
+            group.userData.numberBadge = studyBadgeSprite;
           }
 
           // Tạo Hitbox vô hình siêu nhẹ (Cylinder 12 mặt = 24 tam giác) để Raycaster kiểm tra tức thì
@@ -7153,8 +7174,10 @@
           if (isStudyOnly) {
             const mHitGeo = new THREE.CylinderGeometry(1.55, 1.55, 2.5, 12);
             const mHitMesh = new THREE.Mesh(mHitGeo, hitboxMat);
-            mHitMesh.position.set(sObj.position.x, 1.25, sObj.position.z);
-            mHitMesh.visible = sObj.visible;
+            const sx = group.userData.stationRoot ? group.userData.stationRoot.position.x : 0;
+            const sz = group.userData.stationRoot ? group.userData.stationRoot.position.z : 0;
+            mHitMesh.position.set(sx, 1.25, sz);
+            mHitMesh.visible = isRev;
             mHitMesh.userData = { id: locus.id, order: realOrder, name: locus.name, status: locus.status };
             mHitMesh.name = 'station_model_hitbox_' + realOrder;
             group.add(mHitMesh);
@@ -13328,6 +13351,14 @@
     window.lociList = lociList;
     window.marker3DObjects = marker3DObjects;
     window.openLocusModal = openLocusModal;
+    window.ensureStudyStationBuilt = function (marker) {
+      if (marker && marker.userData && typeof marker.userData._buildStationFn === 'function') {
+        const fn = marker.userData._buildStationFn;
+        marker.userData._buildStationFn = null;
+        return fn();
+      }
+      return marker && marker.userData ? marker.userData.stationRoot : null;
+    };
     // Hàm khôi phục vị trí mặc định của Bài 6 nếu người dùng muốn làm lại từ đầu
     window.resetCurrentLessonPositionsToDefault = function () {
       try {

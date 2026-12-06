@@ -78,58 +78,105 @@
     } catch (_) { }
   }
 
-  // 2. PHÁT HIỆN ĐANG LÀM ĐỀ THI ĐỂ CHẶN TUYỆT ĐỐI (EXAM SHIELD)
-  function isExamActive() {
+  // 2. PHÁT HIỆN ĐANG LÀM ĐỀ THI / QUIZ / ĐẤU TRƯỜNG ĐỂ CHẶN TUYỆT ĐỐI (EXAM SHIELD)
+  function isElementVisible(win, el) {
+    if (!el) return false;
+    if (el.hidden) return false;
+    if (el.getAttribute && el.getAttribute('aria-hidden') === 'true') return false;
     try {
-      const path = (window.location.pathname || '').toLowerCase();
-      const href = (window.location.href || '').toLowerCase();
+      const styleAttr = (el.style && el.style.display) ? el.style.display.toLowerCase() : '';
+      if (styleAttr === 'none') return false;
+      const cs = win.getComputedStyle ? win.getComputedStyle(el) : null;
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0')) return false;
+      return true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  function checkWindowExamActive(win, visited) {
+    if (!win || visited.has(win)) return false;
+    visited.add(win);
+    try {
+      const loc = win.location || {};
+      const path = String(loc.pathname || '').toLowerCase();
+      const href = String(loc.href || '').toLowerCase();
 
       // 1. URL chứa từ khóa đề thi / giấy thi / kiểm tra
       if (path.includes('de_thi') || href.includes('de_thi') || path.includes('giay-thi') || href.includes('giay-thi') || path.includes('kiem_tra') || href.includes('kiem_tra')) {
         return true;
       }
 
-      // 2. Biến cờ toàn cục báo đang thi
-      if (window.isExamActive === true || window.__LOCI_EXAM_ACTIVE === true) {
+      // 2. Biến cờ toàn cục & các Engine thi / đấu trường / kiểm tra 3D
+      if (
+        win._lociExamActive === true ||
+        win.isExamActive === true ||
+        win.__LOCI_EXAM_ACTIVE === true ||
+        win.__LOCI_QUIZ_ACTIVE === true ||
+        win.activePortalTab === 'exam' ||
+        (win.OlympiaLociEngine && (win.OlympiaLociEngine.active || win.OlympiaLociEngine.isExamLockActive)) ||
+        (win.ArenaDuelEngine && win.ArenaDuelEngine.active) ||
+        (win.Model3DExamEngine && win.Model3DExamEngine.active) ||
+        (win.LociModel3DExam && win.LociModel3DExam.active) ||
+        (win.OlympiaAudio && win.OlympiaAudio.isExamLockActive)
+      ) {
         return true;
       }
 
       // 3. Cờ trong localStorage
-      if (localStorage.getItem('loci_exam_in_progress') === 'true') {
-        return true;
-      }
+      try {
+        if (win.localStorage && win.localStorage.getItem('loci_exam_in_progress') === 'true') {
+          return true;
+        }
+      } catch (_) {}
 
-      // 4. Tab đang mở là tab Đề thi THPT
-      if (typeof window.activePortalTab !== 'undefined' && window.activePortalTab === 'exam') {
-        return true;
-      }
-      const examNavActive = document.querySelector('.nav-item.active[data-tab="exam"], [data-tab="exam"].active');
-      if (examNavActive) {
-        return true;
-      }
+      const doc = win.document;
+      if (doc) {
+        if (doc.documentElement && doc.documentElement.getAttribute('data-loci-exam-active') === 'true') return true;
+        if (doc.body && doc.body.getAttribute('data-loci-exam-active') === 'true') return true;
 
-      // 5. Iframe app-frame đang nạp đề thi
-      const appFrame = document.getElementById('app-frame');
-      if (appFrame && appFrame.src) {
-        const fsrc = appFrame.src.toLowerCase();
-        if (fsrc.includes('de_thi') || fsrc.includes('giay-thi') || fsrc.includes('kiem_tra')) return true;
-      }
+        // 4. Tab đang mở là tab Đề thi THPT
+        if (doc.querySelector('.nav-item.active[data-tab="exam"], [data-tab="exam"].active')) {
+          return true;
+        }
 
-      // 6. Kiểm tra từ cửa sổ cha (window.top) nếu đang nằm trong iframe
-      if (window.top && window.top !== window.self) {
-        const topHref = (window.top.location.href || '').toLowerCase();
-        if (topHref.includes('de_thi') || topHref.includes('giay-thi') || topHref.includes('kiem_tra')) return true;
-        if (window.top.isExamActive === true || window.top.__LOCI_EXAM_ACTIVE === true) return true;
-        if (window.top.activePortalTab === 'exam') return true;
-        const topExamNav = window.top.document.querySelector('.nav-item.active[data-tab="exam"], [data-tab="exam"].active');
-        if (topExamNav) return true;
-        const topFrame = window.top.document.getElementById('app-frame');
-        if (topFrame && topFrame.src) {
-          const tfsrc = topFrame.src.toLowerCase();
-          if (tfsrc.includes('de_thi') || tfsrc.includes('giay-thi') || tfsrc.includes('kiem_tra')) return true;
+        // 5. Modal thi / thử thách / đấu trường đang hiển thị
+        const modalEls = doc.querySelectorAll(
+          '.exam-modal, #exam-overlay, #olympia-modal, #olympia-modal-overlay, #arena-duel-modal, #surprise-recall-modal, [data-loci-exam-active="true"], .m3d-exam-wrapper'
+        );
+        for (let i = 0; i < modalEls.length; i++) {
+          if (isElementVisible(win, modalEls[i])) return true;
+        }
+
+        // 6. Đang trong phiên làm bài/flashcard ở review.html
+        if (path.includes('review.html') || href.includes('review.html')) {
+          const quizEls = doc.querySelectorAll('.session-top, .flip-card-stage, #typein-input, #cloze-actions, #pauseModal');
+          for (let i = 0; i < quizEls.length; i++) {
+            if (isElementVisible(win, quizEls[i])) return true;
+          }
+        }
+
+        // 7. Iframe app-frame đang mở đề thi hoặc phiên quiz
+        const appFrame = doc.getElementById('app-frame');
+        if (appFrame && isElementVisible(win, appFrame) && (!appFrame.parentElement || isElementVisible(win, appFrame.parentElement))) {
+          const fsrc = String(appFrame.getAttribute('src') || appFrame.src || '').toLowerCase();
+          if (fsrc.includes('de_thi') || fsrc.includes('giay-thi') || fsrc.includes('kiem_tra')) return true;
+          try {
+            if (appFrame.contentWindow && checkWindowExamActive(appFrame.contentWindow, visited)) {
+              return true;
+            }
+          } catch (_) {}
         }
       }
     } catch (_) { }
+    return false;
+  }
+
+  function isExamActive() {
+    const visited = new Set();
+    try { if (checkWindowExamActive(window, visited)) return true; } catch (_) {}
+    try { if (window.parent && window.parent !== window && checkWindowExamActive(window.parent, visited)) return true; } catch (_) {}
+    try { if (window.top && window.top !== window && checkWindowExamActive(window.top, visited)) return true; } catch (_) {}
     return false;
   }
 
@@ -1112,7 +1159,7 @@
       this.autoDismissTimer = null;
 
       this.initActivityTracker();
-      this.scheduleNextCheck(10 * 1000); // Lần kiểm tra đầu tiên sau 10s mở trang (phản xạ nhanh)
+      this.scheduleNextCheck(45 * 1000); // Đợi ổn định trang / đăng nhập / tải phòng 3D trước khi gợi ý
     }
 
     initActivityTracker() {
@@ -1302,6 +1349,19 @@
         return false;
       }
 
+      if (!force) {
+        const heroGateActive = document.body && document.body.classList.contains('gate-active');
+        const authModal = document.getElementById('cloud-modal');
+        const authModalOpen = authModal && (authModal.classList.contains('active') || authModal.style.display === 'flex');
+        const studioLoader = document.getElementById('loader-overlay');
+        const studioStillLoading = studioLoader && !studioLoader.classList.contains('hidden');
+        const notLoggedInPortal = !window.roomMesh && typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn();
+        if (heroGateActive || authModalOpen || studioStillLoading || notLoggedInPortal) {
+          this.scheduleNextCheck(30 * 1000);
+          return false;
+        }
+      }
+
       if (!force && Date.now() < this.snoozedUntil) {
         this.scheduleNextCheck(Math.max(30000, this.snoozedUntil - Date.now()));
         return false;
@@ -1422,6 +1482,7 @@
 
     // GIAO DIỆN THỬ THÁCH MÔ HÌNH 3D BẤT CHỢT (ACTIVE RECALL TYPE-IN)
     render3DModelSurpriseCard(item) {
+      if (isExamActive()) return;
       const existing = document.getElementById('loci-surprise-wrapper');
       if (existing) existing.remove();
 
@@ -1455,7 +1516,7 @@
             <div class="loci-surprise-badge-group">
               <span class="loci-surprise-pill-title" style="background:rgba(245,158,11,0.2); border-color:#f59e0b; color:#fbbf24;">
                 <span class="pulse-dot" style="background:#fbbf24; box-shadow:0 0 8px #fbbf24;"></span>
-                <span>Thử thách 3D Bất chợt</span>
+                <span>🚨 Thử thách 3D Bất chợt</span>
               </span>
               <span class="loci-surprise-status-badge vague" style="background:rgba(56,189,248,0.18); color:#38bdf8; border-color:rgba(56,189,248,0.35);">
                 Active Recall Type-in
@@ -1465,7 +1526,7 @@
           </div>
 
           <div class="loci-surprise-meta-sub" style="color:#d97706; font-weight:700; margin-bottom:8px;">
-            <span>${lessonName}</span> • <span style="color:#0284c7;">Mô hình: ${item.modelName}</span>
+            <span>🏛️ ${lessonName}</span> • <span style="color:#0284c7;">Mô hình: ${item.modelName}</span>
           </div>
 
           <div class="loci-surprise-3d-body">
@@ -1491,7 +1552,7 @@
                 </div>
               </model-viewer>
               <div style="position:absolute; bottom:5px; left:6px; right:6px; display:flex; justify-content:space-between; align-items:center; font-size:9.5px; color:#cbd5e1; pointer-events:none;">
-                <span style="background:rgba(0,0,0,0.65); padding:2px 6px; border-radius:6px; border:1px solid rgba(255,255,255,0.15);">Xoay 360°</span>
+                <span style="background:rgba(0,0,0,0.65); padding:2px 6px; border-radius:6px; border:1px solid rgba(255,255,255,0.15);">🔄 Xoay 360°</span>
                 <span style="background:rgba(56,189,248,0.25); color:#38bdf8; padding:2px 6px; border-radius:6px; border:1px solid rgba(56,189,248,0.4); font-weight:700;">3D GLB</span>
               </div>
             </div>
@@ -1525,7 +1586,7 @@
                     justify-content:center;
                     gap:4px;
                   " title="Xem gợi ý nếu gặp khó khăn">
-                    <span>Gợi ý</span>
+                    <span>💡 Gợi ý</span>
                   </button>
                 </div>
                 <div id="loci-hint-text" style="display:none; font-size:12px; color:#92400e; background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); padding:7px 10px; border-radius:10px; margin-top:4px;">
@@ -1647,6 +1708,7 @@
 
     // GIAO DIỆN CÂU HỎI: CHỈ GỒM "CHỌN ĐÁP ÁN ĐÚNG" HOẶC "GÕ ĐIỀN"
     renderSurpriseCard(q, state) {
+      if (isExamActive()) return;
       const existing = document.getElementById('loci-surprise-wrapper');
       if (existing) existing.remove();
 
@@ -1874,17 +1936,30 @@
 
   // Khởi tạo Singleton toàn cục
   window.LociSurpriseRecall = new SurpriseRecallService();
+  window.LociSurpriseRecall.isExamActive = isExamActive;
+
+  window.addEventListener('loci:exam-started', () => {
+    if (window.LociSurpriseRecall && window.LociSurpriseRecall.activeCardEl) {
+      window.LociSurpriseRecall.removeSpatialSpotlight();
+      window.LociSurpriseRecall.dismissCard(15);
+    }
+    const existing = document.getElementById('loci-surprise-wrapper');
+    if (existing) existing.remove();
+  });
 
 
   // KÍCH HOẠT THỬ THÁCH MÔ HÌNH 3D BẤT CHỢT TOÀN CỤC (PHÍM TẮT T HOẶC GỌI TỪ NÚT HUD)
   window.trigger3DModelSurpriseRecall = function (forceItem = null) {
+    if (isExamActive()) return false;
     if (window.LociSurpriseRecall) {
-      window.LociSurpriseRecall.attemptSurprisePop(true, forceItem);
+      return window.LociSurpriseRecall.attemptSurprisePop(true, forceItem);
     }
+    return false;
   };
 
   window.addEventListener('keydown', (e) => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (isExamActive()) return;
     if (e.key === 't' || e.key === 'T') {
       e.preventDefault();
       window.trigger3DModelSurpriseRecall();

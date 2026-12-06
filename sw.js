@@ -1,5 +1,17 @@
 // LOCI EDU Service Worker — Enables PWA Installability ("Add to Home Screen"), Push Notifications & 3D Asset Cache
-const ASSETS_CACHE = 'loci-3d-assets-v10';
+const ASSETS_CACHE = 'loci-3d-assets-v11';
+const examActiveClientIds = new Set();
+
+self.addEventListener('message', (event) => {
+  if (!event.data || !event.source) return;
+  if (event.data.type === 'LOCI_EXAM_STATE') {
+    if (event.data.active) {
+      examActiveClientIds.add(event.source.id);
+    } else {
+      examActiveClientIds.delete(event.source.id);
+    }
+  }
+});
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -62,12 +74,21 @@ self.addEventListener('push', (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      icon: '/assets/images/pwa-icon-192.png?v=3',
-      badge: '/assets/images/pwa-icon-192.png?v=3',
-      tag: 'loci-edu-reminder',
-      data: { url: payload.url || '/' }
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      const hasActiveExamClient = clientList.some((c) => {
+        const isVisible = c.focused || c.visibilityState === 'visible';
+        if (!isVisible) return false;
+        const url = String(c.url || '').toLowerCase();
+        return examActiveClientIds.has(c.id) || url.includes('de_thi') || url.includes('giay-thi') || url.includes('kiem_tra');
+      });
+      if (hasActiveExamClient) return;
+      return self.registration.showNotification(payload.title, {
+        body: payload.body,
+        icon: '/assets/images/pwa-icon-192.png?v=3',
+        badge: '/assets/images/pwa-icon-192.png?v=3',
+        tag: 'loci-edu-reminder',
+        data: { url: payload.url || '/' }
+      });
     })
   );
 });

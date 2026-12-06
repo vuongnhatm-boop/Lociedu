@@ -329,6 +329,9 @@
       var unlocked = isOrderUnlocked(order);
 
       m.visible = true;
+      if (isShown && !m.userData.stationRoot && typeof window.ensureStudyStationBuilt === 'function') {
+        try { window.ensureStudyStationBuilt(m); } catch (_) {}
+      }
       if (m.userData.stationRoot) {
         m.userData.stationRoot.visible = isShown;
         m.userData.stationRoot.position.set(off.x, 0, off.z);
@@ -417,6 +420,9 @@
 
     state.revealed.add(locusId);
     state.focusedLocusId = locusId;
+    if (marker && typeof window.ensureStudyStationBuilt === 'function') {
+      try { window.ensureStudyStationBuilt(marker); } catch (_) {}
+    }
     if (binding && Array.isArray(binding.pos) && marker) {
       marker.position.set(binding.pos[0], binding.pos[1], binding.pos[2]);
       if (marker.userData) marker.userData._fixedPos = new ctx.THREE.Vector3(binding.pos[0], 0, binding.pos[2]);

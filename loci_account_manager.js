@@ -539,7 +539,9 @@
       } catch (_) {}
     },
 
-    loadSession() {
+    loadSession(opts) {
+      const silent = !!(opts && opts.silent);
+      const prevUid = this._currentUser ? (this._currentUser.uid || this._currentUser.username || '') : null;
       try {
         let sessionActive = false;
         if (typeof localStorage !== 'undefined') {
@@ -558,7 +560,7 @@
 
         if (!sessionActive) {
           this._currentUser = null;
-          this._notify(null);
+          if (!silent && prevUid !== null) this._notify(null);
           return null;
         }
 
@@ -578,7 +580,7 @@
               const restoredProfile = this._normalizeProfile(target);
               this._currentUser = restoredProfile;
               this._persistAll(restoredProfile);
-              this._notify(restoredProfile);
+              if (!silent && prevUid !== (restoredProfile.uid || restoredProfile.username || '')) this._notify(restoredProfile);
               return restoredProfile;
             }
           } catch (_) {}
@@ -586,7 +588,7 @@
 
         if (!raw) {
           this._currentUser = null;
-          this._notify(null);
+          if (!silent && prevUid !== null) this._notify(null);
           return null;
         }
 
@@ -594,7 +596,8 @@
         if (parsed && (parsed.uid || parsed.username || parsed.displayName)) {
           this._currentUser = this._normalizeProfile(parsed);
           this._persistAll(this._currentUser);
-          this._notify(this._currentUser);
+          const nextUid = this._currentUser.uid || this._currentUser.username || '';
+          if (!silent && prevUid !== nextUid) this._notify(this._currentUser);
           return this._currentUser;
         }
       } catch (err) {
@@ -911,13 +914,13 @@
 
     isLoggedIn() {
       if (this._currentUser) return true;
-      const user = this.loadSession();
+      const user = this.loadSession({ silent: true });
       return !!(user && user.uid);
     },
 
     getUser() {
       if (!this._currentUser) {
-        this.loadSession();
+        this.loadSession({ silent: true });
       }
       return this._currentUser;
     },
@@ -1314,7 +1317,7 @@
           this._persistAll(u);
           this._notify(u);
           if (typeof global.showToast === 'function') {
-            global.showToast('Vinh danh: Bạn đã hoàn thành tất cả bài học và mở khóa toàn bộ thành tích vàng!', 'success', 6000);
+            global.showToast('🎉 Vinh danh: Bạn đã hoàn thành tất cả bài học và mở khóa toàn bộ thành tích vàng!', 'success', 6000);
           }
         }
         return true;
@@ -1341,11 +1344,17 @@
     },
 
     _notify(user) {
-      this._listeners.forEach(fn => {
-        try { fn(user); } catch (e) { console.error(e); }
-      });
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('loci:auth:change', { detail: { user } }));
+      if (this._isNotifying) return;
+      this._isNotifying = true;
+      try {
+        this._listeners.forEach(fn => {
+          try { fn(user); } catch (e) { console.error(e); }
+        });
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('loci:auth:change', { detail: { user } }));
+        }
+      } finally {
+        this._isNotifying = false;
       }
     }
   };
