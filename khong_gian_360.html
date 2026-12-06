@@ -79,6 +79,8 @@
         body.loci-clean-view #loci-mobile-dock,
         body.loci-clean-view .loci-mentor-container,
         body.loci-clean-view .loci-mentor-bubble,
+        body.loci-clean-view #lm-root,
+        body.loci-clean-view #shared-space-banner,
         body.loci-clean-view #loci-remote-badge {
             display: none !important;
         }
@@ -2552,6 +2554,41 @@ function _decodeGeminiKey(s) {
                 bottom: 74px !important;
             }
         }
+
+        /* Đảm bảo bố cục hài hòa cho màn hình ngang thấp (điện thoại xoay ngang / tablet chia đôi) */
+        @media (max-height: 540px) and (max-width: 1024px) {
+            #bdt-svg-overlay { display: none !important; }
+            #bdt-stage-wrap {
+                position: fixed !important;
+                left: 50% !important;
+                right: auto !important;
+                top: 44px !important;
+                bottom: auto !important;
+                height: calc(var(--loci-vh, 100dvh) - 96px) !important;
+                max-height: calc(var(--loci-vh, 100dvh) - 96px) !important;
+                transform: translateX(-50%) !important;
+                width: min(760px, calc(100vw - 24px)) !important;
+                max-width: calc(100vw - 24px) !important;
+                display: grid !important;
+                grid-template-columns: minmax(0, 1.5fr) minmax(150px, 0.85fr) !important;
+                grid-template-rows: auto minmax(0, 1fr) auto !important;
+                grid-template-areas: "title photo" "step photo" "kw photo" !important;
+                gap: 5px 10px !important;
+                align-items: stretch !important;
+                align-content: stretch !important;
+                overflow: hidden !important;
+            }
+            #bdt-title-pill { grid-area: title !important; position: relative !important; inset: auto !important; width: 100% !important; max-width: 100% !important; padding: 5px 11px !important; border-radius: 12px !important; }
+            #bdt-step-card { grid-area: step !important; position: relative !important; inset: auto !important; width: 100% !important; max-width: 100% !important; min-height: 0 !important; max-height: 100% !important; overflow-y: auto !important; padding: 8px 11px !important; border-radius: 14px !important; }
+            .bdt-step-icon { display: none !important; }
+            #bdt-keyword-box { grid-area: kw !important; position: relative !important; inset: auto !important; width: 100% !important; max-width: 100% !important; padding: 5px 10px !important; border-radius: 12px !important; }
+            #bdt-pure-photo-wrap { grid-area: photo !important; position: relative !important; width: 100% !important; height: 100% !important; min-height: 0 !important; max-height: 100% !important; border-radius: 14px !important; }
+            #bdt-stage-wrap > .bdt-close-pill { top: 6px !important; right: 6px !important; width: 26px !important; height: 26px !important; font-size: 12px !important; z-index: 25 !important; }
+            #bdt-action-bar { position: fixed !important; left: 50% !important; top: auto !important; bottom: 6px !important; transform: translateX(-50%) !important; width: auto !important; max-width: calc(100vw - 20px) !important; padding: 4px 10px !important; gap: 6px !important; border-radius: 99px !important; flex-wrap: nowrap !important; white-space: nowrap !important; }
+            #lm-root { top: 48px !important; bottom: auto !important; left: 10px !important; }
+            #lm-avatar { width: 42px !important; height: 42px !important; }
+            body.bdt-open #lm-root, body.bdt-open #joystick, body.bdt-open #shared-space-banner { opacity: 0 !important; pointer-events: none !important; }
+        }
   
     
         html.is-in-iframe .floating-loci-home-btn,
@@ -2600,7 +2637,7 @@ function _decodeGeminiKey(s) {
         }
 
         /* Ẩn triệt để các nút rườm rà của điện thoại khi ở trên máy tính & chống tràn thanh .vtop */
-        @media (min-width: 769px) {
+        @media (min-width: 769px) and (pointer: fine) {
             #v-gyro,
             #v-ar,
             #v-model-ar,
@@ -4252,17 +4289,20 @@ function _decodeGeminiKey(s) {
             if (!sBanner) {
                 sBanner = document.createElement('div');
                 sBanner.id = 'shared-space-banner';
-                sBanner.style.cssText = 'position:absolute; top:calc(var(--safe-top) + 56px); left:50%; transform:translateX(-50%); z-index:25; background:rgba(15,23,42,0.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1.5px solid rgba(56,189,248,0.5); border-radius:20px; padding:6px 12px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 10px; box-shadow:0 12px 28px rgba(0,0,0,0.4); color:#fff; font-size:12px; max-width:calc(100vw - 24px); text-align:center;';
+                sBanner.style.cssText = 'position:absolute; top:calc(var(--safe-top) + 48px); left:50%; transform:translateX(-50%); z-index:25; background:rgba(15,23,42,0.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1.5px solid rgba(56,189,248,0.5); border-radius:99px; padding:5px 12px; display:flex; flex-wrap:nowrap; justify-content:center; align-items:center; gap:8px; box-shadow:0 12px 28px rgba(0,0,0,0.4); color:#fff; font-size:12px; max-width:calc(100vw - 24px); text-align:center; white-space:nowrap;';
                 sBanner.innerHTML = `
-                    <span style="display:flex; align-items:center; gap:6px;">
+                    <span style="display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis;">
                         <span>🌐</span>
-                        <span>Không gian trực tuyến của <b id="shared-author-txt" style="color:#38bdf8;">${esc(sharedData.authorName || 'Đồng Sử LOCI')}</b></span>
+                        <span>Của <b id="shared-author-txt" style="color:#38bdf8;">${esc(sharedData.authorName || 'Đồng Sử LOCI')}</b></span>
                     </span>
-                    <button id="btn-clone-shared" style="background:linear-gradient(135deg, #10b981, #059669); color:#fff; border:none; padding:6px 14px; border-radius:99px; font-weight:700; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:5px; box-shadow:0 2px 8px rgba(16,185,129,0.35); transition:all 0.2s;">
+                    <button id="btn-clone-shared" style="background:linear-gradient(135deg, #10b981, #059669); color:#fff; border:none; padding:5px 11px; border-radius:99px; font-weight:700; font-size:11.5px; cursor:pointer; display:flex; align-items:center; gap:4px; box-shadow:0 2px 8px rgba(16,185,129,0.35); transition:all 0.2s;">
                         <span>📥</span> Lưu bản sao về máy
                     </button>
+                    <button id="btn-close-shared-banner" type="button" aria-label="Ẩn thông báo" style="background:rgba(255,255,255,0.14); color:#cbd5e1; border:none; width:22px; height:22px; border-radius:50%; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">✕</button>
                 `;
                 $('viewer').appendChild(sBanner);
+                const closeSb = $('btn-close-shared-banner');
+                if (closeSb) closeSb.onclick = () => { sBanner.style.display = 'none'; };
             } else {
                 sBanner.style.display = 'flex';
                 $('shared-author-txt').textContent = sharedData.authorName || 'Đồng Sử LOCI';
@@ -8336,7 +8376,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                             spaceName: space.name || 'Phòng 360° của bạn',
                             spaceType: '360',
                             greetDelay: isNew ? 5000 : 1800,
-                            position: { left: '20px', bottom: '180px' },
+                            position: window.innerHeight <= 540 ? { left: '10px', top: '48px' } : { left: '20px', bottom: '180px' },
                             getContext: () => {
                                 const list = anchorsOfLesson();
                                 const placed = list.filter(a => space.markers && space.markers[a.id]).length;
@@ -8526,6 +8566,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     if (isWalkMode) toggleWalkMode(false);
                     const sBanner = $('shared-space-banner');
                     if (sBanner) sBanner.style.display = 'none';
+                    document.body.classList.remove('bdt-open');
                     await persistCurrentSpace();
                     renderSaved();
                     if (window.LociMentor) { LociMentor.setVisible(false); LociMentor.leave(); }
@@ -10275,17 +10316,20 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         if (!sBanner) {
                             sBanner = document.createElement('div');
                             sBanner.id = 'shared-space-banner';
-                            sBanner.style.cssText = 'position:absolute; top:calc(var(--safe-top) + 56px); left:50%; transform:translateX(-50%); z-index:25; background:rgba(15,23,42,0.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1.5px solid rgba(56,189,248,0.5); border-radius:20px; padding:6px 12px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 10px; box-shadow:0 12px 28px rgba(0,0,0,0.4); color:#fff; font-size:12px; max-width:calc(100vw - 24px); text-align:center;';
+                            sBanner.style.cssText = 'position:absolute; top:calc(var(--safe-top) + 48px); left:50%; transform:translateX(-50%); z-index:25; background:rgba(15,23,42,0.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1.5px solid rgba(56,189,248,0.5); border-radius:99px; padding:5px 12px; display:flex; flex-wrap:nowrap; justify-content:center; align-items:center; gap:8px; box-shadow:0 12px 28px rgba(0,0,0,0.4); color:#fff; font-size:12px; max-width:calc(100vw - 24px); text-align:center; white-space:nowrap;';
                             sBanner.innerHTML = `
-                        <span style="display:flex; align-items:center; gap:6px;">
+                        <span style="display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis;">
                             <span>🌐</span>
-                            <span>Chia sẻ bởi <b id="shared-author-txt" style="color:#38bdf8;">${esc(sharedData.authorName || 'Đồng Sử LOCI')}</b></span>
+                            <span>Của <b id="shared-author-txt" style="color:#38bdf8;">${esc(sharedData.authorName || 'Đồng Sử LOCI')}</b></span>
                         </span>
-                        <button id="btn-clone-shared" style="background:linear-gradient(135deg, #10b981, #059669); color:#fff; border:none; padding:6px 14px; border-radius:99px; font-weight:700; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:5px; box-shadow:0 2px 8px rgba(16,185,129,0.35); transition:all 0.2s;">
+                        <button id="btn-clone-shared" style="background:linear-gradient(135deg, #10b981, #059669); color:#fff; border:none; padding:5px 11px; border-radius:99px; font-weight:700; font-size:11.5px; cursor:pointer; display:flex; align-items:center; gap:4px; box-shadow:0 2px 8px rgba(16,185,129,0.35); transition:all 0.2s;">
                             <span>📥</span> Lưu bản sao về máy
                         </button>
+                        <button id="btn-close-shared-banner" type="button" aria-label="Ẩn thông báo" style="background:rgba(255,255,255,0.14); color:#cbd5e1; border:none; width:22px; height:22px; border-radius:50%; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">✕</button>
                     `;
                             $('viewer').appendChild(sBanner);
+                            const closeSb = $('btn-close-shared-banner');
+                            if (closeSb) closeSb.onclick = () => { sBanner.style.display = 'none'; };
                         } else {
                             sBanner.style.display = 'flex';
                             $('shared-author-txt').textContent = sharedData.authorName || 'Đồng Sử LOCI';
@@ -10557,6 +10601,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                 window.close360SpatialDualTabs = function() {
                     const container = document.getElementById('brown-dual-tabs-container');
                     if (container) container.classList.remove('open');
+                    document.body.classList.remove('bdt-open');
                     const wrap = document.getElementById('bdt-picker-wrap');
                     if (wrap) wrap.classList.remove('open');
                 };
@@ -10600,6 +10645,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     populate360StationPicker();
                     const container = document.getElementById('brown-dual-tabs-container');
                     if (container) container.classList.add('open');
+                    document.body.classList.add('bdt-open');
                     render360DualTabStep(0);
                 };
 

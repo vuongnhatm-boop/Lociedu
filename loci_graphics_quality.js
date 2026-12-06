@@ -376,7 +376,8 @@
     st.textContent = [
       '#loci-gfx-widget{position:fixed;right:14px;bottom:14px;z-index:2147482000;font-family:"Be Vietnam Pro",system-ui,sans-serif;pointer-events:auto;user-select:none;}',
       'body.has-portal-dock #loci-gfx-widget{bottom:74px;}',
-      '@media (max-width:768px){#loci-gfx-widget{right:10px;bottom:10px;}}',
+      '@media (max-width:900px), (max-height:540px){#loci-gfx-widget{right:8px;bottom:8px;} #loci-gfx-pill{padding:5px 9px;font-size:10.5px;gap:5px;} #loci-gfx-pill .gfx-fps{font-size:9.5px;padding:1px 5px;}}',
+      'html.loci-mobile-device body.bdt-open #loci-gfx-widget{opacity:0;pointer-events:none;}',
       '#loci-gfx-pill{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f8fafc;border:1px solid rgba(56,189,248,0.42);box-shadow:0 8px 22px rgba(2,6,23,0.45);cursor:pointer;font-size:12px;font-weight:700;transition:transform .16s,border-color .16s;}',
       '#loci-gfx-pill:hover{transform:translateY(-1px);border-color:rgba(125,211,252,0.8);}',
       '#loci-gfx-pill .gfx-fps{padding:2px 6px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(16,185,129,0.2);color:#34d399;}',

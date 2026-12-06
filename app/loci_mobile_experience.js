@@ -272,21 +272,99 @@
           '  transform-origin: top left !important;' +
           '  transform: scale(0.84) !important;' +
           '}' +
-          // 3D Dual-Tabs in landscape mobile -> match desktop side-by-side layout scaled neatly!
+          // 3D & 360 Dual-Tabs in landscape mobile -> clean 2-column Grid centered harmoniously!
+          'html.loci-mobile-device #bdt-svg-overlay { display: none !important; }' +
           'html.loci-mobile-landscape #bdt-stage-wrap {' +
-          '  left: 50% !important; top: 44% !important; bottom: auto !important;' +
-          '  width: min(740px, 92vw) !important; max-height: none !important;' +
-          '  transform: translate(-50%, -50%) scale(calc(var(--loci-hud-scale, 0.74) * 1.05)) !important;' +
-          '  flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 14px !important;' +
-          '  overflow: visible !important;' +
+          '  position: fixed !important;' +
+          '  left: 50% !important; right: auto !important;' +
+          '  top: calc(44px + env(safe-area-inset-top, 0px)) !important;' +
+          '  bottom: auto !important;' +
+          '  height: calc(var(--loci-vh, 100dvh) - 96px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;' +
+          '  max-height: calc(var(--loci-vh, 100dvh) - 96px) !important;' +
+          '  transform: translateX(-50%) !important;' +
+          '  width: min(760px, calc(100vw - 24px)) !important;' +
+          '  max-width: calc(100vw - 24px) !important;' +
+          '  display: grid !important;' +
+          '  grid-template-columns: minmax(0, 1.5fr) minmax(150px, 0.85fr) !important;' +
+          '  grid-template-rows: auto minmax(0, 1fr) auto !important;' +
+          '  grid-template-areas: "title photo" "step photo" "kw photo" !important;' +
+          '  gap: 5px 10px !important; align-items: stretch !important; align-content: stretch !important;' +
+          '  overflow: hidden !important;' +
           '}' +
-          'html.loci-mobile-landscape .bdt-pure-photo-wrap { width: 220px !important; height: 155px !important; flex-shrink: 0 !important; order: unset !important; }' +
-          'html.loci-mobile-landscape .bdt-step-pill, html.loci-mobile-landscape .bdt-title-pill, html.loci-mobile-landscape .bdt-kw-box { width: 320px !important; order: unset !important; }' +
-          'html.loci-mobile-landscape #bdt-action-bar {' +
-          '  bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; top: auto !important;' +
-          '  width: auto !important; max-width: none !important;' +
-          '  transform-origin: bottom center !important;' +
-          '  transform: translateX(-50%) scale(var(--loci-hud-scale, 0.78)) !important;' +
+          'html.loci-mobile-landscape #bdt-title-pill {' +
+          '  grid-area: title !important; position: relative !important; inset: auto !important;' +
+          '  width: 100% !important; max-width: 100% !important; min-height: 0 !important;' +
+          '  padding: 6px 12px !important; border-radius: 12px !important; box-sizing: border-box !important;' +
+          '}' +
+          'html.loci-mobile-landscape .bdt-title-text { font-size: 12.5px !important; line-height: 1.25 !important; }' +
+          'html.loci-mobile-landscape #bdt-step-card,' +
+          'html.loci-mobile-landscape .bdt-step-pill {' +
+          '  grid-area: step !important; position: relative !important; inset: auto !important;' +
+          '  width: 100% !important; max-width: 100% !important; min-height: 0 !important; max-height: 100% !important;' +
+          '  overflow-y: auto !important; padding: 9px 12px !important; border-radius: 14px !important;' +
+          '  gap: 10px !important; align-items: flex-start !important; box-sizing: border-box !important;' +
+          '}' +
+          'html.loci-mobile-landscape .bdt-step-badge { width: 24px !important; height: 24px !important; font-size: 12px !important; }' +
+          'html.loci-mobile-landscape .bdt-step-text { font-size: 12px !important; line-height: 1.45 !important; max-height: none !important; }' +
+          'html.loci-mobile-landscape .bdt-step-icon { display: none !important; }' +
+          'html.loci-mobile-landscape #bdt-keyword-box,' +
+          'html.loci-mobile-landscape .bdt-kw-box {' +
+          '  grid-area: kw !important; position: relative !important; inset: auto !important;' +
+          '  width: 100% !important; max-width: 100% !important; padding: 6px 10px !important;' +
+          '  border-radius: 12px !important; gap: 4px !important; box-sizing: border-box !important;' +
+          '}' +
+          'html.loci-mobile-landscape .bdt-kw-input { padding: 5px 8px !important; font-size: 11.5px !important; }' +
+          'html.loci-mobile-landscape .bdt-kw-btn-hint,' +
+          'html.loci-mobile-landscape .bdt-kw-btn-submit { padding: 5px 9px !important; font-size: 11px !important; }' +
+          'html.loci-mobile-landscape .bdt-kw-msg { font-size: 10.5px !important; line-height: 1.25 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }' +
+          'html.loci-mobile-landscape #bdt-pure-photo-wrap,' +
+          'html.loci-mobile-landscape .bdt-pure-photo-wrap {' +
+          '  grid-area: photo !important; position: relative !important;' +
+          '  width: 100% !important; height: 100% !important; min-height: 0 !important; max-height: 100% !important;' +
+          '  border-radius: 14px !important;' +
+          '}' +
+          'html.loci-mobile-landscape #bdt-stage-wrap > .bdt-close-pill {' +
+          '  position: absolute !important; top: 6px !important; right: 6px !important;' +
+          '  width: 26px !important; height: 26px !important; font-size: 12px !important; z-index: 25 !important;' +
+          '}' +
+          'html.loci-mobile-landscape #bdt-stage-wrap > #bdt-action-bar {' +
+          '  grid-column: 1 / -1 !important; position: relative !important;' +
+          '  left: auto !important; bottom: auto !important; top: auto !important; transform: none !important;' +
+          '  width: 100% !important; padding: 4px 10px !important; border-radius: 12px !important; justify-content: space-between !important; flex-wrap: nowrap !important;' +
+          '}' +
+          'html.loci-mobile-landscape #brown-dual-tabs-container > #bdt-action-bar {' +
+          '  position: fixed !important; left: 50% !important; top: auto !important;' +
+          '  bottom: calc(6px + env(safe-area-inset-bottom, 0px)) !important;' +
+          '  transform: translateX(-50%) !important; width: auto !important; max-width: calc(100vw - 20px) !important;' +
+          '  padding: 4px 10px !important; gap: 6px !important; border-radius: 99px !important; flex-wrap: nowrap !important; white-space: nowrap !important;' +
+          '}' +
+          'html.loci-mobile-landscape .bdt-glass-nav-btn,' +
+          'html.loci-mobile-landscape .bdt-picker-trigger {' +
+          '  padding: 4px 9px !important; font-size: 11px !important; border-radius: 99px !important; white-space: nowrap !important;' +
+          '}' +
+          // 3D & 360 Dual-Tabs in portrait mobile -> clean vertical stack
+          'html.loci-mobile-portrait #bdt-stage-wrap {' +
+          '  position: fixed !important; left: 50% !important; right: auto !important;' +
+          '  top: auto !important; bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;' +
+          '  transform: translateX(-50%) !important;' +
+          '  width: calc(100vw - 20px) !important; max-width: calc(100vw - 20px) !important;' +
+          '  max-height: calc(var(--loci-vh, 100dvh) - 112px) !important;' +
+          '  display: flex !important; flex-direction: column !important; align-items: stretch !important;' +
+          '  overflow-y: auto !important; gap: 6px !important;' +
+          '}' +
+          'html.loci-mobile-portrait #bdt-title-pill { order: 1 !important; position: relative !important; inset: auto !important; width: 100% !important; max-width: 100% !important; }' +
+          'html.loci-mobile-portrait #bdt-pure-photo-wrap,' +
+          'html.loci-mobile-portrait .bdt-pure-photo-wrap { order: 2 !important; width: 100% !important; height: 115px !important; max-height: 115px !important; flex-shrink: 0 !important; }' +
+          'html.loci-mobile-portrait #bdt-step-card,' +
+          'html.loci-mobile-portrait .bdt-step-pill { order: 3 !important; position: relative !important; inset: auto !important; width: 100% !important; max-width: 100% !important; max-height: 155px !important; overflow-y: auto !important; box-sizing: border-box !important; }' +
+          'html.loci-mobile-portrait #bdt-keyword-box,' +
+          'html.loci-mobile-portrait .bdt-kw-box { order: 4 !important; position: relative !important; inset: auto !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }' +
+          'html.loci-mobile-portrait #bdt-stage-wrap > .bdt-close-pill { top: 8px !important; right: 8px !important; z-index: 25 !important; }' +
+          'html.loci-mobile-portrait #brown-dual-tabs-container > #bdt-action-bar {' +
+          '  position: fixed !important; left: 50% !important; top: auto !important;' +
+          '  bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;' +
+          '  transform: translateX(-50%) !important; width: calc(100vw - 20px) !important;' +
+          '  padding: 6px 10px !important; justify-content: space-between !important;' +
           '}' +
           // Glass panel desktop style on landscape mobile
           'html.loci-mobile-landscape #loci-glass-panel {' +
@@ -295,17 +373,47 @@
           '}' +
           'html.loci-mobile-landscape #loci-glass-panel .lg-wrap { flex-direction: row !important; max-height: calc(var(--loci-vh, 100dvh) - 24px) !important; }' +
           'html.loci-mobile-landscape #loci-glass-panel .lg-card { width: min(390px, 48vw) !important; max-height: calc(var(--loci-vh, 100dvh) - 24px) !important; }' +
-          // 360 space: keep all desktop bar buttons + labels visible and sidebar panel desktop-style!
+          // 360 space: clean compact glass pill top toolbar + reserved space for #btn-toggle-clean-ui!
           'html.loci-mobile-device .vtop {' +
           '  top: calc(6px + env(safe-area-inset-top, 0px)) !important;' +
-          '  left: calc(10px + env(safe-area-inset-left, 0px)) !important;' +
-          '  right: calc(10px + env(safe-area-inset-right, 0px)) !important;' +
+          '  left: calc(8px + env(safe-area-inset-left, 0px)) !important;' +
+          '  right: calc(92px + env(safe-area-inset-right, 0px)) !important;' +
+          '  padding: 3px 6px !important; border-radius: 99px !important;' +
+          '  background: rgba(15, 23, 42, 0.45) !important; border: 1px solid rgba(255, 255, 255, 0.16) !important;' +
+          '  backdrop-filter: blur(12px) !important; -webkit-backdrop-filter: blur(12px) !important;' +
           '  flex-wrap: nowrap !important; overflow-x: auto !important; scrollbar-width: none !important;' +
-          '  gap: 6px !important;' +
+          '  gap: 5px !important; pointer-events: auto !important;' +
           '}' +
+          'html.loci-mobile-device .vtop .desktop-loci-tools { display: none !important; }' +
           'html.loci-mobile-device .vtop .icon-btn-label { display: inline !important; font-size: 11px !important; }' +
-          'html.loci-mobile-device .vtop .icon-btn { width: auto !important; min-width: 32px !important; height: 32px !important; padding: 0 9px !important; font-size: 12px !important; display: inline-flex !important; align-items: center !important; gap: 4px !important; white-space: nowrap !important; flex-shrink: 0 !important; }' +
-          'html.loci-mobile-device .vtop .desktop-loci-tools { order: 6 !important; position: static !important; transform: none !important; display: inline-flex !important; flex-shrink: 0 !important; padding: 2px 6px !important; gap: 4px !important; }' +
+          'html.loci-mobile-device .vtop .icon-btn { width: auto !important; min-width: 30px !important; height: 30px !important; padding: 0 9px !important; border-radius: 99px !important; font-size: 11px !important; border: none !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important; white-space: nowrap !important; flex-shrink: 0 !important; }' +
+          'html.loci-mobile-device .vtop input#v-name { flex: 0 0 auto !important; width: 108px !important; min-width: 90px !important; max-width: 118px !important; height: 30px !important; padding: 0 10px !important; border-radius: 99px !important; font-size: 11.5px !important; }' +
+          'html.loci-mobile-device #v-home { order: 1 !important; }' +
+          'html.loci-mobile-device #v-panel-toggle { order: 2 !important; }' +
+          'html.loci-mobile-device #v-3d-dock-btn { order: 3 !important; }' +
+          'html.loci-mobile-device #v-model-ar { order: 4 !important; }' +
+          'html.loci-mobile-device #v-ar-tap { order: 5 !important; }' +
+          'html.loci-mobile-device #v-addnode { order: 6 !important; }' +
+          'html.loci-mobile-device #v-name { order: 7 !important; }' +
+          'html.loci-mobile-device #v-share { order: 8 !important; }' +
+          'html.loci-mobile-device #v-walk-mode { order: 9 !important; }' +
+          'html.loci-mobile-device #v-sharpen { order: 10 !important; }' +
+          'html.loci-mobile-device #v-minimap { order: 11 !important; }' +
+          'html.loci-mobile-device #v-ar { order: 12 !important; }' +
+          'html.loci-mobile-device #v-gyro { order: 13 !important; }' +
+          'html.loci-mobile-device #v-api-key { order: 14 !important; }' +
+          'html.loci-mobile-device #btn-toggle-clean-ui { top: calc(8px + env(safe-area-inset-top, 0px)) !important; right: calc(8px + env(safe-area-inset-right, 0px)) !important; height: 32px !important; padding: 0 10px !important; font-size: 11px !important; gap: 4px !important; }' +
+          'html.loci-mobile-landscape #lm-root { left: calc(10px + env(safe-area-inset-left, 0px)) !important; top: calc(48px + env(safe-area-inset-top, 0px)) !important; bottom: auto !important; right: auto !important; }' +
+          'html.loci-mobile-landscape #lm-avatar { width: 42px !important; height: 42px !important; }' +
+          'html.loci-mobile-landscape #lm-avatar .lm-dot { width: 10px !important; height: 10px !important; }' +
+          'html.loci-mobile-landscape #joystick { width: 82px !important; height: 82px !important; bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; left: calc(12px + env(safe-area-inset-left, 0px)) !important; }' +
+          'html.loci-mobile-landscape #joy-knob { width: 34px !important; height: 34px !important; top: 22px !important; left: 22px !important; }' +
+          'html.loci-mobile-device #shared-space-banner { top: calc(46px + env(safe-area-inset-top, 0px)) !important; padding: 4px 10px !important; font-size: 11px !important; gap: 6px !important; flex-wrap: nowrap !important; white-space: nowrap !important; border-radius: 99px !important; }' +
+          'html.loci-mobile-device body.bdt-open #lm-root,' +
+          'html.loci-mobile-device body.bdt-open #joystick,' +
+          'html.loci-mobile-device body.bdt-open #loci-gfx-widget,' +
+          'html.loci-mobile-device body.bdt-open #loci-mobile-fs-pill,' +
+          'html.loci-mobile-device body.bdt-open #shared-space-banner { opacity: 0 !important; pointer-events: none !important; }' +
           'html.loci-mobile-landscape .panel {' +
           '  left: auto !important; right: calc(10px + env(safe-area-inset-right, 0px)) !important;' +
           '  top: calc(48px + env(safe-area-inset-top, 0px)) !important;' +
@@ -576,6 +684,11 @@
         '  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.2);' +
         '  backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);' +
         '}' +
+        '#loci-pwa-setup-dock .lpwa-dismiss {' +
+        '  flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; border: none;' +
+        '  background: rgba(148, 163, 184, 0.24); color: #e2e8f0; font-size: 12px; font-weight: 800;' +
+        '  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;' +
+        '}' +
         '#loci-pwa-setup-dock .lpwa-done {' +
         '  display: flex; align-items: center; justify-content: center; gap: 8px;' +
         '  padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 800; color: #ecfdf5;' +
@@ -674,6 +787,13 @@
 
     function refreshPwaOnboardingUI() {
       if (!isHttpContext || isInIframe || !document.body) return;
+      var dismissedPwa = false;
+      try { dismissedPwa = sessionStorage.getItem('loci_pwa_dock_dismissed') === '1'; } catch (_) {}
+      if (is3DSpaceOrGame || dismissedPwa) {
+        var oldDock = document.getElementById('loci-pwa-setup-dock');
+        if (oldDock && oldDock.parentNode) oldDock.parentNode.removeChild(oldDock);
+        return;
+      }
       injectPwaSetupCSS();
 
       var dock = document.getElementById('loci-pwa-setup-dock');
@@ -718,9 +838,18 @@
         '  <img class="lpwa-logo" src="/assets/images/logo_loci_edu.png" alt="LOCI EDU">' +
         '  <span class="lpwa-text">' + mainLabel + '</span>' +
         '  <span class="lpwa-cta">' + ctaLabel + '</span>' +
+        '  <span class="lpwa-dismiss" role="button" aria-label="Đóng">✕</span>' +
         '</button>' +
         hintHtml;
 
+      var dismissBtn = dock.querySelector('.lpwa-dismiss');
+      if (dismissBtn) {
+        dismissBtn.onclick = function (e) {
+          e.stopPropagation();
+          try { sessionStorage.setItem('loci_pwa_dock_dismissed', '1'); } catch (_) {}
+          if (dock && dock.parentNode) dock.parentNode.removeChild(dock);
+        };
+      }
       var barBtn = dock.querySelector('.lpwa-glass-bar');
       if (barBtn) {
         barBtn.onclick = function () {
@@ -730,7 +859,7 @@
     }
 
     function startPwaOnboardingWatcher() {
-      if (!isHttpContext || isInIframe) return;
+      if (!isHttpContext || isInIframe || is3DSpaceOrGame) return;
       refreshPwaOnboardingUI();
       if (!pwaReminderTimer && !isAllOnboardingDone()) {
         pwaReminderTimer = setInterval(function () {
