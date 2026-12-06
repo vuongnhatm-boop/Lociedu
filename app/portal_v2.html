@@ -15652,7 +15652,7 @@
         const SPACES = [
             {
                 name: 'Không gian Bài 6 (Cách mạng Tháng Tám)',
-                note: '9 mốc 3D Loci chân thực · Gốc học tập Big Room nhẹ mượt · Hỗ trợ Tham quan Triển lãm Nâu',
+                note: '9 mốc ẩn trong đồ vật thật · Gốc học tập Big Room nhẹ mượt · Có Tham quan Triển lãm Nâu',
                 file: 'big_room_study.glb',
                 tourFile: 'trien_lam_nau.glb',
                 img: 'assets/images/bai6/tram5_bac_bo_phu.jpg',
@@ -15661,16 +15661,16 @@
             },
             {
                 name: 'Không gian Bài 7 (Kháng chiến chống Pháp)',
-                note: '9 mốc Kháng chiến chống thực dân Pháp (1945 – 1954) · Gốc học tập Big Room · Có Tham quan 3D',
-                file: 'big_room_study.glb',
+                note: '9 mốc ẩn trong đồ vật thật · Gốc học tập Mersus Office · Có Tham quan 3D',
+                file: 'mersus_office_study.glb',
                 tourFile: 'big_square_commercial_building_opt.glb?v=7.3',
                 img: 'assets/images/bai7/tram5.jpg',
                 lesson: 'bai_7'
             },
             {
                 name: 'Không gian Bài 8 (Kháng chiến chống Mỹ)',
-                note: '9 mốc Kháng chiến chống Mỹ cứu nước (1954 – 1975) · Gốc học tập Big Room · Có Tham quan 3D',
-                file: 'big_room_study.glb',
+                note: '9 mốc ẩn trong đồ vật thật · Gốc học tập Low Poly Village · Có Tham quan 3D',
+                file: 'low_poly_village_study.glb',
                 tourFile: 'abandoned_city_street_opt.glb?v=8.3',
                 img: 'assets/images/bai8/b8_img15.jpg',
                 lesson: 'bai_8'
@@ -15686,7 +15686,7 @@
         const grid = document.getElementById('space-grid');
         grid.innerHTML = SPACES.map(s => {
             let modelPath = s.file;
-            if (modelPath && !modelPath.startsWith('Không gian chuẩn') && !modelPath.startsWith('model không gian 3d') && !modelPath.endsWith('trien_lam_nau.glb') && !modelPath.includes('big_room') && !modelPath.includes('commercial_building') && !modelPath.includes('abandoned_city') && !modelPath.includes('backrooms')) {
+            if (modelPath && !modelPath.startsWith('Không gian chuẩn') && !modelPath.startsWith('model không gian 3d') && !modelPath.endsWith('trien_lam_nau.glb') && !modelPath.includes('big_room') && !modelPath.includes('mersus_office') && !modelPath.includes('low_poly_village') && !modelPath.includes('commercial_building') && !modelPath.includes('abandoned_city') && !modelPath.includes('backrooms')) {
                 modelPath = BASE + modelPath;
             }
             // Dùng đường dẫn phù hợp theo ngữ cảnh: nếu đang ở trong thư mục /app/ thì gọi 'index.html', nếu ở ngoài root thì gọi 'app/index.html'
@@ -15741,8 +15741,8 @@
             if (conn && (conn.saveData || conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g')) return;
             const ROOM_BY_LESSON = {
                 bai_6: '/big_room_study.glb?v=1.0',
-                bai_7: '/big_room_study.glb?v=1.0',
-                bai_8: '/big_room_study.glb?v=1.0'
+                bai_7: '/mersus_office_study.glb?v=1.0',
+                bai_8: '/low_poly_village_study.glb?v=1.0'
             };
             const warmed = new Set();
             async function warmRoomGlb(url) {
