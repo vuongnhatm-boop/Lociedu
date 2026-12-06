@@ -93,27 +93,64 @@ export function cloneGltfSceneSafe(sceneObj) {
 
 export function optimizeModelForDevice(rootObj, isMobile) {
   if (!rootObj || !rootObj.traverse) return rootObj;
+  const lowPower = !!(isMobile || (typeof window !== 'undefined' && window.LociGraphics && typeof window.LociGraphics.getActiveTier === 'function' && window.LociGraphics.getActiveTier() === 'low'));
   rootObj.traverse((child) => {
     if (child.isMesh) {
       child.castShadow = false;
       child.receiveShadow = false;
       child.frustumCulled = true;
+      if (!child.isSkinnedMesh && child !== rootObj) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
       if (child.material) {
         const mats = Array.isArray(child.material) ? child.material : [child.material];
-        for (const mat of mats) {
-          if (!mat) continue;
+        let replaced = false;
+        const newMats = mats.map((mat) => {
+          if (!mat) return mat;
           const texKeys = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'];
           for (const k of texKeys) {
             const tex = mat[k];
             if (tex && tex.isTexture) {
               tex.anisotropy = isMobile ? 1 : 2;
-              if (isMobile && tex.generateMipmaps !== false && tex.image && Math.max(tex.image.width || 0, tex.image.height || 0) > 512) {
+              if (lowPower && tex.generateMipmaps !== false && tex.image && Math.max(tex.image.width || 0, tex.image.height || 0) > 512) {
                 tex.minFilter = THREE.LinearFilter;
                 tex.generateMipmaps = false;
                 tex.needsUpdate = true;
               }
             }
           }
+          if (lowPower && !mat._lociOptimized && (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) && !child.isInstancedMesh) {
+            const lambert = new THREE.MeshLambertMaterial({
+              name: mat.name || '',
+              color: mat.color ? mat.color.clone() : new THREE.Color(0xffffff),
+              map: mat.map || null,
+              emissive: mat.emissive ? mat.emissive.clone() : new THREE.Color(0x000000),
+              emissiveMap: mat.emissiveMap || null,
+              emissiveIntensity: mat.emissiveIntensity !== undefined ? mat.emissiveIntensity : 1,
+              transparent: !!mat.transparent,
+              opacity: mat.opacity !== undefined ? mat.opacity : 1,
+              alphaTest: mat.alphaTest || 0,
+              depthWrite: mat.depthWrite !== undefined ? mat.depthWrite : true,
+              side: mat.side !== undefined ? mat.side : THREE.FrontSide,
+              vertexColors: !!mat.vertexColors,
+              flatShading: !!mat.flatShading
+            });
+            lambert._lociOptimized = true;
+            try { mat.dispose(); } catch (_) {}
+            replaced = true;
+            return lambert;
+          }
+          if (!lowPower && mat.isMeshPhysicalMaterial) {
+            mat.clearcoat = 0;
+            mat.sheen = 0;
+            mat.transmission = 0;
+          }
+          mat._lociOptimized = true;
+          return mat;
+        });
+        if (replaced) {
+          child.material = Array.isArray(child.material) ? newMats : newMats[0];
         }
       }
     }
@@ -121,13 +158,15 @@ export function optimizeModelForDevice(rootObj, isMobile) {
   return rootObj;
 }
 
-// 1-per-frame GPU mount scheduler so decoding bursts never cause frame-drop stutter
+// Fast batched GPU mount scheduler (1/frame mobile, 2/frame desktop) so decoding bursts never cause frame-drop stutter
 const _frameMountQueue = [];
 let _frameMountScheduled = false;
 function _drainFrameMounts() {
   _frameMountScheduled = false;
-  const fn = _frameMountQueue.shift();
-  if (fn) {
+  const perFrame = detectMobileDevice() ? 1 : 2;
+  for (let i = 0; i < perFrame; i++) {
+    const fn = _frameMountQueue.shift();
+    if (!fn) break;
     try { fn(); } catch (e) { console.warn('[Loci3DLoader] mount callback error:', e); }
   }
   if (_frameMountQueue.length > 0 && !_frameMountScheduled) {
@@ -155,7 +194,22 @@ export function scheduleFrameMount(fn) {
 
 export function createLociGltfLoaders() {
   const isMobile = detectMobileDevice();
-  const workerLimit = isMobile ? 1 : 3;
+  const workerLimit = isMobile ? 2 : 4;
+  try { if (MeshoptDecoder && MeshoptDecoder.ready) MeshoptDecoder.ready.catch(() => {}); } catch (_) {}
+
+  function glbUsesDraco(buf) {
+    if (!buf || buf.byteLength < 20) return false;
+    try {
+      const view = new DataView(buf);
+      if (view.getUint32(0, true) !== 0x46546C67) return false;
+      const jLen = Math.min(view.getUint32(12, true), Math.max(0, buf.byteLength - 20));
+      const headBytes = new Uint8Array(buf, 20, Math.min(jLen, 65536));
+      const str = new TextDecoder('utf-8').decode(headBytes);
+      return str.indexOf('KHR_draco_mesh_compression') !== -1;
+    } catch (_) {
+      return true;
+    }
+  }
 
   function makeLoader(decoderPath, decoderType) {
     const loader = new GLTFLoader();
@@ -204,20 +258,23 @@ export function createLociGltfLoaders() {
       localWasmLoader._lociDraco.preload();
     }
   } catch (_) {}
-  const localJsLoader = makeLoader(localDracoBase, 'js');
-  const cdnWasmLoader = makeLoader('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/', null);
-  const gstaticJsLoader = makeLoader('https://www.gstatic.com/draco/versioned/decoders/1.5.6/', 'js');
+  let _localJsLoader = null;
+  let _cdnWasmLoader = null;
+  let _gstaticJsLoader = null;
+  const getLocalJsLoader = () => (_localJsLoader || (_localJsLoader = makeLoader(localDracoBase, 'js')));
+  const getCdnWasmLoader = () => (_cdnWasmLoader || (_cdnWasmLoader = makeLoader('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/', null)));
+  const getGstaticJsLoader = () => (_gstaticJsLoader || (_gstaticJsLoader = makeLoader('https://www.gstatic.com/draco/versioned/decoders/1.5.6/', 'js')));
 
-  const loaders = [localWasmLoader, localJsLoader, cdnWasmLoader, gstaticJsLoader];
+  const loaderGetters = [() => localWasmLoader, getLocalJsLoader, getCdnWasmLoader, getGstaticJsLoader];
   let preferJsDraco = false;
   const sceneCache = new Map();
   const inflightMap = new Map();
   const bufferInflightMap = new Map();
-  const GLB_CACHE_NAME = 'loci-glb-bin-v8';
+  const GLB_CACHE_NAME = 'loci-glb-bin-v9';
 
   // Purge legacy GLB caches so returning users immediately receive validated models
   if (typeof window !== 'undefined' && window.caches && typeof window.caches.delete === 'function') {
-    ['loci-glb-bin-v3', 'loci-glb-bin-v4', 'loci-glb-bin-v5', 'loci-glb-bin-v6', 'loci-glb-bin-v7'].forEach((oldCache) => {
+    ['loci-glb-bin-v3', 'loci-glb-bin-v4', 'loci-glb-bin-v5', 'loci-glb-bin-v6', 'loci-glb-bin-v7', 'loci-glb-bin-v8'].forEach((oldCache) => {
       window.caches.delete(oldCache).catch(() => {});
     });
   }
@@ -237,6 +294,7 @@ export function createLociGltfLoaders() {
         ]);
       }
     } catch (_) {}
+    const needsDraco = glbUsesDraco(arrayBuffer);
     const parseMs = isMobile ? 10000 : 15000;
     return await new Promise((resolve, reject) => {
       let settled = false;
@@ -247,9 +305,10 @@ export function createLociGltfLoaders() {
         }
       }, parseMs);
       try {
-        // Clone ArrayBuffer so worker transfer in DRACOLoader cannot detach our cached copy
+        // Only clone ArrayBuffer when Draco worker needs to transfer/detach chunks; Meshopt decodes without detaching
+        const inputBuf = needsDraco ? arrayBuffer.slice(0) : arrayBuffer;
         loader.parse(
-          arrayBuffer.slice(0),
+          inputBuf,
           resourceBaseUrl,
           (res) => {
             if (settled) return;
@@ -452,7 +511,7 @@ export function createLociGltfLoaders() {
       for (const candidateUrl of candidates) {
         if (isFileProto) {
           try {
-            const gltf = await loadWithSingleLoader(loaders[0], candidateUrl, onProgress);
+            const gltf = await loadWithSingleLoader(localWasmLoader, candidateUrl, onProgress);
             optimizeModelForDevice(gltf.scene, isMobile);
             return gltf;
           } catch (err0) {
@@ -474,12 +533,12 @@ export function createLociGltfLoaders() {
         const slashIdx = cleanUrl.lastIndexOf('/');
         const resourceBase = slashIdx !== -1 ? cleanUrl.slice(0, slashIdx + 1) : './';
 
-        const loaderOrder = (isMobile && preferJsDraco)
-          ? [localJsLoader, localWasmLoader, gstaticJsLoader, cdnWasmLoader]
-          : loaders;
+        const getterOrder = (isMobile && preferJsDraco)
+          ? [getLocalJsLoader, () => localWasmLoader, getGstaticJsLoader, getCdnWasmLoader]
+          : loaderGetters;
 
-        for (let li = 0; li < loaderOrder.length; li++) {
-          const activeLoader = loaderOrder[li];
+        for (let li = 0; li < getterOrder.length; li++) {
+          const activeLoader = getterOrder[li]();
           try {
             const gltf = await parseBufferWithLoader(activeLoader, buf, resourceBase);
             optimizeModelForDevice(gltf.scene, isMobile);
@@ -523,7 +582,7 @@ export function createLociGltfLoaders() {
   let activeCount = 0;
 
   function drainQueue() {
-    const maxConcurrent = isMobile ? 2 : 6;
+    const maxConcurrent = isMobile ? 4 : 8;
     while (activeCount < maxConcurrent && queue.length > 0) {
       const task = queue.shift();
       activeCount++;
@@ -554,7 +613,7 @@ export function createLociGltfLoaders() {
   return {
     isMobile,
     gltfLoader: localWasmLoader,
-    loaders,
+    get loaders() { return loaderGetters.map(g => g()); },
     hasCachedScene,
     loadGLBRobust,
     enqueueGLB,

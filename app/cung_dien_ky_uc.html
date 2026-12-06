@@ -3694,19 +3694,19 @@ function _decodeGeminiKey(s) {
     cameraGroup.add(camera);
 
     window.THREE = THREE;
+    const _isMobileCD = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
     const renderer = new THREE.WebGLRenderer(
       window.LociGraphics
-        ? window.LociGraphics.getRendererOptions({ antialias: true, powerPreference: 'high-performance' })
-        : { antialias: true, powerPreference: 'high-performance' }
+        ? window.LociGraphics.getRendererOptions({ antialias: !_isMobileCD, powerPreference: _isMobileCD ? 'low-power' : 'high-performance', precision: _isMobileCD ? 'mediump' : 'highp', stencil: false })
+        : { antialias: !_isMobileCD, powerPreference: _isMobileCD ? 'low-power' : 'high-performance', precision: _isMobileCD ? 'mediump' : 'highp', stencil: false }
     );
-    const _isMobileCD = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
     renderer.setPixelRatio(_isMobileCD ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = false;
+    renderer.shadowMap.autoUpdate = false;
     renderer.xr.enabled = true;
     container.appendChild(renderer.domElement);
 

@@ -5912,7 +5912,7 @@
     window.flushNearbyDeferredModels = flushNearbyDeferredModels;
 
     function processModelLoadQueue() {
-      const maxConcurrent = loci3DLoader.isMobile ? 2 : 6;
+      const maxConcurrent = loci3DLoader.isMobile ? 4 : 8;
       if (_modelLoadQueue.length === 0 || _activeLoadCount >= maxConcurrent) return;
 
       // Ưu tiên nạp trạm gần vị trí hiện tại của camera trước
@@ -24488,8 +24488,8 @@
           // Chỉ kiểm tra raycast chuột khi KHÔNG ở trong VR (tránh xung đột)
           updateLociHtmlPins();
 
-          // Tự động tối ưu culling nhãn mốc theo khoảng cách (Giữ không gian thoáng đãng, sang trọng, không rối mắt)
-          if (allStationBadges.length > 0) {
+          // Tự động tối ưu culling nhãn mốc theo khoảng cách (throttle mỗi 6 frame để nhẹ CPU)
+          if (allStationBadges.length > 0 && ((window._badgeCullTick = (window._badgeCullTick || 0) + 1) % 6 === 0)) {
             allStationBadges.forEach(b => {
               if (!b || !b.parent) return;
               const bPos = b.userData._worldPos || (b.userData._worldPos = b.getWorldPosition(new THREE.Vector3()));
@@ -24505,7 +24505,7 @@
             });
           }
 
-          if (typeof updateBrownSpatialLines === 'function') updateBrownSpatialLines();
+          if (isBrownDualTabsOpen && window.innerWidth > 900 && typeof updateBrownSpatialLines === 'function') updateBrownSpatialLines();
           if (!vrSession) checkRaycast();
 
           // Hoạt cảnh 3D sống động toàn bộ 9 Trạm Loci (Bão lửa B-29, Cây đa, Mái đình, Súng xuất quân, Cờ Nhà hát Lớn, Ấn kiếm Ngọ Môn, Sóng âm Ba Đình, Đuốc thiêng)
