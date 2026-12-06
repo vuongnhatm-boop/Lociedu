@@ -46,6 +46,43 @@
 
     <!-- HỆ THỐNG POP-UP THÔNG BÁO RIÊNG BIỆT LOCI EDU (THAY THẾ POP-UP HỆ THỐNG) -->
     <script src="custom_popup_system.js"></script>
+    <style>
+        #btn-toggle-clean-ui {
+            position: fixed !important;
+            top: 14px !important;
+            right: 14px !important;
+            z-index: 2147483647 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            padding: 8px 13px !important;
+            border-radius: 99px !important;
+            background: rgba(15, 23, 42, 0.88) !important;
+            border: 1.5px solid rgba(56, 189, 248, 0.5) !important;
+            color: #f8fafc !important;
+            font-size: 12.5px !important;
+            font-weight: 800 !important;
+            cursor: pointer !important;
+            pointer-events: auto !important;
+            user-select: none !important;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4) !important;
+            transition: opacity 0.2s !important;
+        }
+        body.loci-clean-view #btn-toggle-clean-ui { opacity: 0.56 !important; }
+        body.loci-clean-view #btn-toggle-clean-ui:hover { opacity: 1 !important; }
+        body.loci-clean-view .vtop,
+        body.loci-clean-view #joystick,
+        body.loci-clean-view #panel,
+        body.loci-clean-view #route-banner,
+        body.loci-clean-view #loci-gfx-widget,
+        body.loci-clean-view #loci-pwa-setup-dock,
+        body.loci-clean-view #loci-mobile-dock,
+        body.loci-clean-view .loci-mentor-container,
+        body.loci-clean-view .loci-mentor-bubble,
+        body.loci-clean-view #loci-remote-badge {
+            display: none !important;
+        }
+    </style>
 
 
     <meta charset="UTF-8">
@@ -3165,6 +3202,11 @@ function _decodeGeminiKey(s) {
                 </div>
             </div>
         </div>
+        <button id="btn-toggle-clean-ui" type="button" onclick="if (typeof window.toggleCleanViewMode === 'function') window.toggleCleanViewMode();" title="Ẩn / Hiện các nút điều khiển (Phím U)">
+            <svg id="clean-ui-icon-hide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            <svg id="clean-ui-icon-show" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:none;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span id="clean-ui-label">Ẩn nút</span>
+        </button>
     </section>
 
     <div class="toast" id="toast"></div>
@@ -12173,6 +12215,8 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
         }
 
         function lmarEnsureLib() {
+            window.ModelViewerElement = window.ModelViewerElement || {};
+            window.ModelViewerElement.dracoDecoderLocation = '/libs/draco/';
             if (window.customElements && customElements.get('model-viewer')) return Promise.resolve();
             if (!lmarLibPromise) {
                 lmarLibPromise = (async () => {
@@ -12910,6 +12954,26 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
     })();
     </script>
 
+    <script>
+        window.toggleCleanViewMode = function (force) {
+            if (!document.body) return;
+            const next = (typeof force === 'boolean') ? force : !document.body.classList.contains('loci-clean-view');
+            document.body.classList.toggle('loci-clean-view', next);
+            const lbl = document.getElementById('clean-ui-label');
+            const iHide = document.getElementById('clean-ui-icon-hide');
+            const iShow = document.getElementById('clean-ui-icon-show');
+            if (lbl) lbl.textContent = next ? 'Hiện nút' : 'Ẩn nút';
+            if (iHide) iHide.style.display = next ? 'none' : 'inline-block';
+            if (iShow) iShow.style.display = next ? 'inline-block' : 'none';
+        };
+        window.addEventListener('keydown', (e) => {
+            if (!e || (e.code !== 'KeyU' && e.key !== 'u' && e.key !== 'U')) return;
+            const a = document.activeElement;
+            if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return;
+            e.preventDefault();
+            window.toggleCleanViewMode();
+        });
+    </script>
     <script src="loci_remote_bridge.js" onerror="this.onerror=null;this.src='/loci_remote_bridge.js'"></script>
 </body>
 

@@ -86,6 +86,10 @@
           gpuRenderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || gpuRenderer);
           gpuVendor = String(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) || '');
         }
+        try {
+          var loseExt = gl.getExtension('WEBGL_lose_context');
+          if (loseExt) loseExt.loseContext();
+        } catch (_) {}
       }
     } catch (_) {}
 

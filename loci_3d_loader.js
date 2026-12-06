@@ -14,7 +14,7 @@ export function detectMobileDevice() {
   return isTouch && Math.min(vw, vh) <= 540 && Math.max(vw, vh) <= 960;
 }
 
-export const LOCI_3D_CDN_BASE = 'https://loci-3d-assets.pages.dev';
+export const LOCI_3D_CDN_BASE = '';
 
 export function isValidGltfBuffer(buf, url = '') {
   if (!buf || buf.byteLength < 12) return false;
@@ -155,7 +155,7 @@ export function scheduleFrameMount(fn) {
 
 export function createLociGltfLoaders() {
   const isMobile = detectMobileDevice();
-  const workerLimit = isMobile ? 2 : 4;
+  const workerLimit = isMobile ? 1 : 3;
 
   function makeLoader(decoderPath, decoderType) {
     const loader = new GLTFLoader();
@@ -184,13 +184,23 @@ export function createLociGltfLoaders() {
     return loader;
   }
 
-  // Prefer bundled same-origin Draco decoder first (never blocked by CDN/AdBlock/mobile network),
-  // fallback to JS decoder (zero WASM heap allocation for low-RAM phones / iOS Lockdown), then CDN.
+  // Always resolve Draco assets against full HTTPS/module URL so Blob Web Workers work reliably on iOS Safari & Android WebViews
   const isHttp = typeof window !== 'undefined' && window.location && /^https?:/i.test(window.location.protocol || '');
-  const localDracoBase = isHttp ? '/libs/draco/' : './libs/draco/';
+  let localDracoBase = './libs/draco/';
+  try {
+    if (typeof import.meta !== 'undefined' && import.meta.url) {
+      localDracoBase = new URL('./libs/draco/', import.meta.url).href;
+    } else if (isHttp && window.location.origin) {
+      localDracoBase = window.location.origin + '/libs/draco/';
+    }
+  } catch (_) {
+    if (isHttp && window.location && window.location.origin) {
+      localDracoBase = window.location.origin + '/libs/draco/';
+    }
+  }
   const localWasmLoader = makeLoader(localDracoBase, null);
   try {
-    if (isHttp && localWasmLoader._lociDraco && typeof localWasmLoader._lociDraco.preload === 'function') {
+    if (isHttp && !isMobile && localWasmLoader._lociDraco && typeof localWasmLoader._lociDraco.preload === 'function') {
       localWasmLoader._lociDraco.preload();
     }
   } catch (_) {}
@@ -199,14 +209,15 @@ export function createLociGltfLoaders() {
   const gstaticJsLoader = makeLoader('https://www.gstatic.com/draco/versioned/decoders/1.5.6/', 'js');
 
   const loaders = [localWasmLoader, localJsLoader, cdnWasmLoader, gstaticJsLoader];
+  let preferJsDraco = false;
   const sceneCache = new Map();
   const inflightMap = new Map();
   const bufferInflightMap = new Map();
-  const GLB_CACHE_NAME = 'loci-glb-bin-v7';
+  const GLB_CACHE_NAME = 'loci-glb-bin-v8';
 
   // Purge legacy GLB caches so returning users immediately receive validated models
   if (typeof window !== 'undefined' && window.caches && typeof window.caches.delete === 'function') {
-    ['loci-glb-bin-v3', 'loci-glb-bin-v4', 'loci-glb-bin-v5', 'loci-glb-bin-v6'].forEach((oldCache) => {
+    ['loci-glb-bin-v3', 'loci-glb-bin-v4', 'loci-glb-bin-v5', 'loci-glb-bin-v6', 'loci-glb-bin-v7'].forEach((oldCache) => {
       window.caches.delete(oldCache).catch(() => {});
     });
   }
@@ -217,12 +228,46 @@ export function createLociGltfLoaders() {
     });
   }
 
-  function parseBufferWithLoader(loader, arrayBuffer, resourceBaseUrl) {
-    return new Promise((resolve, reject) => {
+  async function parseBufferWithLoader(loader, arrayBuffer, resourceBaseUrl) {
+    try {
+      if (MeshoptDecoder && MeshoptDecoder.ready) {
+        await Promise.race([
+          MeshoptDecoder.ready,
+          new Promise((res) => setTimeout(res, 4000))
+        ]);
+      }
+    } catch (_) {}
+    const parseMs = isMobile ? 10000 : 15000;
+    return await new Promise((resolve, reject) => {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          reject(new Error('GLB decode timeout after ' + parseMs + 'ms'));
+        }
+      }, parseMs);
       try {
         // Clone ArrayBuffer so worker transfer in DRACOLoader cannot detach our cached copy
-        loader.parse(arrayBuffer.slice(0), resourceBaseUrl, resolve, reject);
+        loader.parse(
+          arrayBuffer.slice(0),
+          resourceBaseUrl,
+          (res) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(res);
+          },
+          (err) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            reject(err);
+          }
+        );
       } catch (err) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
         reject(err);
       }
     });
@@ -293,32 +338,36 @@ export function createLociGltfLoaders() {
         const total = contentLenHeader ? parseInt(contentLenHeader, 10) : 0;
 
         resetStallTimer();
-        if (onProgress && resp.body && typeof resp.body.getReader === 'function' && total > 0) {
-          const reader = resp.body.getReader();
-          const chunks = [];
-          let loaded = 0;
-          let lastReport = 0;
-          while (true) {
-            const { done, value } = await reader.read();
-            resetStallTimer();
-            if (done) break;
-            if (value && value.byteLength) {
-              chunks.push(value);
-              loaded += value.byteLength;
-              const now = Date.now();
-              if (now - lastReport > 70 || loaded >= total) {
-                lastReport = now;
-                try { onProgress({ lengthComputable: true, loaded, total }); } catch (_) {}
+        if (!isMobile && onProgress && resp.body && typeof resp.body.getReader === 'function' && total > 0) {
+          try {
+            const reader = resp.body.getReader();
+            const chunks = [];
+            let loaded = 0;
+            let lastReport = 0;
+            while (true) {
+              const { done, value } = await reader.read();
+              resetStallTimer();
+              if (done) break;
+              if (value && value.byteLength) {
+                chunks.push(value);
+                loaded += value.byteLength;
+                const now = Date.now();
+                if (now - lastReport > 70 || loaded >= total) {
+                  lastReport = now;
+                  try { onProgress({ lengthComputable: true, loaded, total }); } catch (_) {}
+                }
               }
             }
+            const merged = new Uint8Array(loaded);
+            let offset = 0;
+            for (const chunk of chunks) {
+              merged.set(chunk, offset);
+              offset += chunk.byteLength;
+            }
+            finalBuf = merged.buffer;
+          } catch (_) {
+            finalBuf = await resp.arrayBuffer();
           }
-          const merged = new Uint8Array(loaded);
-          let offset = 0;
-          for (const chunk of chunks) {
-            merged.set(chunk, offset);
-            offset += chunk.byteLength;
-          }
-          finalBuf = merged.buffer;
         } else {
           finalBuf = await resp.arrayBuffer();
           if (onProgress) {
@@ -327,6 +376,16 @@ export function createLociGltfLoaders() {
         }
       } finally {
         clearTimers();
+      }
+
+      if (!isValidGltfBuffer(finalBuf, url)) {
+        // Poisoned SW or CDN proxy response: retry once bypassing HTTP cache
+        try {
+          const freshResp = await fetch(url, { cache: 'reload', mode: 'cors', credentials: 'same-origin' });
+          if (freshResp.ok && !/text\/html/i.test((freshResp.headers && freshResp.headers.get('content-type')) || '')) {
+            finalBuf = await freshResp.arrayBuffer();
+          }
+        } catch (_) {}
       }
 
       if (!isValidGltfBuffer(finalBuf, url)) {
@@ -415,13 +474,21 @@ export function createLociGltfLoaders() {
         const slashIdx = cleanUrl.lastIndexOf('/');
         const resourceBase = slashIdx !== -1 ? cleanUrl.slice(0, slashIdx + 1) : './';
 
-        for (let li = 0; li < loaders.length; li++) {
+        const loaderOrder = (isMobile && preferJsDraco)
+          ? [localJsLoader, localWasmLoader, gstaticJsLoader, cdnWasmLoader]
+          : loaders;
+
+        for (let li = 0; li < loaderOrder.length; li++) {
+          const activeLoader = loaderOrder[li];
           try {
-            const gltf = await parseBufferWithLoader(loaders[li], buf, resourceBase);
+            const gltf = await parseBufferWithLoader(activeLoader, buf, resourceBase);
             optimizeModelForDevice(gltf.scene, isMobile);
             return gltf;
           } catch (decodeErr) {
             lastErr = decodeErr;
+            if (isMobile && activeLoader === localWasmLoader) {
+              preferJsDraco = true;
+            }
           }
         }
       }
@@ -435,6 +502,10 @@ export function createLociGltfLoaders() {
     try {
       const gltf = await runFetch;
       if (cacheScene && gltf && gltf.scene) {
+        if (isMobile && sceneCache.size >= 18) {
+          const oldestKey = sceneCache.keys().next().value;
+          if (oldestKey) sceneCache.delete(oldestKey);
+        }
         sceneCache.set(cacheKey, gltf.scene);
         const cloned = cloneGltfSceneSafe(gltf.scene);
         return { ...gltf, scene: cloned };
@@ -452,7 +523,7 @@ export function createLociGltfLoaders() {
   let activeCount = 0;
 
   function drainQueue() {
-    const maxConcurrent = isMobile ? 4 : 6;
+    const maxConcurrent = isMobile ? 2 : 6;
     while (activeCount < maxConcurrent && queue.length > 0) {
       const task = queue.shift();
       activeCount++;

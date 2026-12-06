@@ -2741,6 +2741,41 @@ function _decodeGeminiKey(s) {
       color: #94a3b8;
       border: 1px solid rgba(148, 163, 184, 0.3);
     }
+
+    #btn-toggle-clean-ui {
+      position: fixed !important;
+      top: 16px !important;
+      right: 16px !important;
+      z-index: 2147483647 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      padding: 8px 13px !important;
+      border-radius: 99px !important;
+      background: rgba(15, 23, 42, 0.9) !important;
+      border: 1.5px solid rgba(56, 189, 248, 0.5) !important;
+      color: #f8fafc !important;
+      font-size: 12.5px !important;
+      font-weight: 800 !important;
+      cursor: pointer !important;
+      pointer-events: auto !important;
+      user-select: none !important;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+      transition: opacity 0.2s !important;
+    }
+    body.loci-clean-view #btn-toggle-clean-ui { opacity: 0.56 !important; }
+    body.loci-clean-view #btn-toggle-clean-ui:hover { opacity: 1 !important; }
+    body.loci-clean-view #top-hud,
+    body.loci-clean-view #ai-orb-trigger,
+    body.loci-clean-view #mobile-controls,
+    body.loci-clean-view #crosshair-wrap,
+    body.loci-clean-view #loci-gfx-widget,
+    body.loci-clean-view #loci-pwa-setup-dock,
+    body.loci-clean-view .loci-mentor-container,
+    body.loci-clean-view .loci-mentor-bubble,
+    body.loci-clean-view #loci-remote-badge {
+      display: none !important;
+    }
   </style>
 </head>
 
@@ -2855,7 +2890,7 @@ function _decodeGeminiKey(s) {
 
     <div class="top-actions">
       <button class="action-btn" id="add-marker-quick-btn" title="Tạo mốc ký ức mới tại vị trí đang nhìn (Phím F)">
-        <span></span> Tạo mốc [F]
+        <span>➕</span> Tạo mốc [F]
       </button>
       <button class="action-btn" id="hud-mic-btn" title="Trạng thái micro và Trợ lý Loci (Nói: Loci ơi)">
         <span id="hud-mic-icon"></span>
@@ -2863,10 +2898,15 @@ function _decodeGeminiKey(s) {
         <span class="hud-mic-dot" id="hud-mic-dot"></span>
       </button>
       <button class="action-btn" id="webxr-btn" disabled title="Dành cho kính Meta Quest 2">
-        <span></span> VR Quest 2
+        <span>🥽</span> VR Quest 2
       </button>
     </div>
   </div>
+  <button id="btn-toggle-clean-ui" type="button" onpointerdown="event.stopPropagation();" onclick="if (typeof window.toggleCleanViewMode === 'function') window.toggleCleanViewMode();" title="Ẩn / Hiện các nút điều khiển (Phím U)">
+    <svg id="clean-ui-icon-hide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+    <svg id="clean-ui-icon-show" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:none;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span id="clean-ui-label">Ẩn nút</span>
+  </button>
 
   <!-- Floating Sleek AI Assistant Trigger Button -->
     <!-- 2. NÚT TRỢ LÝ ẢO AI NỔI GÓC DƯỚI BÊN PHẢI (ẤN ĐỂ MỞ HOẶC DÙNG PHÍM B) -->
@@ -2974,9 +3014,9 @@ function _decodeGeminiKey(s) {
         <button class="ai-btn-icon" id="ai-settings-btn" title="Cài đặt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       </div>
       <div class="ai-depth-bar" id="ai-depth-bar">
-        <button class="ai-depth-btn" id="drawer-notebook-btn"></button>
+        <button class="ai-depth-btn" id="drawer-notebook-btn">📚</button>
         <button class="ai-depth-btn" id="start-spatial-quiz-drawer-btn"></button>
-        <button class="ai-depth-btn" id="view-user-progress-drawer-btn"></button>
+        <button class="ai-depth-btn" id="view-user-progress-drawer-btn">📊</button>
       </div>
       <div class="ai-messages" id="ai-messages-list"></div>
       <div class="ai-active-tts-banner" id="ai-tts-banner"></div>
@@ -3007,15 +3047,15 @@ function _decodeGeminiKey(s) {
 
     <!-- Answer Depth Selector Bar & Spatial Quiz Toolbar -->
     <div class="ai-depth-bar">
-      <button class="ai-depth-btn" id="ai-depth-short" data-depth="short">Ngắn</button>
-      <button class="ai-depth-btn" id="ai-depth-standard" data-depth="standard">Tiêu chuẩn</button>
+      <button class="ai-depth-btn" id="ai-depth-short" data-depth="short">⚡ Ngắn</button>
+      <button class="ai-depth-btn" id="ai-depth-standard" data-depth="standard">📘 Tiêu chuẩn</button>
       <button class="ai-depth-btn active" id="ai-depth-detailed" data-depth="detailed"> Giảng sâu</button>
       <button class="ai-depth-btn" id="start-spatial-quiz-drawer-btn"
         style="background:rgba(0,242,254,0.18); border-color:rgba(0,242,254,0.45); color:#00f2fe; font-weight:800;"
         title="Bắt đầu khảo thí kiến thức không gian Loci"> Khảo thí</button>
       <button class="ai-depth-btn" id="view-user-progress-drawer-btn"
         style="background:rgba(16,185,129,0.18); border-color:rgba(16,185,129,0.45); color:#10b981; font-weight:800;"
-        title="Xem báo cáo tiến trình học & mốc còn yếu">Tiến trình</button>
+        title="Xem báo cáo tiến trình học & mốc còn yếu">📊 Tiến trình</button>
     </div>
 
     <!-- Messages List -->
@@ -3026,9 +3066,9 @@ function _decodeGeminiKey(s) {
           <div class="ai-msg-box-header">
             <span>✦ TRỢ LÝ LOCI LỊCH SỬ 12</span>
             <div class="ai-msg-actions">
-              <button class="ai-bubble-btn" onclick="window.speakBubble(this)">Nghe</button>
-              <button class="ai-bubble-btn" onclick="window.copyBubble(this)">Chép</button>
-              <button class="ai-bubble-btn" onclick="window.saveLociStory(this)" title="Lưu câu chuyện / mẹo ghi nhớ này">Lưu truyện</button>
+              <button class="ai-bubble-btn" onclick="window.speakBubble(this)">🔊 Nghe</button>
+              <button class="ai-bubble-btn" onclick="window.copyBubble(this)">📋 Chép</button>
+              <button class="ai-bubble-btn" onclick="window.saveLociStory(this)" title="Lưu câu chuyện / mẹo ghi nhớ này">⭐ Lưu truyện</button>
             </div>
           </div>
           <div class="ai-msg-text">
@@ -3044,21 +3084,21 @@ function _decodeGeminiKey(s) {
 
     <!-- Floating TTS Stop Banner -->
     <div class="ai-active-tts-banner" id="ai-tts-banner" onclick="window.stopAISpeechImmediate()">
-      <span>AI đang phát âm bài giảng... Nhấn để <b>Dừng ngay []</b></span>
+      <span>🔊 AI đang phát âm bài giảng... Nhấn để <b>Dừng ngay [⏹]</b></span>
     </div>
 
     <!-- Quick Suggestions -->
     <div class="ai-suggestions">
       <button class="ai-chip" data-query="Khảo bài kiểm tra kiến thức không gian cho tôi"> Khảo thí không
         gian</button>
-      <button class="ai-chip" data-query="Báo cáo tiến trình học tập các mốc trong phòng và điểm yếu của tôi">Tiến
+      <button class="ai-chip" data-query="Báo cáo tiến trình học tập các mốc trong phòng và điểm yếu của tôi">📊 Tiến
         trình & Mốc yếu</button>
-      <button class="ai-chip" data-query="Ý nghĩa chiến dịch Điện Biên Phủ 1954">Điện Biên Phủ</button>
-      <button class="ai-chip" data-query="Đưa tôi đến Cách mạng Tháng Tám">Đến CMT8</button>
-      <button class="ai-chip" data-query="Hiệp định Giơ-ne-vơ 1954 có ý nghĩa gì?">Hiệp định Giơ-ne-vơ</button>
-      <button class="ai-chip" data-query="Đưa tôi đến Chiến dịch Hồ Chí Minh">Đến 30/4/1975</button>
+      <button class="ai-chip" data-query="Ý nghĩa chiến dịch Điện Biên Phủ 1954">🏔️ Điện Biên Phủ</button>
+      <button class="ai-chip" data-query="Đưa tôi đến Cách mạng Tháng Tám">🚩 Đến CMT8</button>
+      <button class="ai-chip" data-query="Hiệp định Giơ-ne-vơ 1954 có ý nghĩa gì?">📜 Hiệp định Giơ-ne-vơ</button>
+      <button class="ai-chip" data-query="Đưa tôi đến Chiến dịch Hồ Chí Minh">🎖️ Đến 30/4/1975</button>
       <button class="ai-chip" data-query="Rời đi" style="border-color:rgba(255,82,82,0.45); color:#ff6b6b;"
-        title="Yêu cầu AI rời đi / tắt trợ lý">Rời đi (Tắt)</button>
+        title="Yêu cầu AI rời đi / tắt trợ lý">👋 Rời đi (Tắt)</button>
     </div>
 
     <!-- Bottom Capsule Dock -->
@@ -3109,7 +3149,7 @@ function _decodeGeminiKey(s) {
       </div>
 
       <div class="settings-form-group">
-        <label class="settings-form-label">Tốc độ nói:</label>
+        <label class="settings-form-label">⚡ Tốc độ nói:</label>
         <div style="display:flex; align-items:center; gap:10px;">
           <span style="font-size:10px;color:#64748b;">Chậm</span>
           <input type="range" id="ai-speech-rate" min="0.6" max="1.6" step="0.05" value="0.92" style="flex:1;" />
@@ -3119,7 +3159,7 @@ function _decodeGeminiKey(s) {
       </div>
 
       <div class="settings-form-group">
-        <label class="settings-form-label">Cao độ giọng (Pitch):</label>
+        <label class="settings-form-label">🎵 Cao độ giọng (Pitch):</label>
         <div style="display:flex; align-items:center; gap:10px;">
           <span style="font-size:10px;color:#64748b;">Trầm</span>
           <input type="range" id="ai-speech-pitch" min="0.5" max="1.6" step="0.05" value="0.85" style="flex:1;" />
@@ -3129,7 +3169,7 @@ function _decodeGeminiKey(s) {
       </div>
 
       <div class="settings-form-group">
-        <label class="settings-form-label">Âm lượng:</label>
+        <label class="settings-form-label">🔊 Âm lượng:</label>
         <div style="display:flex; align-items:center; gap:10px;">
           <input type="range" id="ai-speech-volume" min="0.1" max="1.0" step="0.05" value="1.0" style="flex:1;" />
           <span id="ai-volume-val" style="font-size:12px; color:#34d399; font-weight:700; width:45px;">100%</span>
@@ -3139,7 +3179,7 @@ function _decodeGeminiKey(s) {
       <div class="settings-actions">
         <button class="btn-secondary" id="cancel-ai-settings-btn">Đóng</button>
         <button class="btn-secondary" id="preview-voice-btn"
-          style="background:rgba(167,139,250,0.15);border-color:#a78bfa;color:#a78bfa;">Thử giọng</button>
+          style="background:rgba(167,139,250,0.15);border-color:#a78bfa;color:#a78bfa;">▶ Thử giọng</button>
         <button class="btn-primary-sm" id="save-ai-settings-btn">Lưu cấu hình</button>
       </div>
     </div>
@@ -3164,10 +3204,10 @@ function _decodeGeminiKey(s) {
                 placeholder="Nhập tên mốc ký ức..." />
               <div class="knowledge-meta-row">
                 <span class="knowledge-tag loc" id="modal-furniture-loc"> Bàn trà</span>
-                <span class="knowledge-tag time" id="modal-view-time">Năm 1954</span>
+                <span class="knowledge-tag time" id="modal-view-time">⏳ Năm 1954</span>
                 <input type="text" id="modal-time-input" class="knowledge-edit-input inline hidden"
                   placeholder="Năm / Thời điểm..." />
-                <span class="knowledge-tag status" id="modal-status-badge">Đang học</span>
+                <span class="knowledge-tag status" id="modal-status-badge">🟡 Đang học</span>
               </div>
             </div>
           </div>
@@ -3180,7 +3220,7 @@ function _decodeGeminiKey(s) {
         <!-- Section 1: Core SGK Knowledge -->
         <div class="knowledge-section">
           <div class="section-title">
-            <span></span> KIẾN THỨC CỐT LÕI (SGK 12)
+            <span>📖</span> KIẾN THỨC CỐT LÕI (SGK 12)
           </div>
           <div class="knowledge-text-display" id="modal-view-details">
             Nội dung kiến thức cốt lõi ôn thi tốt nghiệp THPT...
@@ -3206,10 +3246,10 @@ function _decodeGeminiKey(s) {
       <div class="knowledge-footer">
         <div class="footer-left">
           <button class="k-btn speak" id="modal-speak-btn" title="Nghe AI đọc kiến thức mốc này">
-            <span></span> Nghe đọc
+            <span>🔊</span> Nghe đọc
           </button>
           <button class="k-btn edit" id="modal-toggle-edit-btn" title="Chỉnh sửa nội dung mốc">
-            <span id="modal-edit-icon"></span> <span id="modal-edit-text">Sửa</span>
+            <span id="modal-edit-icon">✏️</span> <span id="modal-edit-text">Sửa</span>
           </button>
           <button class="k-btn save hidden" id="modal-save-btn">
             <span>✓</span> Lưu
@@ -3334,7 +3374,7 @@ function _decodeGeminiKey(s) {
       <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px;">
         <button id="reset-default-loci-btn"
           style="background:rgba(0,242,254,0.15); border:1px solid rgba(0,242,254,0.5); color:#00f2fe; padding:12px; border-radius:14px; font-weight:700; cursor:pointer; font-size:13px; transition:0.2s;">
-          Khôi phục 5 mốc chuẩn SGK Lịch Sử 12
+          🔄 Khôi phục 5 mốc chuẩn SGK Lịch Sử 12
         </button>
         <button id="clear-all-loci-btn"
           style="background:rgba(255,82,82,0.15); border:1px solid rgba(255,82,82,0.5); color:#ff5252; padding:12px; border-radius:14px; font-weight:700; cursor:pointer; font-size:13px; transition:0.2s;">
@@ -3397,7 +3437,7 @@ function _decodeGeminiKey(s) {
           </span>
           <button id="quiz-glide-preview-btn"
             style="background:transparent; border:none; color:#00f2fe; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:4px;">
-            Quan sát trong phòng
+            🔭 Quan sát trong phòng
           </button>
         </div>
         <div id="quiz-question-text" style="font-size:16px; font-weight:700; line-height:1.5; color:#ffffff;">
@@ -3455,7 +3495,7 @@ function _decodeGeminiKey(s) {
         <div style="display:flex; align-items:center; gap:10px;">
           <div
             style="width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg, #10b981, #06b6d4); display:flex; align-items:center; justify-content:center; font-size:20px; box-shadow:0 4px 15px rgba(16,185,129,0.4);">
-           
+            📊
           </div>
           <div>
             <div style="font-weight:800; font-size:16px; letter-spacing:0.3px; color:#fff;">TIẾN TRÌNH & GHI NHỚ KHÔNG
@@ -3509,7 +3549,7 @@ function _decodeGeminiKey(s) {
       <div style="display:flex; gap:10px;">
         <button id="prog-start-weak-btn"
           style="flex:1; padding:12px; border-radius:14px; background:rgba(255,153,0,0.15); border:1px solid rgba(255,153,0,0.4); color:#ffb300; font-weight:700; cursor:pointer; font-size:12px; font-family:inherit;">
-          Ôn luyện mốc yếu
+          🎯 Ôn luyện mốc yếu
         </button>
         <button id="prog-start-all-btn"
           style="flex:1.5; padding:12px; border-radius:14px; background:linear-gradient(135deg, #10b981, #06b6d4); border:none; color:#0a1020; font-weight:800; cursor:pointer; font-size:13px; font-family:inherit; box-shadow:0 4px 15px rgba(16,185,129,0.3);">
@@ -3517,7 +3557,7 @@ function _decodeGeminiKey(s) {
         </button>
         <button id="prog-reset-btn" title="Đặt lại toàn bộ tiến trình học"
           style="padding:12px 16px; border-radius:14px; background:rgba(255,82,82,0.12); border:1px solid rgba(255,82,82,0.3); color:#ff5252; font-weight:700; cursor:pointer; font-size:12px; font-family:inherit;">
-         
+          🔄
         </button>
       </div>
     </div>
@@ -3525,14 +3565,14 @@ function _decodeGeminiKey(s) {
 
   <div id="cors-fallback">
     <div class="cors-box">
-      <h2 style="color:var(--accent); margin-bottom:12px;">Mở mô hình 3D</h2>
+      <h2 style="color:var(--accent); margin-bottom:12px;">📁 Mở mô hình 3D</h2>
       <p style="font-size:13px; color:var(--text-sub); margin-bottom:20px; line-height:1.6;">
         Do bảo mật của trình duyệt khi mở trực tiếp file HTML (giao thức file://), trình duyệt chặn tự động tải file 3D.
         Hãy bấm nút dưới đây và chọn file <strong>loft_13_living_room_interior.glb</strong> để mở ngay!
       </p>
       <input type="file" id="manual-file-input" accept=".glb,.gltf" style="display:none;" />
       <button class="primary-btn" onclick="document.getElementById('manual-file-input').click()">
-        Chọn file loft_13_living_room_interior.glb
+        📂 Chọn file loft_13_living_room_interior.glb
       </button>
     </div>
   </div>
@@ -4039,19 +4079,16 @@ function _decodeGeminiKey(s) {
     const gltfLoader = loci3DLoaderCD.gltfLoader;
     window.gltfLoader = gltfLoader;
     const MODEL_PATHS = [
+      '/big_room_study.glb?v=10.0',
+      './big_room_study.glb?v=10.0',
+      './app/big_room_study.glb?v=10.0',
+      '/trien_lam_nau.glb?v=10.0',
+      './trien_lam_nau.glb?v=10.0',
+      './app/trien_lam_nau.glb?v=10.0',
       '/loft_13_living_room_interior.glb',
       './loft_13_living_room_interior.glb',
       '../loft_13_living_room_interior.glb',
-      './model không gian 3d/loft_13_living_room_interior.glb',
-      '../model không gian 3d/loft_13_living_room_interior.glb',
-      './model%20kh%C3%B4ng%20gian%203d/loft_13_living_room_interior.glb',
-      '../model%20kh%C3%B4ng%20gian%203d/loft_13_living_room_interior.glb',
-      'https://loci-3d-assets.pages.dev/loft_13_living_room_interior.glb',
-      './app/loft_13_living_room_interior.glb',
-      '/trien_lam_nau.glb',
-      './trien_lam_nau.glb',
-      './app/trien_lam_nau.glb',
-      'https://loci-3d-assets.pages.dev/trien_lam_nau.glb'
+      './app/loft_13_living_room_interior.glb'
     ];
 
     let roomMesh = null;
@@ -4552,7 +4589,7 @@ function _decodeGeminiKey(s) {
 
       if (!enableMic) {
         updateHudMicStatus(false);
-        showToast('ℹ Bạn có thể bật micro bất cứ lúc nào qua nút Micro trên thanh HUD hoặc phím [B]', 'info');
+        showToast('ℹ️ Bạn có thể bật micro bất cứ lúc nào qua nút Micro trên thanh HUD hoặc phím [B]', 'info');
         return;
       }
 
@@ -4584,7 +4621,7 @@ function _decodeGeminiKey(s) {
         }
       } else {
         updateHudMicStatus(false);
-        showToast('Chưa cấp quyền Micro. Bạn vẫn có thể nhấn phím [B] hoặc nhấp biểu tượng AI để gọi Loci!', 'warning');
+        showToast('⚠️ Chưa cấp quyền Micro. Bạn vẫn có thể nhấn phím [B] hoặc nhấp biểu tượng AI để gọi Loci!', 'warning');
       }
     }
 
@@ -4842,7 +4879,7 @@ function _decodeGeminiKey(s) {
 
       if (locTag) locTag.textContent = ` ${currentActiveLocus.locName || 'Không gian 3D'}`;
       if (viewTitle) viewTitle.textContent = currentActiveLocus.name || 'Mốc Ký Ức';
-      if (viewTime) viewTime.textContent = currentActiveLocus.year ? `Năm ${currentActiveLocus.year}` : 'Lịch Sử 12';
+      if (viewTime) viewTime.textContent = currentActiveLocus.year ? `⏳ Năm ${currentActiveLocus.year}` : '⏳ Lịch Sử 12';
       if (viewDetails) viewDetails.textContent = currentActiveLocus.details || 'Chưa có nội dung chi tiết. Bạn có thể nhấn [Sửa] để bổ sung.';
       if (viewMnemonic) viewMnemonic.textContent = currentActiveLocus.mnemonic || 'Gắn hình ảnh sự kiện vào đồ vật tại vị trí này.';
 
@@ -4850,13 +4887,13 @@ function _decodeGeminiKey(s) {
       if (statusBadge) {
         const st = currentActiveLocus.status || 'unlearned';
         if (st === 'mastered') {
-          statusBadge.textContent = 'Đã thuộc vững';
+          statusBadge.textContent = '🟢 Đã thuộc vững';
           statusBadge.className = 'knowledge-tag status green';
         } else if (st === 'reviewing') {
-          statusBadge.textContent = 'Đang ôn luyện';
+          statusBadge.textContent = '🟡 Đang ôn luyện';
           statusBadge.className = 'knowledge-tag status yellow';
         } else {
-          statusBadge.textContent = 'Chưa học';
+          statusBadge.textContent = '⚪ Chưa học';
           statusBadge.className = 'knowledge-tag status';
         }
       }
@@ -4879,7 +4916,7 @@ function _decodeGeminiKey(s) {
         if (modalMnemonicInput) modalMnemonicInput.classList.remove('hidden');
         if (saveBtn) saveBtn.classList.remove('hidden');
         if (editText) editText.textContent = 'Xem';
-        if (editIcon) editIcon.textContent = '';
+        if (editIcon) editIcon.textContent = '👁️';
       } else {
         if (viewTitle) viewTitle.classList.remove('hidden');
         if (modalTitleInput) modalTitleInput.classList.add('hidden');
@@ -4891,7 +4928,7 @@ function _decodeGeminiKey(s) {
         if (modalMnemonicInput) modalMnemonicInput.classList.add('hidden');
         if (saveBtn) saveBtn.classList.add('hidden');
         if (editText) editText.textContent = 'Sửa';
-        if (editIcon) editIcon.textContent = '';
+        if (editIcon) editIcon.textContent = '✏️';
       }
     }
 
@@ -4917,7 +4954,7 @@ function _decodeGeminiKey(s) {
         e.stopPropagation();
         if (!currentActiveLocus || typeof ai === 'undefined') return;
         ai.speak(`${currentActiveLocus.name}, năm ${currentActiveLocus.year || ''}. ${currentActiveLocus.details || ''}. Mẹo liên tưởng: ${currentActiveLocus.mnemonic || ''}`);
-        showToast('Đang đọc kiến thức mốc...', 'info');
+        showToast('🔊 Đang đọc kiến thức mốc...', 'info');
       });
     }
 
@@ -5501,7 +5538,7 @@ function _decodeGeminiKey(s) {
         vrFloatingAIOrbRing = new THREE.Mesh(ringGeo, ringMat);
         vrFloatingAIOrbGroup.add(vrFloatingAIOrbRing);
 
-        // Floating Title Sprite: TRỢ LÝ AI [BẤM B]
+        // Floating Title Sprite: 🤖 TRỢ LÝ AI [BẤM B]
         const badgeCanvas = document.createElement('canvas');
         badgeCanvas.width = 512;
         badgeCanvas.height = 128;
@@ -5516,7 +5553,7 @@ function _decodeGeminiKey(s) {
         bCtx.fillStyle = '#ffffff';
         bCtx.font = 'bold 36px sans-serif';
         bCtx.textAlign = 'center';
-        bCtx.fillText('TRỢ LÝ AI [BẤM B]', 256, 58);
+        bCtx.fillText('🤖 TRỢ LÝ AI [BẤM B]', 256, 58);
         bCtx.fillStyle = '#00e676';
         bCtx.font = 'bold 24px sans-serif';
         bCtx.fillText('Chĩa laser + Bóp cò để gọi', 256, 94);
@@ -5636,16 +5673,16 @@ function _decodeGeminiKey(s) {
         ctx.fillStyle = '#ffd54f';
         ctx.font = 'bold 26px sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('BÀN PHÍM ẢO & CHỈNH SỬA MỐC TRONG VR', 40, 50);
+        ctx.fillText('✏️ BÀN PHÍM ẢO & CHỈNH SỬA MỐC TRONG VR', 40, 50);
 
         // Hàng 6 Sự Kiện Nhanh SGK Lịch Sử 12 (1-Click điền đầy đủ dữ liệu)
         const presets = [
-          { label: 'Điện Biên Phủ', action: 'preset_dbp', x: 40, w: 150 },
-          { label: 'Giơnevơ 1954', action: 'preset_gne', x: 200, w: 150 },
-          { label: 'CMT8 1945', action: 'preset_cmt8', x: 360, w: 150 },
-          { label: '30/4/1975', action: 'preset_hcm', x: 520, w: 150 },
-          { label: 'Đồng Khởi 60', action: 'preset_dk', x: 680, w: 150 },
-          { label: 'Paris 1973', action: 'preset_prs', x: 840, w: 144 }
+          { label: '🏔️ Điện Biên Phủ', action: 'preset_dbp', x: 40, w: 150 },
+          { label: '📜 Giơnevơ 1954', action: 'preset_gne', x: 200, w: 150 },
+          { label: '🚩 CMT8 1945', action: 'preset_cmt8', x: 360, w: 150 },
+          { label: '🎖️ 30/4/1975', action: 'preset_hcm', x: 520, w: 150 },
+          { label: '🌴 Đồng Khởi 60', action: 'preset_dk', x: 680, w: 150 },
+          { label: '🕊️ Paris 1973', action: 'preset_prs', x: 840, w: 144 }
         ];
         presets.forEach(p => {
           ctx.fillStyle = 'rgba(255, 213, 79, 0.15)';
@@ -5664,9 +5701,9 @@ function _decodeGeminiKey(s) {
 
         // Chọn Trường Đang Sửa (Field Tabs)
         const fields = [
-          { id: 'name', label: 'Tên mốc', x: 40, w: 220 },
-          { id: 'year', label: 'Năm/Thời gian', x: 275, w: 220 },
-          { id: 'details', label: 'Nội dung cốt lõi', x: 510, w: 250 },
+          { id: 'name', label: '🏷️ Tên mốc', x: 40, w: 220 },
+          { id: 'year', label: '📅 Năm/Thời gian', x: 275, w: 220 },
+          { id: 'details', label: '📝 Nội dung cốt lõi', x: 510, w: 250 },
           { id: 'mnemonic', label: ' Mẹo Loci', x: 775, w: 209 }
         ];
         fields.forEach(f => {
@@ -5811,7 +5848,7 @@ function _decodeGeminiKey(s) {
         ctx.fillStyle = '#00e676';
         ctx.font = 'bold 28px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('LƯU MỐC KÝ ỨC', 40 + 455 / 2, 618);
+        ctx.fillText('💾 LƯU MỐC KÝ ỨC', 40 + 455 / 2, 618);
         buttonsConfig.push({ x: 40, y: 568, w: 455, h: 80, action: 'save_edit' });
 
         // Nút Hủy
@@ -5862,7 +5899,7 @@ function _decodeGeminiKey(s) {
 
         ctx.fillStyle = '#94a3b8';
         ctx.font = 'bold 24px sans-serif';
-        ctx.fillText('Kiến thức cốt lõi thi THPT:', 50, 240);
+        ctx.fillText('📖 Kiến thức cốt lõi thi THPT:', 50, 240);
 
         ctx.fillStyle = '#ffffff';
         ctx.font = '26px sans-serif';
@@ -5888,7 +5925,7 @@ function _decodeGeminiKey(s) {
         ctx.fillStyle = '#00f2fe';
         ctx.font = 'bold 24px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('SỬA MỐC', 40 + 110, 626);
+        ctx.fillText('✏️ SỬA MỐC', 40 + 110, 626);
         buttonsConfig.push({ x: 40, y: 580, w: 220, h: 72, action: 'edit_locus' });
 
         // Button 2: ĐÃ THUỘC (Trái 2)
@@ -6233,7 +6270,7 @@ function _decodeGeminiKey(s) {
       ctx.fillStyle = '#00f2fe';
       ctx.font = 'bold 26px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('TRỢ LÝ LOCI AI • CUNG ĐIỆN KÝ ỨC', 40, 52);
+      ctx.fillText('🤖 TRỢ LÝ LOCI AI • CUNG ĐIỆN KÝ ỨC', 40, 52);
 
       // Đèn trạng thái
       const dotColor = vrAILastStatus === 'listening' ? '#ff3366' : (vrAILastStatus === 'thinking' ? '#ffd54f' : '#00e676');
@@ -6263,12 +6300,12 @@ function _decodeGeminiKey(s) {
 
       // 3. HÀNG TAB CHUYỂN ĐỔI (TAB ROW)
       const tabDef = [
-        { id: 'chat', label: 'Tab Trò Chuyện', x: 40, w: 230 },
-        { id: 'places', label: '5 Mốc Ký Ức', x: 285, w: 230 },
-        { id: 'quiz', label: 'Khảo Bài 3D', x: 530, w: 215 },
+        { id: 'chat', label: '💬 Tab Trò Chuyện', x: 40, w: 230 },
+        { id: 'places', label: '🚩 5 Mốc Ký Ức', x: 285, w: 230 },
+        { id: 'quiz', label: '🎯 Khảo Bài 3D', x: 530, w: 215 },
         {
           id: currentVRAITab === 'compact' ? 'expand' : 'compact',
-          label: currentVRAITab === 'compact' ? 'Mở Rộng Tab' : '▲ Thu Gọn Tab',
+          label: currentVRAITab === 'compact' ? '🔽 Mở Rộng Tab' : '▲ Thu Gọn Tab',
           x: 760, w: 224
         }
       ];
@@ -6311,9 +6348,9 @@ function _decodeGeminiKey(s) {
         ctx.fillStyle = '#ffd54f';
         ctx.font = 'bold 20px sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('Tin nhắn từ Loci AI:', 60, 175);
+        ctx.fillText('💬 Tin nhắn từ Loci AI:', 60, 175);
 
-        // Nút [Nghe lại] góc phải khung chat
+        // Nút [🔊 Nghe lại] góc phải khung chat
         ctx.fillStyle = 'rgba(0, 242, 254, 0.15)';
         ctx.beginPath();
         ctx.roundRect(830, 150, 134, 38, 10);
@@ -6324,7 +6361,7 @@ function _decodeGeminiKey(s) {
         ctx.fillStyle = '#00f2fe';
         ctx.font = 'bold 18px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Nghe lại', 897, 175);
+        ctx.fillText('🔊 Nghe lại', 897, 175);
         buttonsConfig.push({ x: 830, y: 150, w: 134, h: 38, action: 'speak_again' });
 
         // Nội dung tin nhắn
@@ -6341,11 +6378,11 @@ function _decodeGeminiKey(s) {
 
         // 6 Nút gợi ý trò chuyện nhanh
         const chatPrompts = [
-          { label: 'Hỏi: Ý nghĩa Điện Biên Phủ 1954?', action: 'ask_dien_bien_phu', x: 40, y: 426, w: 460, h: 54, color: '#00f2fe' },
-          { label: 'Hỏi: So sánh Giơ-ne-vơ và Paris?', action: 'ask_geneve', x: 524, y: 426, w: 460, h: 54, color: '#00f2fe' },
-          { label: 'Hỏi: Chiến dịch Hồ Chí Minh 1975?', action: 'ask_hcm', x: 40, y: 492, w: 460, h: 54, color: '#00f2fe' },
+          { label: '🏔️ Hỏi: Ý nghĩa Điện Biên Phủ 1954?', action: 'ask_dien_bien_phu', x: 40, y: 426, w: 460, h: 54, color: '#00f2fe' },
+          { label: '📜 Hỏi: So sánh Giơ-ne-vơ và Paris?', action: 'ask_geneve', x: 524, y: 426, w: 460, h: 54, color: '#00f2fe' },
+          { label: '🎖️ Hỏi: Chiến dịch Hồ Chí Minh 1975?', action: 'ask_hcm', x: 40, y: 492, w: 460, h: 54, color: '#00f2fe' },
           { label: ' Hỏi: Mẹo nhớ Loci trong phòng?', action: 'ask_loci_method', x: 524, y: 492, w: 460, h: 54, color: '#ffd54f' },
-          { label: 'Đố tôi 1 câu trắc nghiệm ôn thi THPT', action: 'action_quiz', x: 40, y: 558, w: 460, h: 54, color: '#00e676' },
+          { label: '🎯 Đố tôi 1 câu trắc nghiệm ôn thi THPT', action: 'action_quiz', x: 40, y: 558, w: 460, h: 54, color: '#00e676' },
           { label: ' Bật Micro nói chuyện trực tiếp', action: 'action_voice', x: 524, y: 558, w: 460, h: 54, color: '#ff3366' }
         ];
 
@@ -6398,14 +6435,14 @@ function _decodeGeminiKey(s) {
 
         ctx.fillStyle = '#e2e8f0';
         ctx.font = '20px sans-serif';
-        const miniText = vrAILastMessage ? (vrAILastMessage.length > 75 ? vrAILastMessage.substring(0, 72) + '...' : vrAILastMessage) : 'Bấm [Mở Tab Chat] để xem đầy đủ hội thoại hoặc bấm các nút hành động bên dưới:';
+        const miniText = vrAILastMessage ? (vrAILastMessage.length > 75 ? vrAILastMessage.substring(0, 72) + '...' : vrAILastMessage) : 'Bấm [💬 Mở Tab Chat] để xem đầy đủ hội thoại hoặc bấm các nút hành động bên dưới:';
         ctx.fillText(miniText, 60, 222);
 
         // 4 Nút hành động thanh bar
         const compactButtons = [
-          { label: 'MỞ TAB CHAT TRÒ CHUYỆN', action: 'switch_tab_chat', x: 40, y: 280, w: 460, h: 70, color: '#00f2fe', textColor: '#00f2fe' },
-          { label: 'XEM 5 MỐC KÝ ỨC (Bay tới)', action: 'switch_tab_places', x: 524, y: 280, w: 460, h: 70, color: '#00f2fe', textColor: '#ffffff' },
-          { label: 'KHẢO BÀI TRẮC NGHIỆM 3D', action: 'action_quiz', x: 40, y: 370, w: 460, h: 70, color: '#00e676', textColor: '#ffffff' },
+          { label: '💬 MỞ TAB CHAT TRÒ CHUYỆN', action: 'switch_tab_chat', x: 40, y: 280, w: 460, h: 70, color: '#00f2fe', textColor: '#00f2fe' },
+          { label: '🚩 XEM 5 MỐC KÝ ỨC (Bay tới)', action: 'switch_tab_places', x: 524, y: 280, w: 460, h: 70, color: '#00f2fe', textColor: '#ffffff' },
+          { label: '🎯 KHẢO BÀI TRẮC NGHIỆM 3D', action: 'action_quiz', x: 40, y: 370, w: 460, h: 70, color: '#00e676', textColor: '#ffffff' },
           { label: ' THUYẾT MINH TOÀN BỘ PHÒNG', action: 'explain_room', x: 524, y: 370, w: 460, h: 70, color: '#ffd54f', textColor: '#ffffff' }
         ];
 
@@ -6430,7 +6467,7 @@ function _decodeGeminiKey(s) {
         ctx.fillStyle = '#94a3b8';
         ctx.font = 'bold 19px sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('Chĩa tia laser & Bóp cò vào mốc để bay đến vị trí đó:', 40, 155);
+        ctx.fillText('🚩 Chĩa tia laser & Bóp cò vào mốc để bay đến vị trí đó:', 40, 155);
 
         const lociCards = [
           { name: '1. Cách Mạng Tháng Tám (1945)', posName: 'Cửa chính căn hộ', action: 'teleport_cach_mang_thang_tam', y: 170 },
@@ -6485,7 +6522,7 @@ function _decodeGeminiKey(s) {
         ctx.fillStyle = '#00f2fe';
         ctx.font = 'bold 20px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Quay lại Tab Trò Chuyện', 754, 590);
+        ctx.fillText('💬 Quay lại Tab Trò Chuyện', 754, 590);
         buttonsConfig.push({ x: 524, y: 555, w: 460, h: 56, action: 'switch_tab_chat' });
 
         // Nút Thu gọn Tab
@@ -6693,7 +6730,7 @@ function _decodeGeminiKey(s) {
           }
           return;
         } else {
-          renderVRAIPanel('Chưa có mốc này trong phòng. Bạn hãy nhấn [Nút A] để thêm mốc nhé!', 'idle');
+          renderVRAIPanel('⚠️ Chưa có mốc này trong phòng. Bạn hãy nhấn [Nút A] để thêm mốc nhé!', 'idle');
           return;
         }
       }
@@ -6958,7 +6995,7 @@ function _decodeGeminiKey(s) {
         locName,
         pos: [px, py, pz],
         status: 'unlearned',
-        details: 'Mốc do bạn vừa chỉ tay cầm tạo trong VR. Bấm [SỬA MỐC] để chọn sự kiện SGK hoặc gõ chữ trực tiếp.',
+        details: 'Mốc do bạn vừa chỉ tay cầm tạo trong VR. Bấm [✏️ SỬA MỐC] để chọn sự kiện SGK hoặc gõ chữ trực tiếp.',
         significance: 'Ghi nhớ bằng phương pháp Cung điện Ký ức Loci.',
         mnemonic: 'Gắn sự kiện này vào đồ vật ngay tại điểm bạn vừa chỉ tia laser!',
         note: ''
@@ -7227,7 +7264,7 @@ function _decodeGeminiKey(s) {
         if (supported) {
           webxrBtn.disabled = false;
           webxrBtn.style.borderColor = 'var(--primary)';
-          webxrBtn.innerHTML = '<span></span> Vào VR (Quest 2)';
+          webxrBtn.innerHTML = '<span>🥽</span> Vào VR (Quest 2)';
 
           webxrBtn.addEventListener('click', async () => {
             if (vrSession) {
@@ -7271,7 +7308,7 @@ function _decodeGeminiKey(s) {
               }
 
               setupVRControllers();
-              webxrBtn.innerHTML = '<span></span> Thoát VR';
+              webxrBtn.innerHTML = '<span>🚪</span> Thoát VR';
 
               // Phát âm thanh chào mừng tức thì khi vào VR
               setTimeout(() => {
@@ -7291,7 +7328,7 @@ function _decodeGeminiKey(s) {
                 window.vrSessionActive = false;
                 vrLastButtons = {};
                 rightStickCooldown = false;
-                webxrBtn.innerHTML = '<span></span> Vào VR (Quest 2)';
+                webxrBtn.innerHTML = '<span>🥽</span> Vào VR (Quest 2)';
                 closeAllVRModals();
               });
             } catch (err) {
@@ -7608,7 +7645,7 @@ function _decodeGeminiKey(s) {
           const original = btn.textContent;
           btn.textContent = '✓ Đã lưu';
           setTimeout(() => { btn.textContent = original; }, 1500);
-          showToast('Đã lưu mẩu chuyện vào Sổ tay Ký ức!');
+          showToast('⭐ Đã lưu mẩu chuyện vào Sổ tay Ký ức!');
         }
       }
     };
@@ -7624,11 +7661,11 @@ function _decodeGeminiKey(s) {
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
-          showToast('Đã chụp và tải ảnh không gian 3D về máy!');
+          showToast('📸 Đã chụp và tải ảnh không gian 3D về máy!');
         }
       } catch(e) {
         console.warn('Lỗi snapshot:', e);
-        showToast('Đã ghi lại ảnh không gian 3D!');
+        showToast('📸 Đã ghi lại ảnh không gian 3D!');
       }
     };
 
@@ -7647,9 +7684,9 @@ function _decodeGeminiKey(s) {
       if (!stories.length) {
         body.innerHTML = `
           <div style="text-align:center; padding:40px 20px; color:#94a3b8;">
-            <div style="font-size:36px; margin-bottom:12px;"></div>
+            <div style="font-size:36px; margin-bottom:12px;">📖</div>
             <p>Sổ tay của bạn hiện chưa có câu chuyện nào.</p>
-            <p style="font-size:12px; margin-top:6px;">Hãy yêu cầu AI: <i>"Kể cho tôi câu chuyện vui về Kế hoạch Na-va"</i> và nhấn Lưu truyện nhé!</p>
+            <p style="font-size:12px; margin-top:6px;">Hãy yêu cầu AI: <i>"Kể cho tôi câu chuyện vui về Kế hoạch Na-va"</i> và nhấn ⭐ Lưu truyện nhé!</p>
           </div>
         `;
         return;
@@ -7662,9 +7699,9 @@ function _decodeGeminiKey(s) {
               <h4 style="font-size:16px; font-weight:800; color:#f8fafc; margin:4px 0 0 0;">${s.title}</h4>
             </div>
             <div style="display:flex; gap:6px;">
-              <button class="ai-bubble-btn" onclick="window.speakStoryText('${encodeURIComponent(s.text)}')" title="Đọc to"></button>
-              <button class="ai-bubble-btn" onclick="window.copyStoryText('${encodeURIComponent(s.text)}', this)" title="Sao chép"></button>
-              <button class="ai-bubble-btn" onclick="window.deleteStoryItem('${s.id}')" style="color:#ef4444;" title="Xoá"></button>
+              <button class="ai-bubble-btn" onclick="window.speakStoryText('${encodeURIComponent(s.text)}')" title="Đọc to">🔊</button>
+              <button class="ai-bubble-btn" onclick="window.copyStoryText('${encodeURIComponent(s.text)}', this)" title="Sao chép">📋</button>
+              <button class="ai-bubble-btn" onclick="window.deleteStoryItem('${s.id}')" style="color:#ef4444;" title="Xoá">🗑️</button>
             </div>
           </div>
           <div style="font-size:13px; line-height:1.65; color:#cbd5e1; white-space:pre-line;">${s.text}</div>
@@ -7683,7 +7720,7 @@ function _decodeGeminiKey(s) {
         const orig = btn.textContent;
         btn.textContent = '✓';
         setTimeout(() => { btn.textContent = orig; }, 1500);
-        showToast('Đã sao chép câu chuyện vào bộ nhớ tạm!');
+        showToast('📋 Đã sao chép câu chuyện vào bộ nhớ tạm!');
       });
     };
 
@@ -7691,7 +7728,7 @@ function _decodeGeminiKey(s) {
       if (confirm('Xoá câu chuyện này khỏi Sổ tay Ký ức?')) {
         window.LociStoryManager.removeStory(id);
         renderStoriesModalList();
-        showToast('Đã xoá câu chuyện.');
+        showToast('🗑️ Đã xoá câu chuyện.');
       }
     };
 
@@ -7747,7 +7784,7 @@ function _decodeGeminiKey(s) {
 
       // Match [ACTION:PROGRESS_OPEN]
       if (/\[ACTION:PROGRESS_OPEN\]/i.test(text)) {
-        actionPillsHtml += `<button class="ai-action-chip" style="background:linear-gradient(135deg,rgba(16,185,129,0.25),rgba(6,182,212,0.3)); border-color:rgba(16,185,129,0.6);" onclick="window.openProgressModal()">Xem Báo cáo Tiến trình ➔</button>`;
+        actionPillsHtml += `<button class="ai-action-chip" style="background:linear-gradient(135deg,rgba(16,185,129,0.25),rgba(6,182,212,0.3)); border-color:rgba(16,185,129,0.6);" onclick="window.openProgressModal()">📊 Xem Báo cáo Tiến trình ➔</button>`;
       }
 
       // Remove action tags and raw filenames/URLs from display text
@@ -7793,7 +7830,7 @@ function _decodeGeminiKey(s) {
 
       const avatar = document.createElement('div');
       avatar.className = 'ai-avatar';
-      avatar.textContent = role === 'user' ? '' : '✦';
+      avatar.textContent = role === 'user' ? '👤' : '✦';
 
       const box = document.createElement('div');
       box.className = 'ai-msg-box';
@@ -7809,9 +7846,9 @@ function _decodeGeminiKey(s) {
         header.innerHTML = `
           <span>✦ TRỢ LÝ LOCI LỊCH SỬ 12</span>
           <div class="ai-msg-actions">
-            <button class="ai-bubble-btn" onclick="window.speakBubble(this)">Nghe</button>
-            <button class="ai-bubble-btn" onclick="window.copyBubble(this)">Chép</button>
-              <button class="ai-bubble-btn" onclick="window.saveLociStory(this)" title="Lưu câu chuyện / mẹo ghi nhớ này">Lưu truyện</button>
+            <button class="ai-bubble-btn" onclick="window.speakBubble(this)">🔊 Nghe</button>
+            <button class="ai-bubble-btn" onclick="window.copyBubble(this)">📋 Chép</button>
+              <button class="ai-bubble-btn" onclick="window.saveLociStory(this)" title="Lưu câu chuyện / mẹo ghi nhớ này">⭐ Lưu truyện</button>
           </div>
         `;
         const textDiv = document.createElement('div');
@@ -7934,7 +7971,7 @@ function _decodeGeminiKey(s) {
           } else if (action.type === 'save_story') {
             if (window.LociStoryManager) {
               window.LociStoryManager.saveStory({ text: action.text });
-              showToast('Đã tự động lưu câu chuyện vào Sổ tay Ký ức!');
+              showToast('⭐ Đã tự động lưu câu chuyện vào Sổ tay Ký ức!');
             }
           } else if (action.type === 'teleport') {
             if (action.lessonKey && action.lessonKey !== curLessonKey) {
@@ -7989,7 +8026,7 @@ function _decodeGeminiKey(s) {
         } else if (state === 'thinking') {
           showPlasmaWidget('thinking');
           if (plasmaStatusLabel) plasmaStatusLabel.textContent = 'Đang xử lý...';
-          if (plasmaLiveTranscript) plasmaLiveTranscript.textContent = 'Đang điều khiển không gian & xử lý...';
+          if (plasmaLiveTranscript) plasmaLiveTranscript.textContent = '🟡 Đang điều khiển không gian & xử lý...';
           if (plasmaRing) plasmaRing.setPulse(1.5);
           if (aiOrbStatus) aiOrbStatus.textContent = 'Đang suy nghĩ...';
           if (aiHeaderDot) aiHeaderDot.className = 'ai-header-dot thinking';
@@ -7998,7 +8035,7 @@ function _decodeGeminiKey(s) {
           if (aiTtsBanner) aiTtsBanner.classList.remove('visible');
           showThinkingIndicator();
           if (vrSession && vrAIPanelMesh && vrAIPanelMesh.visible) {
-            renderVRAIPanel('Đang kết nối trí tuệ nhân tạo Gemini...', 'thinking');
+            renderVRAIPanel('🟡 Đang kết nối trí tuệ nhân tạo Gemini...', 'thinking');
           }
         } else if (state === 'speaking') {
           removeThinkingIndicator();
@@ -8087,9 +8124,9 @@ function _decodeGeminiKey(s) {
               <div class="ai-msg-box-header">
                 <span>✦ TRỢ LÝ LOCI LỊCH SỬ 12</span>
                 <div class="ai-msg-actions">
-                  <button class="ai-bubble-btn" onclick="window.speakBubble(this)">Nghe</button>
-                  <button class="ai-bubble-btn" onclick="window.copyBubble(this)">Chép</button>
-              <button class="ai-bubble-btn" onclick="window.saveLociStory(this)" title="Lưu câu chuyện / mẹo ghi nhớ này">Lưu truyện</button>
+                  <button class="ai-bubble-btn" onclick="window.speakBubble(this)">🔊 Nghe</button>
+                  <button class="ai-bubble-btn" onclick="window.copyBubble(this)">📋 Chép</button>
+              <button class="ai-bubble-btn" onclick="window.saveLociStory(this)" title="Lưu câu chuyện / mẹo ghi nhớ này">⭐ Lưu truyện</button>
                 </div>
               </div>
               <div class="ai-msg-text">
@@ -8209,7 +8246,7 @@ function _decodeGeminiKey(s) {
         viVoices.forEach((v, i) => {
           const opt = document.createElement('option');
           opt.value = voices.indexOf(v);
-          const tag = v.name.includes('Google') ? '[Google]' : v.name.includes('Microsoft') ? '[MS]' : '';
+          const tag = v.name.includes('Google') ? '[★Google]' : v.name.includes('Microsoft') ? '[MS]' : '';
           opt.textContent = `${tag} ${v.name} (${v.lang})`;
           if (savedVoiceName && v.name === savedVoiceName) opt.selected = true;
           else if (!savedVoiceName && i === 0) opt.selected = true;
@@ -8220,7 +8257,7 @@ function _decodeGeminiKey(s) {
 
       if (otherVoices.length > 0) {
         const grp2 = document.createElement('optgroup');
-        grp2.label = 'Giọng ngôn ngữ khác';
+        grp2.label = '🌐 Giọng ngôn ngữ khác';
         otherVoices.forEach(v => {
           const opt = document.createElement('option');
           opt.value = voices.indexOf(v);
@@ -8307,10 +8344,10 @@ function _decodeGeminiKey(s) {
         if (chosen) ai.setVoice(chosen);
       }
       aiSettingsModal.classList.remove('open');
-      showToast('Giọng AI Loci đã được cập nhật! Nhấn Thử giọng để kiểm tra.', 'success', 3000);
+      showToast('Giọng AI Loci đã được cập nhật! Nhấn ▶ Thử giọng để kiểm tra.', 'success', 3000);
     });
 
-    /* ---  KHẢO THÍ KHÔNG GIAN LOCI & BÁO CÁO TIẾN TRÌNH --- */
+    /* ---  KHẢO THÍ KHÔNG GIAN LOCI & 📊 BÁO CÁO TIẾN TRÌNH --- */
     const spatialQuizModal = document.getElementById('spatial-quiz-modal');
     const closeSpatialQuizBtn = document.getElementById('close-spatial-quiz-btn');
     const quizTagPill = document.getElementById('quiz-tag-pill');
@@ -8642,21 +8679,21 @@ function _decodeGeminiKey(s) {
       },
       {
         id: "dien_bien_phu",
-        title: "Chiến Địa Điện Biên Phủ",
+        title: "🏔️ Chiến Địa Điện Biên Phủ",
         badge: "Năm 1954",
         desc: "Lòng chảo Mường Thanh • Đập tan kế hoạch Nava",
         src: "https://imagedelivery.net/IEUjvl3YUlxY-MrTpOAWDQ/eec164e9-23f8-4f87-b48a-a208fa806100/w=800"
       },
       {
         id: "cach_mang_thang_tam",
-        title: "Cách Mạng Tháng Tám",
+        title: "🚩 Cách Mạng Tháng Tám",
         badge: "Năm 1945",
         desc: "Khai sinh nước Việt Nam Dân chủ Cộng hòa",
         src: "https://imagedelivery.net/IEUjvl3YUlxY-MrTpOAWDQ/859c75ea-953e-489e-be61-91a03a35d700/w=800"
       },
       {
         id: "geneve",
-        title: "Hiệp Định Giơ-ne-vơ",
+        title: "📜 Hiệp Định Giơ-ne-vơ",
         badge: "Năm 1954",
         desc: "Vĩ tuyến 17 và kết thúc chiến tranh xâm lược",
         src: "https://imagedelivery.net/IEUjvl3YUlxY-MrTpOAWDQ/933a7615-f4b6-4eae-8ed1-705fa0e24400/w=800"
@@ -8670,14 +8707,14 @@ function _decodeGeminiKey(s) {
       },
       {
         id: "ho_chi_minh_1975",
-        title: "Chiến Dịch Hồ Chí Minh",
+        title: "🎖️ Chiến Dịch Hồ Chí Minh",
         badge: "30/04/1975",
         desc: "Giải phóng hoàn toàn miền Nam, thống nhất non sông",
         src: "https://imagedelivery.net/IEUjvl3YUlxY-MrTpOAWDQ/ed7b1c40-3332-43d8-a9eb-4615ef341b00/w=800"
       },
       {
         id: "meta_quest",
-        title: "Kính VR Meta Quest 2",
+        title: "🥽 Kính VR Meta Quest 2",
         badge: "Thực tế ảo",
         desc: "Không gian 360° đắm chìm, hỗ trợ tay cầm laser",
         src: "https://imagedelivery.net/IEUjvl3YUlxY-MrTpOAWDQ/31afae9c-5ba3-4ec3-2534-ed8198ed1100/w=800"
@@ -9032,7 +9069,7 @@ function _decodeGeminiKey(s) {
     <div style="position:relative; background:rgba(15,23,42,0.97); border:1px solid rgba(56,189,248,0.35); box-shadow:0 25px 60px rgba(0,0,0,0.7), 0 0 40px rgba(56,189,248,0.18); border-radius:24px; width:min(94vw, 680px); max-height:85vh; display:flex; flex-direction:column; overflow:hidden; font-family:'Plus Jakarta Sans',sans-serif; color:#fff;">
       <div style="display:flex; justify-content:space-between; align-items:center; padding:18px 24px; border-bottom:1px solid rgba(255,255,255,0.08); background:rgba(30,41,59,0.5);">
         <div style="display:flex; align-items:center; gap:10px;">
-          <div style="font-size:22px;"></div>
+          <div style="font-size:22px;">📖</div>
           <div>
             <h3 style="font-size:17px; font-weight:800; color:#f8fafc; margin:0;">Sổ tay Câu chuyện Ký ức Loci</h3>
             <p style="font-size:12px; color:#94a3b8; margin:0;">Kho mẩu chuyện & mẹo liên tưởng lịch sử 12 được lưu giữ</p>
@@ -9044,12 +9081,32 @@ function _decodeGeminiKey(s) {
         <!-- Dynamic stories -->
       </div>
       <div style="padding:14px 24px; border-top:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center; background:rgba(15,23,42,0.8);">
-        <span style="font-size:12px; color:#64748b;">Mẹo: Nhấn Lưu truyện khi AI chia sẻ để bổ sung vào sổ tay</span>
+        <span style="font-size:12px; color:#64748b;">Mẹo: Nhấn ⭐ Lưu truyện khi AI chia sẻ để bổ sung vào sổ tay</span>
         <button onclick="document.getElementById('loci-stories-modal').style.display='none'" class="btn ghost" style="padding:6px 16px; border-radius:99px; font-size:13px; font-weight:600; cursor:pointer;">Đóng</button>
       </div>
     </div>
   </div>
 
+<script>
+  window.toggleCleanViewMode = function (force) {
+    if (!document.body) return;
+    const next = (typeof force === 'boolean') ? force : !document.body.classList.contains('loci-clean-view');
+    document.body.classList.toggle('loci-clean-view', next);
+    const lbl = document.getElementById('clean-ui-label');
+    const iHide = document.getElementById('clean-ui-icon-hide');
+    const iShow = document.getElementById('clean-ui-icon-show');
+    if (lbl) lbl.textContent = next ? 'Hiện nút' : 'Ẩn nút';
+    if (iHide) iHide.style.display = next ? 'none' : 'inline-block';
+    if (iShow) iShow.style.display = next ? 'inline-block' : 'none';
+  };
+  window.addEventListener('keydown', (e) => {
+    if (!e || (e.code !== 'KeyU' && e.key !== 'u' && e.key !== 'U')) return;
+    const a = document.activeElement;
+    if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return;
+    e.preventDefault();
+    window.toggleCleanViewMode();
+  });
+</script>
 </body>
 
 </html>

@@ -113,7 +113,29 @@
             return;
           }
         }
+        if (e.code === 'KeyU' || e.key === 'u' || e.key === 'U') {
+          var activeU = document.activeElement;
+          if (activeU && (activeU.tagName === 'INPUT' || activeU.tagName === 'TEXTAREA' || activeU.isContentEditable)) {
+            return;
+          }
+          if (typeof window.toggleCleanViewMode === 'function') {
+            e.preventDefault();
+            window.toggleCleanViewMode();
+          }
+        }
       }, true);
+
+      window.toggleCleanViewMode = function (force) {
+        if (!document.body) return;
+        var next = (typeof force === 'boolean') ? force : !document.body.classList.contains('loci-clean-view');
+        document.body.classList.toggle('loci-clean-view', next);
+        var lbl = document.getElementById('clean-ui-label');
+        var iconHide = document.getElementById('clean-ui-icon-hide');
+        var iconShow = document.getElementById('clean-ui-icon-show');
+        if (lbl) lbl.textContent = next ? 'Hiện nút' : 'Ẩn nút';
+        if (iconHide) iconHide.style.display = next ? 'none' : 'inline-block';
+        if (iconShow) iconShow.style.display = next ? 'inline-block' : 'none';
+      };
     })();
   </script>
 
@@ -4438,6 +4460,60 @@
       box-shadow: 0 4px 20px rgba(2, 132, 199, 0.5) !important;
     }
   </style>
+  <style>
+    /* Clean-View toggle: Ẩn toàn bộ nút HUD để dễ nhìn mô hình 3D trong bài */
+    #btn-toggle-clean-ui {
+      position: fixed !important;
+      top: 16px !important;
+      right: 16px !important;
+      z-index: 2147483647 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      padding: 8px 13px !important;
+      border-radius: 99px !important;
+      background: rgba(15, 23, 42, 0.9) !important;
+      border: 1.5px solid rgba(56, 189, 248, 0.5) !important;
+      color: #f8fafc !important;
+      font-size: 12.5px !important;
+      font-weight: 800 !important;
+      cursor: pointer !important;
+      pointer-events: auto !important;
+      user-select: none !important;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+      transition: opacity 0.2s, transform 0.2s !important;
+    }
+    body.loci-clean-view #btn-toggle-clean-ui {
+      opacity: 0.56 !important;
+      background: rgba(15, 23, 42, 0.72) !important;
+    }
+    body.loci-clean-view #btn-toggle-clean-ui:hover,
+    body.loci-clean-view #btn-toggle-clean-ui:active {
+      opacity: 1 !important;
+    }
+    body.loci-clean-view #top-hud,
+    body.loci-clean-view #progress-container,
+    body.loci-clean-view #ai-orb-trigger,
+    body.loci-clean-view #mobile-controls,
+    body.loci-clean-view #crosshair-wrap,
+    body.loci-clean-view #loci-gfx-widget,
+    body.loci-clean-view #loci-study-obj-bar,
+    body.loci-clean-view #loci-study-assign-banner,
+    body.loci-clean-view #loci-study-drawer,
+    body.loci-clean-view #loci-pwa-setup-dock,
+    body.loci-clean-view #loci-model-preview-box,
+    body.loci-clean-view .loci-mentor-container,
+    body.loci-clean-view .loci-mentor-bubble,
+    body.loci-clean-view #loci-remote-badge,
+    body.loci-clean-view #loci-mobile-dock,
+    body.loci-clean-view .loci-mobile-hud {
+      display: none !important;
+    }
+  </style>
+  <script>
+    window.ModelViewerElement = window.ModelViewerElement || {};
+    window.ModelViewerElement.dracoDecoderLocation = '/libs/draco/';
+  </script>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 </head>
 
@@ -4638,7 +4714,17 @@
     <!-- Realtime THPT 2027 Countdown Chip in Top Navigation -->
 
 
-  </div><!-- 1. THANH TIẾN ĐỘ CHÍNH DUY NHẤT Ở ĐÁY GIỮA MÀN HÌNH -->
+  </div>
+  <!-- Nút Ẩn / Hiện toàn bộ nút điều khiển để dễ quan sát không gian 3D (Phím U) -->
+  <button id="btn-toggle-clean-ui" type="button"
+    onpointerdown="event.stopPropagation();" onmousedown="event.stopPropagation();"
+    onclick="if (typeof window.toggleCleanViewMode === 'function') window.toggleCleanViewMode();"
+    title="Ẩn / Hiện toàn bộ nút điều khiển trong bài (Phím U)">
+    <svg id="clean-ui-icon-hide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+    <svg id="clean-ui-icon-show" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span id="clean-ui-label">Ẩn nút</span>
+  </button>
+  <!-- 1. THANH TIẾN ĐỘ CHÍNH DUY NHẤT Ở ĐÁY GIỮA MÀN HÌNH -->
   <div id="progress-container" style="
     position: fixed;
     bottom: 22px;
@@ -5416,15 +5502,19 @@
 
   <div id="cors-fallback">
     <div class="cors-box">
-      <h2 style="color:var(--accent); margin-bottom:12px;">📁 Mở mô hình 3D</h2>
-      <p style="font-size:13px; color:var(--text-sub); margin-bottom:20px; line-height:1.6;">
-        Do bảo mật của trình duyệt khi mở trực tiếp file HTML (giao thức file://), trình duyệt chặn tự động tải file 3D.
-        Hãy bấm nút dưới đây và chọn file <strong>loft_13_living_room_interior.glb</strong> để mở ngay!
+      <h2 id="cors-fallback-title" style="color:var(--accent); margin-bottom:12px;">Không thể nạp mô hình 3D</h2>
+      <p id="cors-fallback-desc" style="font-size:13px; color:var(--text-sub); margin-bottom:20px; line-height:1.6;">
+        Mạng di động hoặc bộ nhớ đệm có thể đã làm gián đoạn quá trình giải mã file 3D. Bấm nút bên dưới để làm mới bộ đệm và tải lại mô hình.
       </p>
       <input type="file" id="manual-file-input" accept=".glb,.gltf" style="display:none;" />
-      <button class="primary-btn" onclick="document.getElementById('manual-file-input').click()">
-        📂 Chọn file loft_13_living_room_interior.glb
-      </button>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="primary-btn" id="btn-retry-3d-load" type="button" onclick="if (typeof window.retryLoad3DRoom === 'function') window.retryLoad3DRoom();">
+          Tải lại mô hình 3D
+        </button>
+        <button class="secondary-btn" id="btn-manual-glb-pick" type="button" onclick="document.getElementById('manual-file-input').click()">
+          Chọn file .glb thủ công
+        </button>
+      </div>
     </div>
   </div>
 
@@ -5767,7 +5857,7 @@
     // ══════════════════════════════════════════════════════════════════════════
     const _modelLoadQueue = [];
     const _deferredStationTasks = [];
-    const LAZY_STATION_RADIUS = loci3DLoader.isMobile ? 9.5 : 14.0;
+    const LAZY_STATION_RADIUS = loci3DLoader.isMobile ? 13.5 : 15.0;
     let _activeLoadCount = 0;
     let _modelLoadGeneration = 0;
     window.invalidateModelLoads = function () { _modelLoadGeneration++; };
@@ -5822,7 +5912,7 @@
     window.flushNearbyDeferredModels = flushNearbyDeferredModels;
 
     function processModelLoadQueue() {
-      const maxConcurrent = loci3DLoader.isMobile ? 4 : 6;
+      const maxConcurrent = loci3DLoader.isMobile ? 2 : 6;
       if (_modelLoadQueue.length === 0 || _activeLoadCount >= maxConcurrent) return;
 
       // Ưu tiên nạp trạm gần vị trí hiện tại của camera trước
@@ -6620,7 +6710,7 @@
 
     const renderer = new THREE.WebGLRenderer({
       antialias: !isMobileDevice, // Trên điện thoại tắt antialias để tiết kiệm 40% VRAM fillrate, trên desktop giữ khử răng cưa
-      powerPreference: 'high-performance',
+      powerPreference: isMobileDevice ? 'default' : 'high-performance',
       precision: 'mediump',
       stencil: false,
       depth: true,
@@ -13774,9 +13864,22 @@
       MODEL_PATHS.push('./assets/models/bai8/big_room_opt.glb' + cb);
       MODEL_PATHS.push('../assets/models/bai8/big_room_opt.glb' + cb);
     }
-    if (isOnlineHttp) MODEL_PATHS.push(CDN_3D_BASE + '/' + targetRoomFile + cb);
 
     let roomMesh = null;
+
+    window.retryLoad3DRoom = async function () {
+      try {
+        corsFallback.classList.remove('visible');
+        loaderOverlay.classList.remove('hidden');
+        loaderText.textContent = 'Đang làm mới bộ nhớ đệm 3D…';
+        if (window.caches && typeof window.caches.keys === 'function') {
+          const keys = await window.caches.keys();
+          await Promise.all(keys.filter(k => /loci-(3d-assets|glb-bin)/i.test(k)).map(k => window.caches.delete(k)));
+        }
+        if (loci3DLoader && typeof loci3DLoader.clearCache === 'function') loci3DLoader.clearCache();
+      } catch (_) {}
+      loadModelFromPath();
+    };
 
     function loadModelFromPath() {
       loaderText.textContent = 'Đang nạp Cung điện Ký ức 3D…';
@@ -24175,7 +24278,7 @@
       const isMobile = isMobileDevice;
 
       // Khoảng cách bình phương culling: giữ hiển thị rõ các trạm lân cận để tối ưu 60 FPS GPU
-      const modelsCutoffSq = isMobile ? 100.0 : 225.0;
+      const modelsCutoffSq = isMobile ? 180.0 : 240.0;
 
       for (let i = 0; i < marker3DObjects.length; i++) {
         const m = marker3DObjects[i];
