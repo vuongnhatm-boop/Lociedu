@@ -73,8 +73,8 @@ function _decodeGeminiKey(s) {
     <script type="importmap">
     { 
         "imports": { 
-            "three": "./app/three/three.module.js",
-            "three/addons/": "./app/three/jsm/"
+            "three": "./three/three.module.js",
+            "three/addons/": "./three/jsm/"
         } 
     }
     </script>
@@ -3252,15 +3252,15 @@ function _decodeGeminiKey(s) {
         </div>
     </div>
 
-    <script src="app/loci_progression.js" onerror="this.onerror=null;this.src='loci_progression.js'"></script>
-    <script src="app/loci_account_manager.js" onerror="this.onerror=null;this.src='loci_account_manager.js'"></script>
-    <script src="app/loci_anchors_data.js" onerror="this.onerror=null;this.src='loci_anchors_data.js'"></script>
-    <script src="app/mentor.js" onerror="this.onerror=null;this.src='mentor.js'"></script>
-    <script src="app/jsqr.min.js" onerror="this.onerror=null;this.src='jsqr.min.js'"></script>
-    <script src="app/qrcode.min.js" onerror="this.onerror=null;this.src='qrcode.min.js'"></script>
-    <script src="app/spatial_math.js?v=20261103" onerror="this.onerror=null;this.src='spatial_math.js?v=20261103'"></script>
-    <script src="app/visual_recall.js?v=20261103" onerror="this.onerror=null;this.src='visual_recall.js?v=20261103'"></script>
-    <script src="app/spatial_anchor.js?v=20261103c" onerror="this.onerror=null;this.src='spatial_anchor.js?v=20261103c'"></script>
+    <script src="loci_progression.js" onerror="this.onerror=null;this.src='/loci_progression.js'"></script>
+    <script src="loci_account_manager.js" onerror="this.onerror=null;this.src='/loci_account_manager.js'"></script>
+    <script src="loci_anchors_data.js" onerror="this.onerror=null;this.src='/loci_anchors_data.js'"></script>
+    <script src="mentor.js" onerror="this.onerror=null;this.src='/mentor.js'"></script>
+    <script src="jsqr.min.js" onerror="this.onerror=null;this.src='/jsqr.min.js'"></script>
+    <script src="qrcode.min.js" onerror="this.onerror=null;this.src='/qrcode.min.js'"></script>
+    <script src="spatial_math.js?v=20261103" onerror="this.onerror=null;this.src='/spatial_math.js?v=20261103'"></script>
+    <script src="visual_recall.js?v=20261103" onerror="this.onerror=null;this.src='/visual_recall.js?v=20261103'"></script>
+    <script src="spatial_anchor.js?v=20261103c" onerror="this.onerror=null;this.src='/spatial_anchor.js?v=20261103c'"></script>
     <script type="module">
         import * as THREE from 'three';
         import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -3962,8 +3962,8 @@ function _decodeGeminiKey(s) {
                 name: ' Không gian mẫu 360° • Lịch sử Bài 6',
                 created: 1730000000000,
                 lesson: 'bai_6',
-                image: 'assets/images/sample_360_room.jpg',
-                thumb: 'assets/images/sample_360_room.jpg',
+                image: '../assets/images/sample_360_room.jpg',
+                thumb: '../assets/images/sample_360_room.jpg',
                 markers: markers,
                 nodes: [
                     {
@@ -4136,7 +4136,8 @@ function _decodeGeminiKey(s) {
 
                 cBox.innerHTML = cloudSpaces.map(s => {
                     const markersCount = Object.keys(s.markers || {}).length;
-                    const thumbImg = s.thumb || s.image || s.imageURL || '';
+                    const rawThumb = s.thumb || s.image || s.imageURL || '';
+                    const thumbImg = (typeof rawThumb === 'string' && /^assets\//i.test(rawThumb)) ? ('../' + rawThumb) : rawThumb;
                     const shareUrl = s.shareUrl || (window.LociFirebase && window.LociFirebase.getShareUrl(s.shareId)) || `khong_gian_360.html?share=${s.shareId}`;
                     return `
                         <div class="sp cloud-sp" role="button" tabindex="0" data-shareid="${s.shareId}" style="cursor:pointer; border:1.5px solid #bae6fd;">
@@ -4289,9 +4290,11 @@ function _decodeGeminiKey(s) {
                 box.innerHTML = '<div class="empty">Bạn chưa lưu không gian nào trên máy này.<br>Hãy bấm "Chụp ảnh" hoặc "Tải ảnh" bên trên để tạo phòng của bạn nhé!</div>';
                 return;
             }
-            box.innerHTML = list.map(s => `
+            box.innerHTML = list.map(s => {
+                const sThumb = (typeof s.thumb === 'string' && /^assets\//i.test(s.thumb)) ? ('../' + s.thumb) : (s.thumb || '');
+                return `
         <div class="sp" role="button" tabindex="0" data-id="${s.id}">
-            <img src="${s.thumb || ''}" alt="">
+            <img src="${sThumb}" alt="">
             <div>
                 <b>${esc(s.name)}</b>
                 <small>${Object.keys(s.markers || {}).length} mốc đã gắn</small>
@@ -4300,7 +4303,8 @@ function _decodeGeminiKey(s) {
             <button class="btn-card-share" data-share="${s.id}" title="Chia sẻ không gian qua liên kết"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
             <button class="del" data-del="${s.id}" aria-label="Xóa">✕</button>
         </div>
-    `).join('');
+    `;
+            }).join('');
 
             box.querySelectorAll('.sp').forEach(el => {
                 const open = async () => {
@@ -8196,7 +8200,8 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     window._currentSharpenDataUrl = space.image;
 
                     // Tải Texture ảnh 360 — tắt Mipmap để giữ nguyên 100% độ sắc nét 4K/gốc không bị WebGL làm mờ
-                    new THREE.TextureLoader().load(space.image, t => {
+                    const resolvedSpaceImg = (typeof space.image === 'string' && /^assets\//i.test(space.image)) ? ('../' + space.image) : space.image;
+                    new THREE.TextureLoader().load(resolvedSpaceImg, t => {
                         t.colorSpace = THREE.SRGBColorSpace;
                         if (STITCHING_CONFIG.textureAnisotropy !== false) {
                             t.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy() || 1, 4);
@@ -8215,7 +8220,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         }
                     }, undefined, (err) => {
                         console.warn('Không tải được ảnh 360 từ URL từ xa, sử dụng ảnh mẫu dự phòng:', err);
-                        new THREE.TextureLoader().load('assets/images/bai6_chuan/b6_t3_dinh_tan_trao.png', fb => {
+                        new THREE.TextureLoader().load('../assets/images/bai6_chuan/b6_t3_dinh_tan_trao.png', fb => {
                             if (texture) texture.dispose();
                             texture = fb;
                             sphere.material.map = fb;
@@ -12559,7 +12564,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
     </script>
 
     <!-- KHO MÔ HÌNH 3D LỊCH SỬ & 3D INSPECTOR -->
-    <script src="3d_model_picker.js" onerror="this.onerror=null;this.src='app/3d_model_picker.js'"></script>
+    <script src="3d_model_picker.js" onerror="this.onerror=null;this.src='/3d_model_picker.js'"></script>
 
     <!-- DESKTOP LOCI INTERACTION CONTROLLER -->
     <script>

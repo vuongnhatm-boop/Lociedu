@@ -119,12 +119,13 @@
   function syncBindingsToLocalServer(showNotice) {
     try {
       var h = (window.location && window.location.hostname) || '';
-      if (h !== 'localhost' && h !== '127.0.0.1') {
+      if (!window.location || !/^(localhost|127\.0\.0\.1)$/i.test(h)) {
         if (showNotice && state.ctx && typeof state.ctx.showToast === 'function') {
           state.ctx.showToast('ℹ️ Chỉ lưu trực tiếp ra file khi đang mở qua localhost!', 'info', 2500);
         }
         return Promise.resolve(false);
       }
+      if (!showNotice) return Promise.resolve(false);
       return fetch('/__save_study_bindings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

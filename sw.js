@@ -1,5 +1,5 @@
 // LOCI EDU Service Worker — Enables PWA Installability ("Add to Home Screen"), Push Notifications & 3D Asset Cache
-const ASSETS_CACHE = 'loci-3d-assets-v12';
+const ASSETS_CACHE = 'loci-3d-assets-v13';
 const examActiveClientIds = new Set();
 
 self.addEventListener('message', (event) => {
@@ -35,11 +35,13 @@ self.addEventListener('fetch', (event) => {
   } catch (_) {
     return;
   }
-  if (url.origin !== self.location.origin) return;
-  const is3DAsset = /\.glb$/i.test(url.pathname) || /^\/libs\/(draco|meshopt)\//i.test(url.pathname);
-  if (!is3DAsset) return;
+  const isSameOriginAsset = url.origin === self.location.origin &&
+    (/\.glb$/i.test(url.pathname) || /^\/libs\/(draco|meshopt)\//i.test(url.pathname));
+  const isThreeCdnAsset = url.origin === 'https://cdn.jsdelivr.net' &&
+    url.pathname.startsWith('/npm/three@0.160.0/');
+  if (!isSameOriginAsset && !isThreeCdnAsset) return;
 
-  // Cache-First for immutable .glb models & WASM/JS decoders
+  // Cache-First for immutable .glb models, decoders & versioned Three.js modules
   event.respondWith(
     caches.open(ASSETS_CACHE).then((cache) =>
       cache.match(event.request).then((cached) => {

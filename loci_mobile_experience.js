@@ -135,6 +135,7 @@
 
   function applyViewportMeta() {
     if (!isMobile) return;
+    if (isInIframe || pathname.indexOf('remote_control') !== -1) return;
     try {
       var vp = document.querySelector('meta[name="viewport"]');
       if (!vp) {
@@ -148,10 +149,27 @@
         document.documentElement.classList.toggle('loci-zoom-locked', locked);
         document.documentElement.classList.toggle('loci-zoom-unlocked', !locked);
       }
-      if (locked) {
-        vp.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
+      if (is3DSpaceOrGame) {
+        if (locked) {
+          vp.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
+        } else {
+          vp.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=4.0, user-scalable=yes, viewport-fit=cover');
+        }
       } else {
-        vp.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=4.0, user-scalable=yes, viewport-fit=cover');
+        var desktopW = 1240;
+        var isLandNow = (typeof window.orientation === 'number' && Math.abs(window.orientation) === 90) ||
+          (window.matchMedia && window.matchMedia('(orientation: landscape)').matches);
+        var sW = (window.screen && window.screen.width) || 390;
+        var sH = (window.screen && window.screen.height) || 844;
+        var physW = isLandNow ? Math.max(sW, sH) : Math.min(sW, sH);
+        var availW = Math.max(320, Math.min(physW, 1240));
+        var scale = Math.max(0.25, Math.min(1.0, +(availW / desktopW).toFixed(3)));
+        if (locked) {
+          vp.setAttribute('content', 'width=' + desktopW + ', initial-scale=' + scale + ', minimum-scale=' + scale + ', maximum-scale=' + scale + ', user-scalable=no, viewport-fit=cover');
+        } else {
+          var minScale = Math.max(0.22, +(scale * 0.9).toFixed(3));
+          vp.setAttribute('content', 'width=' + desktopW + ', initial-scale=' + scale + ', minimum-scale=' + minScale + ', maximum-scale=3.0, user-scalable=yes, viewport-fit=cover');
+        }
       }
     } catch (_) {}
   }
@@ -199,12 +217,19 @@
 
     if (isMobile) {
       if (!is3DSpaceOrGame) {
-        // Sửa lỗi tràn ngang & vỡ layout trên màn hình điện thoại chuẩn device-width
+        // Content/Portal pages: giữ bố cục máy tính thu nhỏ sắc nét, không ẩn nút trên điện thoại
         rules.push(
-          'html.loci-mobile-device, html.loci-mobile-device body { max-width: 100vw !important; overflow-x: hidden !important; }' +
-          'html.loci-mobile-device .portal-topbar { padding-left: calc(10px + env(safe-area-inset-left, 0px)) !important; padding-right: calc(10px + env(safe-area-inset-right, 0px)) !important; }' +
-          'html.loci-mobile-device #view-frame-container { height: calc(var(--loci-vh, 100dvh) - 62px) !important; }' +
-          'html.loci-mobile-device input, html.loci-mobile-device select, html.loci-mobile-device textarea { font-size: 16px !important; }'
+          'html.loci-mobile-device .topbar-brand span,' +
+          'html.loci-mobile-device .auth-profile-name,' +
+          'html.loci-mobile-device .floating-ai-text,' +
+          'html.loci-mobile-device .floating-feedback-text,' +
+          'html.loci-mobile-device .hero-gate-center-pills,' +
+          'html.loci-mobile-device .vu-mon-khuevancac-art,' +
+          'html.loci-mobile-device #overview-loci-section .step-label { display: revert !important; }' +
+          'html.loci-mobile-device #loci-floating-ai-mascot { width: auto !important; height: auto !important; border-radius: 99px !important; padding: 6px 14px 6px 8px !important; bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; left: calc(16px + env(safe-area-inset-left, 0px)) !important; }' +
+          'html.loci-mobile-device #floating-feedback-btn { width: auto !important; border-radius: 99px !important; bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; right: calc(16px + env(safe-area-inset-right, 0px)) !important; }' +
+          'html.loci-mobile-device .portal-topbar { padding-left: calc(16px + env(safe-area-inset-left, 0px)) !important; padding-right: calc(16px + env(safe-area-inset-right, 0px)) !important; }' +
+          'html.loci-mobile-device #view-frame-container { height: calc(var(--loci-vh, 100dvh) - 66px) !important; }'
         );
       } else {
         // 3D / 360 / Game pages: preserve ALL desktop buttons & desktop-style HUD, scaled cleanly into viewport & safe areas

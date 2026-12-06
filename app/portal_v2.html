@@ -15692,7 +15692,7 @@
                 href += '&skip_start=1&direct=1';
             }
             const tourHref = s.tourFile
-                ? (appPathPrefix + 'index.html?model=' + encodeURIComponent(s.tourFile) + '&name=' + encodeURIComponent(s.name + ' (Tham quan)') + (s.lesson ? '&lesson=' + encodeURIComponent(s.lesson) : '') + '&skip_start=1&direct=1')
+                ? (appPathPrefix + 'index.html?model=' + encodeURIComponent(s.tourFile) + '&name=' + encodeURIComponent(s.name + ' (Tham quan)') + (s.lesson ? '&lesson=' + encodeURIComponent(s.lesson) : '') + '&mode=tour&skip_start=1&direct=1')
                 : '';
             const thumbStyle = `background: url('${s.img}') center/cover no-repeat;`;
             let badge = s.customBadge || '9 MỐC 3D • SGK MỚI';
@@ -15730,16 +15730,16 @@
             const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
             if (conn && (conn.saveData || conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g')) return;
             const ROOM_BY_LESSON = {
-                bai_6: '/big_room_study.glb?v=1.0',
-                bai_7: '/mersus_office_study.glb?v=1.0',
-                bai_8: '/low_poly_village_study.glb?v=1.0'
+                bai_6: '/big_room_study.glb?v=10.0',
+                bai_7: '/mersus_office_study.glb?v=10.0',
+                bai_8: '/low_poly_village_study.glb?v=10.0'
             };
             const warmed = new Set();
             async function warmRoomGlb(url) {
                 if (!url || warmed.has(url)) return;
                 warmed.add(url);
                 try {
-                    const cache = await window.caches.open('loci-glb-bin-v6');
+                    const cache = await window.caches.open('loci-glb-bin-v7');
                     const hit = await cache.match(url);
                     if (hit && hit.ok) return;
                     const resp = await fetch(url, { mode: 'cors', credentials: 'same-origin' });

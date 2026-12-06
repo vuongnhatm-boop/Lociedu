@@ -135,6 +135,8 @@
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <script id="loci-early-glb-preload">
     (function () {
       try {
@@ -143,22 +145,22 @@
         var lesson = (sp.get('lesson') || sp.get('bai') || '').toLowerCase();
         var customM = (sp.get('model') || '').trim();
         var isTour = (sp.get('mode') || sp.get('space_mode') || '').toLowerCase() === 'tour';
-        var roomFile = 'big_room_study.glb?v=1.0';
+        var roomFile = 'big_room_study.glb?v=10.0';
         if (isTour) {
           if (lesson === 'bai_7' || lesson === '7' || (customM && /commercial|building|backrooms/i.test(customM))) {
-            roomFile = 'big_square_commercial_building_opt.glb?v=9.0';
+            roomFile = 'big_square_commercial_building_opt.glb?v=10.0';
           } else if (lesson === 'bai_8' || lesson === '8' || (customM && /city|abandoned/i.test(customM))) {
-            roomFile = 'abandoned_city_street_opt.glb?v=9.0';
+            roomFile = 'abandoned_city_street_opt.glb?v=10.0';
           } else {
-            roomFile = 'trien_lam_nau.glb?v=9.0';
+            roomFile = 'trien_lam_nau.glb?v=10.0';
           }
         } else {
           if (lesson === 'bai_7' || lesson === '7' || (customM && /mersus/i.test(customM))) {
-            roomFile = 'mersus_office_study.glb?v=1.0';
+            roomFile = 'mersus_office_study.glb?v=10.0';
           } else if (lesson === 'bai_8' || lesson === '8' || (customM && /village/i.test(customM))) {
-            roomFile = 'low_poly_village_study.glb?v=1.0';
+            roomFile = 'low_poly_village_study.glb?v=10.0';
           } else {
-            roomFile = 'big_room_study.glb?v=1.0';
+            roomFile = 'big_room_study.glb?v=10.0';
           }
         }
         var addPreload = function (href, asType, isCors) {
@@ -170,6 +172,8 @@
           document.head.appendChild(l);
         };
         addPreload('/' + roomFile, 'fetch', true);
+        addPreload('/libs/draco/draco_wasm_wrapper.js', 'fetch', true);
+        addPreload('/libs/draco/draco_decoder.wasm', 'fetch', true);
       } catch (_) {}
     })();
   </script>
@@ -5818,7 +5822,7 @@
     window.flushNearbyDeferredModels = flushNearbyDeferredModels;
 
     function processModelLoadQueue() {
-      const maxConcurrent = loci3DLoader.isMobile ? 2 : 4;
+      const maxConcurrent = loci3DLoader.isMobile ? 4 : 6;
       if (_modelLoadQueue.length === 0 || _activeLoadCount >= maxConcurrent) return;
 
       // Ưu tiên nạp trạm gần vị trí hiện tại của camera trước
@@ -13975,9 +13979,6 @@
             if (child.material) {
               mats.forEach(m => {
                 if (m) {
-                  if (targetRoomFile.includes('big_room') || targetRoomFile.includes('mersus_office') || targetRoomFile.includes('low_poly_village')) {
-                    m.side = THREE.DoubleSide;
-                  }
                   if (m.emissiveMap) {
                     m.emissive = new THREE.Color(0xffffff);
                     m.emissiveIntensity = 1.0;

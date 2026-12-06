@@ -155,7 +155,7 @@ export function scheduleFrameMount(fn) {
 
 export function createLociGltfLoaders() {
   const isMobile = detectMobileDevice();
-  const workerLimit = isMobile ? 1 : 3;
+  const workerLimit = isMobile ? 2 : 4;
 
   function makeLoader(decoderPath, decoderType) {
     const loader = new GLTFLoader();
@@ -170,6 +170,7 @@ export function createLociGltfLoaders() {
       }
       draco.setWorkerLimit(workerLimit);
       loader.setDRACOLoader(draco);
+      loader._lociDraco = draco;
     } catch (e) {
       console.warn('[Loci3DLoader] DRACOLoader init warning:', decoderPath, e);
     }
@@ -188,6 +189,11 @@ export function createLociGltfLoaders() {
   const isHttp = typeof window !== 'undefined' && window.location && /^https?:/i.test(window.location.protocol || '');
   const localDracoBase = isHttp ? '/libs/draco/' : './libs/draco/';
   const localWasmLoader = makeLoader(localDracoBase, null);
+  try {
+    if (isHttp && localWasmLoader._lociDraco && typeof localWasmLoader._lociDraco.preload === 'function') {
+      localWasmLoader._lociDraco.preload();
+    }
+  } catch (_) {}
   const localJsLoader = makeLoader(localDracoBase, 'js');
   const cdnWasmLoader = makeLoader('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/', null);
   const gstaticJsLoader = makeLoader('https://www.gstatic.com/draco/versioned/decoders/1.5.6/', 'js');
@@ -446,7 +452,7 @@ export function createLociGltfLoaders() {
   let activeCount = 0;
 
   function drainQueue() {
-    const maxConcurrent = isMobile ? 2 : 4;
+    const maxConcurrent = isMobile ? 4 : 6;
     while (activeCount < maxConcurrent && queue.length > 0) {
       const task = queue.shift();
       activeCount++;
