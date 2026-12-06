@@ -486,8 +486,8 @@
         </div>
         <div class="spacer"></div>
         <div class="who" id="who">Đang kiểm tra quyền…</div>
-        <button class="act" id="topbar-remote" style="display:none; background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8;">🕹️ Điều khiển từ xa</button>
-        <button class="act" id="topbar-kc" style="display:none; background:#ecfdf5; border-color:#a7f3d0; color:#065f46;" onclick="window.open('kiem_chung_bai6.html','_blank')">🧪 Kiểm chứng Bài 6 (74+74)</button>
+        <button class="act" id="topbar-remote" style="display:none; background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8;">Điều khiển từ xa</button>
+        <button class="act" id="topbar-kc" style="display:none; background:#ecfdf5; border-color:#a7f3d0; color:#065f46;" onclick="window.open('kiem_chung_bai6.html','_blank')">Kiểm chứng Bài 6 (74+74)</button>
         <button class="act" id="topbar-exit-hash" style="display:none">Thoát hashadmin</button>
         <button class="act" id="topbar-logout" style="display:none">Đăng xuất</button>
         <button class="act" onclick="location.href='portal_v2.html'">← Về portal</button>
@@ -597,7 +597,7 @@
                     sessionStorage.removeItem(SESSION_KEY);
                     localStorage.removeItem(MODE_KEY);
                 } catch (_) {}
-                toast('⛔ Chế độ Admin chỉ cấp riêng cho tài khoản Minh Vương Nhật!', true);
+                toast('Chế độ Admin chỉ cấp riêng cho tài khoản Minh Vương Nhật!', true);
                 return false;
             }
             try {
@@ -607,7 +607,7 @@
             state.hashAdmin = true;
             state.isAdmin = true;
             state.user = acc;
-            toast('🛡️ Đã kích hoạt Quản trị đầy đủ cho Minh Vương Nhật!');
+            toast('Đã kích hoạt Quản trị đầy đủ cho Minh Vương Nhật!');
             start();
             return true;
         }
@@ -702,7 +702,7 @@
             const quickUnlockBox = `
                 <div style="margin:18px auto 14px; padding:14px; border:1px dashed #94a3b8; border-radius:14px; background:#f8fafc;">
                     <div style="font-size:13px; font-weight:700; color:#0f172a; margin-bottom:8px;">
-                        ⚡ Mở khóa nhanh bằng <code>hashadmin</code> (gõ trực tiếp ở ngoài hoặc nhập bên dưới)
+                        Mở khóa nhanh bằng <code>hashadmin</code> (gõ trực tiếp ở ngoài hoặc nhập bên dưới)
                     </div>
                     <div style="display:flex; gap:8px;">
                         <input type="password" id="ha-gate-input" placeholder="Nhập hashadmin…" autocomplete="off"
@@ -715,7 +715,6 @@
             if (reason === 'anon') {
                 panel.innerHTML = `
                     <div class="gate">
-                        <div style="font-size:40px;">🔒</div>
                         <h1>Đăng nhập Quản trị LOCI EDU</h1>
                         <p>Chế độ quản trị <b>chỉ dành riêng cho tài khoản Minh Vương Nhật</b>. Hãy đăng nhập đúng tài khoản của bạn bằng Google hoặc Email/Mật khẩu bên dưới, sau đó hệ thống tự mở hoặc gõ <code>hashadmin</code>.</p>
                         ${quickUnlockBox}
@@ -734,7 +733,6 @@
                 const isOwner = isMinhVuongNhatAccount(user);
                 panel.innerHTML = `
                     <div class="gate">
-                        <div style="font-size:40px;">⛔</div>
                         <h1>${isOwner ? 'Chưa mở khóa quyền Quản trị' : 'Tài khoản không có quyền Quản trị'}</h1>
                         <p>Bạn đang đăng nhập bằng <b>${esc((user && (user.displayName || user.email)) || uid)}</b>. Chế độ Admin hệ thống LOCI EDU <b>chỉ mở riêng cho tài khoản Minh Vương Nhật</b>.</p>
                         ${isOwner ? quickUnlockBox : ''}
@@ -828,16 +826,16 @@
             return `
             <div class="tabs">
                 ${[
-                    ['overview', '📊 Tổng quan'],
-                    ['remote', '🕹️ Điều khiển từ xa'],
-                    ['users', '👥 Tài khoản'],
-                    ['schedules', '📅 Lịch ôn tập HS'],
-                    ['broadcast', '📢 Phát thông báo'],
-                    ['ai100', '🤖 100 câu Test AI'],
-                    ['posts', '📝 Bài viết'],
-                    ['logs', '🛡️ Kiểm duyệt'],
-                    ['data', '🗄️ Dữ liệu'],
-                    ['verify6', '🧪 Kiểm chứng Bài 6 (74+74)']
+                    ['overview', 'Tổng quan'],
+                    ['remote', 'Điều khiển từ xa'],
+                    ['users', 'Tài khoản'],
+                    ['schedules', 'Lịch ôn tập HS'],
+                    ['broadcast', 'Phát thông báo'],
+                    ['ai100', '100 câu Test AI'],
+                    ['posts', 'Bài viết'],
+                    ['logs', 'Kiểm duyệt'],
+                    ['data', 'Dữ liệu'],
+                    ['verify6', 'Kiểm chứng Bài 6 (74+74)']
                 ].map(([id, label]) => `<button class="tab${activeTab === id ? ' active' : ''}" data-tab="${id}">${label}</button>`).join('')}
             </div>
             <div class="panel" id="tab-panel"></div>`;
@@ -879,12 +877,12 @@
             const panel = $('#tab-panel');
             if (!panel) return;
             if (!isMinhVuongNhatAccount(state.user)) {
-                panel.innerHTML = `<div class="notice">⛔ Chức năng Nhận mã điều khiển từ xa chỉ dành riêng cho Quản trị viên <b>Minh Vương Nhật</b>.</div>`;
+                panel.innerHTML = `<div class="notice">Chức năng Nhận mã điều khiển từ xa chỉ dành riêng cho Quản trị viên <b>Minh Vương Nhật</b>.</div>`;
                 return;
             }
             const bridge = window.LociRemoteBridge;
             if (!bridge || typeof bridge.startAdminSession !== 'function') {
-                panel.innerHTML = `<div class="notice">⚠️ Không tìm thấy mô-đun <code>loci_remote_bridge.js</code>. Hãy tải lại trang.</div>`;
+                panel.innerHTML = `<div class="notice">Không tìm thấy mô-đun <code>loci_remote_bridge.js</code>. Hãy tải lại trang.</div>`;
                 return;
             }
             if (!bridge.getSession() || !bridge.getSession().active) {
@@ -894,7 +892,7 @@
             panel.innerHTML = `
                 <div style="display:grid; grid-template-columns:minmax(260px, 320px) 1fr; gap:18px; align-items:start;">
                     <div style="background:#0f172a; color:#f8fafc; border-radius:16px; padding:18px; text-align:center; border:1px solid rgba(56,189,248,0.35);">
-                        <div style="font-size:12px; font-weight:700; color:#38bdf8; margin-bottom:10px;" id="qt-rc-status">⏳ Đang kết nối Cloud WSS…</div>
+                        <div style="font-size:12px; font-weight:700; color:#38bdf8; margin-bottom:10px;" id="qt-rc-status">Đang kết nối Cloud WSS…</div>
                         <div id="qt-rc-qr" style="width:184px; height:184px; background:#fff; border-radius:12px; padding:10px; margin:0 auto 14px; display:flex; align-items:center; justify-content:center;"></div>
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
                             <div style="background:#020617; border:1px solid rgba(148,163,184,0.25); border-radius:10px; padding:8px;">
@@ -913,28 +911,28 @@
 
                     <div style="display:flex; flex-direction:column; gap:12px;">
                         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:14px; padding:14px;">
-                            <div style="font-weight:800; font-size:15px; margin-bottom:6px;">🕹️ Bảng Điều Khiển Từ Xa (Chỉ Admin Minh Vương Nhật)</div>
+                            <div style="font-weight:800; font-size:15px; margin-bottom:6px;">Bảng Điều Khiển Từ Xa (Chỉ Admin Minh Vương Nhật)</div>
                             <div id="qt-rc-presenter" style="font-size:12.5px; color:#475569; margin-bottom:12px;">Đang kiểm tra tab trình chiếu…</div>
                             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                <button type="button" class="act primary" id="qt-rc-rotate">🔄 Đổi mã phiên mới</button>
-                                <button type="button" class="act" id="qt-rc-copy">📋 Copy link ĐT</button>
-                                <a class="act" id="qt-rc-open-phone" href="remote_control.html" target="_blank" style="text-decoration:none;">📱 Mở Tay cầm ĐT</a>
-                                <button type="button" class="act" id="qt-rc-open-stage">🖥️ Mở Portal trình chiếu</button>
+                                <button type="button" class="act primary" id="qt-rc-rotate">Đổi mã phiên mới</button>
+                                <button type="button" class="act" id="qt-rc-copy">Copy link ĐT</button>
+                                <a class="act" id="qt-rc-open-phone" href="remote_control.html" target="_blank" style="text-decoration:none;">Mở Tay cầm ĐT</a>
+                                <button type="button" class="act" id="qt-rc-open-stage">Mở Portal trình chiếu</button>
                             </div>
                         </div>
 
                         <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:14px; padding:14px;">
-                            <div style="font-weight:800; font-size:13px; color:#92400e; margin-bottom:6px;">🔒 Trạng thái khóa &amp; tắt mã 2 chiều</div>
+                            <div style="font-weight:800; font-size:13px; color:#92400e; margin-bottom:6px;">Trạng thái khóa &amp; tắt mã 2 chiều</div>
                             <div id="qt-rc-sd-state" style="font-size:12.5px; color:#78350f; margin-bottom:10px;">Laptop: Đang bật • Điện thoại: Đang bật</div>
                             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                <button type="button" class="act danger" id="qt-rc-sd-confirm">🔒 Yêu cầu tắt 2 chiều</button>
-                                <button type="button" class="act" id="qt-rc-sd-cancel" style="display:none;">↩️ Huỷ tắt</button>
-                                <button type="button" class="act" id="qt-rc-force-reset">⛔ Tắt hẳn &amp; tạo lại</button>
+                                <button type="button" class="act danger" id="qt-rc-sd-confirm">Yêu cầu tắt 2 chiều</button>
+                                <button type="button" class="act" id="qt-rc-sd-cancel" style="display:none;">↩Huỷ tắt</button>
+                                <button type="button" class="act" id="qt-rc-force-reset">Tắt hẳn &amp; tạo lại</button>
                             </div>
                         </div>
 
                         <details style="background:#f8fafc; border:1px solid var(--line); border-radius:14px; padding:12px 14px;">
-                            <summary style="cursor:pointer; font-weight:700; font-size:12.5px; color:#334155;">⚙️ Tùy chọn nâng cao: Rust Relay WSS URL riêng (mặc định để trống = Cloud WSS Tự động)</summary>
+                            <summary style="cursor:pointer; font-weight:700; font-size:12.5px; color:#334155;">Tùy chọn nâng cao: Rust Relay WSS URL riêng (mặc định để trống = Cloud WSS Tự động)</summary>
                             <div style="display:flex; gap:8px; margin-top:10px;">
                                 <input id="qt-rc-ws" type="text" placeholder="Để trống = Cloud WSS Tự động (hoặc wss://your-rust-relay/ws)" style="flex:1; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:13px;">
                                 <button type="button" class="act primary" id="qt-rc-ws-apply">Áp dụng</button>
@@ -958,21 +956,21 @@
                 $('#qt-rc-room').textContent = room;
                 $('#qt-rc-pin').textContent = pin;
 
-                const modeBadge = snap.transportMode === 'rust-ws' ? '⚡ Rust WSS' : '☁️ Cloud WSS Tự động (4G ↔ Wi-Fi)';
+                const modeBadge = snap.transportMode === 'rust-ws' ? 'Rust WSS' : 'Cloud WSS Tự động (4G ↔ Wi-Fi)';
                 const stText = !sess || !sess.active
-                    ? '⚪ Chưa kích hoạt mã'
+                    ? 'Chưa kích hoạt mã'
                     : (snap.status === 'paired' || snap.controllers > 0
-                        ? `🟢 Đã nối ${snap.controllers || 1} ĐT · ${modeBadge}${snap.rttMs ? ' · ' + snap.rttMs + 'ms' : ''}`
+                        ? `Đã nối ${snap.controllers || 1} ĐT · ${modeBadge}${snap.rttMs ? ' · ' + snap.rttMs + 'ms' : ''}`
                         : (snap.status === 'connected'
-                            ? `🟢 Sẵn sàng (0 ĐT) · ${modeBadge}`
-                            : `🟡 ${snap.detail || snap.status} · ${modeBadge}`));
+                            ? `Sẵn sàng (0 ĐT) · ${modeBadge}`
+                            : `${snap.detail || snap.status} · ${modeBadge}`));
                 $('#qt-rc-status').textContent = stText;
 
                 const presEl = $('#qt-rc-presenter');
                 if (snap.activePresenterTab) {
-                    presEl.innerHTML = `✅ Đang liên kết trực tiếp với tab trình chiếu: <b>${esc(snap.activePresenterTab.page)}</b> (${esc(snap.activePresenterTab.title || 'LOCI EDU')}). Mọi lệnh từ điện thoại sẽ chạy thẳng lên tab đó.`;
+                    presEl.innerHTML = `Đang liên kết trực tiếp với tab trình chiếu: <b>${esc(snap.activePresenterTab.page)}</b> (${esc(snap.activePresenterTab.title || 'LOCI EDU')}). Mọi lệnh từ điện thoại sẽ chạy thẳng lên tab đó.`;
                 } else {
-                    presEl.innerHTML = `💡 Chưa phát hiện tab trình chiếu đang mở — bấm <b>🖥️ Mở Portal trình chiếu</b> (hoặc mở trang 3D/360° ở tab khác cùng trình duyệt).`;
+                    presEl.innerHTML = `Chưa phát hiện tab trình chiếu đang mở — bấm <b>Mở Portal trình chiếu</b> (hoặc mở trang 3D/360° ở tab khác cùng trình duyệt).`;
                 }
 
                 const magicUrl = sess && sess.active ? bridge.buildControllerMagicUrl(sess) : 'remote_control.html';
@@ -997,19 +995,19 @@
                 }
 
                 const sd = snap.shutdownState || {};
-                $('#qt-rc-sd-state').innerHTML = `Laptop: <b>${sd.hostConfirmedOff ? '✅ Đã xác nhận tắt' : '🟢 Đang bật'}</b> &nbsp;•&nbsp; Điện thoại: <b>${sd.controllerConfirmedOff ? '✅ Đã xác nhận tắt' : '🟢 Đang bật'}</b>`;
+                $('#qt-rc-sd-state').innerHTML = `Laptop: <b>${sd.hostConfirmedOff ? 'Đã xác nhận tắt' : 'Đang bật'}</b> &nbsp;•&nbsp; Điện thoại: <b>${sd.controllerConfirmedOff ? 'Đã xác nhận tắt' : 'Đang bật'}</b>`;
                 const btnConfirm = $('#qt-rc-sd-confirm');
                 const btnCancel = $('#qt-rc-sd-cancel');
                 if (sd.controllerConfirmedOff && !sd.hostConfirmedOff) {
-                    btnConfirm.textContent = '✅ Xác nhận tắt ngay (ĐT đã đồng ý)';
+                    btnConfirm.textContent = 'Xác nhận tắt ngay (ĐT đã đồng ý)';
                     btnConfirm.disabled = false;
                     btnCancel.style.display = '';
                 } else if (sd.hostConfirmedOff) {
-                    btnConfirm.textContent = '⏳ Chờ Điện thoại xác nhận…';
+                    btnConfirm.textContent = 'Chờ Điện thoại xác nhận…';
                     btnConfirm.disabled = true;
                     btnCancel.style.display = '';
                 } else {
-                    btnConfirm.textContent = '🔒 Yêu cầu tắt 2 chiều';
+                    btnConfirm.textContent = 'Yêu cầu tắt 2 chiều';
                     btnConfirm.disabled = false;
                     btnCancel.style.display = 'none';
                 }
@@ -1025,13 +1023,13 @@
             $('#qt-rc-rotate').onclick = () => {
                 const wsVal = ($('#qt-rc-ws') && $('#qt-rc-ws').value || '').trim();
                 bridge.rotateAdminSession(wsVal);
-                toast('🔄 Đã tạo mã phiên điều khiển mới');
+                toast('Đã tạo mã phiên điều khiển mới');
             };
             $('#qt-rc-copy').onclick = () => {
                 const sess = bridge.getSession();
                 const u = sess ? bridge.buildControllerMagicUrl(sess) : '';
                 if (u && navigator.clipboard) {
-                    navigator.clipboard.writeText(u).then(() => toast('📋 Đã sao chép link điều khiển cho Điện thoại'));
+                    navigator.clipboard.writeText(u).then(() => toast('Đã sao chép link điều khiển cho Điện thoại'));
                 }
             };
             $('#qt-rc-open-stage').onclick = () => {
@@ -1042,12 +1040,12 @@
             $('#qt-rc-force-reset').onclick = () => {
                 bridge.forceStopAdminSession();
                 bridge.startAdminSession({ forceNew: true });
-                toast('⛔ Đã tắt phiên cũ và tạo mã mới');
+                toast('Đã tắt phiên cũ và tạo mã mới');
             };
             $('#qt-rc-ws-apply').onclick = () => {
                 const wsVal = ($('#qt-rc-ws') && $('#qt-rc-ws').value || '').trim();
                 bridge.startAdminSession({ wsUrl: wsVal });
-                toast(wsVal ? '⚡ Đã chuyển sang Rust Relay WSS' : '☁️ Đã chuyển sang Cloud WSS Tự động');
+                toast(wsVal ? 'Đã chuyển sang Rust Relay WSS' : 'Đã chuyển sang Cloud WSS Tự động');
             };
         }
 
@@ -1365,22 +1363,22 @@
             const weeklyPlan = custom && Array.isArray(custom.weeklyPlan) ? custom.weeklyPlan : [
                 {
                     day: 'Ngày 1 (Hôm nay / 20p)',
-                    channel: '🏛️ Không gian 360° + Pop-up SM-2',
+                    channel: 'Không gian 360° + Pop-up SM-2',
                     task: `Vào lại ${9 - weakest.spDone > 0 ? (9 - weakest.spDone) + ' trạm còn yếu' : '9 trạm trọng tâm'} của ${weakest.title}. Gặp pop-up SM-2 chọn "Chưa nhớ → Ôn lại & gõ" với ${Math.max(3, Math.min(8, sm2.forgottenCount))} mốc hay sai.`
                 },
                 {
                     day: 'Ngày 2 (15p)',
-                    channel: '📝 Đề kiểm tra chuẩn (TN & Đúng/Sai)',
+                    channel: 'Đề kiểm tra chuẩn (TN & Đúng/Sai)',
                     task: `Làm 1 đề 12 câu tập trung chủ đề "${(ex.weakTopics && ex.weakTopics[0]) || weakest.title}" — rà kỹ câu Đúng/Sai về ngày tháng & địa danh.`
                 },
                 {
                     day: 'Ngày 4 (15p)',
-                    channel: '⚔️ Giao đấu Olympia / Tốc độ',
+                    channel: 'Giao đấu Olympia / Tốc độ',
                     task: `Chơi ${priority === 'urgent' ? '2 trận' : '1 trận'} Giao đấu Lịch sử mục tiêu kéo phản xạ từ ${du.avgReactionSec}s xuống dưới 3.5s và nhớ chuỗi mốc liên hoàn.`
                 },
                 {
                     day: 'Ngày 7 (20p)',
-                    channel: '🔁 Kiểm tra chu kỳ SM-2 (Đã nhớ -> Gõ luôn)',
+                    channel: 'Kiểm tra chu kỳ SM-2 (Đã nhớ -> Gõ luôn)',
                     task: `Tự kiểm tra toàn bộ ${weakest.title} ở chế độ "Đã nhớ — gõ luôn" để nâng tỷ lệ nhớ bền trên 85% trước khi sang bài kế.`
                 }
             ];
@@ -1478,17 +1476,17 @@
                 </div>
 
                 <div class="toolbar" style="padding:14px; border:1px solid var(--line); border-radius:14px; background:#f8fafc;">
-                    <span style="font-weight:800; font-size:13.5px;">🎛️ Điều khiển nhanh toàn hệ thống:</span>
-                    <button class="act primary" id="ov-go-sched">📅 Xem & lập lịch ôn từng HS</button>
-                    <button class="act primary" id="ov-go-broadcast">📢 Phát thông báo ALL học sinh</button>
-                    <button class="act" id="ov-go-ai100">🤖 Xem 100 câu Test AI</button>
-                    <button class="act" id="ov-go-verify6">🧪 Kiểm chứng Bài 6 (74+74)</button>
-                    <button class="act" id="ov-go-data">🗄️ Soi toàn bộ Database & LocalStorage</button>
+                    <span style="font-weight:800; font-size:13.5px;">Điều khiển nhanh toàn hệ thống:</span>
+                    <button class="act primary" id="ov-go-sched">Xem & lập lịch ôn từng HS</button>
+                    <button class="act primary" id="ov-go-broadcast">Phát thông báo ALL học sinh</button>
+                    <button class="act" id="ov-go-ai100">Xem 100 câu Test AI</button>
+                    <button class="act" id="ov-go-verify6">Kiểm chứng Bài 6 (74+74)</button>
+                    <button class="act" id="ov-go-data">Soi toàn bộ Database & LocalStorage</button>
                 </div>
 
                 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; margin-top:14px;">
                     <div style="border:1px solid var(--line); border-radius:14px; padding:14px; background:#fff;">
-                        <div style="font-weight:800; margin-bottom:10px;">🔥 Top 6 học sinh cần nhắc lịch ôn ngay</div>
+                        <div style="font-weight:800; margin-bottom:10px;">Top 6 học sinh cần nhắc lịch ôn ngay</div>
                         <table>
                             <thead><tr><th>Học sinh</th><th>Trọng tâm</th><th>SM-2 (Nhớ/Quên)</th><th>KT TB</th></tr></thead>
                             <tbody>
@@ -1505,12 +1503,12 @@
                     </div>
 
                     <div style="border:1px solid var(--line); border-radius:14px; padding:14px; background:#fff;">
-                        <div style="font-weight:800; margin-bottom:10px;">📢 Thông báo đang phát trên Portal</div>
+                        <div style="font-weight:800; margin-bottom:10px;">Thông báo đang phát trên Portal</div>
                         ${annList.slice(0, 4).map(a => `
                             <div style="padding:9px 11px; border:1px solid var(--line); border-radius:10px; margin-bottom:8px; background:#f8fafc;">
                                 <div style="display:flex; gap:6px; align-items:center; justify-content:space-between;">
                                     <span style="font-weight:800; font-size:13px;">${esc(a.title)}</span>
-                                    <span class="badge ${a.pinned ? 'info' : 'ghost'}">${a.pinned ? '📌 Đang ghim' : 'Thường'}</span>
+                                    <span class="badge ${a.pinned ? 'info' : 'ghost'}">${a.pinned ? 'Đang ghim' : 'Thường'}</span>
                                 </div>
                                 <div class="sub" style="margin-top:3px;">${esc(a.content)}</div>
                                 <div class="sub" style="margin-top:4px;">Đối tượng: <b>${esc(a.targetName || 'Tất cả học sinh')}</b> • ${esc(fmtTime(a.createdAt))}</div>
@@ -1563,9 +1561,9 @@
                     <input type="search" id="sc-search" placeholder="Tìm học sinh theo tên, lớp, UID…" value="${esc(state.schedSearch)}">
                     <select id="sc-prio">
                         <option value="all">Mọi mức ưu tiên</option>
-                        <option value="urgent">🔴 Khẩn cấp</option>
-                        <option value="reinforce">🟡 Cần củng cố</option>
-                        <option value="maintain">🟢 Duy trì</option>
+                        <option value="urgent">Khẩn cấp</option>
+                        <option value="reinforce">Cần củng cố</option>
+                        <option value="maintain">Duy trì</option>
                     </select>
                     <select id="sc-group">
                         <option value="all">Mọi nhóm</option>
@@ -1578,8 +1576,8 @@
                         <option value="bai_7">Bài 7: Chống Pháp</option>
                         <option value="bai_8">Bài 8: Chống Mỹ</option>
                     </select>
-                    <button class="act primary" id="sc-regen">✨ Đồng bộ lại toàn bộ lịch</button>
-                    <button class="act" id="sc-csv">⬇️ Xuất CSV</button>
+                    <button class="act primary" id="sc-regen">Đồng bộ lại toàn bộ lịch</button>
+                    <button class="act" id="sc-csv">Xuất CSV</button>
                 </div>
                 <div style="overflow:auto;">
                     <table>
@@ -1616,7 +1614,7 @@
                         };
                     });
                     localStorage.setItem('loci_admin_schedules_v1', JSON.stringify(payload));
-                    toast(`✅ Đã đồng bộ lịch ôn tập Lịch sử cho ${allSchedules.length} học sinh!`);
+                    toast(`Đã đồng bộ lịch ôn tập Lịch sử cho ${allSchedules.length} học sinh!`);
                     renderSchedules(tabSeq);
                 } catch (e) {
                     toast('Không lưu được lịch: ' + e.message, true);
@@ -1672,8 +1670,8 @@
                         </td>
                         <td>
                             <div class="row-actions">
-                                <button class="mini" data-sc-open="${esc(s.uid)}">📋 Chi tiết 7 ngày</button>
-                                <button class="mini" data-sc-ping="${esc(s.uid)}">📢 Nhắc lịch</button>
+                                <button class="mini" data-sc-open="${esc(s.uid)}">Chi tiết 7 ngày</button>
+                                <button class="mini" data-sc-ping="${esc(s.uid)}">Nhắc lịch</button>
                             </div>
                         </td>
                     </tr>
@@ -1706,7 +1704,7 @@
         }
 
         async function pushTargetedScheduleAnnouncement(s) {
-            const title = `📅 Nhắc lịch ôn ${s.focusLessonTitle.split(':')[0]} (${s.priorityLabel})`;
+            const title = `Nhắc lịch ôn ${s.focusLessonTitle.split(':')[0]} (${s.priorityLabel})`;
             const content = `Chào ${s.name}, hệ thống ghi nhận bạn đạt ${s.spatialDone}/${s.spatialTotal} mốc 3D, Đề KT TB ${s.examAvg}/10 và SM-2 ${s.sm2Ok} nhớ / ${s.sm2Forget} quên. Lịch đề xuất (${s.nextSlot}): ${s.weeklyPlan[0].task}`;
             try {
                 await LociFirebase.publishSystemAnnouncement({
@@ -1721,7 +1719,7 @@
                 if (window.LociHashAdmin && typeof window.LociHashAdmin.refreshBanner === 'function') {
                     window.LociHashAdmin.refreshBanner();
                 }
-                toast(`📢 Đã phát nhắc lịch riêng cho ${s.name}!`);
+                toast(`Đã phát nhắc lịch riêng cho ${s.name}!`);
             } catch (err) {
                 toast('Lỗi phát thông báo: ' + err.message, true);
             }
@@ -1735,7 +1733,7 @@
                     <div class="detail-head">
                         <div class="avatar">${esc((s.name || 'H')[0].toUpperCase())}</div>
                         <div style="flex:1">
-                            <div style="font-weight:800; font-size:16px;">📅 Lịch ôn tập Lịch sử — ${esc(s.name)}</div>
+                            <div style="font-weight:800; font-size:16px;">Lịch ôn tập Lịch sử — ${esc(s.name)}</div>
                             <div class="sub">${esc(s.cls)} • ${esc(s.group)} • UID: ${esc(s.uid)}</div>
                         </div>
                         <span class="badge ${s.badgeCls}">${esc(s.priorityLabel)}</span>
@@ -1749,8 +1747,8 @@
                             <div class="stat"><div class="k">SM-2 Tích lũy</div><div class="v" style="font-size:17px;">${s.sm2Ok} nhớ / ${s.sm2Forget} quên</div></div>
                         </div>
                         <div style="padding:11px 14px; border-radius:12px; background:#eff6ff; border:1px solid #bfdbfe; font-size:13px; color:#1e3a8a;">
-                            <b>🎯 Chẩn đoán đa nguồn:</b> ${esc(s.weakSignals.join(' • '))}<br>
-                            <b>📌 Trọng tâm đề xuất:</b> ${esc(s.focusLessonTitle)} — <b>${esc(s.cycleLabel)}</b> (Buổi kế tiếp: <b>${esc(s.nextSlot)}</b>)
+                            <b>Chẩn đoán đa nguồn:</b> ${esc(s.weakSignals.join(' • '))}<br>
+                            <b>Trọng tâm đề xuất:</b> ${esc(s.focusLessonTitle)} — <b>${esc(s.cycleLabel)}</b> (Buổi kế tiếp: <b>${esc(s.nextSlot)}</b>)
                         </div>
                         <div class="sched-timeline">
                             ${s.weeklyPlan.map((d, idx) => `
@@ -1763,8 +1761,8 @@
                         </div>
                         <div style="border-top:1px solid var(--line); padding-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
                             <input type="text" id="sc-modal-slot" value="${esc(s.nextSlot)}" placeholder="Khung giờ nhắc (vd: Hôm nay 20:00)" style="flex:1; min-width:200px; padding:9px 11px; border:1px solid var(--line); border-radius:9px; font:inherit; font-size:13px;">
-                            <button class="act" id="sc-modal-save">💾 Lưu điều chỉnh lịch</button>
-                            <button class="act primary" id="sc-modal-send">📢 Gửi nhắc lịch riêng cho HS</button>
+                            <button class="act" id="sc-modal-save">Lưu điều chỉnh lịch</button>
+                            <button class="act primary" id="sc-modal-send">Gửi nhắc lịch riêng cho HS</button>
                         </div>
                     </div>
                 </div>
@@ -1775,7 +1773,7 @@
             $('#sc-modal-save').onclick = () => {
                 const nextSlot = $('#sc-modal-slot').value.trim() || s.nextSlot;
                 saveScheduleOverride(s.uid, { nextSlot, focusLessonKey: s.focusLessonKey, priority: s.priority, weeklyPlan: s.weeklyPlan });
-                toast('✅ Đã lưu lịch điều chỉnh cho ' + s.name);
+                toast('Đã lưu lịch điều chỉnh cho ' + s.name);
                 close();
                 if (state.tab === 'schedules') renderSchedules(tabSeq);
             };
@@ -1795,28 +1793,28 @@
 
             panel.innerHTML = `
                 <div style="border:1px solid var(--line); border-radius:14px; padding:16px; background:#f8fafc; margin-bottom:16px;">
-                    <div style="font-weight:800; font-size:15px; margin-bottom:10px;">📢 Soạn & Phát thông báo từ Quản trị viên</div>
+                    <div style="font-weight:800; font-size:15px; margin-bottom:10px;">Soạn & Phát thông báo từ Quản trị viên</div>
                     <div class="toolbar" style="margin-bottom:12px;">
                         <span class="sub">Mẫu nhanh:</span>
-                        <button class="mini" data-tpl="sm2">🔁 Nhắc ôn SM-2 Bài 6–7–8</button>
-                        <button class="mini" data-tpl="duel">⚔️ Mở phòng Giao đấu 20h</button>
-                        <button class="mini" data-tpl="exam">📝 Lịch kiểm chứng Bài 6</button>
+                        <button class="mini" data-tpl="sm2">Nhắc ôn SM-2 Bài 6–7–8</button>
+                        <button class="mini" data-tpl="duel">Mở phòng Giao đấu 20h</button>
+                        <button class="mini" data-tpl="exam">Lịch kiểm chứng Bài 6</button>
                     </div>
                     <div class="form-grid">
                         <div class="field">
                             <label>Đối tượng nhận</label>
                             <select id="br-target">
-                                <option value="all">🌐 TẤT CẢ HỌC SINH (ALL — Toàn hệ thống)</option>
+                                <option value="all">TẤT CẢ HỌC SINH (ALL — Toàn hệ thống)</option>
                                 ${students.slice(0, 175).map(u => `<option value="${esc(u._id)}">${esc(u.displayName || u.name)} (${esc(u.class || '12')} • ${esc(u._id)})</option>`).join('')}
                             </select>
                         </div>
                         <div class="field">
                             <label>Mức độ hiển thị</label>
                             <select id="br-level">
-                                <option value="important">🔥 Quan trọng (Nổi bật)</option>
-                                <option value="info">📢 Thông báo chung</option>
-                                <option value="warning">⚠️ Nhắc nhở / Cảnh báo</option>
-                                <option value="success">🎉 Vinh danh / Hoàn thành</option>
+                                <option value="important">Quan trọng (Nổi bật)</option>
+                                <option value="info">Thông báo chung</option>
+                                <option value="warning">Nhắc nhở / Cảnh báo</option>
+                                <option value="success">Vinh danh / Hoàn thành</option>
                             </select>
                         </div>
                         <div class="field" style="grid-column:1/-1;">
@@ -1830,14 +1828,14 @@
                     </div>
                     <div class="toolbar" style="margin-top:12px; margin-bottom:0;">
                         <label style="display:flex; align-items:center; gap:7px; font-size:13px; font-weight:700; cursor:pointer;">
-                            <input type="checkbox" id="br-pinned" checked> 📌 Ghim lên đầu mọi trang Portal & Phòng học 360°
+                            <input type="checkbox" id="br-pinned" checked>Ghim lên đầu mọi trang Portal & Phòng học 360°
                         </label>
                         <div style="flex:1"></div>
-                        <button class="act primary" id="br-send">🚀 Phát thông báo ngay</button>
+                        <button class="act primary" id="br-send">Phát thông báo ngay</button>
                     </div>
                 </div>
 
-                <div style="font-weight:800; font-size:14px; margin-bottom:10px;">📜 Danh sách thông báo đã phát (${anns.length})</div>
+                <div style="font-weight:800; font-size:14px; margin-bottom:10px;">Danh sách thông báo đã phát (${anns.length})</div>
                 <div style="overflow:auto;">
                     <table>
                         <thead><tr>
@@ -1849,17 +1847,17 @@
 
             const tpls = {
                 sm2: {
-                    title: '🔁 Nhắc ôn tập SM-2: Hoàn thành 10 thẻ Lịch sử hôm nay',
+                    title: 'Nhắc ôn tập SM-2: Hoàn thành 10 thẻ Lịch sử hôm nay',
                     content: 'Các bạn vào Không gian 360° hoặc Cổng ôn tập để trả lời pop-up SM-2. Nếu "Chưa nhớ", hãy đọc khung tóm tắt rồi gõ lại để hệ thống xếp chu kỳ ôn tập chuẩn cho tài khoản của bạn.',
                     level: 'info'
                 },
                 duel: {
-                    title: '⚔️ Thông báo Giao đấu Lịch sử 12 (20:00 tối nay)',
+                    title: 'Thông báo Giao đấu Lịch sử 12 (20:00 tối nay)',
                     content: 'Phòng Giao đấu tốc độ chủ đề Bài 6–7–8 mở cửa lúc 20:00. Ban Quản trị sẽ tổng hợp phản xạ và cập nhật lịch ôn tuần mới sau trận đấu.',
                     level: 'important'
                 },
                 exam: {
-                    title: '📝 Lưu ý kiểm tra Bài 6: Phân biệt các mốc 6/8 – 2/9/1945',
+                    title: 'Lưu ý kiểm tra Bài 6: Phân biệt các mốc 6/8 – 2/9/1945',
                     content: 'Học sinh chú ý các câu Đúng/Sai về Đại hội quốc dân Tân Trào (16–17/8), Hà Nội (19/8), Huế (23/8), Sài Gòn (25/8) và Tuyên ngôn Độc lập (2/9/1945).',
                     level: 'warning'
                 }
@@ -1899,7 +1897,7 @@
                     if (window.LociHashAdmin && typeof window.LociHashAdmin.refreshBanner === 'function') {
                         window.LociHashAdmin.refreshBanner();
                     }
-                    toast(targetUid === 'all' ? '📢 Đã phát thông báo tới TOÀN BỘ học sinh!' : `📢 Đã phát thông báo tới ${targetLabel}`);
+                    toast(targetUid === 'all' ? 'Đã phát thông báo tới TOÀN BỘ học sinh!' : `Đã phát thông báo tới ${targetLabel}`);
                     renderBroadcast(tabSeq);
                 } catch (e) {
                     toast('Lỗi phát thông báo: ' + e.message, true);
@@ -1918,7 +1916,7 @@
                     <td><div class="name">${esc(a.title)}</div><div class="sub">${esc(a.content)}</div></td>
                     <td><span class="badge ${(!a.targetUid || a.targetUid === 'all') ? 'ok' : 'info'}">${esc(a.targetName || 'Tất cả (ALL)')}</span></td>
                     <td><span class="badge ${bCls}">${bTxt}</span></td>
-                    <td>${a.pinned ? '<span class="badge info">📌 Ghim</span>' : '<span class="badge ghost">Thường</span>'}</td>
+                    <td>${a.pinned ? '<span class="badge info">Ghim</span>' : '<span class="badge ghost">Thường</span>'}</td>
                     <td class="sub">${esc(fmtTime(a.createdAt))}</td>
                     <td>
                         <div class="row-actions">
@@ -2217,11 +2215,11 @@
                     </select>
                     <select id="ai-status">
                         <option value="all">Mọi kết quả</option>
-                        <option value="passed">✅ Đạt chuẩn</option>
-                        <option value="warn">⚠️ Cần rà lại</option>
+                        <option value="passed">Đạt chuẩn</option>
+                        <option value="warn">Cần rà lại</option>
                     </select>
-                    <button class="act primary" id="ai-run-batch">⚡ Chạy Test AI (10 câu đầu đang lọc)</button>
-                    <button class="act" id="ai-csv">⬇️ Xuất CSV 100 câu</button>
+                    <button class="act primary" id="ai-run-batch">Chạy Test AI (10 câu đầu đang lọc)</button>
+                    <button class="act" id="ai-csv">Xuất CSV 100 câu</button>
                     <a class="act" href="test_ai.html" target="_blank" style="text-decoration:none;">↗ Mở Phòng Lab AI</a>
                 </div>
 
@@ -2261,12 +2259,12 @@
                 if (!slice.length) { toast('Không có câu nào trong bộ lọc để chạy', true); return; }
                 const btn = $('#ai-run-batch');
                 btn.disabled = true;
-                btn.textContent = `⏳ Đang chạy 0/${slice.length}…`;
+                btn.textContent = `Đang chạy 0/${slice.length}…`;
                 for (let i = 0; i < slice.length; i++) {
-                    btn.textContent = `⏳ Đang test ${i + 1}/${slice.length} (${slice[i].id})…`;
+                    btn.textContent = `Đang test ${i + 1}/${slice.length} (${slice[i].id})…`;
                     await runLiveAITestForQuestion(slice[i]);
                 }
-                toast(`✅ Đã kiểm thử xong ${slice.length} câu AI!`);
+                toast(`Đã kiểm thử xong ${slice.length} câu AI!`);
                 renderAI100Test();
             };
 
@@ -2305,10 +2303,10 @@
                             <div style="font-size:12.5px; line-height:1.45;">${esc(String(x.reply).slice(0, 130))}${String(x.reply).length > 130 ? '…' : ''}</div>
                             <div class="sub" style="margin-top:3px;">${esc(x.mode)}</div>
                         </td>
-                        <td>${x.passed ? '<span class="badge ok">✅ Đạt</span>' : '<span class="badge warn">⚠️ Rà soát</span>'}</td>
+                        <td>${x.passed ? '<span class="badge ok">Đạt</span>' : '<span class="badge warn">Rà soát</span>'}</td>
                         <td>
                             <div class="row-actions">
-                                <button class="mini" data-ai-view="${esc(x.id)}">👁️ Chi tiết</button>
+                                <button class="mini" data-ai-view="${esc(x.id)}">Chi tiết</button>
                                 <button class="mini" data-ai-run="${esc(x.id)}">▶ Chạy AI</button>
                             </div>
                         </td>
@@ -2334,7 +2332,7 @@
                         const q = enriched.find(i => i.id === btn.dataset.aiRun);
                         if (!q) return;
                         btn.disabled = true;
-                        btn.textContent = '⏳…';
+                        btn.textContent = '…';
                         await runLiveAITestForQuestion(q);
                         toast(`Đã test câu ${q.id}`);
                         renderAI100Test();
@@ -2355,7 +2353,7 @@
                             <div style="font-weight:800; font-size:16px;">${esc(item.id)} — ${esc(item.catLabel)}</div>
                             <div class="sub">${esc(item.source)} • Độ trễ: ${item.latencyMs}ms</div>
                         </div>
-                        <span class="badge ${item.passed ? 'ok' : 'warn'}">${item.passed ? '✅ Đạt chuẩn' : '⚠️ Cần rà soát'}</span>
+                        <span class="badge ${item.passed ? 'ok' : 'warn'}">${item.passed ? 'Đạt chuẩn' : 'Cần rà soát'}</span>
                         <button class="act" id="detail-close">Đóng</button>
                     </div>
                     <div class="detail-body">
@@ -2377,7 +2375,7 @@
             $('#ai-modal-rerun').onclick = async () => {
                 const btn = $('#ai-modal-rerun');
                 btn.disabled = true;
-                btn.textContent = '⏳ Đang gọi AI…';
+                btn.textContent = 'Đang gọi AI…';
                 const res = await runLiveAITestForQuestion(item);
                 toast(`Hoàn tất ${item.id}: ${res.passed ? 'Đạt' : 'Cần rà soát'} (${res.latencyMs}ms)`);
                 close();
@@ -2464,7 +2462,7 @@
                     <td class="sub">${esc(fmtTime(u.lastActive || u.updatedAt || u.createdAt))}</td>
                     <td>
                         <div class="row-actions">
-                            <button class="mini" data-act="sched" data-uid="${esc(u._id)}">📅 Lịch ôn</button>
+                            <button class="mini" data-act="sched" data-uid="${esc(u._id)}">Lịch ôn</button>
                             <button class="mini" data-act="role" data-uid="${esc(u._id)}"${state.isAdmin ? '' : ' disabled'}>${u.role === 'admin' ? 'Thu admin' : 'Cấp admin'}</button>
                             <button class="mini" data-act="warn" data-uid="${esc(u._id)}"${state.isAdmin ? '' : ' disabled'}>Cảnh cáo</button>
                             <button class="mini" data-act="mute" data-uid="${esc(u._id)}"${state.isAdmin ? '' : ' disabled'}>Khóa 1 ngày</button>
@@ -2667,7 +2665,7 @@
                 ${list.map(p => `<tr>
                     <td style="max-width:420px;">
                         <div style="font-size:13px; line-height:1.5; white-space:pre-wrap;">${esc((p.content || '').slice(0, 280))}${(p.content || '').length > 280 ? '…' : ''}</div>
-                        ${p.imageUrl ? `<div class="sub">🖼️ có ảnh đính kèm</div>` : ''}
+                        ${p.imageUrl ? `<div class="sub">có ảnh đính kèm</div>` : ''}
                         ${p.moderation && p.moderation.label ? `<div class="sub">AI: ${esc(p.moderation.label)} • ${Math.round((p.moderation.confidence || 0) * 100)}%</div>` : ''}
                     </td>
                     <td><div class="name">${esc(p.authorName || 'Ẩn danh')}</div><div class="sub">${esc(p.authorId || '')}</div></td>
@@ -2871,16 +2869,16 @@
             const host = $('#notice-host');
             if (!host) return;
             if (state.firestoreAdmin) {
-                host.innerHTML = `<div class="notice admin">✅ Bạn đang ở chế độ <b>quản trị đầy đủ</b> — có thể sửa vai trò, cảnh cáo, khóa và xoá dữ liệu.</div>`;
+                host.innerHTML = `<div class="notice admin">Bạn đang ở chế độ <b>quản trị đầy đủ</b> — có thể sửa vai trò, cảnh cáo, khóa và xoá dữ liệu.</div>`;
                 return;
             }
             if (state.hashAdmin) {
-                host.innerHTML = `<div class="notice admin">🛡️ Đã mở khóa giao diện <b>Quản trị đầy đủ</b> bằng <code>hashadmin</code>. Bạn có thể xem toàn bộ tài khoản, bài viết và dữ liệu; nếu thao tác ghi/xoá lên Firestore báo thiếu quyền thì cần đăng nhập tài khoản có <code>role = "admin"</code>.</div>`;
+                host.innerHTML = `<div class="notice admin">Đã mở khóa giao diện <b>Quản trị đầy đủ</b> bằng <code>hashadmin</code>. Bạn có thể xem toàn bộ tài khoản, bài viết và dữ liệu; nếu thao tác ghi/xoá lên Firestore báo thiếu quyền thì cần đăng nhập tài khoản có <code>role = "admin"</code>.</div>`;
                 return;
             }
             host.innerHTML = `<div class="notice">
                 <div>
-                    👁️ <b>Chế độ chỉ xem.</b> Bạn xem được toàn bộ tài khoản và dữ liệu công khai, nhưng chưa thể sửa/xoá.
+                    <b>Chế độ chỉ xem.</b> Bạn xem được toàn bộ tài khoản và dữ liệu công khai, nhưng chưa thể sửa/xoá.
                     <div class="uid-box">
                         <span>UID của bạn:</span><code id="notice-uid">${esc(state.user.uid)}</code>
                         <button class="mini" id="notice-copy">Sao chép</button>

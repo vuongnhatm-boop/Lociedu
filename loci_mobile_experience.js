@@ -338,15 +338,7 @@
         '#loci-mobile-fs-pill button.fs-go { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; border: none; border-radius: 99px; padding: ' + (is3DSpaceOrGame ? '4px 10px' : '6px 14px') + '; font-size: ' + (is3DSpaceOrGame ? '11.5px' : '14px') + '; font-weight: 800; cursor: pointer; }' +
         '#loci-mobile-fs-pill button.fs-x { background: transparent; color: #94a3b8; border: none; font-size: ' + (is3DSpaceOrGame ? '14px' : '17px') + '; cursor: pointer; padding: 0 4px; }' +
         'html.loci-zoom-locked, html.loci-zoom-locked body { touch-action: pan-x pan-y; }' +
-        'html.loci-zoom-locked button, html.loci-zoom-locked a, html.loci-zoom-locked input { touch-action: manipulation; }' +
-        '#loci-zoom-lock-btn {' +
-        '  position: fixed; left: calc(10px + env(safe-area-inset-left, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px));' +
-        '  z-index: 2147483001; display: inline-flex; align-items: center; gap: 6px;' +
-        '  padding: 7px 12px; border-radius: 999px; border: 1.5px solid rgba(56, 189, 248, 0.55);' +
-        '  background: rgba(15, 23, 42, 0.9); color: #f8fafc; font: 700 12px/1.1 system-ui, sans-serif;' +
-        '  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); cursor: pointer; backdrop-filter: blur(8px);' +
-        '}' +
-        '#loci-zoom-lock-btn.unlocked { border-color: rgba(16, 185, 129, 0.65); background: rgba(6, 78, 59, 0.9); }'
+        'html.loci-zoom-locked button, html.loci-zoom-locked a, html.loci-zoom-locked input { touch-action: manipulation; }'
       );
     }
 
@@ -772,28 +764,11 @@
   }
 
   function updateZoomLockButtonUI() {
-    var btn = document.getElementById('loci-zoom-lock-btn');
-    if (!btn) return;
-    var locked = getZoomLocked();
-    btn.classList.toggle('unlocked', !locked);
-    btn.textContent = locked ? '🔒 Khóa thu phóng' : '🔓 Mở thu phóng';
-    btn.setAttribute('aria-pressed', locked ? 'true' : 'false');
+    var existing = document.getElementById('loci-zoom-lock-btn');
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
   }
 
   function createZoomLockControl() {
-    if (!isMobile && !isTouch) return;
-    if (isInIframe || !document.body) return;
-    if (!document.getElementById('loci-zoom-lock-btn')) {
-      var btn = document.createElement('button');
-      btn.id = 'loci-zoom-lock-btn';
-      btn.type = 'button';
-      btn.title = 'Chạm để khóa hoặc mở khóa phóng to / thu nhỏ trang';
-      btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        toggleZoomLock();
-      });
-      document.body.appendChild(btn);
-    }
     updateZoomLockButtonUI();
 
     if (!window.__lociZoomGuardBound) {
