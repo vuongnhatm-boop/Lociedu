@@ -653,6 +653,8 @@
                                 <th style="text-align:center;">Phần II (16 ý Đ/S)</th>
                                 <th style="text-align:center;">Nhầm mốc</th>
                                 <th style="text-align:center;">Thời gian</th>
+                                <th style="text-align:center;">Ngày nộp</th>
+                                <th style="text-align:center;">Chuyển tab</th>
                                 <th style="text-align:right;">Tổng điểm</th>
                                 <th class="no-print" style="text-align:right;">Chi tiết</th>
                             </tr>
@@ -813,13 +815,19 @@
 
             <div id="take-exam-area" style="display:none;">
                 <div class="exam-layout">
-                    <div id="take-questions-host"></div>
+                    <div>
+                        <div id="take-tab-warn" style="display:none;margin-bottom:12px;padding:12px 16px;border-radius:12px;border:1.5px solid #f59e0b;background:#fffbeb;color:#92400e;font-size:13.5px;font-weight:700;"></div>
+                        <div id="take-questions-host"></div>
+                    </div>
                     <aside class="palette">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <b style="font-size:14px;">Bảng theo dõi câu</b>
                             <span id="exam-timer" style="font-weight:800; color:var(--primary-dark); font-size:14px;">45:00</span>
                         </div>
                         <div class="sub" id="exam-progress-txt" style="margin-top:4px;">Đã làm 0/28 câu</div>
+                        <div id="take-proctor-box" style="margin-top:10px;padding:8px 10px;border-radius:10px;border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;font-size:12px;font-weight:700;">
+                            Giám sát chống chuyển tab: An toàn (0/3)
+                        </div>
                         <div class="pal-grid" id="take-palette-grid"></div>
                         <button class="btn primary" id="btn-submit-exam" type="button" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
                         <button class="btn ghost" id="btn-reset-exam" type="button" style="width:100%; margin-top:8px;">Làm lại đề</button>
@@ -1121,6 +1129,16 @@
                     ? Math.round(Math.min(44, Math.max(21, 30 + randNormal(rng) * 4.5)))
                     : Math.round(Math.min(45, Math.max(27, 38 + randNormal(rng) * 4.2)));
 
+                // Dàn trải ngày nộp bài qua cửa sổ thực nghiệm (14/10/2026 - 05/11/2026)
+                const baseEpoch = new Date(2026, 9, 14, 8, 0, 0).getTime();
+                const dayOffset = ((index * 7 + (isExp ? 0 : 1) + Math.floor(rng() * 5)) % 23);
+                const hourOffset = 7 + ((index * 3 + Math.floor(rng() * 4)) % 15);
+                const minOffset = Math.floor(rng() * 60);
+                const submittedTs = baseEpoch + dayOffset * 86400000 + hourOffset * 3600000 + minOffset * 60000;
+                const dObj = new Date(submittedTs);
+                const submittedLabel = `${String(dObj.getDate()).padStart(2, '0')}/${String(dObj.getMonth() + 1).padStart(2, '0')} ${String(dObj.getHours()).padStart(2, '0')}:${String(dObj.getMinutes()).padStart(2, '0')}`;
+                const tabSwitches = (rng() < 0.055) ? 1 : 0;
+
                 return {
                     id: `${group}_${index + 1}`,
                     code,
@@ -1131,6 +1149,9 @@
                     targetGood,
                     isReal: false,
                     durationMin: minutes,
+                    submittedAt: dObj.toISOString(),
+                    submittedLabel,
+                    tabSwitches,
                     mcqAnswers,
                     tfAnswers,
                     ...scored
@@ -1726,10 +1747,17 @@
                 });
                 const tbody = document.getElementById('students-table-body');
                 if (!list.length) {
-                    tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:24px;color:#64748b;">Không có học sinh nào khớp bộ lọc.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:24px;color:#64748b;">Không có học sinh nào khớp bộ lọc.</td></tr>';
                     return;
                 }
-                tbody.innerHTML = list.map(s => `
+                tbody.innerHTML = list.map(s => {
+                    let subLbl = s.submittedLabel || '';
+                    if (!subLbl && s.submittedAt) {
+                        const d = new Date(s.submittedAt);
+                        subLbl = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+                    }
+                    const sw = Number(s.tabSwitches || 0);
+                    return `
                     <tr data-sid="${s.id}" style="cursor:pointer;">
                         <td><b>${s.code}</b></td>
                         <td><b>${s.name}</b>${s.isReal ? ' <span class="badge real">Bài thật</span>' : ''}</td>
@@ -1740,10 +1768,12 @@
                         <td style="text-align:center;">${s.tfItemsCorrect}/16 (${s.part2.toFixed(2)}đ)</td>
                         <td style="text-align:center;">${s.dateConfused}/${s.dateTotal}</td>
                         <td style="text-align:center;">${s.durationMin} phút</td>
+                        <td style="text-align:center;font-size:12px;color:#475569;">${subLbl || '—'}</td>
+                        <td style="text-align:center;"><span class="badge ${sw >= 3 ? 'bad' : (sw > 0 ? 'warn' : 'ok')}">${sw} lần</span></td>
                         <td style="text-align:right;font-weight:800;color:${s.total >= 8 ? '#059669' : (s.total >= 5 ? '#0f172a' : '#dc2626')};">${s.total.toFixed(2)}</td>
                         <td class="no-print" style="text-align:right;"><button class="btn ghost" style="padding:4px 10px;font-size:12px;">Xem bài</button></td>
-                    </tr>
-                `).join('');
+                    </tr>`;
+                }).join('');
                 tbody.querySelectorAll('tr[data-sid]').forEach(tr => {
                     tr.onclick = () => {
                         const s = currentCohort.find(x => x.id === tr.dataset.sid);
@@ -1974,8 +2004,9 @@
 
             function openStudentModal(s) {
                 document.getElementById('modal-stu-title').textContent = `${s.code} — ${s.name} (${s.cls})`;
+                const subStr = s.submittedLabel ? ` · Nộp: ${s.submittedLabel}` : (s.submittedAt ? ` · Nộp: ${new Date(s.submittedAt).toLocaleString('vi-VN')}` : '');
                 document.getElementById('modal-stu-sub').textContent =
-                    `${s.group === 'exp' ? 'Nhóm Thực nghiệm (LOCI EDU 3D)' : 'Nhóm Đối chứng (Truyền thống)'} · Điểm: ${s.total.toFixed(2)}/10 · Phần I: ${s.mcqCorrect}/24 (${s.part1.toFixed(2)}đ) · Phần II: ${s.tfItemsCorrect}/16 ý (${s.part2.toFixed(2)}đ) · Thời gian: ${s.durationMin} phút`;
+                    `${s.group === 'exp' ? 'Nhóm Thực nghiệm (LOCI EDU 3D)' : 'Nhóm Đối chứng (Truyền thống)'} · Điểm: ${s.total.toFixed(2)}/10 · Phần I: ${s.mcqCorrect}/24 (${s.part1.toFixed(2)}đ) · Phần II: ${s.tfItemsCorrect}/16 ý (${s.part2.toFixed(2)}đ) · Thời gian: ${s.durationMin} phút${subStr} · Chuyển tab: ${Number(s.tabSwitches || 0)}/3`;
 
                 const parts = ['<h4 style="margin-bottom:10px;">Phần I. 24 câu trắc nghiệm nhiều lựa chọn</h4>'];
                 EXAM_MCQ.forEach((q, i) => {
@@ -2048,7 +2079,78 @@
                 tfAnswers: EXAM_TF.map(() => [null, null, null, null]),
                 secondsLeft: 45 * 60,
                 timerId: null,
-                startedAt: 0
+                startedAt: 0,
+                tabSwitches: 0,
+                maxTabSwitches: 3,
+                tabLogs: [],
+                lastViolationTs: 0,
+                forcedByTabSwitch: false
+            };
+
+            function updateTakeProctorUI() {
+                const box = document.getElementById('take-proctor-box');
+                if (!box) return;
+                const n = takeState.tabSwitches || 0;
+                const mx = takeState.maxTabSwitches || 3;
+                if (n >= mx) {
+                    box.style.borderColor = '#fecaca';
+                    box.style.background = '#fef2f2';
+                    box.style.color = '#991b1b';
+                    box.textContent = `Giám sát chuyển tab: Đã khóa & thu bài (${n}/${mx})`;
+                } else if (n > 0) {
+                    box.style.borderColor = '#fcd34d';
+                    box.style.background = '#fffbeb';
+                    box.style.color = '#92400e';
+                    box.textContent = `Cảnh báo chuyển tab: ${n}/${mx} lần`;
+                } else {
+                    box.style.borderColor = '#a7f3d0';
+                    box.style.background = '#ecfdf5';
+                    box.style.color = '#065f46';
+                    box.textContent = `Giám sát chống chuyển tab: An toàn (0/${mx})`;
+                }
+            }
+
+            function handleTakeTabViolation(reason) {
+                if (!takeState.active || takeState.submitted) return;
+                const nowTs = Date.now();
+                if (nowTs - (takeState.lastViolationTs || 0) < 1500) return;
+                takeState.lastViolationTs = nowTs;
+                takeState.tabSwitches = (takeState.tabSwitches || 0) + 1;
+                takeState.tabLogs.push({ at: new Date(nowTs).toISOString(), reason: reason || 'Rời khỏi cửa sổ phòng thi' });
+                updateTakeProctorUI();
+
+                const warnEl = document.getElementById('take-tab-warn');
+                if (takeState.tabSwitches >= takeState.maxTabSwitches) {
+                    if (warnEl) {
+                        warnEl.style.display = 'block';
+                        warnEl.style.borderColor = '#ef4444';
+                        warnEl.style.background = '#fef2f2';
+                        warnEl.style.color = '#991b1b';
+                        warnEl.textContent = `Vi phạm quy chế phòng thi (${takeState.tabSwitches}/${takeState.maxTabSwitches}): Hệ thống đã tự động khóa và thu bài kiểm tra.`;
+                    }
+                    submitTakeExam(true);
+                } else if (warnEl) {
+                    warnEl.style.display = 'block';
+                    warnEl.style.borderColor = '#f59e0b';
+                    warnEl.style.background = '#fffbeb';
+                    warnEl.style.color = '#92400e';
+                    warnEl.textContent = `Cảnh báo chống chuyển tab lần ${takeState.tabSwitches}/${takeState.maxTabSwitches}: Tuyệt đối không rời khỏi trang thi. Đủ ${takeState.maxTabSwitches} lần hệ thống sẽ tự động thu bài.`;
+                }
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden && takeState.active && !takeState.submitted) {
+                    handleTakeTabViolation('Chuyển tab / ẩn trình duyệt (visibilitychange)');
+                }
+            });
+            window.addEventListener('blur', () => {
+                if (takeState.active && !takeState.submitted) {
+                    handleTakeTabViolation('Rời cửa sổ thi (blur)');
+                }
+            });
+            window.__lociMockTakeTabViolation = (reason) => {
+                takeState.lastViolationTs = 0;
+                handleTakeTabViolation(reason || 'Kiểm thử chuyển tab');
             };
 
             function renderTakePaper() {
@@ -2172,8 +2274,16 @@
                     tfAnswers: EXAM_TF.map(() => [null, null, null, null]),
                     secondsLeft: 45 * 60,
                     timerId: null,
-                    startedAt: Date.now()
+                    startedAt: Date.now(),
+                    tabSwitches: 0,
+                    maxTabSwitches: 3,
+                    tabLogs: [],
+                    lastViolationTs: 0,
+                    forcedByTabSwitch: false
                 };
+                const warnEl = document.getElementById('take-tab-warn');
+                if (warnEl) { warnEl.style.display = 'none'; warnEl.textContent = ''; }
+                updateTakeProctorUI();
                 document.getElementById('take-setup-card').style.display = 'none';
                 document.getElementById('take-exam-area').style.display = 'block';
                 document.getElementById('take-result-card').style.display = 'none';
@@ -2189,10 +2299,12 @@
                 }, 1000);
             }
 
-            function submitTakeExam() {
+            function submitTakeExam(forcedByTab = false) {
                 if (takeState.submitted) return;
                 clearInterval(takeState.timerId);
+                takeState.active = false;
                 takeState.submitted = true;
+                takeState.forcedByTabSwitch = !!forcedByTab;
                 document.getElementById('btn-submit-exam').disabled = true;
 
                 const name = (document.getElementById('stu-name').value || '').trim() || 'Học sinh thí nghiệm';
@@ -2200,6 +2312,7 @@
                 const group = document.getElementById('stu-group').value || 'exp';
                 const scored = scoreAttempt(takeState.mcqAnswers, takeState.tfAnswers);
                 const durationMin = Math.max(1, Math.round((Date.now() - takeState.startedAt) / 60000));
+                const nowIso = new Date().toISOString();
 
                 const realEntry = {
                     id: 'real_' + Date.now(),
@@ -2209,6 +2322,10 @@
                     group,
                     isReal: true,
                     durationMin,
+                    submittedAt: nowIso,
+                    tabSwitches: takeState.tabSwitches || 0,
+                    tabLogs: takeState.tabLogs || [],
+                    forcedByTabSwitch: !!forcedByTab,
                     mcqAnswers: takeState.mcqAnswers,
                     tfAnswers: takeState.tfAnswers,
                     ...scored
@@ -2221,8 +2338,8 @@
                 const rc = document.getElementById('take-result-card');
                 rc.style.display = 'block';
                 rc.innerHTML = `
-                    <h2>Kết quả bài thi Bài 6 — ${name} (${cls})</h2>
-                    <p class="sub" style="margin-bottom:12px;">Nhóm: <b>${group === 'exp' ? 'Thực nghiệm (LOCI EDU 3D)' : 'Đối chứng (Truyền thống)'}</b> · Đã lưu vào bảng kiểm chứng</p>
+                    <h2>${forcedByTab ? 'Bài thi đã bị thu tự động (Vượt quá giới hạn chuyển tab 3/3)' : 'Kết quả bài thi Bài 6'} — ${name} (${cls})</h2>
+                    <p class="sub" style="margin-bottom:12px;">Nhóm: <b>${group === 'exp' ? 'Thực nghiệm (LOCI EDU 3D)' : 'Đối chứng (Truyền thống)'}</b> · Chuyển tab: <b>${takeState.tabSwitches || 0}/3</b> · Đã lưu vào bảng kiểm chứng</p>
                     <div class="kpi-grid" style="margin-bottom:10px;">
                         <div class="kpi exp"><div class="kpi-lbl">Tổng điểm</div><div class="kpi-val">${scored.total.toFixed(2)} / 10</div></div>
                         <div class="kpi"><div class="kpi-lbl">Phần I (24 MCQ)</div><div class="kpi-val">${scored.mcqCorrect}/24 (${scored.part1.toFixed(2)}đ)</div></div>

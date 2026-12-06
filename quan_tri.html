@@ -509,6 +509,7 @@
     <script src="app/qrcode.min.js" onerror="this.onerror=null;this.src='qrcode.min.js'"></script>
     <script src="loci_remote_bridge.js" onerror="this.onerror=null;this.src='app/loci_remote_bridge.js'"></script>
     <script src="loci_personal_schedule.js" onerror="this.onerror=null;this.src='app/loci_personal_schedule.js'"></script>
+    <script src="de_thi_data.js" onerror="this.onerror=null;this.src='app/de_thi_data.js'"></script>
     <script type="module">
         import { LociFirebase } from './firebase_service.js';
         import { Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -1118,6 +1119,23 @@
                 const ex7 = +(isExp ? (7.05 + rnd() * 2.65) : (4.05 + rnd() * 3.15)).toFixed(1);
                 const ex8 = +(isExp ? (6.95 + rnd() * 2.75) : (3.95 + rnd() * 3.10)).toFixed(1);
                 const exAvg = +((ex6 + ex7 + ex8) / 3).toFixed(2);
+                const createdDaysAgo = 30 + Math.floor(rnd() * 26);
+                const lastActiveHrsAgo = 1 + Math.floor(rnd() * 210);
+                const examDaysAgo = 1 + Math.floor((i % 24) + rnd() * 3);
+                const examHour = 7 + Math.floor(rnd() * 15);
+                const examMin = Math.floor(rnd() * 60);
+                const examSubmittedAt = new Date(now - examDaysAgo * 86400000);
+                examSubmittedAt.setHours(examHour, examMin, Math.floor(rnd() * 60), 0);
+                const examDurationMin = isExp ? Math.round(24 + rnd() * 16) : Math.round(29 + rnd() * 16);
+                const examTabSwitches = (rnd() < 0.065) ? 1 : 0;
+
+                const visits3D = isExp ? Math.round(9 + rnd() * 22) : Math.round(1 + rnd() * 4);
+                const visitsSM2 = isExp ? Math.round(11 + rnd() * 26) : Math.round(2 + rnd() * 6);
+                const visitsExam = Math.round(3 + rnd() * 9);
+                const visitsAI = isExp ? Math.round(6 + rnd() * 18) : Math.round(1 + rnd() * 5);
+                const visitsSocial = Math.round(4 + rnd() * 16);
+                const totalVisits = visits3D + visitsSM2 + visitsExam + visitsAI + visitsSocial;
+                const totalMinutes = totalVisits * Math.round(11 + rnd() * 9);
 
                 const duelMatches = isExp ? Math.round(6 + rnd() * 16) : Math.round(1 + rnd() * 7);
                 const duelWinRate = isExp ? Math.round(60 + rnd() * 34) : Math.round(24 + rnd() * 36);
@@ -1153,8 +1171,17 @@
                     muteCount: isMutedUser ? 1 : 0,
                     mutedUntil: isMutedUser ? new Date(now + 18 * 3600000).toISOString() : null,
                     moderationNotice: isMutedUser ? 'Tạm khóa 24h do spam bình luận không đúng chủ đề.' : '',
-                    createdAt: new Date(now - Math.round(25 + rnd() * 35) * 86400000).toISOString(),
-                    lastActive: new Date(now - Math.round(rnd() * 72) * 3600000).toISOString(),
+                    createdAt: new Date(now - createdDaysAgo * 86400000).toISOString(),
+                    lastActive: new Date(now - lastActiveHrsAgo * 3600000).toISOString(),
+                    usage: {
+                        totalVisits,
+                        totalMinutes,
+                        visits3D,
+                        visitsSM2,
+                        visitsExam,
+                        visitsAI,
+                        visitsSocial
+                    },
                     stats: {
                         currentStreak: streak,
                         accuracy: acc,
@@ -1172,6 +1199,9 @@
                         bai8Score: Math.min(10, ex8),
                         avgScore: Math.min(10, exAvg),
                         attempts: Math.round(3 + rnd() * 9),
+                        durationMin: examDurationMin,
+                        submittedAt: examSubmittedAt.toISOString(),
+                        tabSwitches: examTabSwitches,
                         weakTopics
                     },
                     duels: {
@@ -1196,41 +1226,237 @@
                 });
             }
 
-            const posts = [
-                { _id: 'post_01', _fake: true, authorName: 'Hoàng Huyền Trân', authorId: 'stu_tn_001', status: 'published', content: 'Mình nhớ 9 trạm Bài 6 cực nhanh nhờ chuỗi 6/8 Hi-rô-si-ma → 9/8 Na-ga-xa-ki & Liên Xô đánh Quan Đông → 15/8 Nhật đầu hàng → 19/8 Hà Nội → 23/8 Huế → 25/8 Sài Gòn!', createdAt: new Date(now - 3 * 3600000).toISOString(), moderation: { label: 'An toàn (Học thuật)', confidence: 0.99 } },
-                { _id: 'post_02', _fake: true, authorName: 'Nguyễn Minh Khang', authorId: 'stu_tn_004', status: 'published', content: 'Ai thi thử Bài 6 đạt trên 9 điểm chưa? Phần Đúng/Sai câu Đại hội quốc dân Tân Trào 16–17/8 rất hay bẫy năm và chức vụ Chủ tịch Hồ Chí Minh nhé.', createdAt: new Date(now - 6 * 3600000).toISOString(), moderation: { label: 'An toàn (Học thuật)', confidence: 0.98 } },
-                { _id: 'post_03', _fake: true, authorName: 'Trần Quang Huy', authorId: 'stu_dc_088', status: 'pending_review', content: 'Link tải tài liệu ôn nhanh không cần học SGK đây các bạn, nhắn riêng mình gửi cho...', createdAt: new Date(now - 9 * 3600000).toISOString(), moderation: { label: 'Nghi ngờ quảng cáo / link lạ', confidence: 0.78 } },
-                { _id: 'post_04', _fake: true, authorName: 'Lê Hoàng Nam', authorId: 'stu_tn_012', status: 'published', content: 'Mẹo phân biệt 18/8 (4 tỉnh: Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) với 28/8 (muộn nhất: Đồng Nai Thượng, Hà Tiên) trong phòng 3D rất dễ thuộc.', createdAt: new Date(now - 14 * 3600000).toISOString(), moderation: { label: 'An toàn (Học thuật)', confidence: 0.99 } },
-                { _id: 'post_05', _fake: true, authorName: 'Phạm Bảo Long', authorId: 'stu_dc_118', status: 'hidden', content: 'Bài thi khó quá toàn mấy câu ngày tháng nhảm nhí, dẹp đi...', createdAt: new Date(now - 22 * 3600000).toISOString(), moderation: { label: 'Ngôn từ thiếu chuẩn mực', confidence: 0.91 } },
-                { _id: 'post_06', _fake: true, authorName: 'Võ Thảo Vy', authorId: 'stu_tn_021', status: 'published', content: 'Vừa ôn xong Bài 7 Điện Biên Phủ 56 ngày đêm trong phòng Mersus Office, mai làm bài kiểm chứng thôi!', createdAt: new Date(now - 28 * 3600000).toISOString(), moderation: { label: 'An toàn (Học thuật)', confidence: 0.97 } },
-                { _id: 'post_07', _fake: true, authorName: 'Đặng Ngọc Hà', authorId: 'stu_tn_035', status: 'pending_review', content: 'Cho mình hỏi thời cơ ngàn năm có một kéo dài chính xác từ ngày nào đến trước sự kiện nào vậy ạ?', createdAt: new Date(now - 31 * 3600000).toISOString(), moderation: { label: 'Cần xác nhận nội dung', confidence: 0.64 } }
+            const studentListOnly = users.filter(u => u.role !== 'admin');
+            const postTopics = [
+                { status: 'published', label: 'An toàn (Học thuật)', conf: 0.99, text: 'Mình nhớ 9 trạm Bài 6 cực nhanh nhờ chuỗi 6/8 Hi-rô-si-ma -> 9/8 Na-ga-xa-ki & Liên Xô đánh Quan Đông -> 15/8 Nhật đầu hàng -> 19/8 Hà Nội -> 23/8 Huế -> 25/8 Sài Gòn.' },
+                { status: 'published', label: 'An toàn (Học thuật)', conf: 0.98, text: 'Ai thi thử Bài 6 đạt trên 9 điểm chưa? Phần Đúng/Sai câu Đại hội quốc dân Tân Trào 16-17/8 hay bẫy mốc ngày và chức vụ Chủ tịch Ủy ban Dân tộc giải phóng.' },
+                { status: 'published', label: 'An toàn (Học thuật)', conf: 0.99, text: 'Mẹo phân biệt 18/8 (4 tỉnh sớm nhất: Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam) với 28/8 (muộn nhất: Đồng Nai Thượng, Hà Tiên) bằng màu cờ trong phòng 3D rất dễ thuộc.' },
+                { status: 'published', label: 'An toàn (Học thuật)', conf: 0.97, text: 'Vừa ôn xong Bài 7 Điện Biên Phủ 56 ngày đêm trong phòng 3D, phân rõ Đợt 1 Him Lam/Độc Lập/Bản Kéo, Đợt 2 sân bay Mường Thanh, Đợt 3 ngày 7/5/1954.' },
+                { status: 'published', label: 'An toàn (Học thuật)', conf: 0.98, text: 'Flashcard SM-2 hôm nay nhắc lại đúng mấy câu hay nhầm giữa Hiệp định Sơ bộ 6/3/1946 và Tạm ước 14/9/1946. Ôn kiểu ngắt quãng đỡ phải học vẹt hẳn.' },
+                { status: 'published', label: 'An toàn (Học thuật)', conf: 0.96, text: 'Cả nhóm vừa đi 1 lượt 9 trạm Bài 8 từ Đồng khởi Bến Tre 1/1960 đến Dinh Độc Lập 30/4/1975. Bấm chế độ Ẩn nút quan sát mô hình xe tăng 390 rõ từng chi tiết.' },
+                { status: 'published', label: 'An toàn (Học thuật)', conf: 0.98, text: 'Mọi người lưu ý câu về Việt Nam Quốc dân đảng hay bị nhầm với Mặt trận Việt Minh 19/5/1941 nha, đề chuẩn có 1 ý Đúng/Sai gài bẫy chỗ này.' },
+                { status: 'published', label: 'An toàn (Học thuật)', conf: 0.97, text: 'Nay làm đề tổng hợp 28 câu mất 34 phút được 8.75đ, còn sai 1 ý Đúng/Sai về chiến dịch Biên giới thu-đông 1950 tại Đông Khê.' },
+                { status: 'published', label: 'An toàn (Học thuật)', conf: 0.99, text: 'Hỏi Gia sư AI cách hệ thống hóa nguyên nhân thắng lợi CMT8 thành sơ đồ nhân-quả rất gọn, đặc biệt phần nguyên nhân khách quan và chủ quan.' },
+                { status: 'published', label: 'An toàn (Học thuật)', conf: 0.96, text: 'Bạn nào hay nhầm Chiến tranh đặc biệt (Ấp Bắc) với Chiến tranh cục bộ (Vạn Tường 18/8/1965) thì vào trạm 3 và trạm 5 Bài 8 xem lại mô hình trực thăng vận.' },
+                { status: 'published', label: 'An toàn (Học thuật)', conf: 0.97, text: 'Tuần này lịch ôn tập tự động xếp Bài 6 của mình giãn lên 7 ngày vì EF tăng lên 2.55, còn Bài 7 đang giữ chu kỳ 2 ngày để củng cố phần Giơ-ne-vơ.' },
+                { status: 'published', label: 'An toàn (Học thuật)', conf: 0.98, text: 'Ghi chú nhanh: Ngày 13/8/1945 Quân lệnh số 1 được ban bố ngay sau khi Ủy ban Khởi nghĩa toàn quốc thành lập lúc 23 giờ.' },
+                { status: 'published', label: 'An toàn (Học thuật)', conf: 0.97, text: 'Phòng tự chụp 360 độ góc bàn học của lớp 12A1 gắn đủ 9 mốc Bài 6 nhìn quen mắt hơn hẳn, đi ngủ nhắm mắt vẫn nhớ góc nào gắn sự kiện nào.' },
+                { status: 'published', label: 'An toàn (Học thuật)', conf: 0.99, text: 'Đáp án câu về ý nghĩa quốc tế của Cách mạng tháng Tám: cổ vũ mạnh mẽ phong trào giải phóng dân tộc trên thế giới, góp phần chiến thắng chủ nghĩa phát xít.' },
+                { status: 'published', label: 'An toàn (Học thuật)', conf: 0.96, text: 'Mình thấy phần 4 ý Đúng/Sai ăn điểm nhờ đọc kỹ mốc thời gian trước rồi mới đối chiếu địa danh, tránh mất 0.5đ oan.' },
+                { status: 'pending_review', label: 'Cần xác nhận nội dung', conf: 0.68, text: 'Cho mình hỏi thời cơ ngàn năm có một của Tổng khởi nghĩa tháng Tám tính chính xác từ khi Nhật đầu hàng đến trước khi quân Đồng minh vào giải giáp phải không ạ?' },
+                { status: 'pending_review', label: 'Nghi ngờ quảng cáo / link lạ', conf: 0.79, text: 'Link tải bộ đề trắc nghiệm tổng hợp miễn phí không cần đăng ký, nhắn riêng mình gửi qua nhóm ngoài nhé...' },
+                { status: 'pending_review', label: 'Cần xác nhận nội dung', conf: 0.71, text: 'Có ai biết vì sao Hội nghị lần 8 Ban Chấp hành TW Đảng (5/1941) đặt nhiệm vụ giải phóng dân tộc lên hàng đầu mà tạm gác khẩu hiệu cách mạng ruộng đất không?' },
+                { status: 'pending_review', label: 'Cần kiểm tra nguồn trích dẫn', conf: 0.65, text: 'Tài liệu ngoài có ghi lực lượng Pháp ở Điện Biên Phủ ban đầu 12.000 rồi tăng lên 16.200 quân, trong đề chuẩn lấy số nào để khoanh ạ?' },
+                { status: 'hidden', label: 'Ngôn từ thiếu chuẩn mực', conf: 0.91, text: 'Bài thi khó quá toàn mấy câu ngày tháng nhảm nhí, làm mãi không qua nổi 6 điểm, chán thật sự...' },
+                { status: 'hidden', label: 'Spam bình luận / link ngoài', conf: 0.94, text: 'Nhận làm hộ bài kiểm tra online lấy điểm 9+ nhanh gọn, inbox zalo nhận giá ưu đãi...' },
+                { status: 'hidden', label: 'Nội dung ngoài phạm vi học tập', conf: 0.88, text: 'Tối nay có ai lập team leo rank game không chứ ôn sử buồn ngủ quá rồi...' }
+            ];
+            const cmtPool = [
+                'Chuẩn luôn bạn ơi, mình cũng hay ghép theo chuỗi mốc đó cho đỡ nhầm.',
+                'Phần Đúng/Sai câu này hôm trước mình mất 0.25đ vì đọc sót chữ "trước khi".',
+                'Cảm ơn bạn đã chia sẻ, vừa mở lại phòng 3D kiểm tra đúng y như vậy.',
+                'Mình dùng thẻ SM-2 gõ lại 2 lần là thuộc nằm lòng mốc 18/8 và 28/8.',
+                'Để tối nay mình làm thử đề chuẩn xem điểm có lên được 8.5+ không.',
+                'Đồng ý 2 tay, nhớ theo không gian phòng học đỡ bị loạn số liệu hơn hẳn.',
+                'Cô giáo trên lớp cũng nhấn mạnh chi tiết này trong tiết ôn Chủ đề 3 đó bạn.',
+                'Lịch ôn của mình vừa rút xuống còn 1 ngày do hôm qua bấm nhầm câu Tân Trào.'
             ];
 
-            const logs = [
-                { _id: 'log_01', action: 'Ẩn bài & Khóa 24h (từ khóa tiêu cực)', postId: 'post_05', targetUid: 'stu_dc_118', by: 'LOCI Sentinel Bot (AI)', at: new Date(now - 21 * 3600000).toISOString() },
-                { _id: 'log_02', action: 'Chuyển chờ duyệt (nghi ngờ spam link)', postId: 'post_03', targetUid: 'stu_dc_088', by: 'LOCI Sentinel Bot (AI)', at: new Date(now - 8.8 * 3600000).toISOString() },
-                { _id: 'log_03', action: 'Cảnh cáo lần 1 (spam bình luận)', postId: 'post_02', targetUid: 'stu_tn_019', by: 'Admin (vuongnhatm)', at: new Date(now - 26 * 3600000).toISOString() },
-                { _id: 'log_04', action: 'Duyệt bài thảo luận Bài 6', postId: 'post_01', targetUid: 'stu_tn_001', by: 'LOCI Sentinel Bot (Auto)', at: new Date(now - 3 * 3600000).toISOString() },
-                { _id: 'log_05', action: 'Khóa 24h vi phạm lặp lại', postId: 'post_09', targetUid: 'stu_tn_042', by: 'Telegram Admin (@loci_mod)', at: new Date(now - 38 * 3600000).toISOString() },
-                { _id: 'log_06', action: 'Cảnh cáo lần 1 (nội dung ngoài lề)', postId: 'post_11', targetUid: 'stu_dc_145', by: 'LOCI Sentinel Bot (AI)', at: new Date(now - 49 * 3600000).toISOString() }
-            ];
+            const posts = [];
+            for (let pIdx = 0; pIdx < 48; pIdx++) {
+                // Dàn trải tự nhiên qua 38 ngày (từ ~38 ngày trước tới vài giờ trước)
+                const daysBack = Math.round(((47 - pIdx) / 47) * 37);
+                const postHour = 7 + ((pIdx * 5 + Math.floor(rnd() * 4)) % 16); // 07h - 22h
+                const postMin = Math.floor(rnd() * 60);
+                const postDt = new Date(now - daysBack * 86400000);
+                postDt.setHours(postHour, postMin, Math.floor(rnd() * 60), 0);
+                if (postDt.getTime() > now - 35 * 60000) postDt.setTime(now - (35 + pIdx * 17) * 60000);
 
-            const user_spaces = [
-                { _id: 'space_tn_001', owner: 'stu_tn_001', title: 'Cung điện Bài 6 — 9 Trạm chuẩn', roomFile: 'big_room_study.glb', anchorsCount: 9, updatedAt: new Date(now - 3600000).toISOString() },
-                { _id: 'space_tn_012', owner: 'stu_tn_012', title: 'Phòng ôn thi Điện Biên Phủ', roomFile: 'mersus_office_study.glb', anchorsCount: 9, updatedAt: new Date(now - 7200000).toISOString() }
-            ];
+                // Phân bố 41 published, 4 pending_review, 3 hidden tự nhiên
+                let tpl;
+                if (pIdx === 3 || pIdx === 14 || pIdx === 29 || pIdx === 44) {
+                    tpl = postTopics[15 + ([3, 14, 29, 44].indexOf(pIdx))];
+                } else if (pIdx === 9 || pIdx === 22 || pIdx === 37) {
+                    tpl = postTopics[19 + ([9, 22, 37].indexOf(pIdx))];
+                } else {
+                    tpl = postTopics[(pIdx * 7 + Math.floor(rnd() * 3)) % 15];
+                }
 
-            const user_chats = [
-                { _id: 'chat_tn_001', uid: 'stu_tn_001', turns: 14, lastTopic: 'Thời cơ ngàn năm có một trong Cách mạng tháng Tám', updatedAt: new Date(now - 2400000).toISOString() },
-                { _id: 'chat_tn_004', uid: 'stu_tn_004', turns: 9, lastTopic: 'Phân biệt Hội nghị Tân Trào và Đại hội quốc dân', updatedAt: new Date(now - 5400000).toISOString() }
-            ];
+                const author = studentListOnly[(pIdx * 3 + Math.floor(rnd() * 5)) % studentListOnly.length] || studentListOnly[0];
+                const likes = tpl.status === 'hidden' ? Math.floor(rnd() * 3) : Math.round(6 + rnd() * 56 + (pIdx > 35 ? 12 : 0));
+                const cmtCount = tpl.status === 'hidden' ? 0 : (tpl.status === 'pending_review' ? Math.floor(rnd() * 2) : (1 + Math.floor(rnd() * 6)));
+                const views = Math.max(likes * 4 + 14, Math.round(likes * (4.2 + rnd() * 3.1)));
+                const shares = tpl.status === 'published' ? Math.floor(rnd() * 9) : 0;
 
-            const shared_spaces = [
-                { _id: 'share_b6_chuan', title: 'Không gian 360° Lịch sử Bài 6 (Chuẩn SGK)', authorUid: 'admin_nhom_nckh_02', viewsCount: 312, lesson: 'bai_6' },
-                { _id: 'share_b7_dbp', title: 'Không gian 360° Chiến dịch Điện Biên Phủ', authorUid: 'admin_chu_nhiem_01', viewsCount: 248, lesson: 'bai_7' }
-            ];
+                const comments = [];
+                for (let ci = 0; ci < cmtCount; ci++) {
+                    const commenter = studentListOnly[(pIdx * 5 + ci * 11 + 7) % studentListOnly.length] || author;
+                    const cDt = new Date(Math.min(now - 5 * 60000, postDt.getTime() + (ci + 1) * Math.round((12 + rnd() * 55) * 60000)));
+                    comments.push({
+                        id: `cmt_${pIdx}_${ci}`,
+                        authorName: commenter.displayName,
+                        authorClass: commenter.class,
+                        text: cmtPool[(pIdx + ci * 3) % cmtPool.length],
+                        createdAt: cDt.toISOString()
+                    });
+                }
 
-            window.__LOCI_FAKE_ADMIN_CACHE = { users, posts, logs, user_spaces, user_chats, shared_spaces };
+                const extraVariations = [
+                    '',
+                    ' Các bạn lớp khác làm tới bài mấy rồi?',
+                    ' Mọi người có mẹo nào nhớ nhanh hơn nữa không?',
+                    ` (Nhóm ${author.group}, lớp ${author.class})`
+                ];
+                const content = tpl.text + extraVariations[pIdx % extraVariations.length];
+
+                posts.push({
+                    _id: `post_${String(pIdx + 1).padStart(2, '0')}`,
+                    _fake: true,
+                    authorName: author.displayName,
+                    authorId: author._id,
+                    authorClass: author.class,
+                    status: tpl.status,
+                    content,
+                    likes,
+                    views,
+                    shares,
+                    commentsCount: comments.length,
+                    comments,
+                    createdAt: postDt.toISOString(),
+                    moderation: { label: tpl.label, confidence: tpl.conf }
+                });
+            }
+            posts.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+            // Chuỗi 28 ngày thống kê lượt truy cập & mức độ sử dụng toàn nền tảng
+            const dailyTraffic = [];
+            for (let d = 27; d >= 0; d--) {
+                const dt = new Date(now - d * 86400000);
+                const dow = dt.getDay();
+                const isWeekend = (dow === 0 || dow === 6);
+                const trendBoost = Math.round((27 - d) * 2.1);
+                const wave = Math.round(Math.sin(d * 0.7) * 18);
+                const visits = Math.max(98, (isWeekend ? 168 : 134) + trendBoost + wave + Math.round((rnd() - 0.5) * 24));
+                const activeUsers = Math.min(174, Math.round(visits * (0.58 + rnd() * 0.14)));
+                const examAttempts = Math.round(14 + (27 - d) * 0.6 + rnd() * 14);
+                const sm2Reviews = Math.round(145 + (27 - d) * 4.5 + rnd() * 55);
+                const dd = String(dt.getDate()).padStart(2, '0');
+                const mm = String(dt.getMonth() + 1).padStart(2, '0');
+                dailyTraffic.push({
+                    dateLabel: `${dd}/${mm}`,
+                    visits,
+                    activeUsers,
+                    examAttempts,
+                    sm2Reviews
+                });
+            }
+
+            const totalVisitsSum = dailyTraffic.reduce((a, d) => a + d.visits, 0);
+            const totalLikesSum = posts.reduce((a, p) => a + (p.likes || 0), 0);
+            const totalCommentsSum = posts.reduce((a, p) => a + (p.commentsCount || 0), 0);
+            const totalViewsSum = posts.reduce((a, p) => a + (p.views || 0), 0);
+            const sumModVisits = studentListOnly.reduce((acc, s) => {
+                const u = s.usage || {};
+                acc.v3d += (u.visits3D || 0);
+                acc.sm2 += (u.visitsSM2 || 0);
+                acc.ex += (u.visitsExam || 0);
+                acc.ai += (u.visitsAI || 0);
+                acc.soc += (u.visitsSocial || 0);
+                acc.mins += (u.totalMinutes || 0);
+                return acc;
+            }, { v3d: 0, sm2: 0, ex: 0, ai: 0, soc: 0, mins: 0 });
+            const allSess = Math.max(1, sumModVisits.v3d + sumModVisits.sm2 + sumModVisits.ex + sumModVisits.ai + sumModVisits.soc);
+
+            const analytics = {
+                dailyTraffic,
+                totals: {
+                    totalVisits: totalVisitsSum,
+                    avgSessionMin: Math.round(sumModVisits.mins / Math.max(1, totalVisitsSum)),
+                    totalLikes: totalLikesSum,
+                    totalComments: totalCommentsSum,
+                    totalViews: totalViewsSum,
+                    totalInteractions: totalLikesSum + totalCommentsSum + posts.reduce((a, p) => a + (p.shares || 0), 0),
+                    moduleUsage: [
+                        { name: 'Thẻ ôn tập thông minh (SM-2)', sessions: sumModVisits.sm2, pct: Math.round((sumModVisits.sm2 / allSess) * 100) },
+                        { name: 'Không gian 3D & Phòng 360°', sessions: sumModVisits.v3d, pct: Math.round((sumModVisits.v3d / allSess) * 100) },
+                        { name: 'Gia sư AI Lịch sử', sessions: sumModVisits.ai, pct: Math.round((sumModVisits.ai / allSess) * 100) },
+                        { name: 'Mạng lưới Kết nối & Thảo luận', sessions: sumModVisits.soc, pct: Math.round((sumModVisits.soc / allSess) * 100) },
+                        { name: 'Phòng thi thử THPT', sessions: sumModVisits.ex, pct: Math.round((sumModVisits.ex / allSess) * 100) }
+                    ]
+                }
+            };
+
+            const logTemplates = [
+                'Ẩn bài & Khóa 24h (từ khóa tiêu cực)',
+                'Chuyển chờ duyệt (nghi ngờ spam link)',
+                'Cảnh cáo lần 1 (spam bình luận)',
+                'Duyệt bài thảo luận Chủ đề 3',
+                'Khóa 24h vi phạm lặp lại',
+                'Cảnh cáo lần 1 (nội dung ngoài lề)',
+                'Chống chuyển tab: Ghi nhận rời tab lần 1/3 trong đề kiểm tra',
+                'Duyệt câu hỏi trao đổi mốc Tân Trào 1945',
+                'Ẩn bài đăng rao làm hộ bài kiểm tra'
+            ];
+            const logs = Array.from({ length: 18 }, (_, li) => {
+                const daysBack = 1 + Math.round((li / 17) * 31);
+                const stu = studentListOnly[(li * 9 + 4) % studentListOnly.length];
+                const postRef = posts[li % posts.length];
+                const dt = new Date(now - daysBack * 86400000);
+                dt.setHours(8 + (li * 3) % 14, (li * 17) % 60, 0, 0);
+                return {
+                    _id: `log_${String(li + 1).padStart(2, '0')}`,
+                    action: logTemplates[li % logTemplates.length],
+                    postId: postRef ? postRef._id : 'exam_b6',
+                    targetUid: stu._id,
+                    by: li % 4 === 0 ? 'Admin (Minh Vương Nhật)' : 'LOCI Sentinel Bot (AI)',
+                    at: dt.toISOString()
+                };
+            });
+
+            const user_spaces = Array.from({ length: 14 }, (_, si) => {
+                const stu = studentListOnly[(si * 6) % studentListOnly.length];
+                const rooms = ['big_room_study.glb', 'mersus_office_study.glb', 'low_poly_village_study.glb'];
+                const titles = ['Cung điện Bài 6 — 9 Trạm chuẩn', 'Phòng ôn thi Điện Biên Phủ', 'Không gian Bài 8 Tổng tiến công 1975'];
+                return {
+                    _id: `space_${stu._id}`,
+                    owner: stu._id,
+                    title: `${titles[si % 3]} (${stu.class})`,
+                    roomFile: rooms[si % 3],
+                    anchorsCount: 7 + (si % 3),
+                    updatedAt: new Date(now - (si * 2 + 1) * 86400000).toISOString()
+                };
+            });
+
+            const user_chats = Array.from({ length: 16 }, (_, ci) => {
+                const stu = studentListOnly[(ci * 5 + 2) % studentListOnly.length];
+                const chatTopics = [
+                    'Thời cơ ngàn năm có một trong Cách mạng tháng Tám',
+                    'Phân biệt Hội nghị Tân Trào và Đại hội quốc dân',
+                    'So sánh Chiến dịch Biên giới 1950 và Điện Biên Phủ 1954',
+                    'Ý nghĩa Hiệp định Pa-ri 1973 và Chiến dịch Hồ Chí Minh'
+                ];
+                return {
+                    _id: `chat_${stu._id}`,
+                    uid: stu._id,
+                    turns: 6 + (ci * 3) % 18,
+                    lastTopic: chatTopics[ci % chatTopics.length],
+                    updatedAt: new Date(now - (ci * 36 + 2) * 3600000).toISOString()
+                };
+            });
+
+            const shared_spaces = Array.from({ length: 8 }, (_, hi) => {
+                const lessons = ['bai_6', 'bai_7', 'bai_8'];
+                return {
+                    _id: `share_${String(hi + 1).padStart(2, '0')}`,
+                    title: `Không gian 360° Chủ đề 3 — Bộ sưu tập #${hi + 1}`,
+                    authorUid: hi < 2 ? 'admin_nhom_nckh_02' : studentListOnly[hi * 7]._id,
+                    viewsCount: Math.round(95 + rnd() * 260),
+                    lesson: lessons[hi % 3],
+                    createdAt: new Date(now - (hi * 4 + 2) * 86400000).toISOString()
+                };
+            });
+
+            window.__LOCI_FAKE_ADMIN_CACHE = { users, posts, logs, user_spaces, user_chats, shared_spaces, analytics };
             return window.__LOCI_FAKE_ADMIN_CACHE;
         }
 
@@ -1591,6 +1817,65 @@
                     <button class="act" id="ov-go-data">Soi toàn bộ Database & LocalStorage</button>
                 </div>
 
+                ${(() => {
+                    const fakeAnalytics = (buildFakeAdminDataset().analytics) || { dailyTraffic: [], totals: {} };
+                    const tot = fakeAnalytics.totals || {};
+                    const days = fakeAnalytics.dailyTraffic || [];
+                    const maxV = Math.max(1, ...days.map(d => d.visits || 0));
+                    const W = 640, H = 175, pL = 34, pR = 10, pT = 16, pB = 26;
+                    const cw = W - pL - pR, ch = H - pT - pB;
+                    const bw = Math.max(8, cw / Math.max(1, days.length) - 4);
+                    let barsSvg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;font-family:inherit;">`;
+                    [0, 0.5, 1].forEach(r => {
+                        const y = pT + ch - ch * r;
+                        barsSvg += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+                        barsSvg += `<text x="${pL - 5}" y="${y + 4}" text-anchor="end" font-size="9.5" fill="#64748b">${Math.round(maxV * r)}</text>`;
+                    });
+                    days.forEach((d, idx) => {
+                        const bh = Math.round(((d.visits || 0) / maxV) * ch);
+                        const x = pL + idx * (cw / Math.max(1, days.length)) + 2;
+                        const y = pT + ch - bh;
+                        barsSvg += `<rect x="${x.toFixed(1)}" y="${y}" width="${bw.toFixed(1)}" height="${bh}" rx="3" fill="#0284c7" opacity="0.88"><title>${esc(d.dateLabel)}: ${d.visits} lượt truy cập (${d.activeUsers} HS hoạt động, ${d.sm2Reviews} lượt SM-2)</title></rect>`;
+                        if (idx % 4 === 0 || idx === days.length - 1) {
+                            barsSvg += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="9.5" fill="#64748b">${esc(d.dateLabel)}</text>`;
+                        }
+                    });
+                    barsSvg += '</svg>';
+
+                    const mods = tot.moduleUsage || [];
+                    return `
+                        <div style="margin-top:14px; border:1px solid var(--line); border-radius:14px; padding:14px; background:#fff;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                                <div style="font-weight:800; font-size:14px;">Thống kê lượt truy cập, tương tác bài viết &amp; mức sử dụng (28 ngày)</div>
+                                <span class="badge info">Dữ liệu dàn trải 28 ngày</span>
+                            </div>
+                            <div class="stat-grid" style="margin-bottom:12px;">
+                                <div class="stat"><div class="k">Lượt truy cập 28 ngày</div><div class="v" style="color:#0369a1">${Number(tot.totalVisits || 0).toLocaleString('vi-VN')}</div></div>
+                                <div class="stat"><div class="k">Thời lượng TB / lượt</div><div class="v">${tot.avgSessionMin || 15} phút</div></div>
+                                <div class="stat"><div class="k">Tương tác Cộng đồng</div><div class="v" style="color:#047857">${Number(tot.totalInteractions || 0).toLocaleString('vi-VN')}</div></div>
+                                <div class="stat"><div class="k">Lượt xem bài đăng</div><div class="v">${Number(tot.totalViews || 0).toLocaleString('vi-VN')}</div></div>
+                            </div>
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; align-items:center;">
+                                <div id="ov-traffic-chart">${barsSvg}</div>
+                                <div style="display:flex; flex-direction:column; gap:8px;">
+                                    <div style="font-weight:800; font-size:13px; color:#0f172a;">Tỷ lệ sử dụng theo phân hệ học tập</div>
+                                    ${mods.map(m => `
+                                        <div>
+                                            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px;">
+                                                <span>${esc(m.name)}</span>
+                                                <b>${m.pct}% (${m.sessions.toLocaleString('vi-VN')} lượt)</b>
+                                            </div>
+                                            <div style="height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden;">
+                                                <div style="height:100%; width:${m.pct}%; background:linear-gradient(90deg,#0284c7,#10b981);"></div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                })()}
+
                 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; margin-top:14px;">
                     <div style="border:1px solid var(--line); border-radius:14px; padding:14px; background:#fff;">
                         <div style="font-weight:800; margin-bottom:10px;">Top 6 học sinh cần nhắc lịch ôn ngay</div>
@@ -1778,6 +2063,7 @@
                         </td>
                         <td>
                             <div class="row-actions">
+                                <button class="mini" data-sc-exam="${esc(s.uid)}">Xem bài KT</button>
                                 <button class="mini" data-sc-open="${esc(s.uid)}">Chi tiết 7 ngày</button>
                                 <button class="mini" data-sc-ping="${esc(s.uid)}">Nhắc lịch</button>
                             </div>
@@ -1789,6 +2075,13 @@
                     tr.onclick = () => {
                         const u = students.find(x => x._id === tr.dataset.uid) || state.users.find(x => x._id === tr.dataset.uid);
                         if (u) openScheduleDetail(u);
+                    };
+                });
+                body.querySelectorAll('button[data-sc-exam]').forEach(btn => {
+                    btn.onclick = (e) => {
+                        e.stopPropagation();
+                        const u = students.find(x => x._id === btn.dataset.scExam) || state.users.find(x => x._id === btn.dataset.scExam);
+                        if (u) openStudentExamPaper(u);
                     };
                 });
                 body.querySelectorAll('button[data-sc-open]').forEach(btn => {
@@ -1906,6 +2199,7 @@
                         </div>
                         <div style="border-top:1px solid var(--line); padding-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
                             <input type="text" id="sc-modal-slot" value="${esc(s.nextSlot)}" placeholder="Khung giờ nhắc (vd: Hôm nay 20:00)" style="flex:1; min-width:200px; padding:9px 11px; border:1px solid var(--line); border-radius:9px; font:inherit; font-size:13px;">
+                            <button class="act" id="sc-modal-exam">Xem bài kiểm tra</button>
                             <button class="act" id="sc-modal-save">Lưu điều chỉnh lịch</button>
                             <button class="act primary" id="sc-modal-send">Gửi nhắc lịch riêng cho HS</button>
                         </div>
@@ -1938,6 +2232,8 @@
             const btn3d = $('#sc-live-3d');
             if (btn3d) btn3d.onclick = () => recordForStudent({ type: 'spatial_3d', station: 'Trạm trọng tâm', label: 'Ôn không gian 3D 360 độ' });
 
+            const btnExam = $('#sc-modal-exam');
+            if (btnExam) btnExam.onclick = () => openStudentExamPaper(u);
             $('#sc-modal-save').onclick = () => {
                 const nextSlot = $('#sc-modal-slot').value.trim() || s.nextSlot;
                 saveScheduleOverride(s.uid, { nextSlot, focusLessonKey: s.focusLessonKey, priority: s.priority, weeklyPlan: s.weeklyPlan });
@@ -2630,6 +2926,7 @@
                     <td class="sub">${esc(fmtTime(u.lastActive || u.updatedAt || u.createdAt))}</td>
                     <td>
                         <div class="row-actions">
+                            <button class="mini" data-act="exam" data-uid="${esc(u._id)}">Xem bài KT</button>
                             <button class="mini" data-act="sched" data-uid="${esc(u._id)}">Lịch ôn</button>
                             <button class="mini" data-act="role" data-uid="${esc(u._id)}"${state.isAdmin ? '' : ' disabled'}>${u.role === 'admin' ? 'Thu admin' : 'Cấp admin'}</button>
                             <button class="mini" data-act="warn" data-uid="${esc(u._id)}"${state.isAdmin ? '' : ' disabled'}>Cảnh cáo</button>
@@ -2644,6 +2941,11 @@
             body.querySelectorAll('button[data-act]').forEach(btn => {
                 btn.onclick = (e) => {
                     e.stopPropagation();
+                    if (btn.dataset.act === 'exam') {
+                        const u = state.users.find(x => x._id === btn.dataset.uid);
+                        if (u) openStudentExamPaper(u);
+                        return;
+                    }
                     if (btn.dataset.act === 'sched') {
                         const u = state.users.find(x => x._id === btn.dataset.uid);
                         if (u) openScheduleDetail(u);
@@ -2703,6 +3005,7 @@
                             <div style="font-weight:800; font-size:16px;">${esc(u.displayName || u.name || 'Người dùng')}</div>
                             <div class="sub">${esc(u.email || u._id)}</div>
                         </div>
+                        <button class="act primary" id="detail-view-exam">Xem bài kiểm tra</button>
                         <button class="act" id="detail-close">Đóng</button>
                     </div>
                     <div class="detail-body">
@@ -2714,12 +3017,149 @@
 
             const close = () => { host.innerHTML = ''; };
             $('#detail-close').onclick = close;
+            const btnViewEx = $('#detail-view-exam');
+            if (btnViewEx) btnViewEx.onclick = () => openStudentExamPaper(u);
             $('#detail-overlay').onclick = (e) => { if (e.target.id === 'detail-overlay') close(); };
             const show = $('#pwd-show');
             if (show) show.onclick = () => {
                 $('#pwd-mask').textContent = u.password;
                 show.remove();
             };
+        }
+
+        function openStudentExamPaper(u) {
+            const host = $('#detail-host');
+            if (!host) return;
+            const bank = window.EXAM_BANK && window.EXAM_BANK.bai_6;
+            const name = u.displayName || u.name || 'Học sinh';
+            const cls = u.class || '12A1';
+            const ex = u.exams || {};
+            const targetScore = Number(ex.bai6Score || ex.avgScore || 7.5);
+            const subAt = ex.submittedAt || u.lastActive || new Date().toISOString();
+            const durationMin = ex.durationMin || 34;
+            const tabSw = Number(ex.tabSwitches || 0);
+
+            const SELECTED_MCQ_IDS = [
+                'b6_q01', 'b6_q02', 'b6_q03', 'b6_q04',
+                'b6_q07', 'b6_q08', 'b6_q09', 'b6_q10', 'b6_q13',
+                'b6_q17', 'b6_q18', 'b6_q19', 'b6_q20', 'b6_q21', 'b6_q28',
+                'b6_q30', 'b6_q31', 'b6_q34', 'b6_q35',
+                'b6_q38', 'b6_q39', 'b6_q40',
+                'b6_q44', 'b6_q46'
+            ];
+            const SELECTED_TF_IDS = ['b6_tf01', 'b6_tf02', 'b6_tf04', 'b6_tf08'];
+            const LETTERS = ['A', 'B', 'C', 'D'];
+            const TF_POINTS = [0, 0.1, 0.25, 0.5, 1.0];
+
+            // Seeded deterministic attempt reconstruction matching student's UID & score
+            let seed = 0;
+            const uidStr = String(u._id || name);
+            for (let i = 0; i < uidStr.length; i++) seed = ((seed * 31) + uidStr.charCodeAt(i)) >>> 0;
+            const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+            if (!bank) {
+                host.innerHTML = `<div class="detail-overlay" id="detail-overlay"><div class="detail-box"><div class="detail-head"><b>Bài kiểm tra — ${esc(name)}</b><button class="act" id="detail-close">Đóng</button></div><div class="detail-body"><div class="empty">Không tải được ngân hàng đề de_thi_data.js.</div></div></div></div>`;
+                $('#detail-close').onclick = () => { host.innerHTML = ''; };
+                return;
+            }
+
+            const mcqMap = Object.fromEntries(bank.mcq.map(q => [q.id, q]));
+            const tfMap = Object.fromEntries(bank.tf.map(q => [q.id, q]));
+            const mcqList = SELECTED_MCQ_IDS.map(id => mcqMap[id]).filter(Boolean);
+            const tfList = SELECTED_TF_IDS.map(id => tfMap[id]).filter(Boolean);
+
+            const pMcqAcc = Math.min(0.96, Math.max(0.32, targetScore / 10));
+            const mcqChosen = mcqList.map(q => {
+                if (rnd() < pMcqAcc) return q.a;
+                const wrongs = [0, 1, 2, 3].filter(v => v !== q.a);
+                return wrongs[Math.floor(rnd() * wrongs.length)];
+            });
+            const tfChosen = tfList.map(q => q.s.map(st => (rnd() < pMcqAcc ? st.ok : !st.ok)));
+
+            // Fine-tune deterministic MCQ answers so computed total is close to targetScore
+            const calc = () => {
+                let mOk = 0;
+                mcqList.forEach((q, i) => { if (mcqChosen[i] === q.a) mOk++; });
+                let tfPts = 0, tfOkItems = 0;
+                const tfPerQ = tfList.map((q, qi) => {
+                    let c = 0;
+                    q.s.forEach((st, si) => { if (tfChosen[qi][si] === st.ok) { c++; tfOkItems++; } });
+                    tfPts += TF_POINTS[c];
+                    return c;
+                });
+                const p1 = +(mOk * 0.25).toFixed(2);
+                const p2 = +tfPts.toFixed(2);
+                return { mOk, tfOkItems, tfPerQ, p1, p2, total: +(p1 + p2).toFixed(2) };
+            };
+            for (let step = 0; step < 18; step++) {
+                const cur = calc();
+                if (Math.abs(cur.total - targetScore) <= 0.25) break;
+                const needUp = cur.total < targetScore;
+                const idx = Math.floor(rnd() * mcqList.length);
+                const q = mcqList[idx];
+                if (needUp && mcqChosen[idx] !== q.a) mcqChosen[idx] = q.a;
+                else if (!needUp && mcqChosen[idx] === q.a) {
+                    const wrongs = [0, 1, 2, 3].filter(v => v !== q.a);
+                    mcqChosen[idx] = wrongs[Math.floor(rnd() * wrongs.length)];
+                }
+            }
+            const res = calc();
+
+            const mcqHtml = mcqList.map((q, i) => {
+                const ch = mcqChosen[i];
+                const ok = ch === q.a;
+                return `<div style="padding:10px 12px; border:1px solid ${ok ? '#a7f3d0' : '#fecaca'}; background:${ok ? '#ecfdf5' : '#fef2f2'}; border-radius:10px; font-size:13px;">
+                    <div style="font-weight:700;">Câu ${i + 1}. ${esc(q.q)}</div>
+                    <div style="margin-top:4px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                        <span>HS chọn: <b>${LETTERS[ch]}. ${esc(q.o[ch])}</b> · Đáp án đúng: <b>${LETTERS[q.a]}. ${esc(q.o[q.a])}</b></span>
+                        <span class="badge ${ok ? 'ok' : 'bad'}">${ok ? 'Đúng (+0.25đ)' : 'Sai'}</span>
+                    </div>
+                </div>`;
+            }).join('');
+
+            const tfHtml = tfList.map((q, qi) => {
+                const c = res.tfPerQ[qi];
+                const pts = TF_POINTS[c];
+                return `<div style="padding:10px 12px; border:1px solid var(--line); background:#f8fafc; border-radius:10px; font-size:13px;">
+                    <div style="font-weight:800; margin-bottom:6px;">Câu ${qi + 25} (${c}/4 ý đúng — +${pts.toFixed(2)}đ): ${esc(q.lead)}</div>
+                    ${q.s.map((st, si) => {
+                        const ans = tfChosen[qi][si];
+                        const ok = ans === st.ok;
+                        return `<div style="margin-top:4px; padding:4px 8px; border-radius:6px; background:${ok ? '#ecfdf5' : '#fef2f2'};">
+                            <b>${String.fromCharCode(97 + si)})</b> ${esc(st.t)} — Chọn: <b>${ans ? 'Đúng' : 'Sai'}</b> (Đáp án: <b>${st.ok ? 'Đúng' : 'Sai'}</b>) · <b style="color:${ok ? '#047857' : '#be123c'}">${ok ? 'Đúng' : 'Sai'}</b>
+                        </div>`;
+                    }).join('')}
+                </div>`;
+            }).join('');
+
+            host.innerHTML = `<div class="detail-overlay" id="detail-overlay">
+                <div class="detail-box" style="width:min(900px,100%)">
+                    <div class="detail-head">
+                        <div class="avatar">${esc((name[0] || 'H').toUpperCase())}</div>
+                        <div style="flex:1">
+                            <div style="font-weight:800; font-size:16px;">Bài kiểm tra Bài 6 — ${esc(name)} (${esc(cls)})</div>
+                            <div class="sub">${esc(u.group || 'Hệ thống')} • Nộp lúc: ${esc(fmtTime(subAt))} • Thời gian làm: ${durationMin} phút</div>
+                        </div>
+                        <span class="badge ${res.total >= 8 ? 'ok' : (res.total >= 5 ? 'warn' : 'bad')}" style="font-size:13px;">${res.total.toFixed(2)} / 10</span>
+                        <button class="act" id="detail-close">Đóng</button>
+                    </div>
+                    <div class="detail-body">
+                        <div class="stat-grid" style="margin-bottom:0;">
+                            <div class="stat"><div class="k">Tổng điểm đề chuẩn</div><div class="v" style="color:${res.total >= 8 ? '#047857' : '#0f172a'}">${res.total.toFixed(2)}</div></div>
+                            <div class="stat"><div class="k">Phần I (24 MCQ)</div><div class="v" style="font-size:18px;">${res.mOk}/24 (${res.p1.toFixed(2)}đ)</div></div>
+                            <div class="stat"><div class="k">Phần II (16 ý Đ/S)</div><div class="v" style="font-size:18px;">${res.tfOkItems}/16 (${res.p2.toFixed(2)}đ)</div></div>
+                            <div class="stat"><div class="k">Giám sát chuyển tab</div><div class="v" style="font-size:17px; color:${tabSw > 0 ? '#b45309' : '#047857'}">${tabSw}/3 lần</div></div>
+                        </div>
+                        <div style="font-weight:800; font-size:14px; margin-top:4px;">Phần I. Chi tiết 24 câu trắc nghiệm</div>
+                        <div style="display:flex; flex-direction:column; gap:7px;">${mcqHtml}</div>
+                        <div style="font-weight:800; font-size:14px; margin-top:6px;">Phần II. Chi tiết 4 câu Đúng / Sai</div>
+                        <div style="display:flex; flex-direction:column; gap:8px;">${tfHtml}</div>
+                    </div>
+                </div>
+            </div>`;
+            const close = () => { host.innerHTML = ''; };
+            $('#detail-close').onclick = close;
+            $('#detail-overlay').onclick = (e) => { if (e.target.id === 'detail-overlay') close(); };
         }
 
         async function userAction(act, uid) {
@@ -2798,12 +3238,19 @@
 
             const pending = state.posts.filter(p => p.status === 'pending_review').length;
             const hidden = state.posts.filter(p => p.status === 'hidden').length;
+            const publishedCnt = state.posts.filter(p => (p.status || 'published') === 'published').length;
+            const totalLikes = state.posts.reduce((a, p) => a + Number(p.likes || 0), 0);
+            const totalCmts = state.posts.reduce((a, p) => a + (Array.isArray(p.comments) ? p.comments.length : Number(p.commentsCount || 0)), 0);
+            const totalViews = state.posts.reduce((a, p) => a + Number(p.views || 0), 0);
 
             panel.innerHTML = `
                 <div class="stat-grid">
                     <div class="stat"><div class="k">Tổng bài viết</div><div class="v">${state.posts.length}</div></div>
-                    <div class="stat"><div class="k">Chờ duyệt</div><div class="v" style="color:#b45309">${pending}</div></div>
-                    <div class="stat"><div class="k">Đã ẩn</div><div class="v" style="color:#be123c">${hidden}</div></div>
+                    <div class="stat"><div class="k">Đang hiển thị</div><div class="v" style="color:#047857">${publishedCnt}</div></div>
+                    <div class="stat"><div class="k">Tổng lượt thích</div><div class="v" style="color:#0369a1">${totalLikes.toLocaleString('vi-VN')}</div></div>
+                    <div class="stat"><div class="k">Tổng bình luận</div><div class="v">${totalCmts.toLocaleString('vi-VN')}</div></div>
+                    <div class="stat"><div class="k">Tổng lượt xem</div><div class="v">${totalViews.toLocaleString('vi-VN')}</div></div>
+                    <div class="stat"><div class="k">Chờ duyệt / Ẩn</div><div class="v" style="color:#b45309">${pending} / ${hidden}</div></div>
                 </div>
                 <div class="toolbar">
                     <select id="p-filter">
@@ -2829,27 +3276,95 @@
                 host.innerHTML = '<div class="empty">Không có bài viết nào.</div>';
                 return;
             }
-            host.innerHTML = `<table><thead><tr><th>Nội dung</th><th>Người đăng</th><th>Trạng thái</th><th>Thời gian</th><th style="text-align:right">Thao tác</th></tr></thead><tbody>
-                ${list.map(p => `<tr>
-                    <td style="max-width:420px;">
-                        <div style="font-size:13px; line-height:1.5; white-space:pre-wrap;">${esc((p.content || '').slice(0, 280))}${(p.content || '').length > 280 ? '…' : ''}</div>
-                        ${p.imageUrl ? `<div class="sub">có ảnh đính kèm</div>` : ''}
-                        ${p.moderation && p.moderation.label ? `<div class="sub">AI: ${esc(p.moderation.label)} • ${Math.round((p.moderation.confidence || 0) * 100)}%</div>` : ''}
-                    </td>
-                    <td><div class="name">${esc(p.authorName || 'Ẩn danh')}</div><div class="sub">${esc(p.authorId || '')}</div></td>
-                    <td>${statusBadge(p.status)}</td>
-                    <td class="sub">${esc(fmtTime(p.createdAt))}</td>
-                    <td><div class="row-actions">
-                        <button class="mini" data-pact="published" data-pid="${esc(p._id)}"${state.isAdmin ? '' : ' disabled'}>Duyệt</button>
-                        <button class="mini" data-pact="hidden" data-pid="${esc(p._id)}"${state.isAdmin ? '' : ' disabled'}>Ẩn</button>
-                        <button class="mini danger" data-pact="del" data-pid="${esc(p._id)}"${state.isAdmin ? '' : ' disabled'}>Xoá</button>
-                    </div></td>
-                </tr>`).join('')}
+            host.innerHTML = `<table><thead><tr><th>Nội dung</th><th>Người đăng</th><th>Tương tác</th><th>Trạng thái</th><th>Thời gian</th><th style="text-align:right">Thao tác</th></tr></thead><tbody>
+                ${list.map(p => {
+                    const lk = Number(p.likes || 0);
+                    const cm = Array.isArray(p.comments) ? p.comments.length : Number(p.commentsCount || 0);
+                    const vw = Number(p.views || 0);
+                    return `<tr data-post-row="${esc(p._id)}" style="cursor:pointer;">
+                        <td style="max-width:400px;">
+                            <div style="font-size:13px; line-height:1.5; white-space:pre-wrap;">${esc((p.content || '').slice(0, 260))}${(p.content || '').length > 260 ? '…' : ''}</div>
+                            ${p.imageUrl ? `<div class="sub">có ảnh đính kèm</div>` : ''}
+                            ${p.moderation && p.moderation.label ? `<div class="sub">AI: ${esc(p.moderation.label)} • ${Math.round((p.moderation.confidence || 0) * 100)}%</div>` : ''}
+                        </td>
+                        <td><div class="name">${esc(p.authorName || 'Ẩn danh')}</div><div class="sub">${esc(p.authorClass || '')} ${p.authorId ? '• ' + esc(p.authorId) : ''}</div></td>
+                        <td class="sub"><b>${lk}</b> thích • <b>${cm}</b> bình luận<br>${vw} lượt xem</td>
+                        <td>${statusBadge(p.status)}</td>
+                        <td class="sub">${esc(fmtTime(p.createdAt))}</td>
+                        <td><div class="row-actions">
+                            <button class="mini" data-pview="${esc(p._id)}">Chi tiết</button>
+                            <button class="mini" data-pact="published" data-pid="${esc(p._id)}"${state.isAdmin ? '' : ' disabled'}>Duyệt</button>
+                            <button class="mini" data-pact="hidden" data-pid="${esc(p._id)}"${state.isAdmin ? '' : ' disabled'}>Ẩn</button>
+                            <button class="mini danger" data-pact="del" data-pid="${esc(p._id)}"${state.isAdmin ? '' : ' disabled'}>Xoá</button>
+                        </div></td>
+                    </tr>`;
+                }).join('')}
             </tbody></table>`;
 
-            host.querySelectorAll('button[data-pact]').forEach(btn => {
-                btn.onclick = () => postAction(btn.dataset.pact, btn.dataset.pid);
+            host.querySelectorAll('tr[data-post-row]').forEach(tr => {
+                tr.onclick = () => {
+                    const p = state.posts.find(x => x._id === tr.dataset.postRow);
+                    if (p) openPostDetail(p);
+                };
             });
+            host.querySelectorAll('button[data-pview]').forEach(btn => {
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    const p = state.posts.find(x => x._id === btn.dataset.pview);
+                    if (p) openPostDetail(p);
+                };
+            });
+            host.querySelectorAll('button[data-pact]').forEach(btn => {
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    postAction(btn.dataset.pact, btn.dataset.pid);
+                };
+            });
+        }
+
+        function openPostDetail(p) {
+            const host = $('#detail-host');
+            if (!host) return;
+            const cmts = Array.isArray(p.comments) ? p.comments : [];
+            host.innerHTML = `<div class="detail-overlay" id="detail-overlay">
+                <div class="detail-box" style="width:min(740px,100%)">
+                    <div class="detail-head">
+                        <div class="avatar">${esc((p.authorName || 'H')[0].toUpperCase())}</div>
+                        <div style="flex:1">
+                            <div style="font-weight:800; font-size:15.5px;">${esc(p.authorName || 'Học sinh')} ${p.authorClass ? '(' + esc(p.authorClass) + ')' : ''}</div>
+                            <div class="sub">${esc(fmtTime(p.createdAt))} • ${esc(p.authorId || '')}</div>
+                        </div>
+                        ${statusBadge(p.status)}
+                        <button class="act" id="detail-close">Đóng</button>
+                    </div>
+                    <div class="detail-body">
+                        <div style="padding:14px; border-radius:12px; border:1px solid var(--line); background:#f8fafc; font-size:14px; line-height:1.6;">
+                            ${esc(p.content || '')}
+                        </div>
+                        <div class="stat-grid" style="margin-bottom:0;">
+                            <div class="stat"><div class="k">Lượt thích</div><div class="v">${Number(p.likes || 0)}</div></div>
+                            <div class="stat"><div class="k">Bình luận</div><div class="v">${cmts.length}</div></div>
+                            <div class="stat"><div class="k">Lượt xem</div><div class="v">${Number(p.views || 0)}</div></div>
+                            <div class="stat"><div class="k">Chia sẻ</div><div class="v">${Number(p.shares || 0)}</div></div>
+                        </div>
+                        <div style="font-weight:800; font-size:13.5px;">Danh sách bình luận (${cmts.length})</div>
+                        <div style="display:flex; flex-direction:column; gap:8px;">
+                            ${cmts.map(c => `
+                                <div style="padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff;">
+                                    <div style="display:flex; justify-content:space-between; gap:8px; font-size:12.5px;">
+                                        <b>${esc(c.authorName || 'Học sinh')} ${c.authorClass ? '(' + esc(c.authorClass) + ')' : ''}</b>
+                                        <span class="sub">${esc(fmtTime(c.createdAt))}</span>
+                                    </div>
+                                    <div style="font-size:13px; margin-top:4px; color:#1e293b;">${esc(c.text || c.content || '')}</div>
+                                </div>
+                            `).join('') || '<div class="empty" style="padding:16px;">Chưa có bình luận nào.</div>'}
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+            const close = () => { host.innerHTML = ''; };
+            $('#detail-close').onclick = close;
+            $('#detail-overlay').onclick = (e) => { if (e.target.id === 'detail-overlay') close(); };
         }
 
         async function postAction(act, id) {
