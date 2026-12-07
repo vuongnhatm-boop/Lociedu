@@ -205,6 +205,54 @@
     history: {} // { [locusId]: { passedSteps: Set(), stepScores: {}, stepTexts: {} } }
   };
 
+  function getRecallStorageKey() {
+    let uid = 'guest_local';
+    try {
+      for (const k of ['loci_user_profile', 'loci_local_user', 'loci_current_user']) {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const u = JSON.parse(raw);
+        if (u && (u.uid || u.username)) { uid = String(u.uid || u.username); break; }
+      }
+    } catch (_) {}
+    return 'loci_recall_progress_v1_' + uid;
+  }
+
+  function loadRecallProgress() {
+    try {
+      const raw = localStorage.getItem(getRecallStorageKey());
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return;
+      Object.keys(parsed).forEach(lid => {
+        const rec = parsed[lid];
+        if (!rec) return;
+        state.history[lid] = {
+          passedSteps: new Set(Array.isArray(rec.passedSteps) ? rec.passedSteps : []),
+          stepScores: rec.stepScores || {},
+          stepTexts: rec.stepTexts || {}
+        };
+      });
+    } catch (_) {}
+  }
+
+  function saveRecallProgress() {
+    try {
+      const out = {};
+      Object.keys(state.history).forEach(lid => {
+        const h = state.history[lid];
+        if (!h) return;
+        out[lid] = {
+          passedSteps: Array.from(h.passedSteps || []),
+          stepScores: h.stepScores || {},
+          stepTexts: h.stepTexts || {}
+        };
+      });
+      localStorage.setItem(getRecallStorageKey(), JSON.stringify(out));
+    } catch (_) {}
+  }
+  loadRecallProgress();
+
   function injectStyles() {
     if (!document.getElementById('spatial-recall-styles')) {
       const style = document.createElement('style');
@@ -356,6 +404,7 @@
     isActive: () => !!(state.active || window.isSpatialRecallMode),
     evaluateStepRecall,
     getLocusHistory,
+    saveHistory: saveRecallProgress,
     updateMarker3DColor,
     goToNextStation
   };

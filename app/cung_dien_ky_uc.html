@@ -3611,6 +3611,19 @@ function _decodeGeminiKey(s) {
     let isPointerLocked = false;
 
     // Load saved loci from LocalStorage if exists
+    function getCungDienProgressKey() {
+      let uid = 'guest_local';
+      try {
+        for (const k of ['loci_user_profile', 'loci_local_user', 'loci_current_user']) {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const u = JSON.parse(raw);
+          if (u && (u.uid || u.username)) { uid = String(u.uid || u.username); break; }
+        }
+      } catch (_) {}
+      return 'loci_cungdien_progress_v1_' + uid;
+    }
+
     function initLociData() {
       const saved = localStorage.getItem('loci_user_custom_data_v1');
       if (saved) {
@@ -3622,9 +3635,32 @@ function _decodeGeminiKey(s) {
       } else {
         lociList = [];
       }
+      try {
+        const pRaw = localStorage.getItem(getCungDienProgressKey());
+        if (pRaw && Array.isArray(lociList)) {
+          const pData = JSON.parse(pRaw);
+          const vSet = new Set(Array.isArray(pData.visitedIds) ? pData.visitedIds : []);
+          const stMap = (pData && pData.statuses && typeof pData.statuses === 'object') ? pData.statuses : {};
+          lociList.forEach(l => {
+            if (!l || !l.id) return;
+            if (vSet.has(l.id)) l._visited = true;
+            if (stMap[l.id]) l.status = stMap[l.id];
+          });
+        }
+      } catch (_) {}
     }
     function saveLociData() {
       localStorage.setItem('loci_user_custom_data_v1', JSON.stringify(lociList));
+      try {
+        const statuses = {};
+        const visitedIds = [];
+        (lociList || []).forEach(l => {
+          if (!l || !l.id) return;
+          if (l.status) statuses[l.id] = l.status;
+          if (l._visited) visitedIds.push(l.id);
+        });
+        localStorage.setItem(getCungDienProgressKey(), JSON.stringify({ visitedIds, statuses, updatedAt: Date.now() }));
+      } catch (_) {}
       updateUIProgress();
       renderBottomPills();
       drawJourneyRoute();
@@ -4859,6 +4895,11 @@ function _decodeGeminiKey(s) {
     function openLocusModal(locus) {
       if (isPointerLocked) document.exitPointerLock();
       currentActiveLocus = locus;
+      if (locus) {
+        locus._visited = true;
+        if (!locus.status || locus.status === 'unlearned') locus.status = 'reviewing';
+        saveLociData();
+      }
       isLocusEditMode = false;
       updateLocusModalDisplay();
       locusModal.classList.add('open');

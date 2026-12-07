@@ -812,11 +812,23 @@
       baseScore = Math.round(wordCoverage * 100);
     }
 
-    // Cổng kiểm tra độ đầy đủ & chống gõ tắt/lách luật
+    // Cổng kiểm tra độ đầy đủ & chống gõ sai mốc thời gian / gõ tắt
     let completenessWarning = '';
+    const hasWrongUserDate = userTime.dates.some(ud => {
+      const targetHasSame = targetTime.dates.some(td =>
+        (td.full && ud.full && td.full === ud.full) ||
+        (td.short && ud.short && td.short === ud.short)
+      );
+      return !targetHasSame;
+    });
+    const hasWrongUserYear = userTime.years.some(uy => !targetTime.years.includes(uy));
+    if (hasWrongUserDate || (hasWrongUserYear && targetTime.years.length > 0)) {
+      baseScore = Math.max(0, Math.min(45, baseScore - 25));
+      completenessWarning = 'Bạn nhập sai mốc thời gian của phần này — hệ thống không cho qua.';
+    }
     if (userWordSet.size < 3) {
       baseScore = Math.min(baseScore, 28);
-      completenessWarning = 'Nội dung quá ngắn — cần gõ đủ mốc thời gian, sự kiện và địa danh/chủ thể chính.';
+      completenessWarning = completenessWarning || 'Nội dung quá ngắn — cần gõ đủ mốc thời gian, sự kiện và địa danh/chủ thể chính.';
     }
     if (totalDateItems > 0 && matchedDates.length === 0) {
       baseScore = Math.min(baseScore, 48);

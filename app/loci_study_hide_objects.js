@@ -350,10 +350,65 @@
     return o <= (state.maxUnlockedOrder || 1);
   }
 
+  function getActiveAccountUid() {
+    try {
+      if (typeof window !== 'undefined') {
+        if (window.LociAccountManager && typeof window.LociAccountManager.getUser === 'function') {
+          var amu = window.LociAccountManager.getUser();
+          if (amu && (amu.uid || amu.username)) return String(amu.uid || amu.username);
+        }
+        if (window.LociFirebase && window.LociFirebase.currentUser && window.LociFirebase.currentUser.uid) {
+          return String(window.LociFirebase.currentUser.uid);
+        }
+      }
+      if (typeof localStorage !== 'undefined') {
+        var keys = ['loci_user_profile', 'loci_local_user', 'loci_current_user'];
+        for (var i = 0; i < keys.length; i++) {
+          var raw = localStorage.getItem(keys[i]);
+          if (!raw) continue;
+          try {
+            var u = JSON.parse(raw);
+            if (u && (u.uid || u.username)) return String(u.uid || u.username);
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+    return 'guest_local';
+  }
+
+  function getProgressStorageKey() {
+    return 'loci_space_progress_v1_' + getActiveAccountUid() + '_' + (state.presetKey || 'default');
+  }
+
+  function saveProgressState() {
+    if (!state.presetKey) return;
+    try {
+      localStorage.setItem(getProgressStorageKey(), JSON.stringify({
+        completed: Array.from(state.completed),
+        revealed: Array.from(state.revealed),
+        maxUnlockedOrder: Number(state.maxUnlockedOrder) || 1,
+        updatedAt: Date.now()
+      }));
+    } catch (_) {}
+  }
+
+  function loadProgressState() {
+    if (!state.presetKey) return null;
+    try {
+      var raw = localStorage.getItem(getProgressStorageKey());
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === 'object') ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   function unlockAllForAdmin() {
     if (!isLociAdminUser()) return false;
     state.adminUnlockAll = true;
     state.maxUnlockedOrder = 999;
+    saveProgressState();
     if (state.active) applyVisibility();
     return true;
   }
@@ -477,6 +532,7 @@
 
     state.revealed.add(locusId);
     state.focusedLocusId = locusId;
+    saveProgressState();
     if (marker && typeof window.ensureStudyStationBuilt === 'function') {
       try { window.ensureStudyStationBuilt(marker); } catch (_) {}
     }
@@ -535,6 +591,7 @@
     if (ord >= (state.maxUnlockedOrder || 1)) {
       state.maxUnlockedOrder = ord + 1;
     }
+    saveProgressState();
     applyVisibility();
   }
 
@@ -929,7 +986,8 @@
     var ctx = state.ctx;
     var total = (ctx && Array.isArray(ctx.lociList)) ? ctx.lociList.length : 0;
     var countPill = document.getElementById('lso-count-pill');
-    if (countPill) countPill.textContent = '🔍 Đã mở: ' + state.revealed.size + '/' + total;
+    var doneCount = Math.max(state.completed.size, state.revealed.size);
+    if (countPill) countPill.textContent = '🔍 Đã mở: ' + doneCount + '/' + total;
 
     var toggleBtn = document.getElementById('lso-btn-toggle-all');
     if (toggleBtn) {
@@ -989,7 +1047,13 @@
     state.studied.clear();
     state.completed.clear();
     state.focusedLocusId = null;
-    state.maxUnlockedOrder = (isLociAdminUser() && state.adminUnlockAll) ? 999 : 1;
+    var savedProg = loadProgressState();
+    if (savedProg) {
+      if (Array.isArray(savedProg.completed)) savedProg.completed.forEach(function (cid) { state.completed.add(cid); });
+      if (Array.isArray(savedProg.revealed)) savedProg.revealed.forEach(function (rid) { state.revealed.add(rid); });
+    }
+    var baseOrder = (savedProg && Number(savedProg.maxUnlockedOrder) > 1) ? Number(savedProg.maxUnlockedOrder) : 1;
+    state.maxUnlockedOrder = (isLociAdminUser() && state.adminUnlockAll) ? Math.max(999, baseOrder) : baseOrder;
     state.showAllOverride = false;
     state.assigningLocusId = null;
     state.editingUnlocked = Boolean(typeof window.isAnchorsLocked === 'function' ? !window.isAnchorsLocked() : false);

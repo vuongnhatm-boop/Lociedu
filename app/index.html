@@ -6104,6 +6104,7 @@
       if (typeof bdtCompletedLoci !== 'undefined' && Array.isArray(list)) {
         list.forEach(function (l) { if (l && l.id) bdtCompletedLoci.add(l.id); });
       }
+      if (typeof saveBdtProgressState === 'function') saveBdtProgressState(currentActiveLocus ? currentActiveLocus.id : null);
       if (typeof window.renderStationPickerGrid === 'function') window.renderStationPickerGrid();
       if (typeof renderBrownStep === 'function' && typeof bdtCurrentStep !== 'undefined' && isBrownDualTabsOpen) {
         renderBrownStep(bdtCurrentStep);
@@ -17464,9 +17465,54 @@
       window.jumpToStationOrder(nextOrder);
     }
 
-    // Biến lưu trữ tiến trình thử thách từ khóa (Active Recall)
+    // Biến lưu trữ tiến trình thử thách từ khóa (Active Recall) + Lưu bền vững theo tài khoản & không gian
     bdtPassedSteps = new Set(); // Bắt đầu rỗng: Bắt buộc gõ đúng từ khóa mới mở khóa
     let bdtCompletedLoci = new Set();
+    let bdtPassedStepsByLocus = {};
+    let _bdtAdvanceTimer = null;
+
+    function getSpace3DProgressKey() {
+      let uid = 'guest_local';
+      try {
+        for (const k of ['loci_user_profile', 'loci_local_user', 'loci_current_user']) {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const u = JSON.parse(raw);
+          if (u && (u.uid || u.username)) { uid = String(u.uid || u.username); break; }
+        }
+      } catch (_) {}
+      const lKey = (typeof EFFECTIVE_LESSON_KEY !== 'undefined' && EFFECTIVE_LESSON_KEY) ? EFFECTIVE_LESSON_KEY : 'bai_6';
+      const mKey = (typeof IS_TOUR_SPACE_MODE !== 'undefined' && IS_TOUR_SPACE_MODE) ? 'tour' : 'study';
+      return `loci_3d_progress_v1_${uid}_${lKey}_${mKey}`;
+    }
+
+    function loadBdtProgressState() {
+      try {
+        const raw = localStorage.getItem(getSpace3DProgressKey());
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data && Array.isArray(data.completedLoci)) {
+          data.completedLoci.forEach(id => { if (id) bdtCompletedLoci.add(id); });
+        }
+        if (data && data.passedStepsByLocus && typeof data.passedStepsByLocus === 'object') {
+          bdtPassedStepsByLocus = data.passedStepsByLocus;
+        }
+      } catch (_) {}
+    }
+
+    function saveBdtProgressState(locusId) {
+      try {
+        if (locusId && bdtPassedSteps) {
+          bdtPassedStepsByLocus[locusId] = Array.from(bdtPassedSteps);
+        }
+        localStorage.setItem(getSpace3DProgressKey(), JSON.stringify({
+          completedLoci: Array.from(bdtCompletedLoci),
+          passedStepsByLocus: bdtPassedStepsByLocus,
+          updatedAt: Date.now()
+        }));
+      } catch (_) {}
+    }
+    loadBdtProgressState();
 
     function triggerNextStationAction() {
       const curOrder = currentActiveLocus ? (currentActiveLocus.order || 1) : 1;
@@ -17585,17 +17631,40 @@
       return new RegExp('(?:^|\\s)' + esc + '(?:$|\\s)').test(haystack);
     }
 
-    function evaluateBdtKeywordInput(userInput, acceptableKeywords) {
-      if (!userInput || !userInput.trim()) return { ok: false, matched: [], required: 1 };
+    function evaluateBdtKeywordInput(userInput, acceptableKeywords, targetStepText) {
+      if (!userInput || !userInput.trim()) return { ok: false, wrongDate: false, matched: [], required: 1 };
       const rawNorm = normalizeBdtText(userInput)
         .replace(/hi\s*ro\s*si\s*ma/g, 'hiroshima')
         .replace(/na\s*ga\s*xa\s*ki/g, 'nagasaki');
       const unaccentNorm = normalizeBdtText(removeVietnameseAccents(userInput))
         .replace(/hi\s*ro\s*si\s*ma/g, 'hiroshima')
         .replace(/na\s*ga\s*xa\s*ki/g, 'nagasaki');
-      if (!unaccentNorm || unaccentNorm.length < 2) return { ok: false, matched: [], required: 1 };
+      if (!unaccentNorm || unaccentNorm.length < 2) return { ok: false, wrongDate: false, matched: [], required: 1 };
 
-      // Lọc danh sách từ khóa chuẩn hóa duy nhất để yêu cầu người học gõ đủ tối thiểu 2 từ khóa khi ý có >= 2 từ khóa
+      // Chống sai mốc thời gian: Nếu người học gõ ngày (dd/mm) hoặc năm (1xxx/20xx) KHÔNG có trong ý đang học -> đánh sai ngay!
+      if (targetStepText) {
+        const tgtClean = normalizeBdtText(removeVietnameseAccents(targetStepText));
+        const userFullOrShortDates = unaccentNorm.match(/\b\d{1,2}\/\d{1,2}(?:\/\d{4})?\b/g) || [];
+        for (const ud of userFullOrShortDates) {
+          const udParts = ud.split('/').map(p => String(parseInt(p, 10)));
+          const dm = `${udParts[0]}/${udParts[1]}`;
+          const dmy = udParts.length === 3 ? `${dm}/${udParts[2]}` : '';
+          const dmEsc = dm.replace('/', '\\/');
+          const tgtHasDate = (dmy && hasWholeBdtToken(tgtClean, dmy)) ||
+            new RegExp('(?:^|[^\\d\\/])' + dmEsc + '(?:\\/\\d{4})?(?:$|[^\\d])').test(tgtClean);
+          if (!tgtHasDate) {
+            return { ok: false, wrongDate: true, wrongToken: ud, matched: [], required: 1 };
+          }
+        }
+        const userYears = unaccentNorm.match(/\b(?:1[7-9]\d{2}|20\d{2})\b/g) || [];
+        for (const uy of userYears) {
+          if (!tgtClean.includes(uy)) {
+            return { ok: false, wrongDate: true, wrongToken: uy, matched: [], required: 1 };
+          }
+        }
+      }
+
+      // Khớp chính xác ít nhất 1 từ khóa nguyên vẹn (không khớp chuỗi con 2 ký tự, không ép 2 từ khóa khi ý chỉ có 1 mốc)
       const uniqConcepts = [];
       const seenNorm = new Set();
       for (const kw of acceptableKeywords) {
@@ -17603,7 +17672,6 @@
           .replace(/hi\s*ro\s*si\s*ma/g, 'hiroshima')
           .replace(/na\s*ga\s*xa\s*ki/g, 'nagasaki');
         if (!nk || nk.length < 2 || seenNorm.has(nk)) continue;
-        // Bỏ qua biến thể đồng nghĩa của cùng 1 khái niệm (VD Hiroshima vs Hi-rô-si-ma)
         if ((nk === 'hi ro si ma' && seenNorm.has('hiroshima')) || (nk === 'na ga xa ki' && seenNorm.has('nagasaki'))) continue;
         seenNorm.add(nk);
         uniqConcepts.push({ label: kw, norm: normalizeBdtText(kw), unaccent: nk });
@@ -17612,20 +17680,25 @@
       const matched = [];
       for (const c of uniqConcepts) {
         let hit = hasWholeBdtToken(rawNorm, c.norm) || hasWholeBdtToken(unaccentNorm, c.unaccent);
-        // Cho phép gõ ngày ngắn (6/8) khớp với 6/8/1945 hoặc gõ năm 1945 kèm ngày nếu đúng trọn token
         if (!hit && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(c.unaccent)) {
           const shortD = c.unaccent.replace(/\/\d{4}$/, '');
-          if (hasWholeBdtToken(unaccentNorm, shortD)) hit = true;
+          const shortClean = shortD.split('/').map(p => String(parseInt(p, 10))).join('/');
+          if (hasWholeBdtToken(unaccentNorm, shortD) || hasWholeBdtToken(unaccentNorm, shortClean)) hit = true;
+        }
+        if (!hit && /^\d{1,2}\/\d{1,2}$/.test(c.unaccent)) {
+          const dmClean = c.unaccent.split('/').map(p => String(parseInt(p, 10))).join('/');
+          const escDm = dmClean.replace('/', '\\/');
+          if (new RegExp('(?:^|\\s)' + escDm + '(?:\\/\\d{4})?(?:$|\\s)').test(unaccentNorm)) hit = true;
         }
         if (hit) matched.push(c.label);
       }
 
-      const required = uniqConcepts.length >= 2 ? 2 : 1;
-      return { ok: matched.length >= required, matched, required };
+      const required = 1;
+      return { ok: matched.length >= required, wrongDate: false, matched, required };
     }
 
-    function checkKeywordMatch(userInput, acceptableKeywords) {
-      return evaluateBdtKeywordInput(userInput, acceptableKeywords).ok;
+    function checkKeywordMatch(userInput, acceptableKeywords, targetStepText) {
+      return evaluateBdtKeywordInput(userInput, acceptableKeywords, targetStepText).ok;
     }
 
     function generateKeywordHint(keywords) {
@@ -17680,14 +17753,14 @@
         return;
       }
 
-      const evalKw = isHiddenTestBypass ? { ok: true, matched: ['admin'], required: 1 } : evaluateBdtKeywordInput(userVal, kws);
+      const evalKw = isHiddenTestBypass ? { ok: true, wrongDate: false, matched: ['admin'], required: 1 } : evaluateBdtKeywordInput(userVal, kws, currentText);
       const isCorrect = evalKw.ok;
       if (!isCorrect) {
         if (msg) {
           msg.className = 'bdt-kw-msg error';
-          msg.textContent = (evalKw.matched.length > 0 && evalKw.matched.length < evalKw.required)
-            ? `Mới đúng ${evalKw.matched.length}/${evalKw.required} từ khóa (${evalKw.matched.join(', ')}) — hãy gõ thêm mốc thời gian hoặc sự kiện chính cho đủ!`
-            : `Chưa chính xác! Hãy gõ đủ ít nhất ${evalKw.required} từ khóa chính của ý trên (VD: ngày/tháng + tên sự kiện).`;
+          msg.textContent = evalKw.wrongDate
+            ? `Sai mốc thời gian (${evalKw.wrongToken || ''})! Mốc này không khớp với ý đang học.`
+            : 'Chưa chính xác! Hãy gõ đúng từ khóa in đậm (mốc thời gian hoặc sự kiện) của ý trên.';
         }
         if (inp) {
           inp.style.borderColor = '#ef4444';
@@ -17698,6 +17771,7 @@
       }
       if (isCorrect) {
         bdtPassedSteps.add(bdtCurrentStep);
+        saveBdtProgressState(currentActiveLocus ? currentActiveLocus.id : null);
         if (inp) {
           inp.style.borderColor = '#10b981';
           inp.style.background = 'rgba(16, 185, 129, 0.15)';
@@ -17709,24 +17783,32 @@
             : ` Xuất sắc! Đã hoàn tất trạm & mở khóa Trạm kế tiếp!`;
         }
 
-        setTimeout(() => {
+        if (_bdtAdvanceTimer) {
+          clearTimeout(_bdtAdvanceTimer);
+          _bdtAdvanceTimer = null;
+        }
+        const expectedStep = bdtCurrentStep;
+        _bdtAdvanceTimer = setTimeout(() => {
+          _bdtAdvanceTimer = null;
+          if (bdtCurrentStep !== expectedStep) return;
           if (inp) {
             inp.style.borderColor = '';
             inp.style.background = '';
             inp.value = '';
           }
-          if (bdtCurrentStep < bdtCurrentPoints.length - 1) {
-            renderBrownStep(bdtCurrentStep + 1);
+          if (expectedStep < bdtCurrentPoints.length - 1) {
+            renderBrownStep(expectedStep + 1);
             const nextInp = document.getElementById('bdt-kw-input');
             if (nextInp) nextInp.focus();
           } else {
             if (currentActiveLocus) {
               bdtCompletedLoci.add(currentActiveLocus.id);
+              saveBdtProgressState(currentActiveLocus.id);
               if (window.LociStudyObjects && typeof window.LociStudyObjects.markStationCompleted === 'function') {
                 window.LociStudyObjects.markStationCompleted(currentActiveLocus.id, currentActiveLocus.order);
               }
             }
-            renderBrownStep(bdtCurrentStep);
+            renderBrownStep(expectedStep);
             const nextBtn = document.getElementById('bdt-next-locus-btn');
             if (nextBtn) {
               nextBtn.style.boxShadow = '0 0 20px rgba(245, 158, 11, 0.9)';
@@ -17817,6 +17899,9 @@
         if (!history.stepTexts) history.stepTexts = {};
         if (!history.stepTexts[stepIdx]) {
           history.stepTexts[stepIdx] = (bdtCurrentPoints && bdtCurrentPoints[stepIdx]) || 'Đã đối chiếu kiến thức gốc';
+        }
+        if (window.SpatialRecallMode && typeof window.SpatialRecallMode.saveHistory === 'function') {
+          window.SpatialRecallMode.saveHistory();
         }
       }
       if (typeof renderRecallInStepCard === 'function') {
@@ -18121,6 +18206,11 @@
           history.stepScores[stepIdx] = res.score;
           if (res.passed) {
             history.passedSteps.add(stepIdx);
+            if (bdtPassedSteps) bdtPassedSteps.add(stepIdx);
+            if (typeof saveBdtProgressState === 'function') saveBdtProgressState(locus.id);
+            if (window.SpatialRecallMode && typeof window.SpatialRecallMode.saveHistory === 'function') {
+              window.SpatialRecallMode.saveHistory();
+            }
             // TỰ ĐỘNG CHUYỂN SANG PHẦN TIẾP THEO SAU KHI ĐẠT (800ms)
             setTimeout(() => {
               if (stepIdx + 1 < totalSteps) {
@@ -18128,6 +18218,7 @@
               } else if (window.SpatialRecallMode && window.SpatialRecallMode.goToNextStation) {
                 if (currentActiveLocus) {
                   bdtCompletedLoci.add(currentActiveLocus.id);
+                  if (typeof saveBdtProgressState === 'function') saveBdtProgressState(currentActiveLocus.id);
                   if (window.LociStudyObjects && typeof window.LociStudyObjects.markStationCompleted === 'function') {
                     window.LociStudyObjects.markStationCompleted(currentActiveLocus.id, currentActiveLocus.order);
                   }
@@ -18255,6 +18346,10 @@
     };
 
     function renderBrownStep(stepIdx) {
+      if (_bdtAdvanceTimer) {
+        clearTimeout(_bdtAdvanceTimer);
+        _bdtAdvanceTimer = null;
+      }
 
       // [CHẾ ĐỘ ÔN TẬP]: ẨN NỘI DUNG TÓM TẮT SẴN, HIỆN Ô GÕ TỰ LUẬN ĐỂ QUA MỐC
       if (isSpatialRecallActive()) {
@@ -18403,10 +18498,10 @@
         } else {
           kwInput.value = '';
           kwInput.placeholder = (bdtCurrentStep === bdtCurrentPoints.length - 1)
-            ? 'Gõ đủ từ khóa chính (ngày + sự kiện) để hoàn tất trạm...'
-            : 'Gõ đủ ít nhất 2 từ khóa chính của ý trên...';
+            ? 'Gõ đúng 1 từ khóa (ngày hoặc sự kiện) để hoàn tất trạm...'
+            : 'Gõ đúng 1 từ khóa in đậm của ý trên để tiếp tục...';
           kwMsg.className = 'bdt-kw-msg';
-          kwMsg.textContent = 'Gõ đủ ít nhất 2 từ khóa chính (VD: ngày/tháng + sự kiện) để mở khóa ý tiếp theo.';
+          kwMsg.textContent = 'Gõ chính xác 1 từ khóa in đậm màu xanh (mốc thời gian hoặc sự kiện) để mở khóa ý tiếp theo.';
         }
       }
 
@@ -18967,12 +19062,12 @@
       window.bdtCurrentPoints = bdtCurrentPoints;
       window.bdtCurrentPhotos = bdtCurrentPhotos;
 
-      // Khởi tạo trạng thái vượt qua của các ý:
-      // Nếu trạm này đã hoàn thành trước đó HOẶC là Admin -> mở khóa toàn bộ ý không cần trả lời
+      // Khởi tạo trạng thái vượt qua của các ý (khôi phục theo tài khoản từ localStorage nếu đã học trước đó)
       if (bdtCompletedLoci.has(locus.id) || (typeof window.isLociAdminUser === 'function' && window.isLociAdminUser())) {
         bdtPassedSteps = new Set(points.map((_, i) => i));
       } else {
-        bdtPassedSteps = new Set(); // Bắt đầu rỗng: Bắt buộc gõ đúng từ khóa mới mở khóa
+        const savedSteps = bdtPassedStepsByLocus && Array.isArray(bdtPassedStepsByLocus[locus.id]) ? bdtPassedStepsByLocus[locus.id] : [];
+        bdtPassedSteps = new Set(savedSteps);
       }
 
       // Nút Tiếp: Ghi rõ tên trạm kế tiếp

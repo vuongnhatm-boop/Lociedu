@@ -8402,8 +8402,9 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                 }
 
                 const anchorsOfLesson = () => {
-                    const predefined = ((window.LOCI_ANCHORS || {})[space.lesson]?.anchors || []);
-                    const custom = space.customAnchors || [];
+                    const lessonKey = (space && space.lesson) || 'bai_6';
+                    const predefined = ((window.LOCI_ANCHORS || {})[lessonKey]?.anchors || []);
+                    const custom = (space && space.customAnchors) || [];
                     return [...predefined, ...custom];
                 };
 
@@ -10433,6 +10434,32 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                 let _bdt360Step = 0;
                 let _bdt360Keywords = [];
                 const _bdt360PassedSteps = new Set();
+                function get360ProgressKey() {
+                    let uid = 'guest_local';
+                    try {
+                        for (const k of ['loci_user_profile', 'loci_local_user', 'loci_current_user']) {
+                            const raw = localStorage.getItem(k);
+                            if (!raw) continue;
+                            const u = JSON.parse(raw);
+                            if (u && (u.uid || u.username)) { uid = String(u.uid || u.username); break; }
+                        }
+                    } catch (_) {}
+                    const lKey = (typeof space !== 'undefined' && space && space.lesson) ? space.lesson : 'bai_6';
+                    return `loci_360_progress_v1_${uid}_${lKey}`;
+                }
+                function save360Progress(anchorId) {
+                    if (!anchorId) return;
+                    try {
+                        const key = get360ProgressKey();
+                        const data = JSON.parse(localStorage.getItem(key) || '{}');
+                        data.passedByAnchor = data.passedByAnchor || {};
+                        data.passedByAnchor[anchorId] = Array.from(_bdt360PassedSteps);
+                        data.visitedAnchors = Array.from(new Set([...(Array.isArray(data.visitedAnchors) ? data.visitedAnchors : []), anchorId]));
+                        data.lastAnchorId = anchorId;
+                        data.updatedAt = Date.now();
+                        localStorage.setItem(key, JSON.stringify(data));
+                    } catch (_) {}
+                }
                 if (typeof window.isLociAdminUser !== 'function') {
                     window.isLociAdminUser = function () {
                         try {
@@ -10679,6 +10706,14 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     if (!a) return;
                     _bdt360ActiveAnchor = a;
                     _bdt360PassedSteps.clear();
+                    try {
+                        const raw360 = localStorage.getItem(get360ProgressKey());
+                        if (raw360) {
+                            const p360 = JSON.parse(raw360);
+                            const arr = p360 && p360.passedByAnchor && Array.isArray(p360.passedByAnchor[a.id]) ? p360.passedByAnchor[a.id] : [];
+                            arr.forEach(idx => _bdt360PassedSteps.add(idx));
+                        }
+                    } catch (_) {}
 
                     // Xoay mượt camera 360 để đưa mô hình 3D mốc sang bên trái (~25% màn hình), nhường bên phải cho 2 Tab
                     const rawPos = space && space.markers && space.markers[a.id];
@@ -10786,12 +10821,36 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         const val = stripViAccents(rawVal).replace(/(\d)\s*[\/\-]\s*(\d)/g, '$1/$2').replace(/[.,!;:'"()]/g, ' ').replace(/\s+/g, ' ').trim();
                         if (window.isLociAdminUser()) {
                             _bdt360PassedSteps.add(_bdt360Step);
+                            if (_bdt360ActiveAnchor) save360Progress(_bdt360ActiveAnchor.id);
                             if (kwMsg) {
                                 kwMsg.className = 'bdt-kw-msg success';
                                 kwMsg.textContent = '✓ Quyền Admin: đã mở khóa ý này.';
                             }
                             advance360DualTabStepOrStation();
                             return;
+                        }
+                        const rawStepClean = stripViAccents(_bdt360Points[_bdt360Step] || '').replace(/(\d)\s*[\/\-]\s*(\d)/g, '$1/$2').replace(/\s+/g, ' ');
+                        const typedDates = val.match(/\b\d{1,2}\/\d{1,2}(?:\/\d{4})?\b/g) || [];
+                        for (const ud of typedDates) {
+                            const dm = ud.split('/').slice(0, 2).map(n => String(parseInt(n, 10))).join('/');
+                            const hasDmInStep = new RegExp('(?:^|[^\\d\\/])' + dm.replace('/', '\\/') + '(?:\\/\\d{4})?(?:$|[^\\d])').test(rawStepClean);
+                            if (!hasDmInStep) {
+                                if (kwMsg) {
+                                    kwMsg.className = 'bdt-kw-msg error';
+                                    kwMsg.textContent = `Sai mốc thời gian (${ud})! Mốc này không khớp ý đang học.`;
+                                }
+                                return;
+                            }
+                        }
+                        const typedYears = val.match(/\b(?:1[7-9]\d{2}|20\d{2})\b/g) || [];
+                        for (const uy of typedYears) {
+                            if (!rawStepClean.includes(uy)) {
+                                if (kwMsg) {
+                                    kwMsg.className = 'bdt-kw-msg error';
+                                    kwMsg.textContent = `Sai năm (${uy})! Không khớp ý đang học.`;
+                                }
+                                return;
+                            }
                         }
                         const uniqKws = [];
                         const seen360 = new Set();
@@ -10804,11 +10863,21 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         });
                         const matched360 = uniqKws.filter((k) => {
                             const escK = k.norm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                            return new RegExp('(?:^|\\s)' + escK + '(?:$|\\s)').test(val);
+                            let hit = new RegExp('(?:^|\\s)' + escK + '(?:$|\\s)').test(val);
+                            if (!hit && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(k.norm)) {
+                                const sd = k.norm.replace(/\/\d{4}$/, '').split('/').map(n => String(parseInt(n, 10))).join('/');
+                                hit = new RegExp('(?:^|\\s)' + sd.replace('/', '\\/') + '(?:$|\\s)').test(val);
+                            }
+                            if (!hit && /^\d{1,2}\/\d{1,2}$/.test(k.norm)) {
+                                const sd = k.norm.split('/').map(n => String(parseInt(n, 10))).join('/');
+                                hit = new RegExp('(?:^|\\s)' + sd.replace('/', '\\/') + '(?:\\/\\d{4})?(?:$|\\s)').test(val);
+                            }
+                            return hit;
                         });
-                        const req360 = Math.min(2, Math.max(1, uniqKws.length));
+                        const req360 = 1;
                         if (val.length >= 2 && matched360.length >= req360) {
                             _bdt360PassedSteps.add(_bdt360Step);
+                            if (_bdt360ActiveAnchor) save360Progress(_bdt360ActiveAnchor.id);
                             if (kwMsg) {
                                 kwMsg.className = 'bdt-kw-msg success';
                                 kwMsg.textContent = '✓ Chính xác! Đang chuyển sang ý tiếp theo...';
@@ -10822,9 +10891,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                             }
                             if (kwMsg) {
                                 kwMsg.className = 'bdt-kw-msg error';
-                                kwMsg.textContent = matched360.length > 0
-                                    ? `Mới đúng ${matched360.length}/${req360} từ khóa — hãy gõ đủ ${req360} từ khóa chính của ý này.`
-                                    : `Cần gõ đủ ít nhất ${req360} từ khóa chính in đậm (VD: "${uniqKws.slice(0, 2).map(x => x.raw).join(' + ')}")!`;
+                                kwMsg.textContent = `Chưa chính xác! Hãy gõ đúng 1 từ khóa in đậm (VD: "${uniqKws[0] ? uniqKws[0].raw : ''}")!`;
                             }
                         }
                     };
