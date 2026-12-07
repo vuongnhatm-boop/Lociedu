@@ -56,18 +56,27 @@
       if (typeof window !== 'undefined' && window.__lociFirebaseIsAdmin === true) return true;
       if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('loci_admin_authenticated') === 'true') return true;
       if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('loci_is_admin_role') === 'true') return true;
+        var normAdm = function (s) {
+          return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
+        };
         var keys = ['loci_local_user', 'loci_user_profile', 'loci_current_user'];
         for (var i = 0; i < keys.length; i++) {
           var raw = localStorage.getItem(keys[i]);
           if (!raw) continue;
           try {
             var u = JSON.parse(raw);
-            if (u && (
+            if (!u) continue;
+            var names = [u.displayName, u.name, u.fullName, u.username].map(normAdm).filter(Boolean);
+            var email = normAdm(u.email);
+            if (
               String(u.role || '').toLowerCase() === 'admin' ||
               u.isAdmin === true ||
               u.uid === 'loci_admin_bgk' ||
-              String(u.username || '').toLowerCase() === 'admin'
-            )) {
+              names.some(function (n) { return n === 'admin' || n === 'minh vuong nhat' || n === 'vuong nhat minh' || n === 'minhvuongnhat' || n === 'vuongnhatm'; }) ||
+              email.indexOf('vuongnhatm@') === 0 ||
+              email.indexOf('minhvuongnhat@') === 0
+            ) {
               return true;
             }
           } catch (_) {}
@@ -372,7 +381,7 @@
       // nhưng khi đang mở 1 mốc thì ẩn toàn bộ model 3D của các mốc khác để giảm render,
       // và các mốc sau khi chưa hoàn thành sẽ bị khóa (không ấn mở được).
       var isOtherWhileFocused = hasFocus && id !== state.focusedLocusId;
-      var isShown = !isOtherWhileFocused && !state.editingUnlocked && (state.showAllOverride || state.revealed.has(id));
+      var isShown = state.showAllOverride || (!isOtherWhileFocused && (state.editingUnlocked ? (state.focusedLocusId === id) : state.revealed.has(id)));
       var off = (isShown && m.userData._studySideOffset) ? m.userData._studySideOffset : { x: 0, z: 0 };
       var unlocked = isOrderUnlocked(order);
 
@@ -393,7 +402,7 @@
       }
       if (m.userData.numberBadge) {
         m.userData.numberBadge.visible = true;
-        var sc = isShown ? 0.56 : 0.74;
+        var sc = isShown ? 0.42 : 0.52;
         m.userData.numberBadge.scale.set(sc, sc, 1);
         if (m.userData.numberBadge.material) {
           m.userData.numberBadge.material.opacity = unlocked ? 1.0 : 0.45;
@@ -548,6 +557,10 @@
     var id = locus.id;
     var order = locus.order || 1;
     if (state.editingUnlocked) {
+      state.revealed.add(id);
+      state.focusedLocusId = id;
+      applyVisibility();
+      if (typeof ctx.updateStationLODAndCulling === 'function') ctx.updateStationLODAndCulling();
       if (typeof ctx.openLocusModal === 'function') ctx.openLocusModal(locus);
       return;
     }

@@ -15081,7 +15081,8 @@
                 'loci_user_profile',
                 'loci_active_student_uid',
                 'loci_auth_token',
-                'loci_user_custom_avatar'
+                'loci_user_custom_avatar',
+                'loci_is_admin_role'
             ];
             keysToPurge.forEach(k => {
                 try { localStorage.removeItem(k); } catch (_) {}
@@ -17166,8 +17167,29 @@
                 const adminLink = document.getElementById('sidebar-admin-link');
                 if (adminLink) {
                     adminLink.style.display = 'none';
+                }
+                if (window.LociFirebase && typeof LociFirebase.isAdminUser === 'function') {
                     LociFirebase.isAdminUser(user.uid)
-                        .then(isAdmin => { adminLink.style.display = isAdmin ? 'flex' : 'none'; })
+                        .then(isAdmin => {
+                            try {
+                                localStorage.setItem('loci_is_admin_role', isAdmin ? 'true' : 'false');
+                                if (isAdmin) {
+                                    window.__lociFirebaseIsAdmin = true;
+                                    ['loci_user_profile', 'loci_local_user', 'loci_current_user'].forEach(k => {
+                                        try {
+                                            const raw = localStorage.getItem(k);
+                                            const obj = raw ? JSON.parse(raw) : { uid: user.uid, email: user.email || '', displayName: user.displayName || '' };
+                                            if (obj && typeof obj === 'object') {
+                                                obj.role = 'admin';
+                                                obj.isAdmin = true;
+                                                localStorage.setItem(k, JSON.stringify(obj));
+                                            }
+                                        } catch (_) {}
+                                    });
+                                }
+                            } catch (_) {}
+                            if (adminLink) adminLink.style.display = isAdmin ? 'flex' : 'none';
+                        })
                         .catch(() => { });
                 }
 
