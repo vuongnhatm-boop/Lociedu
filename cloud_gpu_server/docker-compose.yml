@@ -1,0 +1,24 @@
+services:
+  loci-cloud-gpu:
+    build:
+      context: ..
+      dockerfile: cloud_gpu_server/Dockerfile
+    container_name: loci-cloud-gpu
+    ports:
+      - "8788:8788"
+    environment:
+      - PORT=8788
+      - GPU_MODE=hardware
+      - MAX_SESSIONS=6
+      - STATIC_ROOT=/srv/loci
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+    shm_size: "2gb"
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

@@ -1,0 +1,16 @@
+{
+  "name": "loci-cloud-gpu-server",
+  "version": "1.0.0",
+  "description": "LOCI EDU Cloud GPU Rendering & Pixel Streaming Server (WebRTC + Low-Latency WS Stream)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:gpu": "GPU_MODE=hardware node server.js",
+    "start:soft": "GPU_MODE=software node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "puppeteer-core": "^22.10.0",
+    "ws": "^8.17.0"
+  }
+}

@@ -201,6 +201,8 @@
   </script>
   <script src="loci_mobile_experience.js"></script>
   <script src="loci_graphics_quality.js"></script>
+  <script src="loci_cloud_gpu_config.js"></script>
+  <script src="loci_cloud_gpu.js"></script>
   <script src="loci_study_bindings_preset.js"></script>
   <script src="loci_study_hide_objects.js"></script>
 
@@ -24534,6 +24536,7 @@
         }
       });
     }
+    window.animate = animate;
     animate();
 
     // [SMART ENERGY GUARDIAN]: Tự động ngắt render loop khi tab ở chế độ nền (tiết kiệm pin & hạ nhiệt GPU)
@@ -24543,7 +24546,8 @@
           renderer.setAnimationLoop(null);
         }
       } else {
-        animate();
+        window.animate = animate;
+    animate();
       }
     });
 

@@ -295,6 +295,7 @@
       try { state.listeners[j](state.activeTier, preset, state.mode, hardware); } catch (_) {}
     }
     updateUI();
+    try { window.dispatchEvent(new CustomEvent('loci-gfx-ui-ready')); } catch (_) {}
   }
 
   function setMode(mode) {
@@ -315,6 +316,7 @@
     applyPresetToTarget(target, state.activeTier);
     ensureUI();
     updateUI();
+    try { window.dispatchEvent(new CustomEvent('loci-gfx-ui-ready')); } catch (_) {}
   }
 
   function getRendererOptions(baseOpts) {
@@ -360,6 +362,7 @@
 
   function shouldShowFloatingUI() {
     if (window.LOCI_HIDE_GFX_WIDGET) return false;
+    if (/[?&]cloud_render_worker=1(?:&|$)/i.test((window.location && window.location.search) || '')) return false;
     var p = (window.location && window.location.pathname || '').toLowerCase();
     if (p.indexOf('game_') !== -1) return false;
     return state.targets.length > 0 ||
@@ -430,6 +433,7 @@
       '    <button type="button" class="loci-gfx-btn" data-mode="medium"><strong>⚖️ Trung bình</strong><span>Cân bằng • Đẹp &amp; mượt</span></button>',
       '    <button type="button" class="loci-gfx-btn" data-mode="high"><strong>✨ Cao</strong><span>Sắc nét 2x • Bóng mềm</span></button>',
       '  </div>',
+      '  <div id="loci-gfx-cloud-slot"></div>',
       '  <div class="loci-gfx-foot" id="loci-gfx-foot"></div>',
       '</div>',
       '<button type="button" id="loci-gfx-pill" title="Chọn chế độ đồ họa 3D (Tự động / Thấp / Trung bình / Cao)">',
@@ -463,6 +467,7 @@
     });
 
     updateUI();
+    try { window.dispatchEvent(new CustomEvent('loci-gfx-ui-ready')); } catch (_) {}
   }
 
   function updateStatsOnly() {
