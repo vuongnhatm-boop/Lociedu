@@ -98,48 +98,24 @@ export function optimizeModelForDevice(rootObj, isMobile) {
     if (child.isMesh) {
       child.castShadow = false;
       child.receiveShadow = false;
-      child.frustumCulled = true;
-      if (!child.isSkinnedMesh && child !== rootObj) {
-        child.matrixAutoUpdate = false;
-        child.updateMatrix();
+      // Tắt frustum culling mặc định trên GLB để tránh mất một phần mô hình khi boundingSphere chưa khớp hoặc mesh lớn/skinned
+      child.frustumCulled = false;
+      if (child.geometry) {
+        try {
+          if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
+          if (!child.geometry.boundingSphere) child.geometry.computeBoundingSphere();
+        } catch (_) {}
       }
       if (child.material) {
         const mats = Array.isArray(child.material) ? child.material : [child.material];
-        let replaced = false;
-        const newMats = mats.map((mat) => {
-          if (!mat) return mat;
+        for (const mat of mats) {
+          if (!mat) continue;
           const texKeys = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'];
           for (const k of texKeys) {
             const tex = mat[k];
             if (tex && tex.isTexture) {
               tex.anisotropy = isMobile ? 1 : 2;
-              if (lowPower && tex.generateMipmaps !== false && tex.image && Math.max(tex.image.width || 0, tex.image.height || 0) > 512) {
-                tex.minFilter = THREE.LinearFilter;
-                tex.generateMipmaps = false;
-                tex.needsUpdate = true;
-              }
             }
-          }
-          if (lowPower && !mat._lociOptimized && (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) && !child.isInstancedMesh) {
-            const lambert = new THREE.MeshLambertMaterial({
-              name: mat.name || '',
-              color: mat.color ? mat.color.clone() : new THREE.Color(0xffffff),
-              map: mat.map || null,
-              emissive: mat.emissive ? mat.emissive.clone() : new THREE.Color(0x000000),
-              emissiveMap: mat.emissiveMap || null,
-              emissiveIntensity: mat.emissiveIntensity !== undefined ? mat.emissiveIntensity : 1,
-              transparent: !!mat.transparent,
-              opacity: mat.opacity !== undefined ? mat.opacity : 1,
-              alphaTest: mat.alphaTest || 0,
-              depthWrite: mat.depthWrite !== undefined ? mat.depthWrite : true,
-              side: mat.side !== undefined ? mat.side : THREE.FrontSide,
-              vertexColors: !!mat.vertexColors,
-              flatShading: !!mat.flatShading
-            });
-            lambert._lociOptimized = true;
-            try { mat.dispose(); } catch (_) {}
-            replaced = true;
-            return lambert;
           }
           if (!lowPower && mat.isMeshPhysicalMaterial) {
             mat.clearcoat = 0;
@@ -147,10 +123,6 @@ export function optimizeModelForDevice(rootObj, isMobile) {
             mat.transmission = 0;
           }
           mat._lociOptimized = true;
-          return mat;
-        });
-        if (replaced) {
-          child.material = Array.isArray(child.material) ? newMats : newMats[0];
         }
       }
     }
@@ -270,11 +242,11 @@ export function createLociGltfLoaders() {
   const sceneCache = new Map();
   const inflightMap = new Map();
   const bufferInflightMap = new Map();
-  const GLB_CACHE_NAME = 'loci-glb-bin-v9';
+  const GLB_CACHE_NAME = 'loci-glb-bin-v10';
 
   // Purge legacy GLB caches so returning users immediately receive validated models
   if (typeof window !== 'undefined' && window.caches && typeof window.caches.delete === 'function') {
-    ['loci-glb-bin-v3', 'loci-glb-bin-v4', 'loci-glb-bin-v5', 'loci-glb-bin-v6', 'loci-glb-bin-v7', 'loci-glb-bin-v8'].forEach((oldCache) => {
+    ['loci-glb-bin-v3', 'loci-glb-bin-v4', 'loci-glb-bin-v5', 'loci-glb-bin-v6', 'loci-glb-bin-v7', 'loci-glb-bin-v8', 'loci-glb-bin-v9'].forEach((oldCache) => {
       window.caches.delete(oldCache).catch(() => {});
     });
   }

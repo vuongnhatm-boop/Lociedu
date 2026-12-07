@@ -3687,7 +3687,7 @@ function _decodeGeminiKey(s) {
     scene.background = new THREE.Color(0x0a0f1d);
     scene.fog = new THREE.FogExp2(0x0a0f1d, 0.04);
 
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.05, 420);
     camera.position.set(0, 1.65, 2.5); // Human eye height: ~1.65m
 
     const cameraGroup = new THREE.Group();
@@ -4136,9 +4136,7 @@ function _decodeGeminiKey(s) {
         if (child.isMesh) {
           child.castShadow = false;
           child.receiveShadow = false;
-          child.frustumCulled = true;
-          child.matrixAutoUpdate = false;
-          child.updateMatrix();
+          child.frustumCulled = false;
         }
       });
 

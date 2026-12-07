@@ -51,6 +51,35 @@
     return /floor|ceiling|wall|room_dirt|condotto|sky|ground|terrain|road|palettematerial001/i.test(String(name || ''));
   }
 
+  function isLociAdminUser() {
+    try {
+      if (typeof window !== 'undefined' && window.__lociFirebaseIsAdmin === true) return true;
+      if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('loci_admin_authenticated') === 'true') return true;
+      if (typeof localStorage !== 'undefined') {
+        var keys = ['loci_local_user', 'loci_user_profile', 'loci_current_user'];
+        for (var i = 0; i < keys.length; i++) {
+          var raw = localStorage.getItem(keys[i]);
+          if (!raw) continue;
+          try {
+            var u = JSON.parse(raw);
+            if (u && (
+              String(u.role || '').toLowerCase() === 'admin' ||
+              u.isAdmin === true ||
+              u.uid === 'loci_admin_bgk' ||
+              String(u.username || '').toLowerCase() === 'admin'
+            )) {
+              return true;
+            }
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+    return false;
+  }
+  if (typeof window !== 'undefined') {
+    window.isLociAdminUser = isLociAdminUser;
+  }
+
   var state = {
     active: false,
     ctx: null,
@@ -62,6 +91,7 @@
     completed: new Set(),
     focusedLocusId: null,
     maxUnlockedOrder: 1,
+    adminUnlockAll: true,
     showAllOverride: false,
     editingUnlocked: false,
     assigningLocusId: null,
@@ -306,8 +336,25 @@
 
   function isOrderUnlocked(order) {
     if (state.editingUnlocked || state.showAllOverride) return true;
+    if (isLociAdminUser() && state.adminUnlockAll) return true;
     var o = Number(order) || 1;
     return o <= (state.maxUnlockedOrder || 1);
+  }
+
+  function unlockAllForAdmin() {
+    if (!isLociAdminUser()) return false;
+    state.adminUnlockAll = true;
+    state.maxUnlockedOrder = 999;
+    if (state.active) applyVisibility();
+    return true;
+  }
+
+  function setAdminUnlockAll(v) {
+    state.adminUnlockAll = Boolean(v);
+    if (state.adminUnlockAll && isLociAdminUser()) {
+      state.maxUnlockedOrder = 999;
+    }
+    if (state.active) applyVisibility();
   }
 
   function applyVisibility() {
@@ -929,7 +976,7 @@
     state.studied.clear();
     state.completed.clear();
     state.focusedLocusId = null;
-    state.maxUnlockedOrder = 1;
+    state.maxUnlockedOrder = (isLociAdminUser() && state.adminUnlockAll) ? 999 : 1;
     state.showAllOverride = false;
     state.assigningLocusId = null;
     state.editingUnlocked = Boolean(typeof window.isAnchorsLocked === 'function' ? !window.isAnchorsLocked() : false);
@@ -950,6 +997,9 @@
     isActive: function () { return state.active; },
     isRevealed: function (id) { return state.editingUnlocked || state.showAllOverride || state.revealed.has(id); },
     isOrderUnlocked: isOrderUnlocked,
+    unlockAllForAdmin: unlockAllForAdmin,
+    setAdminUnlockAll: setAdminUnlockAll,
+    isAdminUnlockAll: function () { return isLociAdminUser() && state.adminUnlockAll; },
     isCompleted: function (id) { return state.completed.has(id); },
     markStationCompleted: markStationCompleted,
     clearFocusIfCompleted: clearFocusIfCompleted,

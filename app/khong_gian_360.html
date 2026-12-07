@@ -3011,6 +3011,9 @@ function _decodeGeminiKey(s) {
             <button id="bdt-open-notes-btn" class="bdt-glass-nav-btn" type="button" title="Mở ghi chú vị trí neo & thẻ Flashcard">
               <span>📝</span> <span>Ghi chú & Thẻ</span>
             </button>
+            <button id="btn-admin-unlock-all" class="bdt-glass-nav-btn" type="button" style="display:none;background:linear-gradient(135deg,#f59e0b,#d97706);border-color:#fde68a;color:#fff;font-weight:800;" title="Quyền Admin: Mở khóa tất cả các mốc">
+              <span>🔓 Mở khóa tất cả mốc</span>
+            </button>
           </div>
         </div>
 
@@ -3982,11 +3985,7 @@ function _decodeGeminiKey(s) {
                                 if (child.isMesh) {
                                     child.castShadow = false;
                                     child.receiveShadow = false;
-                                    child.frustumCulled = true;
-                                    if (!child.isSkinnedMesh && child !== model) {
-                                        child.matrixAutoUpdate = false;
-                                        child.updateMatrix();
-                                    }
+                                    child.frustumCulled = false;
                                     child.userData = { anchorId: a.id, anchor: a };
                                     if (child.material && child.material.map) {
                                         child.material.map.colorSpace = THREE.SRGBColorSpace;
@@ -10439,6 +10438,39 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                 let _bdt360Step = 0;
                 let _bdt360Keywords = [];
                 const _bdt360PassedSteps = new Set();
+                if (typeof window.isLociAdminUser !== 'function') {
+                    window.isLociAdminUser = function () {
+                        try {
+                            if (window.__lociFirebaseIsAdmin === true) return true;
+                            if (sessionStorage.getItem('loci_admin_authenticated') === 'true') return true;
+                            const keys = ['loci_local_user', 'loci_user_profile', 'loci_current_user'];
+                            for (let i = 0; i < keys.length; i++) {
+                                const raw = localStorage.getItem(keys[i]);
+                                if (!raw) continue;
+                                try {
+                                    const u = JSON.parse(raw);
+                                    if (u && (String(u.role || '').toLowerCase() === 'admin' || u.isAdmin === true || u.uid === 'loci_admin_bgk' || String(u.username || '').toLowerCase() === 'admin')) {
+                                        return true;
+                                    }
+                                } catch (_) {}
+                            }
+                        } catch (_) {}
+                        return false;
+                    };
+                }
+                function sync360AdminUnlockBtn() {
+                    const b = document.getElementById('btn-admin-unlock-all');
+                    if (b) b.style.display = window.isLociAdminUser() ? 'inline-flex' : 'none';
+                }
+                window.adminUnlockAllStations = function () {
+                    if (!window.isLociAdminUser()) return false;
+                    window.__lociAdminManualUnlock = true;
+                    _bdt360Points.forEach((_, idx) => _bdt360PassedSteps.add(idx));
+                    if (typeof render360DualTabStep === 'function' && _bdt360Points.length) render360DualTabStep(_bdt360Step);
+                    sync360AdminUnlockBtn();
+                    if (typeof toast === 'function') toast('Đã mở khóa toàn bộ mốc không cần trả lời (Quyền Admin)');
+                    return true;
+                };
 
                 function extractStepHighlightAndKeywords(rawText) {
                     const text = String(rawText || '').trim();
@@ -10673,6 +10705,10 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                     if (pickerLbl) pickerLbl.textContent = `Trạm ${order}`;
 
                     populate360StationPicker();
+                    sync360AdminUnlockBtn();
+                    if (window.isLociAdminUser()) {
+                        _bdt360Points.forEach((_, idx) => _bdt360PassedSteps.add(idx));
+                    }
                     const container = document.getElementById('brown-dual-tabs-container');
                     if (container) container.classList.add('open');
                     document.body.classList.add('bdt-open');
@@ -10713,6 +10749,14 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                             if (info) info.classList.toggle('on');
                         };
                     }
+                    const adminUnlockBtn = document.getElementById('btn-admin-unlock-all');
+                    if (adminUnlockBtn) {
+                        adminUnlockBtn.onclick = (e) => {
+                            e.stopPropagation();
+                            window.adminUnlockAllStations();
+                        };
+                    }
+                    sync360AdminUnlockBtn();
 
                     const kwHintBtn = document.getElementById('bdt-kw-hint-btn');
                     const kwSubmitBtn = document.getElementById('bdt-kw-submit-btn');
@@ -10733,7 +10777,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                         if (e) e.stopPropagation();
                         const val = stripViAccents(kwInput ? kwInput.value : '');
                         const rawStep = stripViAccents(_bdt360Points[_bdt360Step] || '');
-                        if (!val || (val.length >= 2 && rawStep.includes(val))) {
+                        if (window.isLociAdminUser() || !val || (val.length >= 2 && rawStep.includes(val))) {
                             _bdt360PassedSteps.add(_bdt360Step);
                             if (kwMsg) {
                                 kwMsg.className = 'bdt-kw-msg success';
@@ -12089,6 +12133,7 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
             const obj = gltf.scene;
             obj.updateMatrixWorld(true);
             obj.traverse((ch) => {
+                if (ch.isMesh) ch.frustumCulled = false;
                 if (ch.isSkinnedMesh && ch.skeleton) {
                     try { ch.skeleton.update(); } catch (_) {}
                 }

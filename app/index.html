@@ -4709,6 +4709,29 @@
       <span>🔄 Về sắp xếp đầu</span>
     </button>
 
+    <!-- Nút Admin: Mở khóa toàn bộ mốc không cần trả lời từ khóa (Chỉ hiện với tài khoản Admin) -->
+    <button id="btn-admin-unlock-all"
+      onclick="if (typeof window.adminUnlockAllStations === 'function') window.adminUnlockAllStations();"
+      title="Quyền Admin: Mở khóa tất cả các mốc và ý kiến thức mà không cần trả lời từ khóa" style="
+              display: none;
+              align-items: center;
+              gap: 6px;
+              background: linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(217, 119, 6, 0.95));
+              border: 1.5px solid #fde68a;
+              color: #ffffff;
+              padding: 8px 14px;
+              border-radius: 99px;
+              font-size: 12.5px;
+              font-weight: 800;
+              cursor: pointer;
+              pointer-events: auto;
+              box-shadow: 0 6px 20px rgba(0,0,0,0.45), 0 0 14px rgba(245,158,11,0.35);
+              margin-left: 8px;
+              user-select: none;
+            ">
+      <span>🔓 Mở khóa tất cả mốc</span>
+    </button>
+
 
 
     
@@ -6034,6 +6057,85 @@
     var isBrownDualTabsOpen = false;
     var isGlassPanelOpen = false;
     var bdtPassedSteps = new Set(); // Bắt đầu rỗng: phải gõ từ khóa để mở khóa từng ý
+    if (typeof window.isLociAdminUser !== 'function') {
+      window.isLociAdminUser = function () {
+        try {
+          if (window.__lociFirebaseIsAdmin === true) return true;
+          if (sessionStorage.getItem('loci_admin_authenticated') === 'true') return true;
+          var keys = ['loci_local_user', 'loci_user_profile', 'loci_current_user'];
+          for (var i = 0; i < keys.length; i++) {
+            var raw = localStorage.getItem(keys[i]);
+            if (!raw) continue;
+            try {
+              var u = JSON.parse(raw);
+              if (u && (
+                String(u.role || '').toLowerCase() === 'admin' ||
+                u.isAdmin === true ||
+                u.uid === 'loci_admin_bgk' ||
+                String(u.username || '').toLowerCase() === 'admin'
+              )) {
+                return true;
+              }
+            } catch (_) {}
+          }
+        } catch (_) {}
+        return false;
+      };
+    }
+    window.syncAdminUnlockButton = function () {
+      var adminBtn = document.getElementById('btn-admin-unlock-all');
+      if (!adminBtn) return;
+      var isAdm = typeof window.isLociAdminUser === 'function' && window.isLociAdminUser();
+      adminBtn.style.setProperty('display', isAdm ? 'inline-flex' : 'none', 'important');
+    };
+    window.adminUnlockAllStations = function () {
+      if (typeof window.isLociAdminUser !== 'function' || !window.isLociAdminUser()) {
+        if (typeof showToast === 'function') showToast('Chỉ tài khoản Admin mới có quyền mở khóa tất cả mốc.', 'warning', 2500);
+        return false;
+      }
+      window.__lociAdminManualUnlock = true;
+      if (window.LociStudyObjects && typeof window.LociStudyObjects.unlockAllForAdmin === 'function') {
+        window.LociStudyObjects.unlockAllForAdmin();
+      }
+      if (typeof bdtCurrentPoints !== 'undefined' && Array.isArray(bdtCurrentPoints)) {
+        bdtPassedSteps = new Set(bdtCurrentPoints.map(function (_, i) { return i; }));
+      }
+      var list = Array.isArray(window.lociList) ? window.lociList : (typeof lociList !== 'undefined' ? lociList : []);
+      if (typeof bdtCompletedLoci !== 'undefined' && Array.isArray(list)) {
+        list.forEach(function (l) { if (l && l.id) bdtCompletedLoci.add(l.id); });
+      }
+      if (typeof window.renderStationPickerGrid === 'function') window.renderStationPickerGrid();
+      if (typeof renderBrownStep === 'function' && typeof bdtCurrentStep !== 'undefined' && isBrownDualTabsOpen) {
+        renderBrownStep(bdtCurrentStep);
+      }
+      window.syncAdminUnlockButton();
+      if (typeof showToast === 'function') showToast('Đã mở khóa toàn bộ mốc không cần trả lời (Quyền Admin)', 'success', 2800);
+      return true;
+    };
+    try {
+      window.syncAdminUnlockButton();
+      setTimeout(window.syncAdminUnlockButton, 350);
+      if (window.LociFirebase && typeof window.LociFirebase.isAdminUser === 'function') {
+        var _curFbUid = (window.LociFirebase.currentUser && window.LociFirebase.currentUser.uid) || '';
+        if (!_curFbUid) {
+          try {
+            var _rawU = JSON.parse(localStorage.getItem('loci_user_profile') || localStorage.getItem('loci_local_user') || 'null');
+            _curFbUid = (_rawU && _rawU.uid) || '';
+          } catch (_) {}
+        }
+        if (_curFbUid) {
+          Promise.resolve(window.LociFirebase.isAdminUser(_curFbUid)).then(function (ok) {
+            if (ok) {
+              window.__lociFirebaseIsAdmin = true;
+              if (window.LociStudyObjects && typeof window.LociStudyObjects.unlockAllForAdmin === 'function') {
+                window.LociStudyObjects.unlockAllForAdmin();
+              }
+              window.syncAdminUnlockButton();
+            }
+          }).catch(function () {});
+        }
+      }
+    } catch (_) {}
     var vrCardMesh = null;
     var vrAIPanelMesh = null;
     var vrMarkerListMesh = null;
@@ -6192,6 +6294,7 @@
       if (mStrip && isMinimal) mStrip.style.setProperty('display', 'none', 'important');
       if (jHud && isMinimal) jHud.style.setProperty('display', 'none', 'important');
       if (resetBtn && isMinimal && isAnchorsLocked) resetBtn.style.setProperty('display', 'none', 'important');
+      if (typeof window.syncAdminUnlockButton === 'function') window.syncAdminUnlockButton();
     };
     window.applyStudyMinimalHud();
     window.toggleStudyTourSpace = function () {
@@ -6681,7 +6784,7 @@
 
     // Chế độ Desktop: Giữ không gian yên tĩnh và tập trung, không kích hoạt robot AI bay theo người dùng
 
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.05, 420);
     camera.position.set(0, 1.65, 2.5); // Human eye height: ~1.65m
 
     // Khởi tạo Euler góc nhìn toàn cục sớm để tránh lỗi TDZ (Temporal Dead Zone)
@@ -9265,8 +9368,7 @@
           if (c.isMesh) {
             c.castShadow = false;
             c.receiveShadow = false;
-            c.matrixAutoUpdate = false;
-            c.updateMatrix();
+            c.frustumCulled = false;
           }
         });
         modelsGroup.add(tank);
@@ -9281,8 +9383,7 @@
           if (c.isMesh) {
             c.castShadow = false;
             c.receiveShadow = false;
-            c.matrixAutoUpdate = false;
-            c.updateMatrix();
+            c.frustumCulled = false;
           }
         });
         modelsGroup.add(sandbag);
@@ -9299,9 +9400,7 @@
             if (c.isMesh) {
               c.castShadow = false;
               c.receiveShadow = false;
-              c.matrixAutoUpdate = false;
-              c.updateMatrix();
-              c.receiveShadow = false;
+              c.frustumCulled = false;
               if (c.material) {
                 if (Array.isArray(c.material)) {
                   c.material.forEach(m => { m.visible = true; m.side = THREE.FrontSide; });
@@ -9371,9 +9470,7 @@
             if (c.isMesh) {
               c.castShadow = false;
               c.receiveShadow = false;
-              c.matrixAutoUpdate = false;
-              c.updateMatrix();
-              c.receiveShadow = false;
+              c.frustumCulled = false;
               if (c.material) {
                 if (Array.isArray(c.material)) {
                   c.material.forEach(m => { m.visible = true; m.side = THREE.FrontSide; });
@@ -10282,9 +10379,7 @@
                 if (c.isMesh) {
                   c.castShadow = false;
                   c.receiveShadow = false;
-                  c.frustumCulled = true;
-                  c.matrixAutoUpdate = false;
-                  c.updateMatrix();
+                  c.frustumCulled = false;
                   if (c.material) {
                     c.material.roughness = Math.max(0.3, c.material.roughness || 0.6);
                   }
@@ -10487,9 +10582,7 @@
                 if (c.isMesh) {
                   c.castShadow = false;
                   c.receiveShadow = false;
-                  c.frustumCulled = true;
-                  c.matrixAutoUpdate = false;
-                  c.updateMatrix();
+                  c.frustumCulled = false;
                   if (c.material) {
                     c.material.roughness = Math.max(0.35, c.material.roughness || 0.65);
                   }
@@ -10667,9 +10760,7 @@
                 if (c.isMesh) {
                   c.castShadow = false;
                   c.receiveShadow = false;
-                  c.frustumCulled = true;
-                  c.matrixAutoUpdate = false;
-                  c.updateMatrix();
+                  c.frustumCulled = false;
                   if (c.material) {
                     c.material.roughness = Math.max(0.35, c.material.roughness || 0.65);
                   }
@@ -10842,9 +10933,7 @@
                 if (c.isMesh) {
                   c.castShadow = false;
                   c.receiveShadow = false;
-                  c.frustumCulled = true;
-                  c.matrixAutoUpdate = false;
-                  c.updateMatrix();
+                  c.frustumCulled = false;
                   if (c.material) {
                     c.material.roughness = Math.max(0.35, c.material.roughness || 0.65);
                   }
@@ -11022,9 +11111,7 @@
                 if (c.isMesh) {
                   c.castShadow = false;
                   c.receiveShadow = false;
-                  c.frustumCulled = true;
-                  c.matrixAutoUpdate = false;
-                  c.updateMatrix();
+                  c.frustumCulled = false;
                   if (c.material) {
                     c.material.roughness = Math.max(0.35, c.material.roughness || 0.65);
                   }
@@ -11184,9 +11271,7 @@
               if (c.isMesh) {
                 c.castShadow = false;
                 c.receiveShadow = false;
-                c.frustumCulled = true;
-                c.matrixAutoUpdate = false;
-                c.updateMatrix();
+                c.frustumCulled = false;
                 if (c.material) {
                   c.material.roughness = Math.max(0.35, c.material.roughness || 0.65);
                 }
@@ -11349,9 +11434,7 @@
               if (c.isMesh) {
                 c.castShadow = false;
                 c.receiveShadow = false;
-                c.frustumCulled = true;
-                c.matrixAutoUpdate = false;
-                c.updateMatrix();
+                c.frustumCulled = false;
                 if (c.material) {
                   c.material.roughness = Math.max(0.35, c.material.roughness || 0.65);
                 }
@@ -11521,9 +11604,7 @@
                 if (c.isMesh) {
                   c.castShadow = false;
                   c.receiveShadow = false;
-                  c.frustumCulled = true;
-                  c.matrixAutoUpdate = false;
-                  c.updateMatrix();
+                  c.frustumCulled = false;
                   if (c.material) {
                     c.material.roughness = Math.max(0.35, c.material.roughness || 0.65);
                   }
@@ -11741,9 +11822,7 @@
                   if (child.isMesh) {
                     child.castShadow = false;
                     child.receiveShadow = false;
-                    child.frustumCulled = true;
-                    child.matrixAutoUpdate = false;
-                    child.updateMatrix();
+                    child.frustumCulled = false;
                     if (child.material) {
                       child.material.roughness = Math.min(child.material.roughness || 0.6, 0.7);
                       if (child.material.map && isMobileDevice) {
@@ -11751,13 +11830,9 @@
                       }
                     }
                   }
-                  child.matrixAutoUpdate = false;
-                  child.updateMatrix();
                   child.userData = { id: locus.id, order: locus.order, name: locus.name, status: locus.status };
                 });
 
-                pivot.matrixAutoUpdate = false;
-                pivot.updateMatrix();
                 pivot.add(m);
                 models3DGroup.add(pivot);
               },
@@ -12198,9 +12273,7 @@
                   if (child.isMesh) {
                     child.castShadow = false;
                     child.receiveShadow = false;
-                    child.frustumCulled = true;
-                    child.matrixAutoUpdate = false;
-                    child.updateMatrix();
+                    child.frustumCulled = false;
                     if (child.material) {
                       child.material.roughness = Math.min(child.material.roughness || 0.6, 0.7);
                       if (child.material.map && isMobileDevice) {
@@ -12208,13 +12281,9 @@
                       }
                     }
                   }
-                  child.matrixAutoUpdate = false;
-                  child.updateMatrix();
                   child.userData = { id: locus.id, order: locus.order, name: locus.name, status: locus.status };
                 });
 
-                pivot.matrixAutoUpdate = false;
-                pivot.updateMatrix();
                 pivot.add(m);
                 models3DGroup.add(pivot);
               },
@@ -13899,7 +13968,7 @@
         }
       }).then((gltf) => {
         if (gltf && gltf.scene) {
-          gltf.scene.traverse(c => { if (c.isMesh) c.frustumCulled = true; });
+          gltf.scene.traverse(c => { if (c.isMesh) c.frustumCulled = false; });
         }
         window._lociRoomLoaded = true;
         onModelLoaded(gltf.scene);
@@ -14058,7 +14127,7 @@
         // Đảm bảo mọi mesh của phòng luôn hiển thị sáng rõ, không đổ bóng lag, không lỗi mặt lưng
         roomMesh.traverse((child) => {
           if (child.isMesh) {
-            child.frustumCulled = true;
+            child.frustumCulled = false;
             const mats = Array.isArray(child.material) ? child.material : [child.material];
             const isPainting = mats.some(m => m && m.name && m.name.toLowerCase().includes('painting'));
             const isPlantOrPot = mats.some(m => m && m.name && (
@@ -14080,7 +14149,7 @@
 
             child.castShadow = false;
             child.receiveShadow = false;
-            child.frustumCulled = true;
+            child.frustumCulled = false;
             if (child.material) {
               mats.forEach(m => {
                 if (m) {
@@ -16754,7 +16823,8 @@
         e.stopPropagation();
         if (bdtCurrentPoints.length <= 1) return;
         const nextIdx = (bdtCurrentStep + 1) % bdtCurrentPoints.length;
-        if (typeof IS_TOUR_SPACE_MODE !== 'undefined' && !IS_TOUR_SPACE_MODE && !bdtPassedSteps.has(bdtCurrentStep) && nextIdx > bdtCurrentStep) {
+        const isAdminBypass = (typeof window.isLociAdminUser === 'function' && window.isLociAdminUser());
+        if (!isAdminBypass && typeof IS_TOUR_SPACE_MODE !== 'undefined' && !IS_TOUR_SPACE_MODE && !bdtPassedSteps.has(bdtCurrentStep) && nextIdx > bdtCurrentStep) {
           const kwBox = document.getElementById('bdt-keyword-box');
           const inp = document.getElementById('bdt-kw-input');
           const msg = document.getElementById('bdt-kw-msg');
@@ -17304,13 +17374,16 @@
       const curOrder = (window.currentActiveLocus && window.currentActiveLocus.order) ? window.currentActiveLocus.order : 1;
       const list = Array.isArray(window.lociList) && window.lociList.length > 0 ? window.lociList : (typeof lociList !== 'undefined' ? lociList : []);
       if (!list || list.length === 0) return;
+      const isAdminBypass = (typeof window.isLociAdminUser === 'function' && window.isLociAdminUser());
       grid.innerHTML = list.map((loc, i) => {
         const order = loc.order || (i + 1);
         const name = (loc.name || `Trạm ${order}`).replace(/^\d+\.\s*/, '');
         const isActive = order === curOrder;
-        const isUnlocked = (typeof IS_TOUR_SPACE_MODE !== 'undefined' && !IS_TOUR_SPACE_MODE && window.LociStudyObjects && typeof window.LociStudyObjects.isOrderUnlocked === 'function')
-          ? window.LociStudyObjects.isOrderUnlocked(order)
-          : true;
+        const isUnlocked = isAdminBypass
+          ? true
+          : ((typeof IS_TOUR_SPACE_MODE !== 'undefined' && !IS_TOUR_SPACE_MODE && window.LociStudyObjects && typeof window.LociStudyObjects.isOrderUnlocked === 'function')
+            ? window.LociStudyObjects.isOrderUnlocked(order)
+            : true);
         const isDone = (window.LociStudyObjects && typeof window.LociStudyObjects.isCompleted === 'function' && window.LociStudyObjects.isCompleted(loc.id)) || bdtCompletedLoci.has(loc.id);
         return `<button type="button" class="bdt-picker-item ${isActive ? 'active' : ''}" data-order="${order}" title="${name}" style="${isUnlocked ? '' : 'opacity:0.55;'}">
           <span class="bdt-picker-item-num">${isDone ? '✓' : (isUnlocked ? order : '🔒')}</span>
@@ -17326,10 +17399,12 @@
       });
     }
 
+    window.renderStationPickerGrid = renderStationPickerGrid;
     window.jumpToStationOrder = function (targetOrder) {
       const pickerWrap = document.getElementById('bdt-picker-wrap');
       if (pickerWrap) pickerWrap.classList.remove('open');
-      if (typeof IS_TOUR_SPACE_MODE !== 'undefined' && !IS_TOUR_SPACE_MODE && window.LociStudyObjects && window.LociStudyObjects.isActive() && typeof window.LociStudyObjects.isOrderUnlocked === 'function' && !window.LociStudyObjects.isOrderUnlocked(targetOrder)) {
+      const isAdminBypass = (typeof window.isLociAdminUser === 'function' && window.isLociAdminUser());
+      if (!isAdminBypass && typeof IS_TOUR_SPACE_MODE !== 'undefined' && !IS_TOUR_SPACE_MODE && window.LociStudyObjects && window.LociStudyObjects.isActive() && typeof window.LociStudyObjects.isOrderUnlocked === 'function' && !window.LociStudyObjects.isOrderUnlocked(targetOrder)) {
         if (typeof showToast === 'function') {
           showToast(`🔒 Phải gõ từ khóa & kiểm tra xong Mốc #${Math.max(1, targetOrder - 1)} trước mới qua được Mốc #${targetOrder}!`, 'warning', 3000);
         }
@@ -17510,8 +17585,10 @@
       const kwBox = document.getElementById('bdt-keyword-box');
       const userVal = inp ? inp.value.trim() : '';
 
-      // Nếu đã vượt qua ý này trước đó, bấm Tiếp tục sẽ chuyển ý tiếp
-      if (bdtPassedSteps.has(bdtCurrentStep)) {
+      // Nếu đã vượt qua ý này trước đó HOẶC là tài khoản Admin -> mở khóa ngay không cần gõ từ khóa
+      const isAdminBypass = (typeof window.isLociAdminUser === 'function' && window.isLociAdminUser());
+      if (isAdminBypass || bdtPassedSteps.has(bdtCurrentStep)) {
+        bdtPassedSteps.add(bdtCurrentStep);
         if (bdtCurrentStep < bdtCurrentPoints.length - 1) {
           renderBrownStep(bdtCurrentStep + 1);
         } else {
@@ -18223,7 +18300,7 @@
               renderRecallInStepCard(window.currentActiveLocus || currentActiveLocus, targetIdx);
               return;
             }
-            if (targetIdx <= bdtPassedSteps.size || bdtPassedSteps.has(targetIdx)) {
+            if (targetIdx <= bdtPassedSteps.size || bdtPassedSteps.has(targetIdx) || (typeof window.isLociAdminUser === 'function' && window.isLociAdminUser())) {
               renderBrownStep(targetIdx);
             } else {
               const kwBox = document.getElementById('bdt-keyword-box');
@@ -18821,8 +18898,8 @@
       window.bdtCurrentPhotos = bdtCurrentPhotos;
 
       // Khởi tạo trạng thái vượt qua của các ý:
-      // Nếu trạm này đã hoàn thành trước đó -> cho phép xem lại tự do
-      if (bdtCompletedLoci.has(locus.id)) {
+      // Nếu trạm này đã hoàn thành trước đó HOẶC là Admin -> mở khóa toàn bộ ý không cần trả lời
+      if (bdtCompletedLoci.has(locus.id) || (typeof window.isLociAdminUser === 'function' && window.isLociAdminUser())) {
         bdtPassedSteps = new Set(points.map((_, i) => i));
       } else {
         bdtPassedSteps = new Set(); // Bắt đầu rỗng: Bắt buộc gõ đúng từ khóa mới mở khóa
@@ -24279,8 +24356,8 @@
       const camPos = camera.position;
       const isMobile = isMobileDevice;
 
-      // Khoảng cách bình phương culling: giữ hiển thị rõ các trạm lân cận để tối ưu 60 FPS GPU
-      const modelsCutoffSq = isMobile ? 180.0 : 240.0;
+      // Khoảng cách bình phương culling: giữ hiển thị đầy đủ các trạm trong tầm quan sát để không bị mất nửa chừng
+      const modelsCutoffSq = isMobile ? 576.0 : 1024.0;
 
       for (let i = 0; i < marker3DObjects.length; i++) {
         const m = marker3DObjects[i];
