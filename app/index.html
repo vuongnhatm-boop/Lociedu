@@ -17510,9 +17510,17 @@
       if (!text) return [];
       const found = [];
       const textLower = text.toLowerCase();
+      const genericSingle = new Set(['1945', 'mỹ', 'my', 'pháp', 'phap', 'đảng', 'dang', 'thắng lợi', 'thang loi']);
+      const specifics = [];
+      const generics = [];
+
       for (const kw of BDT_HISTORICAL_KEYWORDS) {
         if (textLower.includes(kw.toLowerCase())) {
-          found.push(kw);
+          if (genericSingle.has(kw.toLowerCase())) {
+            if (!generics.includes(kw)) generics.push(kw);
+          } else if (!specifics.includes(kw)) {
+            specifics.push(kw);
+          }
         }
       }
       // Trích xuất các cụm in đậm **...**
@@ -17520,7 +17528,7 @@
       if (bolds) {
         bolds.forEach(b => {
           const clean = b.replace(/\*\*/g, '').trim();
-          if (clean && clean.length >= 2 && !found.includes(clean)) found.push(clean);
+          if (clean && clean.length >= 2 && !specifics.includes(clean)) specifics.push(clean);
         });
       }
       // Trích xuất các cụm trong ngoặc kép
@@ -17528,15 +17536,30 @@
       if (quotes) {
         quotes.forEach(q => {
           const clean = q.replace(/['"“”]/g, '').trim();
-          if (clean && !found.includes(clean)) found.push(clean);
+          if (clean && !specifics.includes(clean)) specifics.push(clean);
         });
       }
       // Trích xuất các mốc năm/ngày tháng
       const dates = text.match(/\b\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{4})?\b|\b\d{4}\b/g);
       if (dates) {
-        dates.forEach(d => { if (!found.includes(d)) found.push(d); });
+        dates.forEach(d => {
+          if (!specifics.includes(d) && !genericSingle.has(d)) specifics.push(d);
+        });
       }
-      return found;
+
+      // Loại bỏ các từ khóa ngắn bị bao trùm bởi cụm/ngày đầy đủ hơn (VD: giữ 9/8/1945 thay cho 9/8 nếu cùng tồn tại)
+      const deduped = [];
+      for (const kw of specifics) {
+        const lk = kw.toLowerCase();
+        const coveredByLonger = specifics.some(other => {
+          if (other === kw) return false;
+          const lo = other.toLowerCase();
+          return lo.length > lk.length && lo.includes(lk) && (/^\d{1,2}[\/\-]\d{1,2}$/.test(lk) || lk.split(/\s+/).length < lo.split(/\s+/).length);
+        });
+        if (!coveredByLonger && !deduped.includes(kw)) deduped.push(kw);
+      }
+      if (deduped.length > 0) return deduped;
+      return generics;
     }
 
     function removeVietnameseAccents(str) {
@@ -17549,29 +17572,60 @@
 
     function normalizeBdtText(str) {
       if (!str) return '';
-      let s = str.toLowerCase().replace(/[–—\-]/g, ' ');
-      s = s.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, ' ');
+      let s = str.toLowerCase()
+        .replace(/[–—]/g, ' ')
+        .replace(/(\d)\s*[\/\-]\s*(\d)/g, '$1/$2');
+      s = s.replace(/[.,!$%\^&\*;:{}=_`~()?"']/g, ' ');
       return s.trim().replace(/\s+/g, ' ');
     }
 
-    function checkKeywordMatch(userInput, acceptableKeywords) {
-      if (!userInput || !userInput.trim()) return false;
-      const normUser = normalizeBdtText(userInput);
-      const unaccentUser = removeVietnameseAccents(normUser);
-      if (!normUser || normUser.length < 2) return false;
+    function hasWholeBdtToken(haystack, needle) {
+      if (!haystack || !needle) return false;
+      const esc = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp('(?:^|\\s)' + esc + '(?:$|\\s)').test(haystack);
+    }
 
+    function evaluateBdtKeywordInput(userInput, acceptableKeywords) {
+      if (!userInput || !userInput.trim()) return { ok: false, matched: [], required: 1 };
+      const rawNorm = normalizeBdtText(userInput)
+        .replace(/hi\s*ro\s*si\s*ma/g, 'hiroshima')
+        .replace(/na\s*ga\s*xa\s*ki/g, 'nagasaki');
+      const unaccentNorm = normalizeBdtText(removeVietnameseAccents(userInput))
+        .replace(/hi\s*ro\s*si\s*ma/g, 'hiroshima')
+        .replace(/na\s*ga\s*xa\s*ki/g, 'nagasaki');
+      if (!unaccentNorm || unaccentNorm.length < 2) return { ok: false, matched: [], required: 1 };
+
+      // Lọc danh sách từ khóa chuẩn hóa duy nhất để yêu cầu người học gõ đủ tối thiểu 2 từ khóa khi ý có >= 2 từ khóa
+      const uniqConcepts = [];
+      const seenNorm = new Set();
       for (const kw of acceptableKeywords) {
-        const normKw = normalizeBdtText(kw);
-        const unaccentKw = removeVietnameseAccents(normKw);
-        if (normUser === normKw || unaccentUser === unaccentKw) return true;
-        if (normKw.length >= 3 && (normKw.includes(normUser) || normUser.includes(normKw))) {
-          return true;
-        }
-        if (unaccentKw.length >= 3 && (unaccentKw.includes(unaccentUser) || unaccentUser.includes(unaccentKw))) {
-          return true;
-        }
+        const nk = removeVietnameseAccents(normalizeBdtText(kw))
+          .replace(/hi\s*ro\s*si\s*ma/g, 'hiroshima')
+          .replace(/na\s*ga\s*xa\s*ki/g, 'nagasaki');
+        if (!nk || nk.length < 2 || seenNorm.has(nk)) continue;
+        // Bỏ qua biến thể đồng nghĩa của cùng 1 khái niệm (VD Hiroshima vs Hi-rô-si-ma)
+        if ((nk === 'hi ro si ma' && seenNorm.has('hiroshima')) || (nk === 'na ga xa ki' && seenNorm.has('nagasaki'))) continue;
+        seenNorm.add(nk);
+        uniqConcepts.push({ label: kw, norm: normalizeBdtText(kw), unaccent: nk });
       }
-      return false;
+
+      const matched = [];
+      for (const c of uniqConcepts) {
+        let hit = hasWholeBdtToken(rawNorm, c.norm) || hasWholeBdtToken(unaccentNorm, c.unaccent);
+        // Cho phép gõ ngày ngắn (6/8) khớp với 6/8/1945 hoặc gõ năm 1945 kèm ngày nếu đúng trọn token
+        if (!hit && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(c.unaccent)) {
+          const shortD = c.unaccent.replace(/\/\d{4}$/, '');
+          if (hasWholeBdtToken(unaccentNorm, shortD)) hit = true;
+        }
+        if (hit) matched.push(c.label);
+      }
+
+      const required = uniqConcepts.length >= 2 ? 2 : 1;
+      return { ok: matched.length >= required, matched, required };
+    }
+
+    function checkKeywordMatch(userInput, acceptableKeywords) {
+      return evaluateBdtKeywordInput(userInput, acceptableKeywords).ok;
     }
 
     function generateKeywordHint(keywords) {
@@ -17610,13 +17664,13 @@
         return;
       }
 
-      const isHiddenTestBypass = (userVal.toLowerCase() === 'n');
+      const isHiddenTestBypass = isAdminBypass && (userVal.toLowerCase() === 'n');
 
-      // [YÊU CẦU NGƯỜI DÙNG]: BẮT BUỘC PHẢI GÕ ĐÚNG TỪ KHÓA, GÕ SAI HAY ĐỂ TRỐNG TUYỆT ĐỐI KHÔNG CHO QUA!
+      // BẮT BUỘC PHẢI GÕ ĐỦ TỪ KHÓA (không cho lách bằng chữ cái đơn hay 1 từ thiếu ý)
       if (!isHiddenTestBypass && (!userVal || userVal.length < 2)) {
         if (msg) {
           msg.className = 'bdt-kw-msg error';
-          msg.textContent = 'Hãy nhập từ khóa hoặc sự kiện lịch sử của ý này để mở khóa!';
+          msg.textContent = 'Hãy nhập đủ từ khóa chính (ngày/tháng + sự kiện) của ý này để mở khóa!';
         }
         if (inp) {
           inp.style.borderColor = '#ef4444';
@@ -17626,11 +17680,14 @@
         return;
       }
 
-      const isCorrect = isHiddenTestBypass || checkKeywordMatch(userVal, kws);
+      const evalKw = isHiddenTestBypass ? { ok: true, matched: ['admin'], required: 1 } : evaluateBdtKeywordInput(userVal, kws);
+      const isCorrect = evalKw.ok;
       if (!isCorrect) {
         if (msg) {
           msg.className = 'bdt-kw-msg error';
-          msg.textContent = 'Chưa chính xác! Hãy đọc kỹ ý kiến thức bên cạnh hoặc xem gợi ý.';
+          msg.textContent = (evalKw.matched.length > 0 && evalKw.matched.length < evalKw.required)
+            ? `Mới đúng ${evalKw.matched.length}/${evalKw.required} từ khóa (${evalKw.matched.join(', ')}) — hãy gõ thêm mốc thời gian hoặc sự kiện chính cho đủ!`
+            : `Chưa chính xác! Hãy gõ đủ ít nhất ${evalKw.required} từ khóa chính của ý trên (VD: ngày/tháng + tên sự kiện).`;
         }
         if (inp) {
           inp.style.borderColor = '#ef4444';
@@ -18346,10 +18403,10 @@
         } else {
           kwInput.value = '';
           kwInput.placeholder = (bdtCurrentStep === bdtCurrentPoints.length - 1)
-            ? 'Gõ 1 từ khóa của ý trên để hoàn tất trạm & sang Trạm kế...'
-            : 'Gõ 1 từ khóa của ý trên để tiếp tục...';
+            ? 'Gõ đủ từ khóa chính (ngày + sự kiện) để hoàn tất trạm...'
+            : 'Gõ đủ ít nhất 2 từ khóa chính của ý trên...';
           kwMsg.className = 'bdt-kw-msg';
-          kwMsg.textContent = '🔑 Nhập từ khóa in đậm màu xanh để mở khóa ý tiếp theo.';
+          kwMsg.textContent = 'Gõ đủ ít nhất 2 từ khóa chính (VD: ngày/tháng + sự kiện) để mở khóa ý tiếp theo.';
         }
       }
 

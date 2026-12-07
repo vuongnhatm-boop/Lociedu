@@ -10775,9 +10775,32 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
 
                     const handleKwSubmit = (e) => {
                         if (e) e.stopPropagation();
-                        const val = stripViAccents(kwInput ? kwInput.value : '');
-                        const rawStep = stripViAccents(_bdt360Points[_bdt360Step] || '');
-                        if (window.isLociAdminUser() || !val || (val.length >= 2 && rawStep.includes(val))) {
+                        const rawVal = kwInput ? kwInput.value : '';
+                        const val = stripViAccents(rawVal).replace(/(\d)\s*[\/\-]\s*(\d)/g, '$1/$2').replace(/[.,!;:'"()]/g, ' ').replace(/\s+/g, ' ').trim();
+                        if (window.isLociAdminUser()) {
+                            _bdt360PassedSteps.add(_bdt360Step);
+                            if (kwMsg) {
+                                kwMsg.className = 'bdt-kw-msg success';
+                                kwMsg.textContent = '✓ Quyền Admin: đã mở khóa ý này.';
+                            }
+                            advance360DualTabStepOrStation();
+                            return;
+                        }
+                        const uniqKws = [];
+                        const seen360 = new Set();
+                        (_bdt360Keywords || []).forEach((kw) => {
+                            const nk = stripViAccents(kw).replace(/(\d)\s*[\/\-]\s*(\d)/g, '$1/$2').replace(/\s+/g, ' ').trim();
+                            if (nk && nk.length >= 2 && !seen360.has(nk)) {
+                                seen360.add(nk);
+                                uniqKws.push({ raw: kw, norm: nk });
+                            }
+                        });
+                        const matched360 = uniqKws.filter((k) => {
+                            const escK = k.norm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                            return new RegExp('(?:^|\\s)' + escK + '(?:$|\\s)').test(val);
+                        });
+                        const req360 = Math.min(2, Math.max(1, uniqKws.length));
+                        if (val.length >= 2 && matched360.length >= req360) {
                             _bdt360PassedSteps.add(_bdt360Step);
                             if (kwMsg) {
                                 kwMsg.className = 'bdt-kw-msg success';
@@ -10792,7 +10815,9 @@ Trả về kết quả dưới dạng JSON thuần túy có định dạng sau:
                             }
                             if (kwMsg) {
                                 kwMsg.className = 'bdt-kw-msg error';
-                                kwMsg.textContent = `❌ Chưa khớp! Hãy gõ từ khóa như "${_bdt360Keywords[0] || ''}" hoặc bấm Gợi ý.`;
+                                kwMsg.textContent = matched360.length > 0
+                                    ? `Mới đúng ${matched360.length}/${req360} từ khóa — hãy gõ đủ ${req360} từ khóa chính của ý này.`
+                                    : `Cần gõ đủ ít nhất ${req360} từ khóa chính in đậm (VD: "${uniqKws.slice(0, 2).map(x => x.raw).join(' + ')}")!`;
                             }
                         }
                     };

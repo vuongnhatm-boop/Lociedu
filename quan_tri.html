@@ -832,6 +832,7 @@
                     ['remote', 'Điều khiển từ xa'],
                     ['users', 'Tài khoản'],
                     ['schedules', 'Lịch ôn tập HS'],
+                    ['sm2algo', 'Thuật toán SM-2'],
                     ['broadcast', 'Phát thông báo'],
                     ['ai100', '100 câu Test AI'],
                     ['posts', 'Bài viết'],
@@ -866,6 +867,7 @@
             else if (tab === 'remote') renderRemoteControl();
             else if (tab === 'users') await renderUsers(mySeq);
             else if (tab === 'schedules') await renderSchedules(mySeq);
+            else if (tab === 'sm2algo') renderSM2Algorithm();
             else if (tab === 'broadcast') await renderBroadcast(mySeq);
             else if (tab === 'ai100') renderAI100Test();
             else if (tab === 'posts') await renderPosts(mySeq);
@@ -874,6 +876,233 @@
             else await renderData(mySeq);
         }
         window.switchAdminTab = switchTab;
+
+        function renderSM2Algorithm() {
+            const panel = $('#tab-panel');
+            if (!panel) return;
+
+            const realCodeSnippet = [
+                '// 1. Quy doi giao dien 2 lua chon + go Active Recall thanh diem chat luong q (review_engine.js)',
+                'const evaluateFc = () => {',
+                '  const typed = normTxt(typeInput.value);',
+                '  const target = normTxt(q.data.back);',
+                '  const words = target.split(\' \').filter(w => w.length >= 2);',
+                '  const hit = words.filter(w => typed.includes(w)).length;',
+                '  const ratio = words.length ? hit / words.length : 0;',
+                '  const isPass = typed.length >= 2 && (target.includes(typed) || ratio >= 0.45);',
+                '  const qScore = (selfChoice === \'remembered\' && isPass) ? 5 : (isPass ? 3 : 1);',
+                '  this.processReview(q.id, qScore, { selfChoice });',
+                '};',
+                '',
+                '// 2. Cap nhat EF\', chuoi lap lai n (repetitions) va chu ky ngay (loci_personal_schedule.js)',
+                'function stepSM2(state, q) {',
+                '  const quality = Math.max(1, Math.min(5, Math.round(Number(q) || 3)));',
+                '  const prevEf = Number(state.ef) || 2.5;',
+                '  const nextEf = Math.max(1.3, +(prevEf + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02))).toFixed(2));',
+                '  let rep = Number(state.rep) || 0;',
+                '  let intervalDays = Number(state.intervalDays) || 1;',
+                '  if (quality < 3) {',
+                '    rep = 0;',
+                '    intervalDays = 1;',
+                '  } else {',
+                '    rep += 1;',
+                '    if (rep === 1) intervalDays = 1;',
+                '    else if (rep === 2) intervalDays = 3;',
+                '    else intervalDays = Math.max(1, Math.min(60, Math.round(intervalDays * nextEf)));',
+                '  }',
+                '  state.ef = nextEf; state.rep = rep; state.intervalDays = intervalDays; state.lastQuality = quality;',
+                '  return { ef: nextEf, rep, intervalDays, quality };',
+                '}'
+            ].join('\n');
+
+            panel.innerHTML = `
+                <div style="display:flex;flex-direction:column;gap:16px;">
+                    <div class="stat-grid">
+                        <div class="stat">
+                            <div class="k">Thuật toán lõi</div>
+                            <div class="v" style="font-size:18px;color:var(--primary-dark);">SuperMemo-2 (1987)</div>
+                            <div style="font-size:12px;color:var(--muted);margin-top:4px;">Giãn cách cá nhân hóa theo EF' và n</div>
+                        </div>
+                        <div class="stat">
+                            <div class="k">Hệ số dễ nhớ EF'</div>
+                            <div class="v" style="font-size:18px;color:#0f172a;">EF &ge; 1.30 (khởi đầu 2.50)</div>
+                            <div style="font-size:12px;color:var(--muted);margin-top:4px;">Công thức Piotr Wozniak</div>
+                        </div>
+                        <div class="stat">
+                            <div class="k">Mô hình UX thẻ</div>
+                            <div class="v" style="font-size:18px;color:#059669;">Binary + Active Recall</div>
+                            <div style="font-size:12px;color:var(--muted);margin-top:4px;">2 nút chọn + gõ kiểm chứng &rarr; q (1 / 3 / 5)</div>
+                        </div>
+                        <div class="stat">
+                            <div class="k">Ngưỡng reset chuỗi n</div>
+                            <div class="v" style="font-size:18px;color:var(--danger);">q &lt; 3 &rarr; n = 0, I = 1 ngày</div>
+                            <div style="font-size:12px;color:var(--muted);margin-top:4px;">Không gán q = 1,2 cho lượt nhớ đầu</div>
+                        </div>
+                    </div>
+
+                    <div style="background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:16px;">
+                        <h3 style="margin:0 0 8px;font-size:15px;">1. Công thức toán học chuẩn &amp; quy tắc cập nhật</h3>
+                        <div style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;line-height:1.7;color:#0f172a;">
+                            <div><b>Hệ số dễ nhớ:</b> EF' = max(1.3, EF + 0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))</div>
+                            <div><b>Lần nhớ liên tiếp (n = repetitions):</b></div>
+                            <div>&bull; q &lt; 3 (quên / gõ sai): đặt lại <b>n = 0</b>, <b>I = 1 ngày</b> (nhắc củng cố ngay)</div>
+                            <div>&bull; q &ge; 3 (nhớ được): <b>n = n + 1</b>; <b>I(1) = 1 ngày</b>, <b>I(2) = 3 ngày</b>, từ <b>n &ge; 3</b>: <b>I(n) = round(I(n-1) * EF')</b> (tối đa 60 ngày)</div>
+                        </div>
+                    </div>
+
+                    <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;">
+                        <h3 style="margin:0 0 8px;font-size:15px;">2. Cơ sở phản biện: Ánh xạ 2 nút "Đã nhớ / Chưa nhớ" sang thang q [1..5] và biến đếm n</h3>
+                        <p style="margin:0 0 10px;font-size:13px;color:#334155;line-height:1.6;">
+                            Giao diện chỉ hiện 2 lựa chọn nhằm giảm tải nhận thức cho học sinh phổ thông (Simplified SM-2 / Binary UX), nhưng không mất tính khách quan của thang 0–5: hệ thống bắt buộc <b>gõ lại đáp án (Active Recall)</b> để chấm kết hợp rồi mới sinh điểm chất lượng <b>q</b>. Khái niệm "tích lũy nhiều lần mới vững" nằm ở biến <b>n (repetitions)</b>, tuyệt đối không gán <code>q = 1, 2</code> cho các lần nhớ đầu vì <code>q &lt; 3</code> sẽ reset <code>n = 0</code> liên tục.
+                        </p>
+                        <div style="overflow-x:auto;">
+                            <table class="tbl">
+                                <thead>
+                                    <tr>
+                                        <th>Tự đánh giá của HS</th>
+                                        <th>Kiểm chứng gõ đáp án</th>
+                                        <th>Điểm q quy đổi</th>
+                                        <th>Tác động lên EF'</th>
+                                        <th>Tác động lên n &amp; chu kỳ I</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><b>Đã nhớ</b></td>
+                                        <td>Đạt (gõ đúng / khớp &ge; 45% từ khóa)</td>
+                                        <td><span class="badge ok">q = 5</span></td>
+                                        <td>+0.10 (tăng mức dễ nhớ)</td>
+                                        <td>n tăng +1 &rarr; giãn 1, 3, 8, 21... ngày</td>
+                                    </tr>
+                                    <tr>
+                                        <td><b>Chưa nhớ</b> (nhưng nhớ lại được)</td>
+                                        <td>Đạt (gõ đúng / khớp &ge; 45% từ khóa)</td>
+                                        <td><span class="badge info">q = 3</span></td>
+                                        <td>-0.14 (giảm nhẹ để nhắc sớm hơn)</td>
+                                        <td>Vẫn tính chuỗi n+1 nhưng I(n) tăng chậm</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Bất kỳ (<b>Đã nhớ</b> hoặc <b>Chưa nhớ</b>)</td>
+                                        <td>Sai / bỏ trống</td>
+                                        <td><span class="badge warn">q = 1</span></td>
+                                        <td>-0.54 (giảm mạnh, sàn 1.30)</td>
+                                        <td>Reset n = 0, ép ôn lại sau 1 ngày (15 phút trong phiên)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                            <h3 style="margin:0;font-size:15px;">3. Mã nguồn đang chạy thực tế (review_engine.js &amp; loci_personal_schedule.js)</h3>
+                            <button type="button" class="act primary" id="sm2-copy-code-btn">Sao chép mã nguồn</button>
+                        </div>
+                        <pre class="json" id="sm2-algo-code">${esc(realCodeSnippet)}</pre>
+                    </div>
+
+                    <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;">
+                        <h3 style="margin:0 0 6px;font-size:15px;">4. Trình mô phỏng trực tiếp SM-2 cho Hội đồng chấm thi</h3>
+                        <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+                            Thử bấm các kịch bản ôn tập bên dưới để quan sát cách <b>q</b>, <b>n (repetitions)</b>, <b>EF'</b> và <b>I (ngày)</b> biến thiên theo đúng mã nguồn thực tế:
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                            <button type="button" class="act primary" id="sm2-sim-q5">Đã nhớ + gõ đúng (q = 5)</button>
+                            <button type="button" class="act" id="sm2-sim-q3">Chưa nhớ nhưng gõ đúng (q = 3)</button>
+                            <button type="button" class="act danger" id="sm2-sim-q1">Quên / gõ sai (q = 1)</button>
+                            <button type="button" class="act" id="sm2-sim-reset">Đặt lại (Reset)</button>
+                        </div>
+                        <div id="sm2-sim-summary" style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:8px;">
+                            Trạng thái hiện tại: n = 0 | EF' = 2.50 | Khoảng cách kế tiếp I = 0 ngày
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table class="tbl">
+                                <thead>
+                                    <tr>
+                                        <th>Lượt</th>
+                                        <th>Kịch bản đầu vào</th>
+                                        <th>q</th>
+                                        <th>n (repetitions)</th>
+                                        <th>EF'</th>
+                                        <th>Khoảng cách I (ngày)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sm2-sim-tbody">
+                                    <tr><td colspan="6" style="color:var(--muted);text-align:center;">Chưa có lượt mô phỏng nào — hãy bấm một nút phía trên.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const simState = { ef: 2.5, rep: 0, intervalDays: 0, log: [] };
+            const renderSim = () => {
+                const sumEl = $('#sm2-sim-summary');
+                const tb = $('#sm2-sim-tbody');
+                if (sumEl) {
+                    sumEl.textContent = `Trạng thái hiện tại: n = ${simState.rep} | EF' = ${simState.ef.toFixed(2)} | Khoảng cách kế tiếp I = ${simState.intervalDays} ngày`;
+                }
+                if (!tb) return;
+                if (!simState.log.length) {
+                    tb.innerHTML = '<tr><td colspan="6" style="color:var(--muted);text-align:center;">Chưa có lượt mô phỏng nào — hãy bấm một nút phía trên.</td></tr>';
+                    return;
+                }
+                tb.innerHTML = simState.log.map((row, idx) => `
+                    <tr>
+                        <td>#${idx + 1}</td>
+                        <td>${esc(row.label)}</td>
+                        <td><b>${row.q}</b></td>
+                        <td><b>${row.rep}</b></td>
+                        <td>${row.ef.toFixed(2)}</td>
+                        <td><b>${row.intervalDays} ngày</b></td>
+                    </tr>
+                `).join('');
+            };
+
+            const applySim = (q, label) => {
+                const quality = Math.max(1, Math.min(5, Math.round(Number(q) || 3)));
+                const prevEf = simState.ef;
+                const nextEf = Math.max(1.3, +(prevEf + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02))).toFixed(2));
+                if (quality < 3) {
+                    simState.rep = 0;
+                    simState.intervalDays = 1;
+                } else {
+                    simState.rep += 1;
+                    if (simState.rep === 1) simState.intervalDays = 1;
+                    else if (simState.rep === 2) simState.intervalDays = 3;
+                    else simState.intervalDays = Math.max(1, Math.min(60, Math.round(Math.max(1, simState.intervalDays) * nextEf)));
+                }
+                simState.ef = nextEf;
+                simState.log.push({ label, q: quality, rep: simState.rep, ef: nextEf, intervalDays: simState.intervalDays });
+                renderSim();
+            };
+
+            const copyBtn = $('#sm2-copy-code-btn');
+            if (copyBtn) {
+                copyBtn.onclick = () => {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(realCodeSnippet).then(() => toast('Đã sao chép mã nguồn SM-2'));
+                    } else {
+                        toast('Trình duyệt không hỗ trợ clipboard tự động');
+                    }
+                };
+            }
+            const b5 = $('#sm2-sim-q5');
+            const b3 = $('#sm2-sim-q3');
+            const b1 = $('#sm2-sim-q1');
+            const brst = $('#sm2-sim-reset');
+            if (b5) b5.onclick = () => applySim(5, 'Đã nhớ + gõ đúng đáp án');
+            if (b3) b3.onclick = () => applySim(3, 'Chưa nhớ nhưng gõ đúng');
+            if (b1) b1.onclick = () => applySim(1, 'Quên / gõ sai đáp án');
+            if (brst) brst.onclick = () => {
+                simState.ef = 2.5;
+                simState.rep = 0;
+                simState.intervalDays = 0;
+                simState.log = [];
+                renderSim();
+            };
+        }
 
         function renderRemoteControl() {
             const panel = $('#tab-panel');

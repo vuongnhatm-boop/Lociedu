@@ -95,9 +95,18 @@
     // Tháng năm: tháng 8 năm 1945 -> 8/1945
     s = s.replace(/(?:thang\s*)(\d{1,2})\s*[\/\-\s]\s*(?:nam\s*)(\d{4})/gi, ' $1/$2 ');
 
-    // Dấu gạch nối hoặc chấm: 30 - 4 - 1975 -> 30/4/1975
-    s = s.replace(/(\d{1,2})\s*[\-\.]\s*(\d{1,2})\s*[\-\.]\s*(\d{4})/g, ' $1/$2/$3 ');
-    s = s.replace(/(\d{1,2})\s*[\-\.]\s*(\d{1,2})/g, ' $1/$2 ');
+    // Chuẩn hóa số hàng nghìn tiếng Việt (vd: 1.000 -> 1000) trước khi nhận diện ngày/tháng dạng dấu chấm
+    s = s.replace(/\b(\d{1,3})\.(000)\b/g, '$1$2');
+
+    // Dấu gạch nối hoặc chấm cho ngày tháng hợp lệ (ngày 1..31, tháng 1..12): 30 - 4 - 1975 -> 30/4/1975
+    s = s.replace(/(?<!\d)(\d{1,2})\s*[\-\.]\s*(\d{1,2})\s*[\-\.]\s*(\d{4})(?!\d)/g, (_, dd, mm, yyyy) => {
+      const dNum = parseInt(dd, 10), mNum = parseInt(mm, 10);
+      return (dNum >= 1 && dNum <= 31 && mNum >= 1 && mNum <= 12) ? ` ${dNum}/${mNum}/${yyyy} ` : _;
+    });
+    s = s.replace(/(?<!\d)(\d{1,2})\s*[\-\.]\s*(\d{1,2})(?!\d|\/)/g, (_, dd, mm) => {
+      const dNum = parseInt(dd, 10), mNum = parseInt(mm, 10);
+      return (dNum >= 1 && dNum <= 31 && mNum >= 1 && mNum <= 12) ? ` ${dNum}/${mNum} ` : _;
+    });
 
     // Phiên âm danh nhân, địa danh, vũ khí & hiệp định
     s = s.replace(/do\s*ca\s*[-–—\s]*xt[oơ]\s*[-–—\s]*ri|de\s*castries|do\s*caxtri|do\s*cat/gi, 'do ca-xto-ri');
@@ -122,8 +131,11 @@
     const fullDateRegex = /\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g;
     let match;
     while ((match = fullDateRegex.exec(canon)) !== null) {
-      const fullStr = `${parseInt(match[1])}/${parseInt(match[2])}/${match[3]}`;
-      const shortStr = `${parseInt(match[1])}/${parseInt(match[2])}`;
+      const dNum = parseInt(match[1], 10);
+      const mNum = parseInt(match[2], 10);
+      if (dNum < 1 || dNum > 31 || mNum < 1 || mNum > 12) continue;
+      const fullStr = `${dNum}/${mNum}/${match[3]}`;
+      const shortStr = `${dNum}/${mNum}`;
       dates.push({
         full: fullStr,
         short: shortStr,
@@ -137,7 +149,10 @@
     while ((match = shortDateRegex.exec(canon)) !== null) {
       const after = canon.slice(shortDateRegex.lastIndex);
       if (!after.startsWith('/')) {
-        const shortStr = `${parseInt(match[1])}/${parseInt(match[2])}`;
+        const dNum = parseInt(match[1], 10);
+        const mNum = parseInt(match[2], 10);
+        if (dNum < 1 || dNum > 31 || mNum < 1 || mNum > 12) continue;
+        const shortStr = `${dNum}/${mNum}`;
         if (!dates.some(d => d.short === shortStr)) {
           dates.push({
             full: null,
@@ -616,6 +631,69 @@
     };
   }
 
+  const STEP_KEY_CONCEPTS = [
+    { label: 'Hi-rô-si-ma', terms: ['hiroshima', 'hi ro si ma'] },
+    { label: 'Na-ga-xa-ki', terms: ['nagasaki', 'na ga xa ki'] },
+    { label: 'Bom nguyên tử', terms: ['bom nguyen tu', '2 qua bom'] },
+    { label: 'Quân đội Xô viết / Liên Xô', terms: ['lien xo', 'xo viet', 'hong quan'] },
+    { label: 'Đạo quân Quan Đông', terms: ['quan dong'] },
+    { label: 'Mãn Châu', terms: ['man chau'] },
+    { label: 'Nhật đầu hàng Đồng minh', terms: ['dau hang dong minh', 'nhat dau hang', 'nhat ban dau hang', 'nhat tuyen bo dau hang', 'dau hang khong dieu kien', 'dau hang vo dieu kien'] },
+    { label: 'Chính phủ Trần Trọng Kim', terms: ['tran trong kim'] },
+    { label: 'Cao trào kháng Nhật cứu nước', terms: ['khang nhat cuu nuoc', 'cao trao khang nhat'] },
+    { label: 'Ủy ban Khởi nghĩa Toàn quốc', terms: ['uy ban khoi nghia toan quoc', 'uy ban khoi nghia'] },
+    { label: 'Quân lệnh số 1', terms: ['quan lenh so 1', 'quan lenh 1', 'quan lenh so mot'] },
+    { label: 'Lán Nà Nưa', terms: ['lan na nua', 'na nua'] },
+    { label: 'Dãy Trường Sơn', terms: ['truong son', 'dot chay ca day truong son'] },
+    { label: 'Hội nghị toàn quốc của Đảng', terms: ['hoi nghi toan quoc'] },
+    { label: 'Đại hội Quốc dân', terms: ['dai hoi quoc dan', 'quoc dan dai hoi'] },
+    { label: 'Đình Tân Trào', terms: ['dinh tan trao', 'tan trao'] },
+    { label: '10 chính sách Việt Minh', terms: ['10 chinh sach', 'muoi chinh sach'] },
+    { label: 'Mặt trận Việt Minh', terms: ['viet minh'] },
+    { label: 'Ủy ban Dân tộc giải phóng Việt Nam', terms: ['uy ban dan toc giai phong'] },
+    { label: 'Chủ tịch Hồ Chí Minh', terms: ['ho chi minh', 'bac ho'] },
+    { label: 'Chính phủ lâm thời', terms: ['chinh phu lam thoi'] },
+    { label: 'Thái Nguyên', terms: ['thai nguyen'] },
+    { label: 'Bắc Giang', terms: ['bac giang'] },
+    { label: 'Hải Dương', terms: ['hai duong'] },
+    { label: 'Hà Tĩnh', terms: ['ha tinh'] },
+    { label: 'Quảng Nam', terms: ['quang nam'] },
+    { label: 'Võ Nguyên Giáp', terms: ['vo nguyen giap'] },
+    { label: 'Giải phóng quân', terms: ['giai phong quan'] },
+    { label: 'Nhà hát Lớn', terms: ['nha hat lon'] },
+    { label: 'Hà Nội', terms: ['ha noi'] },
+    { label: 'Bắc Bộ Phủ', terms: ['bac bo phu'] },
+    { label: 'Huế', terms: ['hue', 'kinh do hue'] },
+    { label: 'Sài Gòn', terms: ['sai gon'] },
+    { label: 'Đồng Nai Thượng', terms: ['dong nai thuong'] },
+    { label: 'Hà Tiên', terms: ['ha tien'] },
+    { label: 'Vua Bảo Đại', terms: ['bao dai', 'vua bao dai'] },
+    { label: 'Ngọ Môn', terms: ['ngo mon'] },
+    { label: 'Chiếu thoái vị', terms: ['chieu thoai vi', 'thoai vi'] },
+    { label: 'Quốc ấn / Bảo kiếm', terms: ['quoc an', 'bao kiem', 'an kiem'] },
+    { label: 'Kỳ đài Huế', terms: ['ky dai'] },
+    { label: 'Chế độ quân chủ phong kiến', terms: ['quan chu', 'phong kien'] },
+    { label: 'Quảng trường Ba Đình', terms: ['quang truong ba dinh', 'ba dinh'] },
+    { label: 'Tuyên ngôn Độc lập', terms: ['tuyen ngon doc lap'] },
+    { label: 'Nước Việt Nam Dân chủ Cộng hòa', terms: ['viet nam dan chu cong hoa', 'vndcch'] },
+    { label: 'Tuyên ngôn Mỹ 1776 & Pháp 1789', terms: ['1776', '1789'] },
+    { label: 'Quyền tự quyết dân tộc', terms: ['quyen tu quyet'] },
+    { label: 'Nguyên nhân khách quan (phe Đồng minh)', terms: ['khach quan'] },
+    { label: 'Nguyên nhân chủ quan (Đảng, đại đoàn kết)', terms: ['chu quan'] },
+    { label: 'Khối đại đoàn kết toàn dân tộc', terms: ['dai doan ket'] },
+    { label: 'Ách Pháp hơn 80 năm', terms: ['80 nam'] },
+    { label: 'Ách Nhật gần 5 năm', terms: ['5 nam'] },
+    { label: 'Phong kiến hơn 1.000 năm', terms: ['1000 nam', '1 000 nam'] },
+    { label: 'Chuẩn bị 15 năm qua 3 cao trào', terms: ['15 nam', '3 cao trao'] },
+    { label: 'Chớp thời cơ', terms: ['chop thoi co'] }
+  ];
+
+  function hasWholePhrase(normHaystack, normPhrase) {
+    if (!normHaystack || !normPhrase) return false;
+    const escaped = normPhrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(?:^|\\s)' + escaped + '(?:$|\\s)').test(normHaystack);
+  }
+
   // 5. THUẬT TOÁN CHẤM ĐIỂM ÔN TẬP KÝ ỨC KHÔNG GIAN 3D (SPATIAL RECALL EVALUATOR)
   function evaluateStepRecall(userRawText, targetPointText, locus) {
     if (!userRawText || userRawText.trim().length === 0) {
@@ -626,7 +704,7 @@
         gradeColor: '#ef4444',
         matched: [],
         missing: ['Bạn cần viết nội dung kiến thức của phần này để AI đánh giá.'],
-        feedback: 'Hãy viết các sự kiện, mốc thời gian, địa danh, nhân vật hoặc ý nghĩa mà bạn nhớ.'
+        feedback: 'Hãy viết đầy đủ mốc thời gian, sự kiện, địa danh và nhân vật trọng tâm.'
       };
     }
 
@@ -639,134 +717,145 @@
     const targetTime = extractDatesAndTimes(cleanTarget);
     const userTime = extractDatesAndTimes(userRawText);
 
-    let datePoints = 0;
-    let maxDatePoints = 0;
+    // Bổ sung nhận diện tháng/năm (vd: 3/1945, 8/1945) để chấm đủ các ý không có ngày cụ thể
+    const monthYears = [];
+    let myMatch;
+    const myRe = /\b(\d{1,2})\/(\d{4})\b/g;
+    while ((myMatch = myRe.exec(targetCanon)) !== null) {
+      const before = targetCanon.slice(Math.max(0, myMatch.index - 4), myMatch.index);
+      if (!/\/\d{0,2}$/.test(before)) {
+        const ym = `${parseInt(myMatch[1])}/${myMatch[2]}`;
+        if (!monthYears.includes(ym)) monthYears.push(ym);
+      }
+    }
+
     const matchedDates = [];
     const missingDates = [];
 
     if (targetTime.dates.length > 0) {
-      maxDatePoints = targetTime.dates.length * 35;
       targetTime.dates.forEach(td => {
-        let hit = false;
-        if (td.full && userTime.dates.some(ud => ud.full === td.full)) {
-          hit = true;
-        } else if (td.short && userTime.dates.some(ud => ud.short === td.short)) {
-          hit = true;
-        } else if (td.year && userTime.years.includes(td.year) && normUser.includes(td.short.replace('/', ' '))) {
-          hit = true;
-        }
-
-        if (hit) {
-          datePoints += 35;
-          matchedDates.push('Thời gian: ' + (td.full || td.short));
-        } else {
-          missingDates.push('Mốc thời gian: ' + (td.full || td.short));
-        }
+        const hit =
+          (td.full && userTime.dates.some(ud => ud.full === td.full)) ||
+          (td.short && userTime.dates.some(ud => ud.short === td.short)) ||
+          (td.year && userTime.years.includes(td.year) && td.short && hasWholePhrase(normUser, cleanNorm(td.short)));
+        if (hit) matchedDates.push('Thời gian: ' + (td.full || td.short));
+        else missingDates.push('Mốc thời gian: ' + (td.full || td.short));
+      });
+    } else if (monthYears.length > 0) {
+      monthYears.forEach(ym => {
+        const hit = userCanon.includes(ym) || hasWholePhrase(normUser, cleanNorm(ym));
+        if (hit) matchedDates.push('Thời gian: ' + ym);
+        else missingDates.push('Mốc thời gian: ' + ym);
       });
     }
 
     if (targetTime.times.length > 0) {
-      maxDatePoints += targetTime.times.length * 15;
       targetTime.times.forEach(tt => {
-        if (userTime.times.includes(tt) || normUser.includes(tt)) {
-          datePoints += 15;
-          matchedDates.push('Thời điểm: ' + tt);
-        } else {
-          missingDates.push('Thời điểm: ' + tt);
-        }
+        if (userTime.times.includes(tt) || hasWholePhrase(normUser, tt)) matchedDates.push('Thời điểm: ' + tt);
+        else missingDates.push('Thời điểm: ' + tt);
       });
     }
 
-    let clusterPoints = 0;
+    const totalDateItems = matchedDates.length + missingDates.length;
+    const dateRatio = totalDateItems > 0 ? (matchedDates.length / totalDateItems) : 1;
+
+    // Trích xuất tập khái niệm/sự kiện bắt buộc có trong phần kiến thức này
     const matchedEntities = [];
+    const missingEntities = [];
+    const seenLabels = new Set();
 
-    for (const cluster of HISTORICAL_KNOWLEDGE_CLUSTERS) {
-      const targetHasCluster = cluster.terms.some(t => normTarget.includes(t)) ||
-        (cluster.keyKeywords && cluster.keyKeywords.some(kwGroup => kwGroup.every(kw => normTarget.includes(kw)))) ||
-        (cluster.dates && cluster.dates.some(d => normTarget.includes(d.replace(/[\-\.]/g, '/'))));
-
-      if (targetHasCluster) {
-        let matchedTerm = cluster.terms.find(t => {
-          const regex = new RegExp('(?:^|\\s)' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:$|\\s)');
-          return regex.test(normUser) || normUser.includes(t);
-        });
-
-        if (!matchedTerm && cluster.keyKeywords) {
-          const kwHit = cluster.keyKeywords.find(kwGroup => kwGroup.every(kw => normUser.includes(kw)));
-          if (kwHit) matchedTerm = kwHit.join(' + ');
-        }
-
-        if (matchedTerm) {
-          clusterPoints += 40;
-          matchedEntities.push(matchedTerm);
-        }
-      }
+    for (const c of STEP_KEY_CONCEPTS) {
+      const inTarget = c.terms.some(t => hasWholePhrase(normTarget, t));
+      if (!inTarget || seenLabels.has(c.label)) continue;
+      seenLabels.add(c.label);
+      const inUser = c.terms.some(t => hasWholePhrase(normUser, t));
+      if (inUser) matchedEntities.push(c.label);
+      else missingEntities.push(c.label);
     }
 
-    const targetWords = normTarget.split(' ').filter(w => w.length > 2 && !VIETNAMESE_STOPWORDS.has(w));
+    for (const cluster of HISTORICAL_KNOWLEDGE_CLUSTERS) {
+      const targetHasTerm = cluster.terms.some(t => hasWholePhrase(normTarget, t)) ||
+        (cluster.keyKeywords && cluster.keyKeywords.some(kwGroup => kwGroup.every(kw => hasWholePhrase(normTarget, kw))));
+      if (!targetHasTerm) continue;
+      const clusterLabel = cluster.terms[0];
+      if (seenLabels.has(clusterLabel) || matchedEntities.some(m => normTarget.includes(cleanNorm(m)) && cleanNorm(m).includes(clusterLabel))) continue;
+      seenLabels.add(clusterLabel);
+      const userHasTerm = cluster.terms.some(t => hasWholePhrase(normUser, t)) ||
+        (cluster.keyKeywords && cluster.keyKeywords.some(kwGroup => kwGroup.every(kw => hasWholePhrase(normUser, kw))));
+      if (userHasTerm) matchedEntities.push(clusterLabel);
+      else missingEntities.push(clusterLabel);
+    }
+
+    const totalEntityItems = matchedEntities.length + missingEntities.length;
+    const entityRatio = totalEntityItems > 0 ? (matchedEntities.length / totalEntityItems) : 1;
+
+    // So khớp từng token toàn từ (không khớp substring mù quáng)
+    const targetWords = normTarget.split(' ').filter(w => w.length > 1 && !VIETNAMESE_STOPWORDS.has(w));
     const uniqueTargetWords = [...new Set(targetWords)];
-    const userWords = normUser.split(' ').filter(w => w.length > 2 && !VIETNAMESE_STOPWORDS.has(w));
-    const uniqueUserWords = [...new Set(userWords)];
+    const userWords = normUser.split(' ').filter(w => w.length > 1 && !VIETNAMESE_STOPWORDS.has(w));
+    const userWordSet = new Set(userWords);
 
     let hitWordsCount = 0;
     uniqueTargetWords.forEach(w => {
-      if (uniqueUserWords.includes(w) || normUser.includes(w)) hitWordsCount++;
+      if (userWordSet.has(w)) hitWordsCount++;
     });
-
     const wordCoverage = uniqueTargetWords.length > 0 ? (hitWordsCount / uniqueTargetWords.length) : 0;
 
     let baseScore = 0;
-    const hasMatchedDate = matchedDates.length > 0;
-    const hasMatchedEntity = matchedEntities.length > 0;
-
-    if (hasMatchedDate && hasMatchedEntity) {
-      baseScore = 80 + Math.round(wordCoverage * 20);
-    } else if (hasMatchedEntity) {
-      baseScore = 65 + Math.round(wordCoverage * 30);
-    } else if (hasMatchedDate) {
-      baseScore = 45 + Math.round(wordCoverage * 40);
+    if (totalDateItems > 0 && totalEntityItems > 0) {
+      baseScore = Math.round(dateRatio * 35 + entityRatio * 45 + wordCoverage * 20);
+    } else if (totalEntityItems > 0) {
+      baseScore = Math.round(entityRatio * 65 + wordCoverage * 35);
+    } else if (totalDateItems > 0) {
+      baseScore = Math.round(dateRatio * 45 + wordCoverage * 55);
     } else {
-      baseScore = Math.round(wordCoverage * 60);
+      baseScore = Math.round(wordCoverage * 100);
     }
 
-    const totalUserWords = userRawText.trim().split(/\s+/).length;
-    if (baseScore >= 50) {
-      if (totalUserWords >= 7) baseScore = Math.min(100, baseScore + 6);
-      if (totalUserWords >= 12) baseScore = Math.min(100, baseScore + 6);
+    // Cổng kiểm tra độ đầy đủ & chống gõ tắt/lách luật
+    let completenessWarning = '';
+    if (userWordSet.size < 3) {
+      baseScore = Math.min(baseScore, 28);
+      completenessWarning = 'Nội dung quá ngắn — cần gõ đủ mốc thời gian, sự kiện và địa danh/chủ thể chính.';
     }
-
-    if (hitWordsCount === 0 && matchedDates.length === 0 && matchedEntities.length === 0) {
+    if (totalDateItems > 0 && matchedDates.length === 0) {
+      baseScore = Math.min(baseScore, 48);
+      completenessWarning = completenessWarning || 'Thiếu mốc thời gian bắt buộc của phần này.';
+    } else if (totalDateItems >= 2 && matchedDates.length < Math.ceil(totalDateItems * 0.5)) {
+      baseScore = Math.min(baseScore, 56);
+      completenessWarning = completenessWarning || `Cần nhớ thêm mốc thời gian (${matchedDates.length}/${totalDateItems}).`;
+    }
+    if (totalEntityItems >= 2 && matchedEntities.length < Math.ceil(totalEntityItems * 0.6)) {
+      baseScore = Math.min(baseScore, 56);
+      completenessWarning = completenessWarning || `Cần nêu đủ ý chính (${matchedEntities.length}/${totalEntityItems} khái niệm cốt lõi).`;
+    }
+    if (hitWordsCount <= 1 && matchedDates.length === 0 && matchedEntities.length === 0) {
       baseScore = 0;
-    } else if (hitWordsCount <= 1 && matchedDates.length === 0 && matchedEntities.length === 0) {
-      baseScore = Math.min(baseScore, 15);
     }
 
     const finalScore = Math.max(0, Math.min(100, baseScore));
-    const passed = finalScore >= 50;
+    const passed = finalScore >= 65 && !completenessWarning;
 
     let grade = 'Chưa đạt yêu cầu';
     let gradeColor = '#ef4444';
     let feedback = '';
 
-    if (finalScore >= 85) {
+    if (passed && finalScore >= 85) {
       grade = 'Xuất sắc — Vượt qua phần này!';
       gradeColor = '#10b981';
-      feedback = 'Bạn nhớ rất chính xác các chi tiết lịch sử cốt lõi của phần này!';
-    } else if (finalScore >= 70) {
-      grade = 'Tốt — Đủ điểm qua phần này!';
+      feedback = 'Bạn đã trình bày đầy đủ và chính xác các mốc thời gian lẫn sự kiện cốt lõi!';
+    } else if (passed) {
+      grade = 'Đạt — Đủ điều kiện qua phần này!';
       gradeColor = '#06b6d4';
       feedback = 'Nắm vững các ý chính. Đã đủ điều kiện mở khóa phần tiếp theo!';
-    } else if (finalScore >= 50) {
-      grade = 'Đạt yêu cầu qua phần này';
-      gradeColor = '#eab308';
-      feedback = 'Đã nắm được ý khái quát, hãy ôn lại để nhớ sâu hơn mốc thời gian và chi tiết.';
     } else {
-      grade = 'Chưa đủ điểm để qua (Cần >= 50%)';
+      grade = 'Chưa đủ ý để qua (Cần >= 65% & đủ ý chính)';
       gradeColor = '#ef4444';
-      feedback = 'Thiếu các mốc thời gian hoặc sự kiện then chốt. Hãy nhìn lại ảnh tư liệu để ghi nhớ!';
+      feedback = completenessWarning || 'Bạn vẫn còn thiếu mốc thời gian hoặc chi tiết sự kiện quan trọng.';
     }
 
     const allMatched = [...matchedDates, ...matchedEntities.map(e => 'Ý chính: ' + e)];
+    const allMissing = [...missingDates, ...missingEntities.map(e => 'Thiếu ý: ' + e)];
 
     return {
       score: finalScore,
@@ -774,7 +863,7 @@
       grade: grade,
       gradeColor: gradeColor,
       matched: allMatched,
-      missing: missingDates,
+      missing: allMissing,
       feedback: feedback
     };
   }
